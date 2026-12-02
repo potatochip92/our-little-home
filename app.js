@@ -1,0 +1,166 @@
+// 우리의 작은 집 — Firebase(Authentication + Realtime Database) 연결
+import config from './firebase-config.js';
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import { getDatabase, ref, set, push, remove, get, onValue, query, limitToLast, onDisconnect, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
+
+const PEOPLE = {
+  minseong: { name: '민성', email: 'minseong@ourhome.example', kind: 'm' },
+  dokyung: { name: '도경', email: 'dokyung@ourhome.example', kind: 'f' }
+};
+const whoByEmail = e => Object.keys(PEOPLE).find(k => PEOPLE[k].email === String(e || '').toLowerCase()) || null;
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const nm = id => (PEOPLE[id] && PEOPLE[id].name) || '누군가';
+const ymd = d => { const t = new Date(d); return isNaN(t) ? '' : `${t.getFullYear()}년 ${t.getMonth() + 1}월 ${t.getDate()}일`; };
+const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2600); };
+const note = m => { const n = $('#note'); n.textContent = m || ''; n.style.display = m ? 'block' : 'none'; };
+
+let me = null, dbx = null, posts = [], subs = [], presRef = null;
+const photoCache = new Map();
+
+/* 3D 마당 */
+const W3 = window.makeWorld ? window.makeWorld({
+  kind: 'm', el: $('#scene'), pick: () => {},
+  near: k => { $('#bellnear').hidden = k !== 'bell'; $('#boardnear').hidden = k !== 'board'; },
+  board: id => openBoard(id),
+  getMe: () => me, getView: () => 'yard', nm,
+  sendPos: (p, c) => { if (presRef) set(presRef, { p, c, t: serverTimestamp() }).catch(() => {}); },
+  photo: id => loadPhoto(id)
+}) : null;
+if (W3) W3.lan(['#ff8fa6', '#ffb36b', '#8fd6b4', '#9cc7ff', '#fff3e2', '#c9a6ff', '#ffb36b', '#ff8fa6', '#9cc7ff', '#fff3e2', '#8fd6b4', '#c9a6ff'].map((color, i) => ({ id: 'd' + i, color })), null);
+else $('#hint').textContent = '3D 마당을 불러오지 못했어요. 게시판은 아래 버튼으로 열 수 있어요.';
+
+/* 설정 확인 */
+const configured = config && config.apiKey && !/여기에|YOUR/.test(config.apiKey) && config.databaseURL && !/프로젝트ID/.test(config.databaseURL);
+let auth = null;
+if (!configured) {
+  $('#gerr').textContent = 'firebase-config.js에 Firebase 설정값을 먼저 넣어주세요.';
+} else {
+  const app = initializeApp(config);
+  auth = getAuth(app); dbx = getDatabase(app);
+}
+
+/* 입장 화면 */
+let chosen = null;
+document.querySelectorAll('.pick button').forEach(b => b.addEventListener('click', () => {
+  chosen = b.dataset.who;
+  document.querySelectorAll('.pick button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  $('#gsub').disabled = !configured; $('#gpw').focus();
+}));
+$('#gform').addEventListener('submit', async e => {
+  e.preventDefault(); if (!auth || !chosen) { $('#gerr').textContent = chosen ? '설정이 아직 안 됐어요.' : '먼저 민성이나 도경을 골라주세요.'; return; }
+  $('#gsub').disabled = true; $('#gerr').textContent = '';
+  try { await signInWithEmailAndPassword(auth, PEOPLE[chosen].email, $('#gpw').value); $('#gpw').value = ''; }
+  catch (err) {
+    const c = err && err.code || '';
+    $('#gerr').textContent = c.includes('too-many') ? '여러 번 틀려서 잠시 막혔어요. 조금 뒤에 다시 해주세요.' : c.includes('network') ? '인터넷 연결을 확인해 주세요.' : '비밀번호가 맞지 않아요.';
+  } finally { $('#gsub').disabled = false; }
+});
+$('#logout').addEventListener('click', async () => { if (presRef) await remove(presRef).catch(() => {}); if (auth) signOut(auth); });
+
+if (auth) onAuthStateChanged(auth, user => {
+  subs.forEach(u => u()); subs = []; presRef = null;
+  const who = user && whoByEmail(user.email);
+  if (!who) { me = null; $('#gate').hidden = false; if (user) { signOut(auth); $('#gerr').textContent = '이 집에 등록된 사람이 아니에요.'; } renderBoard(); renderPeers({}); return; }
+  me = who; $('#gate').hidden = true;
+  $('#whoami').textContent = nm(me) + '으로 입장';
+  if (W3) { W3.setKind(PEOPLE[me].kind); W3.net(); }
+  start();
+});
+
+/* 실시간 연결 */
+let bellSeen = null;
+function start() {
+  presRef = ref(dbx, 'presence/' + me);
+  subs.push(onValue(ref(dbx, '.info/connected'), s => { if (s.val() === true) { onDisconnect(presRef).remove(); if (W3) W3.net(); } }));
+  subs.push(onValue(ref(dbx, 'presence'), s => renderPeers(s.val() || {}), () => {}));
+  subs.push(onValue(query(ref(dbx, 'board'), limitToLast(100)), s => {
+    const v = s.val() || {}; posts = Object.keys(v).map(id => ({ id, ...v[id] })).sort((a, b) => (b.at || 0) - (a.at || 0)); note(''); renderBoard();
+  }, () => note('게시판을 불러오지 못했어요. 보안 규칙과 사용자 이메일을 확인해 주세요.')));
+  subs.push(onValue(ref(dbx, 'events/bell'), s => {
+    const v = s.val(); const k = v && (v.t + ':' + v.by);
+    if (bellSeen !== null && v && k !== bellSeen && v.by !== me) { if (W3) W3.ring(); bell(0.35); toast(`${nm(v.by)}님이 종을 쳤어요`); }
+    bellSeen = k || '';
+  }));
+}
+
+/* 지금 마당에 */
+function renderPeers(all) {
+  const ids = Object.keys(all).filter(k => PEOPLE[k]);
+  $('#here').innerHTML = ids.length ? '<span>지금 마당에</span>' + ids.map(k => `<span class="chip"><i></i>${esc(nm(k))}${k === me ? ' (나)' : ''}</span>`).join('') : '';
+  if (W3) W3.peers(ids.filter(k => k !== me).map(k => ({ peer: k, by: k, isMe: false, kind: 'viewer', presence: { p: all[k].p, c: PEOPLE[k].kind } })));
+}
+
+/* 사진 */
+function loadPhoto(id) {
+  if (!dbx) return Promise.resolve(null);
+  if (!photoCache.has(id)) photoCache.set(id, get(ref(dbx, 'photos/' + id)).then(s => { const v = s.val(); return typeof v === 'string' && v.startsWith('data:image/') ? v : null; }).catch(() => null));
+  return photoCache.get(id);
+}
+function shrink(file, max = 1280, q = 0.78) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onload = () => { const k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement('canvas');
+      c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url); let d = c.toDataURL('image/jpeg', q); if (d.length > 1300000) d = c.toDataURL('image/jpeg', 0.6); res(d); };
+    im.onerror = () => { URL.revokeObjectURL(url); rej(new Error('이 사진 형식은 열 수 없어요. JPG나 PNG로 올려주세요.')); };
+    im.src = url;
+  });
+}
+
+/* 게시판 */
+function renderBoard() {
+  if (W3) W3.board(posts);
+  const el = $('#blist');
+  if (!posts.length) { el.innerHTML = '<p class="empty">아직 붙은 게 없어요. 첫 사진이나 메모를 남겨보세요.</p>'; return; }
+  el.innerHTML = posts.map(b => `<article class="post" id="post-${esc(b.id)}">${b.photo ? `<img alt="" data-photo="${esc(b.photo)}" data-z>` : ''}${b.text ? `<div class="in"><p>${esc(b.text)}</p></div>` : ''}<div class="in" style="padding-top:0;margin-top:auto"><span class="meta">${esc(nm(b.by))} · ${esc(ymd(b.at))}</span> ${b.by === me ? `<button class="link" data-bdel="${esc(b.id)}">떼기</button>` : ''}</div></article>`).join('');
+  el.querySelectorAll('img[data-photo]').forEach(img => loadPhoto(img.dataset.photo).then(u => { if (u) img.src = u; }));
+}
+let lastFocus = null;
+function openBoard(id) {
+  lastFocus = document.activeElement; $('#boardp').hidden = false;
+  document.querySelectorAll('#blist .hl').forEach(x => x.classList.remove('hl'));
+  const t = id && document.getElementById('post-' + id);
+  if (t) { t.classList.add('hl'); setTimeout(() => t.scrollIntoView({ block: 'center' }), 30); } else $('#bclose').focus();
+}
+function closeBoard() { $('#boardp').hidden = true; if (lastFocus && lastFocus.focus) lastFocus.focus(); }
+$('#bclose').addEventListener('click', closeBoard);
+$('#boardp').addEventListener('click', e => { if (e.target.id === 'boardp') closeBoard(); });
+$('#boardnear').addEventListener('click', () => openBoard(null));
+$('#zoom').addEventListener('click', () => { $('#zoom').hidden = true; });
+addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('#zoom').hidden) $('#zoom').hidden = true; else if (!$('#boardp').hidden) closeBoard(); });
+$('#blist').addEventListener('click', async e => {
+  const z = e.target.closest('[data-z]'); if (z && z.src) { $('#zimg').src = z.src; $('#zoom').hidden = false; return; }
+  const b = e.target.closest('[data-bdel]'); if (!b || !dbx) return;
+  if (b.dataset.c !== '1') { b.dataset.c = '1'; b.textContent = '정말 뗄까요?'; return; }
+  const p = posts.find(x => x.id === b.dataset.bdel);
+  try { await remove(ref(dbx, 'board/' + b.dataset.bdel)); if (p && p.photo) await remove(ref(dbx, 'photos/' + p.photo)).catch(() => {}); }
+  catch (err) { toast('떼지 못했어요. 잠시 후 다시 해주세요.'); }
+});
+$('#bform').addEventListener('submit', async e => {
+  e.preventDefault(); if (!dbx || !me) return;
+  const text = $('#btext').value.trim(), f = $('#bphoto').files[0];
+  if (!text && !f) { toast('사진이나 글을 남겨주세요'); return; }
+  const btn = $('#bsub'); btn.disabled = true;
+  try {
+    const postRef = push(ref(dbx, 'board')); let photo = null;
+    if (f) { btn.textContent = '사진 줄이는 중…'; const d = await shrink(f); btn.textContent = '올리는 중…'; photo = postRef.key; await set(ref(dbx, 'photos/' + photo), d); photoCache.set(photo, Promise.resolve(d)); }
+    await set(postRef, { text: text.slice(0, 500), photo, by: me, at: serverTimestamp() });
+    $('#btext').value = ''; $('#bphoto').value = ''; toast('게시판에 붙였어요');
+  } catch (err) { toast((err && err.message && !String(err.message).includes('PERMISSION')) ? err.message : '올리지 못했어요. 잠시 후 다시 해주세요.'); }
+  finally { btn.disabled = false; btn.textContent = '게시판에 붙이기'; }
+});
+
+/* 종 */
+let ac = null;
+const actx = () => { if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return null; ac = new A(); } if (ac.state === 'suspended') ac.resume().catch(() => {}); return ac; };
+function bell(v = 0.4) {
+  try { const a = actx(); if (!a) return; const m = a.createGain(), t = a.currentTime; m.gain.value = v; m.connect(a.destination);
+    [[523, 1, 2.4], [1046, 0.4, 1.6], [1318, 0.25, 1.2], [1568, 0.15, 0.9]].forEach(([f, g, d]) => { const o = a.createOscillator(), e = a.createGain(); o.frequency.value = f; e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(g, t + 0.01); e.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(e).connect(m); o.start(t); o.stop(t + d + 0.05); });
+  } catch (e) {}
+}
+$('#bellnear').addEventListener('click', () => { bell(0.5); if (W3) W3.ring(); if (dbx && me) set(ref(dbx, 'events/bell'), { by: me, t: Date.now() }).catch(() => {}); });
+
+renderBoard();
