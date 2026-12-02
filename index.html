@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>우리의 작은 집</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M2 8 8 2l6 6v6H2z%22 fill=%22%23c9455f%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 둘만 아는 다정하고 조용한 저녁
+   IDEA: 노을 지는 전원주택 잔디 마당 — 둘이 걸어 다니며 게시판에 사진과 쪽지를 꽂는다
+   PICTURE: 화면 대부분을 채운 3D 마당, 그 자체가 페이지
+   COLOUR and TYPE: 노을빛 하늘·잔디 초록·흰 집 / Gowun Batang 제목, Gowun Dodum 본문
+   LAYOUT: 얇은 머리줄(이름·지금 여기) 아래 마당 전체, 게시판은 위에 뜨는 판 */
+:root{color-scheme:light dark;--bg:light-dark(#f6f1ec,#17141c);--ink:light-dark(#2a2128,#f1e9ee);--mute:light-dark(#6f6269,#aa9ea6);
+--card:light-dark(#ffffff,#221e27);--line:light-dark(#e6ddd6,#332d38);--accent:light-dark(#c9455f,#ff8fa6);--onl:light-dark(#fff,#2a0f18);--green:light-dark(#3d7a45,#7cc287)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip}
+header{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;padding:14px max(4vw,16px)}
+h1,h2{font-family:"Gowun Batang",serif;font-weight:700;margin:0}
+h1{font-size:clamp(24px,3.4vw,32px);line-height:1.1}
+h2{font-size:24px;line-height:1.2}
+.here{display:flex;flex-wrap:wrap;gap:6px;align-items:center;color:var(--mute);font-size:14px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--ink)}
+.chip i{width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block}
+#note{display:none;margin:0 max(4vw,16px) 10px;padding:10px 14px;border-radius:12px;background:var(--card);border:1px solid var(--accent);font-size:15px}
+.scene{position:relative;height:max(420px,calc(100dvh - 70px));overflow:hidden;background:#d8b3a8;touch-action:none}
+.scene canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair}
+#labels{position:absolute;inset:0;pointer-events:none}
+.tag{position:absolute;transform:translate(-50%,-100%);padding:2px 10px;border-radius:999px;background:rgba(20,16,28,.72);color:#f6eef8;font-size:13px;white-space:nowrap}
+.tag.me{background:rgba(201,61,96,.88)}
+.hint{position:absolute;left:14px;top:12px;margin:0;color:#fff;font-size:14px;background:rgba(20,16,28,.55);padding:6px 12px;border-radius:999px;max-width:calc(100% - 28px)}
+.who{position:absolute;left:14px;bottom:14px;padding:8px 14px;border-radius:999px;background:rgba(20,16,28,.6);color:#fff;font-size:14px}
+.btn,.ghostbtn{min-height:44px;padding:0 20px;border-radius:999px;border:0;font:inherit;cursor:pointer}
+.btn{background:var(--accent);color:var(--onl)}.btn:disabled{opacity:.45;cursor:default}
+.ghostbtn{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.near{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);box-shadow:0 6px 24px rgba(0,0,0,.35);background:#c9455f;color:#fff}
+.dpad{position:absolute;right:14px;bottom:14px;display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(2,44px);gap:4px}
+.dpad button{background:rgba(20,16,28,.55);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:10px;font-size:14px;cursor:pointer;touch-action:none}
+.dpad [data-k=u]{grid-column:2}.dpad [data-k=l]{grid-column:1;grid-row:2}.dpad [data-k=d]{grid-column:2;grid-row:2}.dpad [data-k=r]{grid-column:3;grid-row:2}
+@media(hover:hover) and (pointer:fine){.dpad{display:none}}
+@media(max-width:600px){.near{bottom:76px}}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(14,10,18,.5);display:grid;place-items:center;padding:16px}
+.sheet[hidden]{display:none}
+.sheetin{background:var(--bg);border-radius:20px;width:min(900px,100%);max-height:calc(100dvh - 32px);overflow:auto;padding:clamp(16px,3vw,28px)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.sub{color:var(--mute);margin:4px 0 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(14px,2.4vw,22px);margin-top:14px}
+label.f{display:block;font-size:14px;color:var(--mute);margin:12px 0 6px}
+input,textarea{font:16px/1.5 inherit;font-family:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+textarea{min-height:90px;resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.posts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:16px;margin-top:18px}
+.post{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.post img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:var(--line);cursor:zoom-in}
+.post .in{padding:12px 14px}
+.post p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.post.hl{outline:3px solid var(--accent)}
+.meta{color:var(--mute);font-size:14px}
+.link{background:none;border:0;color:var(--mute);font:inherit;font-size:14px;cursor:pointer;text-decoration:underline;padding:6px 0;min-height:32px}
+.empty{color:var(--mute);padding:20px 0;grid-column:1/-1}
+.zoom{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.85);display:grid;place-items:center;padding:16px;cursor:zoom-out}
+.zoom[hidden]{display:none}.zoom img{max-width:100%;max-height:100%;border-radius:8px}
+.gate{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:linear-gradient(#3a4f86,#9b86b8 45%,#f4b196 75%,#ffe0b0)}
+.gate[hidden]{display:none}
+.gatein{background:var(--bg);border-radius:24px;width:min(460px,100%);padding:clamp(20px,4vw,32px);box-shadow:0 20px 60px rgba(40,20,40,.35)}
+.gatein h1{font-size:clamp(28px,6vw,38px)}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.pick button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 10px;border-radius:18px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:18px;cursor:pointer;min-height:44px}
+.pick button[aria-pressed=true]{border-color:var(--accent)}
+.pick svg{width:64px;height:64px}
+.err{color:var(--accent);min-height:1.6em;margin:8px 0 0;font-size:15px}
+.out{background:none;border:0;color:#fff;font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;margin-left:8px;padding:4px}
+#toast{position:fixed;left:50%;bottom:24px;z-index:40;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:999px;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90vw}
+#toast.on{opacity:1}
+</style>
+</head>
+<body>
+<header>
+  <h1>우리의 작은 집</h1>
+  <div class="here" id="here" aria-live="polite"></div>
+</header>
+<p id="note" role="status"></p>
+
+<main class="scene" id="scene" aria-label="걸어 다닐 수 있는 3D 전원주택 마당">
+  <canvas id="cv"></canvas>
+  <div id="labels" aria-hidden="true"></div>
+  <p class="hint" id="hint">잔디를 누르거나 방향키로 걸어보세요 · 게시판을 누르면 사진과 글을 남길 수 있어요</p>
+  <button class="btn near" id="bellnear" hidden>종 치기</button>
+  <button class="btn near" id="boardnear" hidden>게시판 열기</button>
+  <div class="who"><span id="whoami">입장 확인 중…</span><button class="out" id="logout" type="button">나가기</button></div>
+  <div class="dpad" aria-label="이동"><button data-k="u" aria-label="위로">▲</button><button data-k="l" aria-label="왼쪽">◀</button><button data-k="d" aria-label="아래로">▼</button><button data-k="r" aria-label="오른쪽">▶</button></div>
+</main>
+
+<div class="sheet" id="boardp" hidden role="dialog" aria-modal="true" aria-labelledby="bph">
+  <div class="sheetin">
+    <div class="top"><h2 id="bph">마당 게시판</h2><button class="ghostbtn" id="bclose">닫기</button></div>
+    <p class="sub">사진이나 짧은 글을 꽂아두는 곳. 최근 8장은 마당 게시판에도 붙어요. 사진은 자동으로 줄여서 올라가요.</p>
+    <form id="bform" class="card">
+      <label class="f" for="btext" style="margin-top:0">남길 말</label><textarea id="btext" maxlength="500" placeholder="오늘 마당에 핀 꽃 봤어?"></textarea>
+      <label class="f" for="bphoto" id="bphotol">사진 (선택)</label><input type="file" id="bphoto" accept="image/*">
+      <div class="row"><button class="btn" type="submit" id="bsub">게시판에 붙이기</button></div>
+    </form>
+    <div id="blist" class="posts"></div>
+  </div>
+</div>
+<div class="zoom" id="zoom" hidden><img id="zimg" alt=""></div>
+<div class="gate" id="gate">
+  <form class="gatein" id="gform">
+    <h1>우리의 작은 집</h1>
+    <p class="sub">누구로 들어갈까요?</p>
+    <div class="pick" role="group" aria-label="입장할 사람">
+      <button type="button" data-who="minseong" aria-pressed="false"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="16" y="40" width="32" height="24" rx="10" fill="#b3333c"/><circle cx="32" cy="27" r="15" fill="#f1d4bf"/><path d="M16 30 C14 12 50 12 48 30 L46 22 C40 18 24 18 18 22Z" fill="#3a281f"/><circle cx="26" cy="29" r="2" fill="#18120f"/><circle cx="38" cy="29" r="2" fill="#18120f"/></svg>민성</button>
+      <button type="button" data-who="dokyung" aria-pressed="false"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="16" y="40" width="32" height="24" rx="10" fill="#4b8a5c"/><circle cx="32" cy="27" r="15" fill="#f1d4bf"/><path d="M16 40 C14 12 50 12 48 40 L46 22 C40 18 24 18 18 22Z" fill="#17121a"/><circle cx="26" cy="29" r="2" fill="#18120f"/><circle cx="38" cy="29" r="2" fill="#18120f"/></svg>도경</button>
+    </div>
+    <label class="f" for="gpw">비밀번호</label>
+    <input type="password" id="gpw" autocomplete="current-password" required>
+    <p class="err" id="gerr" role="alert"></p>
+    <div class="row" style="margin-top:6px"><button class="btn" type="submit" id="gsub" disabled>입장하기</button></div>
+  </form>
+</div>
+<div id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="world.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
