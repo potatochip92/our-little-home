@@ -114,7 +114,8 @@ function shrink(file, max = 1280, q = 0.78) {
 function renderBoard() {
   if (W3) W3.board(posts);
   const el = $('#blist');
-  if (!posts.length) { el.innerHTML = '<p class="empty">아직 붙은 게 없어요. 첫 사진이나 메모를 남겨보세요.</p>'; return; }
+  $('#bcount').textContent = posts.length ? `둘이 남긴 사진과 글 ${posts.length}개` : '둘이 남긴 사진과 글이에요.';
+  if (!posts.length) { el.innerHTML = '<p class="empty">아직 붙은 게 없어요. 위의 \'글 남기기\'로 첫 사진이나 메모를 남겨보세요.</p>'; return; }
   el.innerHTML = posts.map(b => `<article class="post" id="post-${esc(b.id)}">${b.photo ? `<img alt="" data-photo="${esc(b.photo)}" data-z>` : ''}${b.text ? `<div class="in"><p>${esc(b.text)}</p></div>` : ''}<div class="in" style="padding-top:0;margin-top:auto"><span class="meta">${esc(nm(b.by))} · ${esc(ymd(b.at))}</span> ${b.by === me ? `<button class="link" data-bdel="${esc(b.id)}">떼기</button>` : ''}</div></article>`).join('');
   el.querySelectorAll('img[data-photo]').forEach(img => loadPhoto(img.dataset.photo).then(u => { if (u) img.src = u; }));
 }
@@ -123,9 +124,16 @@ function openBoard(id) {
   lastFocus = document.activeElement; $('#boardp').hidden = false;
   document.querySelectorAll('#blist .hl').forEach(x => x.classList.remove('hl'));
   const t = id && document.getElementById('post-' + id);
+  showForm(false); $('.sheetin').scrollTop = 0;
   if (t) { t.classList.add('hl'); setTimeout(() => t.scrollIntoView({ block: 'center' }), 30); } else $('#bclose').focus();
 }
-function closeBoard() { $('#boardp').hidden = true; if (lastFocus && lastFocus.focus) lastFocus.focus(); }
+function showForm(v) {
+  $('#bform').hidden = !v; $('#bwrite').setAttribute('aria-expanded', v); $('#bwrite').hidden = v;
+  if (v) { $('.sheetin').scrollTop = 0; setTimeout(() => $('#btext').focus(), 30); }
+}
+$('#bwrite').addEventListener('click', () => showForm(true));
+$('#bcancel').addEventListener('click', () => { showForm(false); $('#bwrite').focus(); });
+function closeBoard() { $('#boardp').hidden = true; showForm(false); if (lastFocus && lastFocus.focus) lastFocus.focus(); }
 $('#bclose').addEventListener('click', closeBoard);
 $('#boardp').addEventListener('click', e => { if (e.target.id === 'boardp') closeBoard(); });
 $('#boardnear').addEventListener('click', () => openBoard(null));
@@ -148,7 +156,7 @@ $('#bform').addEventListener('submit', async e => {
     const postRef = push(ref(dbx, 'board')); let photo = null;
     if (f) { btn.textContent = '사진 줄이는 중…'; const d = await shrink(f); btn.textContent = '올리는 중…'; photo = postRef.key; await set(ref(dbx, 'photos/' + photo), d); photoCache.set(photo, Promise.resolve(d)); }
     await set(postRef, { text: text.slice(0, 500), photo, by: me, at: serverTimestamp() });
-    $('#btext').value = ''; $('#bphoto').value = ''; toast('게시판에 붙였어요');
+    $('#btext').value = ''; $('#bphoto').value = ''; toast('게시판에 붙였어요'); showForm(false); $('.sheetin').scrollTop = 0;
   } catch (err) { toast((err && err.message && !String(err.message).includes('PERMISSION')) ? err.message : '올리지 못했어요. 잠시 후 다시 해주세요.'); }
   finally { btn.disabled = false; btn.textContent = '게시판에 붙이기'; }
 });

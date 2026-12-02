@@ -211,14 +211,21 @@ window.makeWorld = function (o) {
   const joy = el.querySelector('.joy'), knob = joy && joy.querySelector('i');
   if (joy) {
     let jid = null;
-    const upd = e => { const b = joy.getBoundingClientRect(), R = b.width / 2 - 14;
-      let dx = e.clientX - (b.left + b.width / 2), dy = e.clientY - (b.top + b.height / 2); const d = Math.hypot(dx, dy);
+    const upd = (cx, cy) => { const b = joy.getBoundingClientRect(), R = b.width / 2 - 14;
+      let dx = cx - (b.left + b.width / 2), dy = cy - (b.top + b.height / 2); const d = Math.hypot(dx, dy);
       if (d > R) { dx *= R / d; dy *= R / d; }
       knob.style.transform = `translate(${dx}px, ${dy}px)`; jv = { x: dx / R, z: dy / R }; };
-    const end = e => { if (e.pointerId !== jid) return; jid = null; jv = null; knob.style.transform = ''; joy.classList.remove('on'); };
-    joy.addEventListener('pointerdown', e => { e.preventDefault(); jid = e.pointerId; joy.setPointerCapture(jid); joy.classList.add('on'); upd(e); });
-    joy.addEventListener('pointermove', e => { if (e.pointerId === jid) upd(e); });
-    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => joy.addEventListener(t, end));
+    const stop = () => { jid = null; jv = null; knob.style.transform = ''; joy.classList.remove('on'); };
+    if ('ontouchstart' in window) {
+      const find = e => [...e.changedTouches].find(t => t.identifier === jid);
+      joy.addEventListener('touchstart', e => { e.preventDefault(); const t = e.changedTouches[0]; jid = t.identifier; joy.classList.add('on'); upd(t.clientX, t.clientY); }, { passive: false });
+      window.addEventListener('touchmove', e => { if (jid === null) return; const t = find(e); if (t) { e.preventDefault(); upd(t.clientX, t.clientY); } }, { passive: false });
+      ['touchend', 'touchcancel'].forEach(n => window.addEventListener(n, e => { if (jid !== null && find(e)) stop(); }));
+    } else {
+      joy.addEventListener('pointerdown', e => { e.preventDefault(); jid = e.pointerId; joy.classList.add('on'); upd(e.clientX, e.clientY); });
+      window.addEventListener('pointermove', e => { if (e.pointerId === jid) upd(e.clientX, e.clientY); });
+      ['pointerup', 'pointercancel'].forEach(n => window.addEventListener(n, e => { if (e.pointerId === jid) stop(); }));
+    }
   }
   const ray = new T.Raycaster(), mv = new T.Vector2(), ground = new T.Plane(new T.Vector3(0, 1, 0), 0);
   const ndc = e => { const b = cv.getBoundingClientRect(); mv.set(((e.clientX - b.left) / b.width) * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1); ray.setFromCamera(mv, cam); };

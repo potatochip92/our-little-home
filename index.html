@@ -52,7 +52,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .sheet{position:fixed;inset:0;z-index:20;background:rgba(14,10,18,.5);display:grid;place-items:center;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
 .sheet[hidden]{display:none}
 .sheetin{background:var(--bg);border-radius:20px;width:min(900px,100%);max-height:calc(100dvh - 32px);overflow:auto;padding:clamp(16px,3vw,28px)}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.acts{display:flex;gap:8px}
+form[hidden]{display:none}
 .sub{color:var(--mute);margin:4px 0 0}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(14px,2.4vw,22px);margin-top:14px}
 label.f{display:block;font-size:14px;color:var(--mute);margin:12px 0 6px}
@@ -103,12 +105,12 @@ textarea{min-height:90px;resize:vertical}
 
 <div class="sheet" id="boardp" hidden role="dialog" aria-modal="true" aria-labelledby="bph">
   <div class="sheetin">
-    <div class="top"><h2 id="bph">마당 게시판</h2><button class="ghostbtn" id="bclose">닫기</button></div>
-    <p class="sub">사진이나 짧은 글을 꽂아두는 곳. 최근 8장은 마당 게시판에도 붙어요. 사진은 자동으로 줄여서 올라가요.</p>
-    <form id="bform" class="card">
+    <div class="top"><h2 id="bph">마당 게시판</h2><div class="acts"><button class="btn" id="bwrite" type="button" aria-expanded="false" aria-controls="bform">글 남기기</button><button class="ghostbtn" id="bclose">닫기</button></div></div>
+    <p class="sub" id="bcount">둘이 남긴 사진과 글이에요.</p>
+    <form id="bform" class="card" hidden>
       <label class="f" for="btext" style="margin-top:0">남길 말</label><textarea id="btext" maxlength="500" placeholder="오늘 마당에 핀 꽃 봤어?"></textarea>
       <label class="f" for="bphoto" id="bphotol">사진 (선택)</label><input type="file" id="bphoto" accept="image/*">
-      <div class="row"><button class="btn" type="submit" id="bsub">게시판에 붙이기</button></div>
+      <div class="row"><button class="btn" type="submit" id="bsub">게시판에 붙이기</button><button class="ghostbtn" type="button" id="bcancel">취소</button><span class="meta">사진은 자동으로 줄여서 올라가요</span></div>
     </form>
     <div id="blist" class="posts"></div>
   </div>
