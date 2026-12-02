@@ -64,11 +64,20 @@ if (auth) onAuthStateChanged(auth, user => {
   subs.forEach(u => u()); subs = []; presRef = null;
   const who = user && whoByEmail(user.email);
   if (!who) { me = null; $('#gate').hidden = false; if (user) { signOut(auth); $('#gerr').textContent = '이 집에 등록된 사람이 아니에요.'; } renderBoard(); renderPeers({}); return; }
-  me = who; $('#gate').hidden = true;
+  me = who; $('#gate').hidden = true; resetZoom();
   $('#whoami').textContent = nm(me) + '으로 입장';
   if (W3) { W3.setKind(PEOPLE[me].kind); W3.net(); }
   start();
 });
+
+/* 입장 후 확대된 화면 되돌리기 (iOS·앱 내 브라우저) */
+function resetZoom() {
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  const m = document.querySelector('meta[name=viewport]'); if (!m) return;
+  const base = m.getAttribute('content');
+  m.setAttribute('content', base + ',maximum-scale=1');
+  setTimeout(() => { m.setAttribute('content', base); window.scrollTo(0, 0); dispatchEvent(new Event('resize')); }, 400);
+}
 
 /* 실시간 연결 */
 let bellSeen = null;
