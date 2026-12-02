@@ -5,7 +5,7 @@ window.makeWorld = function (o) {
   const el = o.el, cv = el.querySelector('#cv'), labels = el.querySelector('#labels');
   let r;
   try { r = new T.WebGLRenderer({ canvas: cv, antialias: true }); } catch (e) { return null; }
-  r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  r.setPixelRatio(Math.min(window.devicePixelRatio || 1, matchMedia('(pointer: coarse)').matches ? 1.5 : 2));
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const sc = new T.Scene();
   const bgc = document.createElement('canvas'); bgc.width = 2; bgc.height = 256;
@@ -206,11 +206,20 @@ window.makeWorld = function (o) {
   const typing = () => { const a = document.activeElement; return a && /INPUT|TEXTAREA|SELECT/.test(a.tagName); };
   addEventListener('keydown', e => { if (!on || typing() || !KM[e.code]) return; keys[KM[e.code]] = true; e.preventDefault(); });
   addEventListener('keyup', e => { if (KM[e.code]) keys[KM[e.code]] = false; });
-  el.querySelectorAll('.dpad button').forEach(b => {
-    const k = b.dataset.k;
-    b.addEventListener('pointerdown', e => { e.preventDefault(); keys[k] = true; });
-    ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => b.addEventListener(t, () => { keys[k] = false; }));
-  });
+  /* 터치 조이스틱 */
+  let jv = null;
+  const joy = el.querySelector('.joy'), knob = joy && joy.querySelector('i');
+  if (joy) {
+    let jid = null;
+    const upd = e => { const b = joy.getBoundingClientRect(), R = b.width / 2 - 14;
+      let dx = e.clientX - (b.left + b.width / 2), dy = e.clientY - (b.top + b.height / 2); const d = Math.hypot(dx, dy);
+      if (d > R) { dx *= R / d; dy *= R / d; }
+      knob.style.transform = `translate(${dx}px, ${dy}px)`; jv = { x: dx / R, z: dy / R }; };
+    const end = e => { if (e.pointerId !== jid) return; jid = null; jv = null; knob.style.transform = ''; joy.classList.remove('on'); };
+    joy.addEventListener('pointerdown', e => { e.preventDefault(); jid = e.pointerId; joy.setPointerCapture(jid); joy.classList.add('on'); upd(e); });
+    joy.addEventListener('pointermove', e => { if (e.pointerId === jid) upd(e); });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => joy.addEventListener(t, end));
+  }
   const ray = new T.Raycaster(), mv = new T.Vector2(), ground = new T.Plane(new T.Vector3(0, 1, 0), 0);
   const ndc = e => { const b = cv.getBoundingClientRect(); mv.set(((e.clientX - b.left) / b.width) * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1); ray.setFromCamera(mv, cam); };
   let down = null;
@@ -261,7 +270,10 @@ window.makeWorld = function (o) {
 
   /* 루프 */
   let on = true, W = 0, H = 0, prev = performance.now(), nearB = '';
-  const ro = new ResizeObserver(() => { W = el.clientWidth; H = el.clientHeight; r.setSize(W, H, false); cam.aspect = W / Math.max(H, 1); cam.updateProjectionMatrix(); });
+  const baseOff = new T.Vector3(0, 9, 13.5);
+  const ro = new ResizeObserver(() => { W = el.clientWidth; H = el.clientHeight; r.setSize(W, H, false);
+    const asp = W / Math.max(H, 1); cam.aspect = asp; cam.fov = asp < 0.9 ? 60 : 48; cam.updateProjectionMatrix();
+    camOff.copy(baseOff).multiplyScalar(asp < 1 ? Math.min(1.45, 0.95 / asp) : 1); });
   ro.observe(el);
   const v3 = new T.Vector3(), camOff = new T.Vector3(0, 9, 13.5), camPos = new T.Vector3(0, 9, 24);
   function step(a, dt, isMe) {
@@ -289,7 +301,8 @@ window.makeWorld = function (o) {
     requestAnimationFrame(frame);
     const dt = Math.min(0.05, (now - prev) / 1000); prev = now;
     if (!on || !W) return;
-    const kx = (keys.r ? 1 : 0) - (keys.l ? 1 : 0), kz = (keys.d ? 1 : 0) - (keys.u ? 1 : 0);
+    let kx = (keys.r ? 1 : 0) - (keys.l ? 1 : 0), kz = (keys.d ? 1 : 0) - (keys.u ? 1 : 0);
+    if (jv && Math.hypot(jv.x, jv.z) > 0.18) { kx = jv.x; kz = jv.z; }
     if (kx || kz) { const l = Math.hypot(kx, kz); meA.tgt.copy(clamp(meA.pos.clone().add(new T.Vector3(kx / l, 0, kz / l).multiplyScalar(0.6)))); }
     step(meA, dt, true);
     others.forEach(a => step(a, dt, false));
