@@ -720,16 +720,18 @@ window.makeWorld = function (o) {
     }
     /* 치마: 아래에서 위로 그린 모양(바깥이 앞면) */
     const skirt = (prof, mat, ol) => { const m = add(new T.LatheGeometry(lathe(prof.map(([x, y]) => [x, y - 0.5])), 32), mat, 0, 0.5, 0, inner); if (ol) outline(m, 1.025); return m; };
-    if (outfit === 'reddress') {
-      const RD = TM(0xc0283a), RK = TM(0x9a1f30);
-      skirt([[0, 0.2], [0.47, 0.2], [0.45, 0.25], [0.38, 0.34], [0.31, 0.43], [0.28, 0.5]], RD, true);
-      skirt([[0.49, 0.19], [0.5, 0.21], [0.48, 0.26], [0.47, 0.27]], RK, false);                       /* 밑단 프릴 */
-      for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2; add(new T.SphereGeometry(0.05, 8, 6), RK, Math.sin(a) * 0.48, 0.19, Math.cos(a) * 0.48, inner).scale.set(1, 0.6, 1); }
-      add(new T.TorusGeometry(0.295, 0.022, 6, 28), TM(0xd9b36b), 0, 0.47, 0, inner).rotation.x = Math.PI / 2;          /* 금빛 벨트 */
-      [[0, 0xa8162a], [0.05, 0xd8344a], [-0.05, 0xd8344a]].forEach(([dx, c], i) => add(new T.SphereGeometry(i ? 0.035 : 0.045, 8, 6), TM(c), 0.24 + dx, 0.5 + (i ? 0.03 : 0), 0.17, inner));   /* 장미 */
-      add(new T.ConeGeometry(0.03, 0.08, 4), TM(0x3f7f4a), 0.3, 0.46, 0.15, inner).rotation.z = -1.2;
-      [-1, 1].forEach(sd => { const st = add(new T.BoxGeometry(0.03, 0.2, 0.03), RD, sd * 0.13, 0.93, 0.04, inner); st.rotation.z = sd * 0.25; });   /* 어깨끈 */
-      add(new T.TorusGeometry(0.06, 0.02, 6, 12), TM(0xffd36b), 0, 0.88, 0.28, inner);
+    if (outfit === 'reddress') {   /* 사각 넥라인·넓은 어깨끈·몸에 붙는 상체 + 풍성한 벌룬 미니 스커트, 진주 목걸이, 반짝이 클러치 */
+      const RD = TM(0xd8202e), RK = TM(0xa8162a);
+      const geo = new T.LatheGeometry(lathe([[0, 0.22], [0.26, 0.2], [0.4, 0.21], [0.49, 0.26], [0.53, 0.32], [0.51, 0.39], [0.43, 0.45], [0.33, 0.49], [0.285, 0.52]].map(([x, y]) => [x, y - 0.5])), 48, 0, Math.PI * 2);
+      { const pa = geo.attributes.position; for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), y = pa.getY(i), z = pa.getZ(i), r = Math.hypot(x, z); if (r < 0.01) continue;
+          const an = Math.atan2(z, x), w = Math.max(0, Math.sin(((y + 0.5) - 0.2) / 0.32 * Math.PI)), k = 1 + 0.06 * w * Math.sin(an * 11) + 0.025 * w * Math.sin(an * 23 + 1); pa.setX(i, x * k); pa.setZ(i, z * k); }
+        geo.computeVertexNormals(); }
+      outline(add(geo, RD, 0, 0.5, 0, inner), 1.025);                                                   /* 벌룬 스커트 (주름) */
+      add(new T.TorusGeometry(0.3, 0.018, 6, 32), RK, 0, 0.5, 0, inner).rotation.x = Math.PI / 2;      /* 허리 이음선 */
+      [-1, 1].forEach(sd => box(0.012, 0.3, 0.01, RK, sd * 0.11, 0.69, 0.298 - 0.02, inner));             /* 상체 봉제선 */
+      box(0.24, 0.07, 0.02, skin, 0, 0.925, 0.215, inner).rotation.x = -0.35;                            /* 사각 넥라인 */
+      [-1, 1].forEach(sd => { const st = box(0.075, 0.22, 0.05, RD, sd * 0.125, 0.95, 0.06, inner); st.rotation.set(-0.25, 0, sd * 0.12); });   /* 넓은 어깨끈 */
+      for (let i = 0; i < 11; i++) { const a = -1.0 + i * 0.2; add(new T.SphereGeometry(0.015, 6, 4), TM(0xfff6e6), Math.sin(a) * 0.15, 1.0 - Math.cos(a) * 0.08, 0.17 + Math.cos(a) * 0.08, inner); }   /* 진주 목걸이 */
     }
     if (outfit === 'wedding') {
       const WD = TM(0xfffaf2), CH = TM(0xf3e3c0);
@@ -753,12 +755,12 @@ window.makeWorld = function (o) {
     }
     if (outfit === 'tux') { add(new T.BoxGeometry(0.14, 0.32, 0.02), white, 0, 0.76, 0.29, inner); [-1, 1].forEach(sd => { const b = add(new T.ConeGeometry(0.05, 0.09, 4), TM(0x111114), sd * 0.04, 0.9, 0.31, inner); b.rotation.z = sd * Math.PI / 2; });
       [0.72, 0.62].forEach(y => add(new T.SphereGeometry(0.018, 6, 4), TM(0x111114), 0, y, 0.305, inner)); add(new T.SphereGeometry(0.04, 8, 6), TM(0xd8344a), 0.16, 0.84, 0.27, inner); }
-    if (outfit === 'reddress') add(new T.TorusGeometry(0.06, 0.02, 6, 12), TM(0xffd36b), 0, 0.88, 0.28, inner);
     /* 팔 + 손 */
     const arms = [-1, 1].map(sd => { const ag = new T.Group(); ag.position.set(sd * 0.27, 0.88, 0); ag.rotation.z = sd * 0.18; inner.add(ag);
       outline(add(new T.CylinderGeometry(0.075, 0.085, 0.32, 12), clothS, 0, -0.17, 0, ag), 1.1);
       outline(add(new T.SphereGeometry(0.075, 12, 10), skin, 0, -0.36, 0, ag), 1.12);
       if (outfit === 'casual') add(new T.TorusGeometry(0.08, 0.02, 6, 14), TM(OF.dk), 0, -0.31, 0, ag).rotation.x = Math.PI / 2;
+      if (outfit === 'reddress' && sd < 0) { add(new T.BoxGeometry(0.2, 0.1, 0.07), TM(0xd9dde6, null, { emissive: 0x30333a }), 0.02, -0.42, 0.12, ag); [-1, 1].forEach(s2 => add(new T.ConeGeometry(0.025, 0.05, 4), TM(0xff9fb0), 0.02 + s2 * 0.025, -0.35, 0.12, ag).rotation.z = s2 * 1.2); }
       if (outfit === 'wedding' && sd > 0) [[0, 0xffffff], [0.06, 0xff8fa6], [-0.06, 0xffc0d0], [0, 0xffd6e0]].forEach(([dx, c], i) => add(new T.SphereGeometry(0.06, 8, 6), TM(c), dx, -0.42 - (i === 3 ? 0.05 : 0), 0.08 + (i === 3 ? 0.03 : 0), ag));
       return ag; });
     /* 머리 */
