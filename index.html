@@ -60,6 +60,9 @@ h2{font-size:24px;line-height:1.2}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--green);outline-offset:2px}
 .sheet{position:fixed;inset:0;z-index:20;background:rgba(14,10,18,.5);display:grid;place-items:center;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
 .sheet[hidden]{display:none}
+.picprev{display:block;width:100%;max-height:40vh;object-fit:contain;border-radius:12px;margin-top:12px;background:var(--line)}
+.picbtn{display:inline-flex;align-items:center}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
 .sheetin{background:var(--bg);border-radius:20px;width:min(900px,100%);max-height:calc(100dvh - 32px);overflow:auto;padding:clamp(16px,3vw,28px)}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;top:calc(-1 * clamp(16px,3vw,28px));z-index:2;background:var(--bg);margin:calc(-1 * clamp(16px,3vw,28px)) calc(-1 * clamp(16px,3vw,28px)) 0;padding:clamp(16px,3vw,28px) clamp(16px,3vw,28px) 10px;border-bottom:1px solid transparent}
 .ios header{padding-top:calc(env(safe-area-inset-top) + 40px)}
@@ -186,6 +189,15 @@ textarea{min-height:90px;resize:vertical}
       <p class="err" id="pwerr" role="alert"></p>
       <div class="row" style="margin-top:6px"><button class="btn" type="submit" id="pwsub">바꾸기</button></div>
     </form>
+  </div>
+</div>
+<div class="sheet" id="picp" hidden role="dialog" aria-modal="true" aria-labelledby="pich">
+  <div class="sheetin small">
+    <div class="top"><h2 id="pich">침실 그림</h2><button class="ghostbtn" id="picclose" type="button">닫기</button></div>
+    <p class="sub">고른 사진이 침실 벽 액자에 걸려요. 둘 다에게 똑같이 보여요.</p>
+    <img id="picprev" class="picprev" alt="지금 걸린 그림" hidden>
+    <div class="row"><label class="btn picbtn" for="picin">사진 고르기</label><input type="file" id="picin" accept="image/*" class="vh"></div>
+    <p class="err" id="picerr" role="alert"></p>
   </div>
 </div>
 <div class="zoom" id="zoom" hidden><img id="zimg" alt=""></div>

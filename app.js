@@ -133,7 +133,7 @@ function start() {
   }, () => note('게시판을 불러오지 못했어요. 보안 규칙과 사용자 이메일을 확인해 주세요.')));
   subs.push(onValue(ref(dbx, P.replies), s => { const v = s.val() || {}; replies = {}; Object.keys(v).forEach(k => { if (v[k] && typeof v[k] === 'object') replies[k] = Object.fromEntries(Object.entries(v[k]).filter(([, x]) => x && typeof x.text === 'string' && PEOPLE[x.by])); }); renderBoard(); }, () => {}));
   subs.push(onValue(query(ref(dbx, P.diary), limitToLast(300)), s => { const v = s.val() || {}; diary = Object.keys(v).map(id => ({ id, ...v[id] })).filter(d => typeof d.text === 'string' && PEOPLE[d.by]).sort((a, b) => (b.at || 0) - (a.at || 0)); renderDiary(); }, () => {}));
-  subs.push(onValue(ref(dbx, P.pic), s => { const v = s.val(); if (v && typeof v.url === 'string' && v.url.startsWith('data:image/') && W3 && W3.setPic) W3.setPic(v.url); }, () => {}));
+  subs.push(onValue(ref(dbx, P.pic), s => { const v = s.val(); if (v && typeof v.url === 'string' && v.url.startsWith('data:image/')) { picUrl = v.url; if (W3 && W3.setPic) W3.setPic(v.url); } }, () => {}));
   let firstW = true;
   subs.push(onValue(query(ref(dbx, P.water), limitToLast(1000)), s => {
     const v = s.val() || {}; const list = Object.keys(v).map(id => ({ id, ...v[id] })).filter(w => PEOPLE[w.by]).sort((a, b) => (b.at || 0) - (a.at || 0));
@@ -163,14 +163,17 @@ function loadPhoto(id) {
   return photoCache.get(id);
 }
 /* 침실 그림: 사진을 골라 걸면 둘 다에게 보여요 */
-function pickPic() {
-  if (!me) return;
-  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
-  inp.onchange = async () => { const f = inp.files && inp.files[0]; if (!f) return;
-    try { const url = await shrink(f, 900, 0.8); await ready; await set(ref(dbx, P.pic), { url, by: me, at: Date.now() }); toast('침실에 그림을 걸었어요'); }
-    catch (e) { toast(e && e.message ? e.message : '그림을 걸지 못했어요. 다시 해 주세요.'); } };
-  inp.click();
-}
+let picUrl = '';
+function pickPic() { if (!me) return; $('#picerr').textContent = ''; $('#picprev').hidden = !picUrl; if (picUrl) $('#picprev').src = picUrl; openSheet('#picp'); }
+$('#picclose').addEventListener('click', () => closeSheet('#picp'));
+$('#picin').addEventListener('change', async () => {
+  const inp = $('#picin'), f = inp.files && inp.files[0]; if (!f) return;
+  $('#picerr').textContent = '거는 중이에요…';
+  try { const url = await shrink(f, 900, 0.8); await ready; await set(ref(dbx, P.pic), { url, by: me, at: Date.now() });
+    picUrl = url; if (W3 && W3.setPic) W3.setPic(url); $('#picerr').textContent = ''; closeSheet('#picp'); toast('침실에 그림을 걸었어요'); }
+  catch (e) { $('#picerr').textContent = (e && e.code && String(e.code).includes('PERMISSION')) || (e && /permission/i.test(e.message || '')) ? '저장할 권한이 없대요. 알려주시면 고칠게요.' : (e && e.message) || '그림을 걸지 못했어요. 다시 해 주세요.'; }
+  finally { inp.value = ''; }
+});
 function shrink(file, max = 1280, q = 0.78) {
   return new Promise((res, rej) => {
     const url = URL.createObjectURL(file), im = new Image();
