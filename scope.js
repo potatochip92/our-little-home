@@ -82,7 +82,7 @@
     g.strokeStyle = '#2b2b38'; g.lineWidth = 14; g.beginPath(); g.arc(W / 2, H / 2, R + 7, 0, Math.PI * 2); g.stroke();
     g.strokeStyle = '#6b6b80'; g.lineWidth = 2; g.beginPath(); g.arc(W / 2, H / 2, R + 14, 0, Math.PI * 2); g.stroke();
   }
-  function open(cb) { if (!el) build(); onClose = cb || null; el.hidden = false; size(); cx = OUR.x - 120; cy = OUR.y + 120; clampView(); nextShot = performance.now() / 1000 + 1.5; cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); el.querySelector('.scopeclose').focus(); }
+  function open(cb) { if (!el) build(); onClose = cb || null; el.hidden = false; size(); cx = OUR.x; cy = OUR.y + 10; clampView(); nextShot = performance.now() / 1000 + 1.5; cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); el.querySelector('.scopeclose').focus(); }
   function close() { if (!el || el.hidden) return; el.hidden = true; cancelAnimationFrame(raf); if (onClose) onClose(); }
   window.openScope = open;
 })();
