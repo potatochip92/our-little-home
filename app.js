@@ -43,6 +43,7 @@ const W3 = window.makeWorld ? window.makeWorld({
   hurt: id => toast(`${nm(id)}한테 맞았어요! 아야`),
   snowHit: id => toast(`${nm(id)}한테 눈덩이를 맞았어요! 차가워`),
   sfx: k => { const S = SND(); if (S) S.sfx(k); },
+  chat: (id, text, seen) => { if (!seen) toast(`${nm(id)}: ${text}`); },
   music: m => { const S = SND(); if (S) S.mode(m); }
 }) : null;
 if (!W3) $('#hint').textContent = '3D 마당을 불러오지 못했어요.';
@@ -173,6 +174,13 @@ $('#actList').addEventListener('click', e => { const b = e.target.closest('[data
   if (a === 'spin' && !to) toast('도경이가 바로 옆에 있어야 들어 올릴 수 있어요');
   if (a === 'hug' && !to) toast('민성이가 바로 옆에 있어야 안길 수 있어요');
   $('#actList').hidden = true; $('#actT').setAttribute('aria-expanded', 'false'); });
+
+/* 말하기: 머리 위 말풍선 */
+const showChat = v => { $('#chatf').hidden = !v; $('#scene').classList.toggle('chatting', v); if (v) setTimeout(() => $('#chatin').focus(), 30); else $('#chatin').blur(); };
+$('#chatT').addEventListener('click', () => { $('#actList').hidden = true; showChat(true); });
+$('#chatx').addEventListener('click', () => showChat(false));
+$('#chatf').addEventListener('submit', e => { e.preventDefault(); const v = $('#chatin').value; if (W3 && W3.chat(v)) $('#chatin').value = ''; $('#chatin').focus(); });
+$('#chatin').addEventListener('keydown', e => { if (e.key === 'Escape') showChat(false); });
 
 /* 사진 */
 function loadPhoto(id) {

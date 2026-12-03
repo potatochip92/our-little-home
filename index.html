@@ -105,6 +105,12 @@ textarea{min-height:90px;resize:vertical}
 .err{color:var(--accent);min-height:1.6em;margin:8px 0 0;font-size:15px}
 .out{background:none;border:0;color:#fff;font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;margin-left:4px;padding:0 10px;min-height:36px}
 .bubble{position:absolute;transform:translate(-50%,-100%);padding:4px 12px;border-radius:14px;background:#fff;color:#2a2128;font-size:15px;font-weight:700;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+.bubble.chat{white-space:normal;max-width:min(220px,60vw);width:max-content;font-weight:500;line-height:1.35;overflow-wrap:anywhere;text-align:center}
+.chatf{position:absolute;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));display:flex;gap:8px;z-index:5}.chatf[hidden]{display:none}
+.chatf input{flex:1;min-width:0;min-height:46px;border-radius:999px;border:0;padding:0 16px;font:inherit;font-size:16px;box-shadow:0 3px 12px rgba(0,0,0,.25)}
+.chatf .btn{flex:none}.chatf .ghostbtn{flex:none;background:rgba(255,255,255,.9)}
+.actrow{display:flex;gap:6px}
+.chatting .actbar,.chatting .joy,.chatting .who{display:none!important}
 .bubble[hidden]{display:none!important}.bubble.dogb{font-size:13px;padding:2px 8px}
 .actbar{position:absolute;left:max(12px,env(safe-area-inset-left));bottom:calc(66px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:flex-start;gap:6px}
 .pill{min-height:44px;padding:0 18px;border-radius:999px;border:0;background:rgba(20,16,28,.6);color:#fff;font:inherit;font-size:15px;cursor:pointer}
@@ -143,8 +149,9 @@ textarea{min-height:90px;resize:vertical}
   <button class="btn near" id="near" hidden></button>
   <div class="actbar" id="actbar">
     <div id="actList" hidden><button data-a="dance">춤추기</button><button data-a="wave">인사하기</button><button data-a="laugh">웃기</button><button data-a="cry">울기</button><button data-a="angry">짜증내기</button><button data-a="hit">때리기</button><button data-a="throw">공 던지기</button><button data-a="fly" data-only="minseong" hidden>날기</button><button data-a="spin" data-only="minseong" hidden>도경이 들어서 빙빙</button><button data-a="cat" data-only="dokyung" hidden>고양이 변신</button><button data-a="hug" data-only="dokyung" hidden>민성이한테 폭 안기기</button></div>
-    <button class="pill" id="actT" aria-expanded="false" aria-controls="actList">행동</button>
+    <div class="actrow"><button class="pill" id="actT" aria-expanded="false" aria-controls="actList">행동</button><button class="pill" id="chatT" type="button" aria-controls="chatf">💬 말하기</button></div>
   </div>
+  <form class="chatf" id="chatf" hidden><input id="chatin" maxlength="80" autocomplete="off" enterkeyhint="send" placeholder="할 말을 써요" aria-label="할 말"><button class="btn" type="submit">보내기</button><button class="ghostbtn" type="button" id="chatx">닫기</button></form>
   <div class="who"><span id="whoami">입장 확인 중…</span><button class="out" id="pwbtn" type="button">비밀번호</button><button class="out" id="logout" type="button">나가기</button></div>
   <div class="joy" aria-label="이동 조이스틱"><i></i></div>
 </main>
@@ -232,9 +239,9 @@ textarea{min-height:90px;resize:vertical}
 <div id="toast" role="status"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="sound.js?v=1796301619"></script>
-<script src="world.js?v=1796301619"></script>
-<script src="scope.js?v=1796301619"></script>
-<script type="module" src="app.js?v=1796301619"></script>
+<script src="sound.js?v=1796303464"></script>
+<script src="world.js?v=1796303464"></script>
+<script src="scope.js?v=1796303464"></script>
+<script type="module" src="app.js?v=1796303464"></script>
 </body>
 </html>

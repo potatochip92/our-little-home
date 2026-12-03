@@ -811,7 +811,8 @@ window.makeWorld = function (o) {
 
   /* 말풍선·동작 */
   const SAY = { dance: '♪ ♬', wave: '안녕!', laugh: 'ㅋㅋㅋㅋ', hit: '퍽!', hurt: '아야!', sit: '', pet: '착하다~', cry: '엉엉 ㅠㅠ', angry: '흥! 💢', fly: '슝~ 날아간다!', spin: '빙글빙글~', lifted: '꺄아~!', throw: '물어와!', snow: '받아라!', feed: '밥 먹자~', snowhit: '앗 차가워!', cat: '야옹~ 🐱', hug: '민성아~ ♥', hugged: '♥', bath: '따뜻해~' };
-  function say(a, text, sec) { if (!text) return; a.bub.textContent = text; a.bub.hidden = false; a.bubT = performance.now() / 1000 + (sec || 2.2); }
+  function say(a, text, sec, chat) { if (!text) return; a.bub.textContent = text; a.bub.classList.toggle('chat', !!chat); a.bub.hidden = false; a.bubT = performance.now() / 1000 + (sec || 2.2); }
+  function chat(text) { text = String(text || '').trim().slice(0, 80); if (!text) return false; say(meA, text, 6, true); myAct = { k: 'say', t: Date.now(), to: text }; lastSent = ''; return true; }
   function play(a, k) { a.act = k; a.actT = performance.now() / 1000; say(a, SAY[k], k === 'dance' || k === 'cry' ? 3 : 2); if (k !== 'hurt' && k !== 'snowhit') { a.sit = false; a.lie = false; }
     if (o.sfx && (a === meA || a.floor === meA.floor)) { if (k === 'dance') o.sfx('dance'); else if (k === 'fly' || k === 'spin') o.sfx('whee'); else if (k === 'snowhit' && a === meA) o.sfx('splat'); else if (k === 'cat') o.sfx('meow'); }
     if (k === 'hug' || k === 'hugged') hearts3(a);
@@ -954,7 +955,8 @@ window.makeWorld = function (o) {
       if (!seenAct.has(pe.peer)) seenAct.set(pe.peer, (ac && ac.t) || 0);
       else if (ac && ac.k && ac.t && seenAct.get(pe.peer) !== ac.t) {
         seenAct.set(pe.peer, ac.t);
-        if (Date.now() - ac.t < 15000 && DUR[ac.k]) {
+        if (ac.k === 'say' && typeof ac.to === 'string' && Date.now() - ac.t < 15000) { say(a, ac.to.slice(0, 80), 6, true); if (o.chat) o.chat(a.id, ac.to.slice(0, 80), a.g.visible); }
+        else if (Date.now() - ac.t < 15000 && DUR[ac.k]) {
           play(a, ac.k);
           if (ac.k === 'hit' && ac.to && ac.to === o.getMe()) { play(meA, 'hurt'); kick = { a: meA, t: performance.now() / 1000 }; if (o.hurt) o.hurt(a.id); }
           else if (ac.k === 'hit' && ac.to) { const v = others.get(ac.to); if (v) play(v, 'hurt'); }
@@ -1148,15 +1150,17 @@ window.makeWorld = function (o) {
     cam.position.copy(camPos); cam.lookAt(look);
     r.render(sc, cam);
     { const n = o.nm(o.getMe()); placeLabel(meA.tag, meA.pos.x, F[f] + 2.25, meA.pos.z, n === '나' ? '나' : n + ' (나)', true);
-      placeLabel(meA.bub, meA.pos.x, F[f] + 2.75, meA.pos.z, null, true); if (t > meA.bubT) meA.bub.hidden = true; }
-    others.forEach(a => { const vis = a.g.visible; placeLabel(a.tag, a.pos.x, F[a.floor] + 2.25, a.pos.z, o.nm(a.id), vis); placeLabel(a.bub, a.pos.x, F[a.floor] + 2.75, a.pos.z, null, vis); if (t > a.bubT) a.bub.hidden = true; });
+      placeLabel(meA.bub, meA.pos.x, F[f] + 2.95, meA.pos.z, null, true); if (t > meA.bubT) meA.bub.hidden = true; }
+    others.forEach(a => { const vis = a.g.visible; placeLabel(a.tag, a.pos.x, F[a.floor] + 2.25, a.pos.z, o.nm(a.id), vis); placeLabel(a.bub, a.pos.x, F[a.floor] + 2.95, a.pos.z, null, vis); if (t > a.bubT) a.bub.hidden = true; });
+    { const mb = meA.bub; if (!mb.hidden && mb.style.display !== 'none') others.forEach(a => { const b = a.bub; if (b.hidden || b.style.display === 'none') return;   /* 말풍선이 겹치면 상대 것을 위로 */
+        const r1 = mb.getBoundingClientRect(), r2 = b.getBoundingClientRect(); if (r1.left < r2.right && r2.left < r1.right && r1.top < r2.bottom && r2.top < r1.bottom) b.style.top = (parseFloat(mb.style.top) - r1.height - 6) + 'px'; }); }
     placeLabel(dogBub, dog.pos.x, 1.7, dog.pos.z, null, true);
   }
   requestAnimationFrame(frame);
   callDog(meA);
 
   return {
-    peers, board, act, sit, go, setTree, lie, pet, scope, bath, cuddle,
+    peers, board, act, sit, go, setTree, lie, pet, scope, bath, cuddle, chat,
     water() { waterT = performance.now() / 1000; },
     setPic,
     setKind(k) { k = k === 'f' ? 'f' : 'm'; if (meA.kind === k) return; meA = swapKind(meA, k); meA.tag.classList.add('me'); lastSent = ''; },
