@@ -89,8 +89,12 @@ window.makeWorld = function (o) {
   /* 다락: 쿠션·러그·꼬마전구·망원경 */
   flat(add(new T.CircleGeometry(1.2, 24), M(0xc9a6ff), -0.5, F[2] + 0.04, -12.6, G.gA));
   [[-1.4, 0xff8fa6], [-0.4, 0xffd36b], [0.6, 0x8fd6b4]].forEach(([x, c]) => add(new T.SphereGeometry(0.42, 12, 8), M(c), x, F[2] + 0.3, -13.6, G.gA).scale.set(1, 0.55, 0.8));
-  box(0.08, 1.1, 0.08, DARK, 2.1, F[2] + 0.55, -11, G.gA);
-  add(new T.CylinderGeometry(0.1, 0.14, 0.9, 10), M(0x2c3a5a), 2.1, F[2] + 1.2, -11, G.gA).rotation.x = -0.9;
+  { const tg = new T.Group(); tg.position.set(2.1, F[2], -11); G.gA.add(tg);   /* 망원경: 삼각대 + 황동 경통 */
+    [0, 2.1, 4.2].forEach(a => { const l = box(0.05, 1.25, 0.05, DARK, Math.sin(a) * 0.28, 0.58, Math.cos(a) * 0.28, tg); l.rotation.set(Math.cos(a) * 0.42, 0, -Math.sin(a) * 0.42); });
+    const tube = new T.Group(); tube.position.y = 1.2; tube.rotation.set(-0.75, -0.6, 0); tg.add(tube);
+    add(new T.CylinderGeometry(0.12, 0.17, 1.2, 16), M(0xc9a24a, 0x3a2a10, 0.2), 0, 0.2, 0, tube);
+    add(new T.CylinderGeometry(0.18, 0.18, 0.12, 16), M(0x2c3a5a), 0, 0.82, 0, tube);
+    add(new T.CylinderGeometry(0.05, 0.05, 0.18, 10), DARK, 0, -0.45, 0, tube); }
   for (let i = 0; i < 14; i++) add(new T.SphereGeometry(0.05, 6, 4), B([0xffe08a, 0xff9fb0, 0x9fe3ff][i % 3]), -2.7 + i * 0.41, F[2] + AH - 0.2 - Math.sin(i / 13 * Math.PI) * 0.25, AZ0 + 0.2, G.gA);
   const atticL = new T.PointLight(0xffd8a0, 0.8, 6); atticL.position.set(0, F[2] + 1.8, -12.3); G.gA.add(atticL);
 
@@ -290,7 +294,7 @@ window.makeWorld = function (o) {
       [3.2, 5.6, -14.8, -13.6], [6.2, 6.7, -14.6, -10.2], [4.05, 4.75, -13.6, -12.9],
       [-12.1, -6.9, 3.3, 5.6], [-16, -14, -11, -9]],
     [[-6.7, -5.0, -13.4, -7.8], [2.5, 5.1, -14.8, -11.6], [-1.65, -0.35, -10.15, -8.85], [-2.1, -0.9, -14.8, -14.3]],
-    [[-2, 1, -14.05, -13.1]]
+    [[-2, 1, -14.05, -13.1], [1.85, 2.4, -11.3, -10.7]]
   ];
   const CIRC = [[[XT.x, XT.z, 2.6], [LT.x, LT.z, 0.9], [15, 12, 0.6], [-15, 13, 0.6]], [], []];
   function resolve(p, f, rr) {
@@ -313,6 +317,7 @@ window.makeWorld = function (o) {
     { k: 'down2', f: 1, x: -5.6, z: -13.9, r: 1.7, label: '1층으로 내려가기' },
     { k: 'up2', f: 1, x: -1.5, z: -13.6, r: 1.8, label: '다락방으로 올라가기' },
     { k: 'bed', f: 1, x: 3.8, z: -11.0, r: 1.7, label: '침대에 눕기' },
+    { k: 'scope', f: 2, x: 1.4, z: -11.2, r: 1.2, label: '망원경으로 별 보기' },
     { k: 'downA', f: 2, x: -1.0, z: -12.2, r: 2.6, label: '2층으로 내려가기' }
   ];
   const EXTRA = { dog: { k: 'dog', label: '강아지 쓰다듬기' }, getup: { k: 'getup', label: '침대에서 일어나기' } };
@@ -416,7 +421,7 @@ window.makeWorld = function (o) {
       pos: new T.Vector3(), tgt: new T.Vector3(), rot: 0, walk: 0, moving: false, floor: 0, sit: false, act: null, actT: 0, bubT: 0, hasTgt: false };
   }
   function swapKind(a, kind) { const b = avatar(kind); sc.remove(a.g); a.tag.remove(); a.bub.remove();
-    ['pos', 'tgt'].forEach(k => b[k].copy(a[k])); ['rot', 'rotT', 'id', 'floor', 'sit', 'lie', 'hasTgt'].forEach(k => { b[k] = a[k]; }); return b; }
+    ['pos', 'tgt'].forEach(k => b[k].copy(a[k])); ['rot', 'rotT', 'id', 'floor', 'sit', 'lie', 'scope', 'hasTgt'].forEach(k => { b[k] = a[k]; }); return b; }
   let meA = avatar(o.kind || 'm'); meA.tag.classList.add('me');
   meA.pos.set((Math.random() - 0.5) * 3, 0, 11); meA.tgt.copy(meA.pos); meA.rot = Math.PI;
   const others = new Map();
@@ -451,6 +456,11 @@ window.makeWorld = function (o) {
     const toMe = v3.copy(meA.pos).sub(dog.pos); if (toMe.length() > 1.1) { dog.tgt.copy(meA.pos).addScaledVector(toMe.normalize(), -0.9); }
     act('pet'); dogBub.textContent = '헥헥 ♥'; dogBub.hidden = false; barkT = performance.now() / 1000 + 2;
     return true;
+  }
+  function scope(v) {
+    if (v) { meA.floor = 2; meA.pos.set(1.45, 0, -11.15); meA.tgt.copy(meA.pos); meA.hasTgt = false; meA.rot = Math.atan2(2.1 - 1.45, -11 + 11.15); meA.scope = true; meA.sit = false; meA.lie = false; }
+    else meA.scope = false;
+    lastSent = '';
   }
   function sit(v) {
     if (v) { meA.floor = 0; meA.pos.set(4.4, 0, -13.25); meA.tgt.copy(meA.pos); meA.hasTgt = false; meA.rot = Math.PI; meA.sit = true; }
@@ -508,7 +518,7 @@ window.makeWorld = function (o) {
   let lastSent = '', lastT = 0;
   function send(now) {
     if (!o.sendPos || now - lastT < 150) return;
-    const s = [+meA.pos.x.toFixed(2), +meA.pos.z.toFixed(2), +meA.rot.toFixed(2), meA.floor, meA.lie ? 2 : meA.sit ? 1 : 0], k = s.join() + (myAct ? myAct.t : '');
+    const s = [+meA.pos.x.toFixed(2), +meA.pos.z.toFixed(2), +meA.rot.toFixed(2), meA.floor, meA.scope ? 3 : meA.lie ? 2 : meA.sit ? 1 : 0], k = s.join() + (myAct ? myAct.t : '');
     if (k === lastSent) return; lastSent = k; lastT = now;
     o.sendPos(s, meA.kind, myAct);
   }
@@ -525,7 +535,7 @@ window.makeWorld = function (o) {
       if (!a) { a = avatar(kd); a.pos.set(p[0], 0, p[1]); a.tgt.copy(a.pos); a.floor = fl; others.set(pe.peer, a); }
       else if (a.kind !== kd) { a = swapKind(a, kd); others.set(pe.peer, a); }
       if (a.floor !== fl) { a.floor = fl; a.pos.set(p[0], 0, p[1]); }
-      a.tgt.set(p[0], 0, p[1]); a.rotT = p[2]; a.sit = p[4] === 1 || p[4] === true; a.lie = p[4] === 2; a.id = pe.by || pe.presence.id;
+      a.tgt.set(p[0], 0, p[1]); a.rotT = p[2]; a.sit = p[4] === 1 || p[4] === true; a.lie = p[4] === 2; a.scope = p[4] === 3; a.id = pe.by || pe.presence.id;
       if (fresh && fl === 0 && !insideHouse(p[0], p[1])) callDog(a);
       const ac = pe.presence.a;
       if (!seenAct.has(pe.peer)) seenAct.set(pe.peer, (ac && ac.t) || 0);
@@ -557,6 +567,7 @@ window.makeWorld = function (o) {
     let l0 = sw, l1 = -sw, a0 = -sw * 0.8, a1 = sw * 0.8, a0z = 0, a1z = 0, hz = 0;
     if (a.sit) { l0 = l1 = -1.45; iy = 0.08; a0 = a1 = -0.9; }
     if (a.lie) { l0 = l1 = 0; a0 = a1 = 0; iy = 0; }
+    if (a.scope) { rx = 0.32; a0 = a1 = -1.25; a0z = 0.35; a1z = -0.35; hz = 0; }
     if (k === 'pet') { iy = -0.22; rx = 0.35; a1 = -1.1 + Math.sin(at * 8) * 0.25; a0 = -0.4; l0 = l1 = -0.5; }
     if (k === 'dance') { iy = Math.abs(Math.sin(at * 9)) * 0.22; ry = Math.sin(at * 4) * 0.9; a0z = -2.4 + Math.sin(at * 12) * 0.4; a1z = 2.4 - Math.sin(at * 12) * 0.4; l0 = Math.sin(at * 9) * 0.5; l1 = -l0; }
     if (k === 'wave') { a1z = 2.6; a1 = Math.sin(at * 14) * 0.5; hz = Math.sin(at * 5) * 0.12; }
@@ -573,7 +584,7 @@ window.makeWorld = function (o) {
   }
   function step(a, dt, isMe) {
     const d = v3.copy(a.tgt).sub(a.pos); d.y = 0; const dist = d.length();
-    a.moving = !a.sit && !a.lie && dist > 0.05 && !(a.act === 'dance' || a.act === 'wave' || a.act === 'pet');
+    a.moving = !a.sit && !a.lie && !a.scope && dist > 0.05 && !(a.act === 'dance' || a.act === 'wave' || a.act === 'pet');
     if (a.moving) {
       const sp = Math.min(dist, (isMe ? 4.2 : 6) * dt * (isMe ? 1 : Math.max(1, dist)));
       const before = a.pos.clone();
@@ -599,14 +610,14 @@ window.makeWorld = function (o) {
     const t = now / 1000;
     let kx = (keys.r ? 1 : 0) - (keys.l ? 1 : 0), kz = (keys.d ? 1 : 0) - (keys.u ? 1 : 0);
     if (jv && Math.hypot(jv.x, jv.z) > 0.18) { kx = jv.x; kz = jv.z; }
-    if (kx || kz) { const l = Math.hypot(kx, kz); meA.sit = false; if (meA.lie) lie(false); meA.tgt.copy(meA.pos).add(new T.Vector3(kx / l, 0, kz / l).multiplyScalar(0.6)); meA.hasTgt = true; }
+    if (kx || kz) { const l = Math.hypot(kx, kz); meA.sit = false; meA.scope = false; if (meA.lie) lie(false); meA.tgt.copy(meA.pos).add(new T.Vector3(kx / l, 0, kz / l).multiplyScalar(0.6)); meA.hasTgt = true; }
     step(meA, dt, true); pose(meA, now, dt);
     others.forEach(a => { step(a, dt, false); pose(a, now, dt); });
     send(now);
     /* 버튼 자리 */
     let nk = '';
     if (meA.lie) nk = 'getup';
-    else if (!meA.sit) { let best = 1e9; ZONES.forEach(zn => { if (zn.f !== meA.floor) return; const d = Math.hypot(meA.pos.x - zn.x, meA.pos.z - zn.z); if (d < zn.r && d < best) { best = d; nk = zn.k; } });
+    else if (!meA.sit && !meA.scope) { let best = 1e9; ZONES.forEach(zn => { if (zn.f !== meA.floor) return; const d = Math.hypot(meA.pos.x - zn.x, meA.pos.z - zn.z); if (d < zn.r && d < best) { best = d; nk = zn.k; } });
       if (meA.floor === 0 && meA.pos.distanceTo(dog.pos) < 2.2 && meA.act !== 'pet') nk = 'dog'; }
     if (nk !== nearK) { nearK = nk; o.near(nk ? (EXTRA[nk] || ZONES.find(z => z.k === nk)) : null); }
     /* 실내: 위층과 앞벽 숨기기 */
@@ -667,7 +678,7 @@ window.makeWorld = function (o) {
   callDog(meA);
 
   return {
-    peers, board, act, sit, go, setTree, lie, pet,
+    peers, board, act, sit, go, setTree, lie, pet, scope,
     water() { waterT = performance.now() / 1000; },
     setKind(k) { k = k === 'f' ? 'f' : 'm'; if (meA.kind === k) return; meA = swapKind(meA, k); meA.tag.classList.add('me'); lastSent = ''; },
     welcome() { meA.floor = 0; meA.pos.set((Math.random() - 0.5) * 3, 0, 11); meA.tgt.copy(meA.pos); snapCam = true; callDog(meA); },

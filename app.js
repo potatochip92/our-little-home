@@ -18,6 +18,7 @@ const DAYS = ['일', '월', '화', '수', '목', '금', '토'];
 const when = d => { const t = new Date(d); if (isNaN(t)) return ''; const h = t.getHours(), ap = h < 12 ? '오전' : '오후', hh = h % 12 || 12;
   return `${t.getFullYear()}년 ${t.getMonth() + 1}월 ${t.getDate()}일 (${DAYS[t.getDay()]}) ${ap} ${hh}:${String(t.getMinutes()).padStart(2, '0')}`; };
 const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 3000); };
+window.__toast = m => toast(m);
 const note = m => { const n = $('#note'); n.textContent = m || ''; n.style.display = m ? 'block' : 'none'; };
 const ruleHint = '잠시 후 다시 해주세요.';
 /* 일기·리플·물주기는 이미 두 사람에게 열려 있는 events/bell 아래에 저장 (보안 규칙을 바꾸지 않아도 됨) */
@@ -50,6 +51,7 @@ $('#near').addEventListener('click', () => {
   else if (k === 'bed') { if (W3) W3.lie(true); }
   else if (k === 'getup') { if (W3) W3.lie(false); }
   else if (k === 'dog') { if (W3) W3.pet(); }
+  else if (k === 'scope') { if (W3) W3.scope(true); if (window.openScope) window.openScope(() => { if (W3) W3.scope(false); }); }
   else if (W3) W3.go(k);
 });
 
