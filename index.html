@@ -60,6 +60,13 @@ h2{font-size:24px;line-height:1.2}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--green);outline-offset:2px}
 .sheet{position:fixed;inset:0;z-index:20;background:rgba(14,10,18,.5);display:grid;place-items:center;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
 .sheet[hidden]{display:none}
+.hr{display:flex;align-items:center;gap:8px;min-width:0}.mus{flex:none;min-height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}.mus[aria-pressed=false]{color:var(--mute);text-decoration:line-through}
+.outs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.outs button{min-height:52px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:16px;cursor:pointer}.outs button.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset;font-weight:700}
+.reacts{display:flex;gap:8px;margin-top:8px}.rx{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}.rx.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--card));font-weight:700}
+.wlistb{position:absolute;right:max(12px,env(safe-area-inset-right));top:calc(max(14px,env(safe-area-inset-top)) + 40px);background:rgba(255,255,255,.1);color:#e8ecff;border-color:rgba(255,255,255,.25)}
+.wishf{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,calc(100% - 32px));background:rgba(16,20,48,.94);border:1px solid rgba(255,255,255,.2);border-radius:18px;padding:18px;color:#eef1ff}.wishf[hidden],.wlist[hidden]{display:none}
+.wishf p{margin:0 0 10px}.wishf textarea{width:100%;box-sizing:border-box;font:inherit;font-size:16px;border-radius:12px;border:0;padding:10px 12px;resize:vertical}.wrow{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}.wishf .ghostbtn{color:#eef1ff;border-color:rgba(255,255,255,.3)}.werr{color:#ffb0b8;font-size:14px;min-height:0}
+.wlist{position:absolute;inset:0;background:rgba(5,6,13,.7);display:flex;align-items:center;justify-content:center;padding:16px}.wl-in{width:min(460px,100%);max-height:80%;overflow:auto;background:#141a46;border-radius:18px;padding:18px;color:#eef1ff}.wl-in h3{margin:0 0 10px}.wl-in ul{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:10px}.wl-in li{background:rgba(255,255,255,.07);border-radius:12px;padding:10px 12px}.wl-in li p{margin:0 0 4px;overflow-wrap:anywhere}.wl-in li span{font-size:13px;color:#b8c0ee}
 .picprev{display:block;width:100%;max-height:40vh;object-fit:contain;border-radius:12px;margin-top:12px;background:var(--line)}
 .picbtn{display:inline-flex;align-items:center}
 .vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
@@ -125,7 +132,7 @@ textarea{min-height:90px;resize:vertical}
 <body>
 <header>
   <h1>우리의 작은 집</h1>
-  <div class="here" id="here" aria-live="polite"></div>
+  <div class="hr"><div class="here" id="here" aria-live="polite"></div><button class="mus" id="mus" type="button" aria-pressed="true" aria-label="배경음악 켜고 끄기" title="배경음악">♪</button></div>
 </header>
 <p id="note" role="status"></p>
 
@@ -135,7 +142,7 @@ textarea{min-height:90px;resize:vertical}
   <p class="hint" id="hint">잔디를 누르거나 방향키·조이스틱으로 걸어보세요 · 현관으로 집에 들어갈 수 있어요 · 게시판·우리 나무·서재 책상 가까이 가면 버튼이 떠요</p>
   <button class="btn near" id="near" hidden></button>
   <div class="actbar" id="actbar">
-    <div id="actList" hidden><button data-a="dance">춤추기</button><button data-a="wave">인사하기</button><button data-a="laugh">웃기</button><button data-a="hit">때리기</button></div>
+    <div id="actList" hidden><button data-a="dance">춤추기</button><button data-a="wave">인사하기</button><button data-a="laugh">웃기</button><button data-a="cry">울기</button><button data-a="angry">짜증내기</button><button data-a="hit">때리기</button><button data-a="throw">공 던지기</button><button data-a="fly" data-only="minseong" hidden>날기</button><button data-a="spin" data-only="minseong" hidden>도경이 들어서 빙빙</button></div>
     <button class="pill" id="actT" aria-expanded="false" aria-controls="actList">행동</button>
   </div>
   <div class="who"><span id="whoami">입장 확인 중…</span><button class="out" id="pwbtn" type="button">비밀번호</button><button class="out" id="logout" type="button">나가기</button></div>
@@ -191,6 +198,13 @@ textarea{min-height:90px;resize:vertical}
     </form>
   </div>
 </div>
+<div class="sheet" id="outp" hidden role="dialog" aria-modal="true" aria-labelledby="outh">
+  <div class="sheetin small">
+    <div class="top"><h2 id="outh">옷 갈아입기</h2><button class="ghostbtn" id="outclose" type="button">닫기</button></div>
+    <p class="sub">고른 옷은 상대방 화면에도 똑같이 보여요.</p>
+    <div class="outs" id="outs"><button data-out="casual" type="button">캐주얼</button><button data-out="reddress" type="button">붉은 드레스</button><button data-out="pj" type="button">잠옷</button><button data-out="tux" type="button">신랑 턱시도</button><button data-out="wedding" type="button">신부 웨딩드레스</button></div>
+  </div>
+</div>
 <div class="sheet" id="picp" hidden role="dialog" aria-modal="true" aria-labelledby="pich">
   <div class="sheetin small">
     <div class="top"><h2 id="pich">계단 그림</h2><button class="ghostbtn" id="picclose" type="button">닫기</button></div>
@@ -218,8 +232,9 @@ textarea{min-height:90px;resize:vertical}
 <div id="toast" role="status"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="world.js"></script>
-<script src="scope.js"></script>
-<script type="module" src="app.js"></script>
+<script src="sound.js?v=1796296626"></script>
+<script src="world.js?v=1796296626"></script>
+<script src="scope.js?v=1796296626"></script>
+<script type="module" src="app.js?v=1796296626"></script>
 </body>
 </html>

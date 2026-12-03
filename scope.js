@@ -17,10 +17,24 @@
   function build() {
     el = document.createElement('div'); el.className = 'scope'; el.hidden = true;
     el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', '망원경으로 보는 밤하늘');
-    el.innerHTML = '<canvas></canvas><p class="scopehint">끌어서 둘러보기 · 별똥별을 누르면 소원</p><button class="btn scopeclose" type="button">망원경에서 눈 떼기</button>';
+    el.innerHTML = '<canvas></canvas><p class="scopehint">끌어서 둘러보기 · 별똥별을 잡으면 소원을 적어요</p><button class="ghostbtn wlistb" type="button">우리 소원 보기</button><button class="btn scopeclose" type="button">망원경에서 눈 떼기</button>'
+      + '<form class="wishf" hidden><p>별똥별을 잡았어요! 소원을 적어 주세요</p><textarea maxlength="200" rows="3" aria-label="소원" placeholder="예) 내년 겨울에도 같이 눈사람 만들기"></textarea><p class="werr" role="alert"></p><div class="wrow"><button type="button" class="ghostbtn wcancel">그냥 둘래요</button><button class="btn" type="submit">소원 빌기</button></div></form>'
+      + '<div class="wlist" hidden role="dialog" aria-label="우리 소원"><div class="wl-in"><h3>우리 소원</h3><ul></ul><button class="btn wclose" type="button">닫기</button></div></div>';
     document.body.appendChild(el);
     cv = el.querySelector('canvas'); g = cv.getContext('2d');
     el.querySelector('.scopeclose').addEventListener('click', close);
+    const wf = el.querySelector('.wishf'), wl = el.querySelector('.wlist');
+    wf.querySelector('.wcancel').addEventListener('click', () => { wf.hidden = true; });
+    wf.addEventListener('submit', async e => { e.preventDefault(); const ta = wf.querySelector('textarea'), text = ta.value.trim(); if (!text) { ta.focus(); return; }
+      const b = wf.querySelector('[type=submit]'); b.disabled = true; wf.querySelector('.werr').textContent = '';
+      try { if (window.__saveWish) await window.__saveWish(text); ta.value = ''; wf.hidden = true; if (window.Sound) window.Sound.sfx('wish'); if (window.__toast) window.__toast('소원을 별에 적어 두었어요'); }
+      catch (err) { wf.querySelector('.werr').textContent = '저장하지 못했어요. 다시 해 주세요.'; }
+      finally { b.disabled = false; } });
+    el.querySelector('.wlistb').addEventListener('click', () => { const L = window.__wishList ? window.__wishList() : [];
+      wl.querySelector('ul').innerHTML = L.length ? L.map(w => '<li><p></p><span></span></li>').join('') : '<li class="none">아직 적은 소원이 없어요. 별똥별을 잡아 보세요.</li>';
+      wl.querySelectorAll('li').forEach((li, i) => { if (!L[i]) return; li.querySelector('p').textContent = L[i].text; li.querySelector('span').textContent = L[i].by + ' · ' + L[i].at; });
+      wl.hidden = false; });
+    wl.querySelector('.wclose').addEventListener('click', () => { wl.hidden = true; });
     const down = (x, y) => { drag = { x, y, cx, cy, t: performance.now(), moved: 0 }; vx = vy = 0; };
     const move = (x, y) => { if (!drag) return; const dx = x - drag.x, dy = y - drag.y; drag.moved = Math.max(drag.moved, Math.hypot(dx, dy)); const ncx = drag.cx - dx, ncy = drag.cy - dy; vx = ncx - cx; vy = ncy - cy; cx = ncx; cy = ncy; clampView(); };
     const up = (x, y) => { if (drag && drag.moved < 8) tap(x, y); drag = null; };
@@ -28,7 +42,7 @@
     cv.addEventListener('pointermove', e => move(e.clientX, e.clientY));
     cv.addEventListener('pointerup', e => up(e.clientX, e.clientY));
     cv.addEventListener('pointercancel', () => { drag = null; });
-    addEventListener('keydown', e => { if (el.hidden) return; if (e.key === 'Escape') close(); const k = { ArrowLeft: [-40, 0], ArrowRight: [40, 0], ArrowUp: [0, -40], ArrowDown: [0, 40] }[e.key]; if (k) { cx += k[0]; cy += k[1]; clampView(); e.preventDefault(); } });
+    addEventListener('keydown', e => { if (el.hidden || /TEXTAREA|INPUT/.test((e.target && e.target.tagName) || '')) return; if (e.key === 'Escape') close(); const k = { ArrowLeft: [-40, 0], ArrowRight: [40, 0], ArrowUp: [0, -40], ArrowDown: [0, 40] }[e.key]; if (k) { cx += k[0]; cy += k[1]; clampView(); e.preventDefault(); } });
     addEventListener('resize', size);
   }
   function size() { if (!cv) return; const d = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; cv.style.width = W + 'px'; cv.style.height = H + 'px'; g.setTransform(d, 0, 0, d, 0, 0); clampView(); }
@@ -36,7 +50,7 @@
   const lens = () => Math.min(W, H) * 0.46;
   function toScreen(x, y) { return [x - cx + W / 2, y - cy + H / 2]; }
   function tap(x, y) {
-    for (const s of shots) { const [sx, sy] = toScreen(s.x, s.y); if (Math.hypot(x - sx, y - sy) < 60 && s.life > 0) { s.life = 0; wished++; if (window.__toast) window.__toast('별똥별에 소원을 빌었어요'); return; } }
+    for (const s of shots) { const [sx, sy] = toScreen(s.x, s.y); if (Math.hypot(x - sx, y - sy) < 70 && s.life > 0) { s.life = 0; wished++; const wf = el.querySelector('.wishf'); wf.hidden = false; setTimeout(() => wf.querySelector('textarea').focus(), 30); if (window.Sound) window.Sound.sfx('wish'); return; } }
     const [ox, oy] = toScreen(OUR.x, OUR.y); if (Math.hypot(x - ox, y - oy) < 70 && window.__toast) window.__toast('민성 별과 도경 별, 늘 나란히 반짝여요');
   }
   function shoot(t) { const sx = cx + (Math.random() - 0.3) * W * 0.8, sy = cy - H * 0.35 + Math.random() * H * 0.2; shots.push({ x: sx, y: sy, vx: -(260 + Math.random() * 200), vy: 140 + Math.random() * 90, life: 1.4, t0: t }); }

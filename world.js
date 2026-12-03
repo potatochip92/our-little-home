@@ -122,7 +122,7 @@ window.makeWorld = function (o) {
     iwall(f, grp, 'z', -2.5, -16, -6, [[-8.5, 1.4], [-13.5, 1.4]]);
     iwall(f, grp, 'z', 2.5, -16, -11, [[-14.2, 1.3]]); });
   plate('침실', 2.88, 2.95, -13.5, -Math.PI / 2, G.g1); plate('화장실', -7.0, 2.95, -11.38, 0, G.g1);
-  plate('음악·노래방', -2.38, F[1] + 2.95, -8.5, Math.PI / 2, G.g2); plate('서재', -2.38, F[1] + 2.95, -13.5, Math.PI / 2, G.g2); plate('드레스룸', 2.38, F[1] + 2.95, -14.2, -Math.PI / 2, G.g2);
+  plate('노래방', -2.38, F[1] + 2.95, -8.5, Math.PI / 2, G.g2); plate('서재', -2.38, F[1] + 2.95, -13.5, Math.PI / 2, G.g2); plate('드레스룸', 2.38, F[1] + 2.95, -14.2, -Math.PI / 2, G.g2);
   /* 1층 앞면: 문·창·화환 */
   box(1.8, 2.5, 0.12, DARKW, 0, 1.25, HZ1 + 0.02, G.g1f);
   /* 실내에서도 보이는 현관: 낮은 벽선·문틀·열린 문·발매트 */
@@ -277,14 +277,14 @@ window.makeWorld = function (o) {
     for (let i = 0; i < 8; i++) box(0.72, 0.08, 0.12, WOOD, 0, 0.35 + i * 0.45, 0, ld);
     [-0.36, 0.36].forEach(x => box(0.08, 3.95, 0.1, WOOD, x, 1.97, 0, ld)); }
   /* 음악방 + 노래방 기계 */
-  { const P = new T.Group(); P.position.set(-9.35, F[1], -8.5); P.rotation.y = Math.PI / 2; G.g2.add(P); const PK = M(0x2a1d18);
+  { const P = new T.Group(); P.position.set(-2.05, F[1], -11); P.rotation.y = Math.PI / 2; G.g2.add(P); const PK = M(0x2a1d18);   /* 피아노: 2층 가운데 복도 */
     box(2.0, 1.3, 0.6, PK, 0, 0.65, 0, P); box(2.1, 0.08, 0.7, PK, 0, 1.34, 0.02, P);
     box(1.9, 0.08, 0.45, PK, 0, 0.78, 0.5, P); box(1.8, 0.04, 0.3, TRIM, 0, 0.84, 0.52, P);
     for (let i = 0; i < 12; i++) if (i % 7 !== 2 && i % 7 !== 6) box(0.07, 0.04, 0.16, PK, -0.82 + i * 0.15, 0.88, 0.46, P);
     [-0.85, 0.85].forEach(x => box(0.1, 0.78, 0.1, PK, x, 0.39, 0.6, P));
     box(0.5, 0.35, 0.03, M(0xf6efe0), 0, 1.15, 0.31, P); }
-  box(0.4, 0.5, 1.0, M(0x2a1d18), -8.2, F[1] + 0.25, -8.5, G.g2);
-  { const gt = new T.Group(); gt.position.set(-3.3, F[1], -6.8); gt.rotation.set(-0.2, -0.6, 0); G.g2.add(gt); const GW = M(0xc98a4a);
+  box(0.4, 0.5, 1.0, M(0x2a1d18), -0.95, F[1] + 0.25, -11, G.g2);
+  { const gt = new T.Group(); gt.position.set(1.95, F[1], -12.4); gt.rotation.set(-0.2, -Math.PI / 2 + 0.25, 0); G.g2.add(gt); const GW = M(0xc98a4a);   /* 기타: 2층 가운데 복도 */
     add(new T.SphereGeometry(0.42, 16, 10), GW, 0, 0.5, 0, gt).scale.set(1, 1, 0.3); add(new T.SphereGeometry(0.32, 16, 10), GW, 0, 0.98, 0, gt).scale.set(1, 1, 0.3);
     add(new T.CircleGeometry(0.11, 14), DARK, 0, 0.78, 0.13, gt); box(0.1, 1.0, 0.06, M(0x5a3c28), 0, 1.6, 0, gt); box(0.16, 0.25, 0.07, M(0x5a3c28), 0, 2.2, 0, gt);
     [-0.25, 0.25].forEach(x => box(0.04, 0.6, 0.04, DARK, x, 0.3, -0.2, gt)); }
@@ -401,12 +401,12 @@ window.makeWorld = function (o) {
 
   /* 울타리 */
   const pk = new T.BoxGeometry(0.12, 1.1, 0.08), pkM = M(0xf7f3ea), pts = [];
-  for (let x = -17; x <= 17; x += 0.5) if (Math.abs(x) > 1.6) pts.push([x, 16.5, 0]);
-  for (let z = -19; z < 16.5; z += 0.5) { pts.push([-17.5, z, Math.PI / 2]); pts.push([17.5, z, Math.PI / 2]); }
-  for (let x = -17; x <= 17; x += 0.5) pts.push([x, -19, 0]);
+  for (let x = -17.5; x <= 17.5; x += 0.5) if (Math.abs(x) > 1.6) pts.push([x, 16.5, 0]);
+  for (let z = -18.5; z < 16.5; z += 0.5) { pts.push([-17.5, z, Math.PI / 2]); pts.push([17.5, z, Math.PI / 2]); }
+  for (let x = -17.5; x <= 17.5; x += 0.5) pts.push([x, -19, 0]);
   const inst = new T.InstancedMesh(pk, pkM, pts.length), dm = new T.Object3D();
   pts.forEach(([x, z, ry], i) => { dm.position.set(x, 0.55, z); dm.rotation.set(0, ry, 0); dm.updateMatrix(); inst.setMatrixAt(i, dm.matrix); }); sc.add(inst);
-  [[-9.3, 16.5, 15.4, 0], [9.3, 16.5, 15.4, 0], [-17.5, -1.25, 35.5, Math.PI / 2], [17.5, -1.25, 35.5, Math.PI / 2], [0, -19, 35, 0]].forEach(([x, z, l, ry]) => { box(l, 0.1, 0.06, pkM, x, 0.75, z).rotation.y = ry; box(l, 0.1, 0.06, pkM, x, 0.35, z).rotation.y = ry; });
+  [[-9.55, 16.5, 15.9, 0], [9.55, 16.5, 15.9, 0], [-17.5, -1.25, 35.5, Math.PI / 2], [17.5, -1.25, 35.5, Math.PI / 2], [0, -19, 35, 0]].forEach(([x, z, l, ry]) => { box(l, 0.1, 0.06, pkM, x, 0.75, z).rotation.y = ry; box(l, 0.1, 0.06, pkM, x, 0.35, z).rotation.y = ry; });
 
   /* 나무·언덕·달 */
   const tree = (x, z, s, c) => { const g = new T.Group(); g.position.set(x, 0, z); g.scale.setScalar(s); sc.add(g);
@@ -455,7 +455,7 @@ window.makeWorld = function (o) {
   setTree(0);
 
   /* 강아지 집 */
-  const DH = new T.Vector3(-11.3, 0, 9.6);
+  const DH = new T.Vector3(-11.3, 0, 9.6), BOWL = new T.Vector3(), EATAT = new T.Vector3(); let food = null;
   { const dh = new T.Group(); dh.position.copy(DH); dh.rotation.y = 0.35; dh.scale.setScalar(1.2); sc.add(dh);
     box(1.7, 1.1, 1.6, M(0xc0503a), 0, 0.55, 0, dh); box(1.8, 0.1, 1.7, M(0x8a5a3c), 0, 0.05, 0, dh);
     [[-1, 0.62], [1, -0.62]].forEach(([sd, r]) => { box(1.15, 0.1, 1.9, M(0x5a4a6a), sd * 0.45, 1.33, 0, dh).rotation.z = r; box(0.8, 0.05, 1.9, SNOWM, sd * 0.38, 1.43, 0, dh).rotation.z = r; });
@@ -465,8 +465,34 @@ window.makeWorld = function (o) {
     { const c = document.createElement('canvas'); c.width = 192; c.height = 64; const g = c.getContext('2d'); g.fillStyle = '#fff6e4'; g.fillRect(0, 0, 192, 64); g.fillStyle = '#6e4a30'; g.font = 'bold 30px "Gowun Dodum", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('멍멍이 집', 96, 34);
       add(new T.PlaneGeometry(0.7, 0.23), new T.MeshBasicMaterial({ map: new T.CanvasTexture(c) }), 0, 1.0, 0.82, dh); }
     add(new T.TorusGeometry(0.4, 0.06, 6, 16), M(0x2f6b3a), 0, 1.0, 0.85, dh).scale.set(1.25, 0.5, 1);
-    add(new T.CylinderGeometry(0.22, 0.18, 0.1, 14), M(0x5aa9ff), 0.6, 0.05, 1.25, dh); add(new T.CylinderGeometry(0.17, 0.17, 0.02, 14), M(0xb5653c), 0.6, 0.1, 1.25, dh);
+    add(new T.CylinderGeometry(0.22, 0.18, 0.1, 14), M(0x5aa9ff), 0.6, 0.05, 1.25, dh);
+    food = add(new T.SphereGeometry(0.17, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), M(0x9a5a2c), 0.6, 0.08, 1.25, dh); food.scale.set(1, 0.5, 1); food.visible = false;
+    dh.updateMatrixWorld(true); BOWL.copy(dh.localToWorld(new T.Vector3(0.6, 0, 1.25))); EATAT.copy(dh.localToWorld(new T.Vector3(0.6, 0, 1.25 + 0.75)));
     box(0.25, 0.08, 0.08, M(0xf6efe0), -0.6, 0.04, 1.2, dh).rotation.y = 0.4; }
+
+  /* 눈싸움 존 (마당 오른쪽): 눈밭·눈 요새 2개·눈덩이 더미·표지판 */
+  { const SW = M(0xf4f8fb), SB = M(0xe6eef5);
+    flat(add(new T.PlaneGeometry(5.4, 10.4), SW, 14.3, 0.035, 4.3));
+    const fort = (cx, cz, ry) => { const fg = new T.Group(); fg.position.set(cx, 0, cz); fg.rotation.y = ry; sc.add(fg);
+      for (let i = 0; i < 7; i++) { const th = -0.9 + i * 0.3; const b = box(0.5, 0.42, 0.4, i % 2 ? SW : SB, Math.sin(th) * 1.4, 0.21, Math.cos(th) * 1.4 - 1.1, fg); b.rotation.y = th; }
+      for (let i = 0; i < 6; i++) { const th = -0.75 + i * 0.3; const b = box(0.5, 0.36, 0.38, i % 2 ? SB : SW, Math.sin(th) * 1.4, 0.6, Math.cos(th) * 1.4 - 1.1, fg); b.rotation.y = th; } };
+    fort(12.8, 0.5, 0); fort(15.6, 8.3, Math.PI);
+    [[0, 0, 0], [0.3, 0, 0.1], [-0.3, 0, 0.05], [0.12, 0, -0.28], [-0.15, 0, 0.32], [0.1, 0.24, 0.05], [-0.12, 0.24, 0.0], [0, 0.46, 0.02]].forEach(([x, y, z]) => add(new T.SphereGeometry(0.16, 10, 8), SW, 16.3 + x, 0.16 + y, 4.3 + z));
+    add(new T.CylinderGeometry(0.06, 0.06, 1.4, 6), M(0x6b4a33), 11.9, 0.7, 9.0);
+    { const c = document.createElement('canvas'); c.width = 256; c.height = 110; const g = c.getContext('2d'); g.fillStyle = '#fff6e4'; g.fillRect(0, 0, 256, 110); g.strokeStyle = '#6e4a30'; g.lineWidth = 8; g.strokeRect(4, 4, 248, 102);
+      g.fillStyle = '#3f6b8a'; g.font = 'bold 44px "Gowun Dodum", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('눈싸움 존', 128, 58);
+      add(new T.PlaneGeometry(1.4, 0.6), new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), side: T.DoubleSide }), 11.9, 1.45, 9.04); } }
+
+  /* 눈사람 */
+  { const sm = new T.Group(); sm.position.set(7.4, 0, 8.8); sm.rotation.y = -0.3; sc.add(sm); const SN2 = M(0xfbfdff), BK = M(0x221a16);
+    add(new T.SphereGeometry(0.72, 20, 14), SN2, 0, 0.66, 0, sm); add(new T.SphereGeometry(0.52, 20, 14), SN2, 0, 1.62, 0, sm); add(new T.SphereGeometry(0.38, 20, 14), SN2, 0, 2.34, 0, sm);
+    [-0.13, 0.13].forEach(x => add(new T.SphereGeometry(0.045, 8, 6), BK, x, 2.42, 0.34, sm));
+    const nose = add(new T.ConeGeometry(0.07, 0.36, 10), M(0xff8a2a), 0, 2.32, 0.5, sm); nose.rotation.x = Math.PI / 2;
+    [-0.12, -0.04, 0.04, 0.12].forEach((x, i) => add(new T.SphereGeometry(0.03, 6, 4), BK, x, 2.2 - Math.abs(x) * 0.25 - (i === 1 || i === 2 ? 0.03 : 0), 0.33, sm));
+    [1.8, 1.55, 1.3].forEach(y => add(new T.SphereGeometry(0.055, 8, 6), BK, 0, y, 0.5, sm));
+    add(new T.TorusGeometry(0.36, 0.09, 8, 20), M(0xd8344a), 0, 2.05, 0, sm).rotation.x = Math.PI / 2; box(0.18, 0.5, 0.06, M(0xd8344a), 0.22, 1.85, 0.3, sm).rotation.z = 0.2;
+    add(new T.CylinderGeometry(0.4, 0.4, 0.05, 16), BK, 0, 2.66, 0, sm); add(new T.CylinderGeometry(0.26, 0.26, 0.42, 16), BK, 0, 2.88, 0, sm); add(new T.CylinderGeometry(0.265, 0.265, 0.08, 16), M(0x3f7f4a), 0, 2.72, 0, sm);
+    [-1, 1].forEach(sd => { const ar = add(new T.CylinderGeometry(0.025, 0.035, 0.9, 6), M(0x6b4a33), sd * 0.82, 1.85, 0, sm); ar.rotation.z = sd * -1.0; }); }
 
   /* 게시판 */
   const BOARD = new T.Vector3(-9.5, 0, 4.5);
@@ -546,17 +572,17 @@ window.makeWorld = function (o) {
       [-6.7, -5.7, -10.05, -7.15], [-8.1, -7.2, -9.3, -7.9], [-9.7, -9.1, -9.85, -7.35], [-9.5, -8.7, -7.0, -6.3],
       [-9.7, -8.3, -15.65, -12.95], [-7.9, -7.3, -15.7, -14.7], [-6.9, -5.6, -15.7, -15.1], [-5.6, -5.45, -13.1, -12.1],
       [7.25, 9.7, -15.75, -12.65], [6.25, 7.15, -15.7, -14.9],
-      [-12.1, -6.9, 3.3, 5.6], [-12.4, -10.2, 8.5, 10.7],
+      [-12.1, -6.9, 3.3, 5.6], [-12.4, -10.2, 8.5, 10.7], [11.45, 14.15, 0.05, 1.0], [14.25, 16.95, 7.8, 8.75],
       [-10.55, -1.3, -2.25, -1.95], [1.3, 10.55, -2.25, -1.95], [-10.6, -10.25, -6, -2], [10.25, 10.6, -6, -2], [-2.35, -1.65, -2.95, -2.25], [1.65, 2.35, -2.95, -2.25]],
     [...OBSI[1], [4.15, 9.0, -11.0, -9.55], [-2.1, -1.1, -15.7, -14.5],
-      [-9.7, -9.0, -9.6, -7.4], [-8.45, -7.95, -9.05, -7.95], [-3.7, -2.9, -7.3, -6.4],
+      [-2.4, -1.45, -12.05, -9.95], [-1.15, -0.75, -11.5, -10.5], [1.6, 2.4, -12.8, -12.0],
       [-8.2, -2.8, -10.9, -10.2], [-6.3, -4.7, -9.1, -8.7],
       [-8.3, -6.9, -15.7, -15.2], [-5.1, -3.7, -15.7, -15.2], [-4.75, -3.65, -12.75, -11.65], [-9.45, -9.15, -14.85, -14.55],
       [-9.75, -8.65, -14.05, -11.55], [-8.6, -7.9, -13.15, -12.45], [-3.1, -2.6, -12.5, -11.2],
       [2.6, 9.7, -15.7, -14.9], [5.25, 7.25, -13.55, -12.45], [2.55, 2.75, -12.45, -11.55], [2.95, 3.45, -6.95, -6.45]],
     [[0.2, 2.2, -15.6, -14.75], [1.85, 2.4, -12.6, -12.0], [-2.25, -0.95, -15.6, -14.55]]
   ];
-  const CIRC = [[[XT.x, XT.z, 2.6], [LT.x, LT.z, 0.9], [15, 12, 0.6], [-15, 13, 0.6], [-14, -12, 0.6], [14, -14, 0.6]], [], []];
+  const CIRC = [[[XT.x, XT.z, 2.6], [LT.x, LT.z, 0.9], [7.4, 8.8, 0.8], [16.3, 4.3, 0.5], [11.9, 9.0, 0.2], [15, 12, 0.6], [-15, 13, 0.6], [-14, -12, 0.6], [14, -14, 0.6]], [], []];
   function resolve(p, f, rr) {
     const b = BOUND[f]; p.x = Math.max(b[0], Math.min(b[1], p.x)); p.z = Math.max(b[2], Math.min(b[3], p.z));
     for (let it = 0; it < 2; it++) {
@@ -581,7 +607,10 @@ window.makeWorld = function (o) {
     { k: 'pic', f: 0, x: 5.6, z: -8.9, r: 0.8, label: '그림 바꾸기' },
     { k: 'bed', f: 0, x: 8.3, z: -12.0, r: 1.0, label: '침대에 눕기' },
     { k: 'scope', f: 2, x: 1.4, z: -12.5, r: 1.0, label: '망원경으로 별 보기' },
-    { k: 'downA', f: 2, x: -1.6, z: -14.1, r: 1.0, label: '2층으로 내려가기' }
+    { k: 'downA', f: 2, x: -1.6, z: -14.1, r: 1.0, label: '2층으로 내려가기' },
+    { k: 'closet', f: 1, x: 6.25, z: -14.2, r: 0.9, label: '옷 갈아입기' },
+    { k: 'feed', f: 0, x: BOWL.x + 0.5, z: BOWL.z + 0.9, r: 1.3, label: '강아지 밥 주기' },
+    { k: 'snow', f: 0, x: 14.2, z: 4.3, r: 3.8, label: '눈덩이 던지기' }
   ];
   const EXTRA = { dog: { k: 'dog', label: '강아지 쓰다듬기' }, getup: { k: 'getup', label: '침대에서 일어나기' } };
   const GO = { up1: [1, 9.2, -8.9, -Math.PI / 2], down2: [0, 3.8, -10.3, -Math.PI / 2], up2: [2, -0.9, -13.6, -0.6], downA: [1, -1.6, -13.95, 0], exit: [0, 0, -4.3, 0], enter: [0, -0.3, -7.2, Math.PI] };
@@ -614,13 +643,16 @@ window.makeWorld = function (o) {
       [[58, 166], [198, 166]].forEach(([x, y]) => { const rg = g.createRadialGradient(x, y, 2, x, y, 26); rg.addColorStop(0, `rgba(255,120,140,${L.blush})`); rg.addColorStop(1, 'rgba(255,120,140,0)'); g.fillStyle = rg; g.beginPath(); g.ellipse(x, y, 28, 18, 0, 0, Math.PI * 2); g.fill(); });
       /* 눈썹 */
       g.strokeStyle = L.brow; g.lineWidth = kind === 'm' ? 6 : 4.5;
-      EX.forEach((x, i) => { const s = i ? 1 : -1; g.beginPath(); if (ex === 'hurt') { g.moveTo(x - 16 * s, 80); g.lineTo(x + 14 * s, 90); } else { g.moveTo(x - 16, 88); g.quadraticCurveTo(x, 78, x + 16, 86); } g.stroke(); });
+      EX.forEach((x, i) => { const s = i ? 1 : -1; g.beginPath(); if (ex === 'hurt' || ex === 'cry') { g.moveTo(x - 16 * s, 80); g.lineTo(x + 14 * s, 90); } else if (ex === 'angry') { g.moveTo(x - 16 * s, 76); g.lineTo(x + 14 * s, 94); } else { g.moveTo(x - 16, 88); g.quadraticCurveTo(x, 78, x + 16, 86); } g.stroke(); });
       /* 눈 */
       g.strokeStyle = '#2a1a1e'; g.lineWidth = 6;
       EX.forEach((x, i) => {
         if (ex === 'happy') { g.beginPath(); g.moveTo(x - 17, EY + 6); g.quadraticCurveTo(x, EY - 16, x + 17, EY + 6); g.stroke(); return; }
         if (ex === 'blink' || ex === 'sleep') { g.beginPath(); g.moveTo(x - 17, EY + 2); g.quadraticCurveTo(x, EY + 14, x + 17, EY + 2); g.stroke(); if (ex === 'sleep' && L.lash) { g.lineWidth = 3; [-12, 0, 12].forEach(d => { g.beginPath(); g.moveTo(x + d, EY + 9); g.lineTo(x + d * 1.3, EY + 17); g.stroke(); }); g.lineWidth = 6; } return; }
         if (ex === 'hurt') { const s = i ? -1 : 1; g.beginPath(); g.moveTo(x - 14 * s, EY - 12); g.lineTo(x + 12 * s, EY); g.lineTo(x - 14 * s, EY + 12); g.stroke(); return; }
+        if (ex === 'cry') { g.beginPath(); g.moveTo(x - 17, EY + 4); g.quadraticCurveTo(x, EY - 12, x + 17, EY + 4); g.stroke();
+          g.fillStyle = 'rgba(90,170,255,.9)'; g.beginPath(); g.moveTo(x - 8, EY + 8); g.quadraticCurveTo(x - 16, EY + 60, x - 6, EY + 90); g.lineTo(x + 6, EY + 90); g.quadraticCurveTo(x + 10, EY + 50, x + 6, EY + 8); g.closePath(); g.fill(); return; }
+        if (ex === 'angry') { g.fillStyle = '#2a1a1e'; g.beginPath(); g.ellipse(x, EY + 4, 13, 14, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(x - 4, EY - 1, 4, 0, Math.PI * 2); g.fill(); return; }
         const rg = g.createLinearGradient(0, EY - 24, 0, EY + 24); rg.addColorStop(0, '#2a1a1e'); rg.addColorStop(0.65, '#4b2e2a'); rg.addColorStop(1, '#8a5a3c');
         g.fillStyle = rg; g.beginPath(); g.ellipse(x, EY, 15, 22, 0, 0, Math.PI * 2); g.fill();
         g.fillStyle = '#fff'; g.beginPath(); g.ellipse(x - 5, EY - 9, 6, 7.5, -0.3, 0, Math.PI * 2); g.fill();
@@ -631,6 +663,9 @@ window.makeWorld = function (o) {
       g.strokeStyle = '#8a3a44'; g.lineWidth = 4.5;
       if (ex === 'happy') { g.fillStyle = '#c8505e'; g.beginPath(); g.moveTo(112, 178); g.quadraticCurveTo(128, 204, 144, 178); g.closePath(); g.fill(); g.fillStyle = '#ff9aa8'; g.beginPath(); g.ellipse(128, 192, 7, 4, 0, 0, Math.PI * 2); g.fill(); }
       else if (ex === 'hurt') { g.beginPath(); g.moveTo(116, 188); g.quadraticCurveTo(128, 178, 140, 188); g.stroke(); }
+      else if (ex === 'cry') { g.fillStyle = '#c8505e'; g.beginPath(); g.moveTo(110, 196); g.quadraticCurveTo(128, 168, 146, 196); g.quadraticCurveTo(128, 188, 110, 196); g.fill(); }
+      else if (ex === 'angry') { g.beginPath(); g.moveTo(114, 192); g.quadraticCurveTo(128, 180, 142, 192); g.stroke();
+        g.strokeStyle = '#e0303e'; g.lineWidth = 7; [[0, -1], [1, 0], [0, 1], [-1, 0]].forEach(([dx, dy]) => { g.beginPath(); g.moveTo(212 + dx * 6, 52 + dy * 6); g.quadraticCurveTo(212 + dx * 14 + dy * 6, 52 + dy * 14 - dx * 6, 212 + dx * 22, 52 + dy * 22); g.stroke(); }); }
       else if (ex === 'sleep') { g.beginPath(); g.arc(128, 184, 4, 0, Math.PI * 2); g.stroke(); }
       else { g.beginPath(); g.moveTo(118, 180); g.quadraticCurveTo(128, 189, 138, 180); g.stroke(); }
     });
@@ -638,24 +673,44 @@ window.makeWorld = function (o) {
     return (faceCache[key] = t);
   }
   const lathe = prof => prof.map(([x, y]) => new T.Vector2(x, y));
-  function avatar(kind) {
-    kind = kind === 'f' ? 'f' : 'm'; const L = LOOK[kind];
-    const g = new T.Group(); sc.add(g);
+  /* 옷: 잠옷(기본)·캐주얼·붉은 드레스·신랑 턱시도·신부 웨딩드레스 */
+  const OUTS = ['pj', 'casual', 'reddress', 'tux', 'wedding'];
+  function avatar(kind, outfit) {
+    kind = kind === 'f' ? 'f' : 'm'; const L = LOOK[kind]; outfit = OUTS.includes(outfit) ? outfit : 'pj';
+    const g = new T.Group(); g.rotation.order = 'YXZ'; sc.add(g);
     const inner = new T.Group(); g.add(inner);
-    const cloth = fab(L.cloth, 2, 2), clothS = fab(L.cloth, 1, 1.5), skin = TM(SKIN), white = TM(0xfffaf2);
+    const skin = TM(SKIN), white = TM(0xfffaf2);
+    const OF = {
+      pj: { top: fab(L.cloth, 2, 2), sl: fab(L.cloth, 1, 1.5), leg: fab(L.cloth, 1, 1.5), shoe: kind === 'f' ? 0xfff0f3 : 0xf3eee6 },
+      casual: kind === 'm' ? { top: TM(0x5a7ac0), sl: TM(0x5a7ac0), leg: TM(0x34507a), shoe: 0xf4f4f4 } : { top: TM(0xf6e3c8), sl: TM(0xf6e3c8), leg: TM(0x34507a), shoe: 0xf4f4f4 },
+      reddress: { top: TM(0xc0283a), sl: skin, leg: skin, shoe: 0xc0283a, skirt: [0xc0283a, 0.2, 0.46] },
+      tux: { top: TM(0x1e1e26), sl: TM(0x1e1e26), leg: TM(0x1e1e26), shoe: 0x111114 },
+      wedding: { top: TM(0xfffaf2), sl: TM(0xfff4ec), leg: skin, shoe: 0xffffff, skirt: [0xfffaf2, 0.03, 0.66] }
+    }[outfit];
+    const cloth = OF.top, clothS = OF.sl;
     /* 다리 + 털 실내화 */
     const legs = [-1, 1].map(sd => { const lg = new T.Group(); lg.position.set(sd * 0.12, 0.48, 0); inner.add(lg);
-      outline(add(new T.CylinderGeometry(0.115, 0.105, 0.36, 14), clothS, 0, -0.2, 0, lg), 1.08);
-      const sl = outline(add(new T.SphereGeometry(0.13, 14, 10), TM(kind === 'f' ? 0xfff0f3 : 0xf3eee6), 0, -0.42, 0.05, lg), 1.08); sl.scale.set(1, 0.55, 1.45); return lg; });
+      outline(add(new T.CylinderGeometry(0.115, 0.105, 0.36, 14), OF.leg, 0, -0.2, 0, lg), 1.08);
+      const sl = outline(add(new T.SphereGeometry(0.13, 14, 10), TM(OF.shoe), 0, -0.42, 0.05, lg), 1.08); sl.scale.set(1, 0.55, 1.45); return lg; });
     /* 몸통 (둥근 잠옷 상의) */
     const torso = outline(add(new T.LatheGeometry(lathe([[0, 0.4], [0.27, 0.42], [0.31, 0.5], [0.3, 0.7], [0.26, 0.86], [0.2, 0.95], [0, 0.97]].map(([x, y]) => [x, y - 0.685])), 28), cloth, 0, 0.685, 0, inner), 1.04);
-    add(new T.BoxGeometry(0.04, 0.4, 0.02), white, 0, 0.66, 0.295, inner);
-    [0.82, 0.7, 0.58].forEach(y => add(new T.SphereGeometry(0.022, 8, 6), white, 0.035, y, 0.3 - (y - 0.58) * 0.18, inner));
-    [-1, 1].forEach(sd => { const c = add(new T.BoxGeometry(0.15, 0.03, 0.12), TM(0xffffff, null), sd * 0.08, 0.93, 0.15, inner); c.rotation.set(-0.5, 0, sd * 0.45); c.material = clothS; });
+    if (outfit === 'pj') {
+      add(new T.BoxGeometry(0.04, 0.4, 0.02), white, 0, 0.66, 0.295, inner);
+      [0.82, 0.7, 0.58].forEach(y => add(new T.SphereGeometry(0.022, 8, 6), white, 0.035, y, 0.3 - (y - 0.58) * 0.18, inner));
+      [-1, 1].forEach(sd => { const c = add(new T.BoxGeometry(0.15, 0.03, 0.12), TM(0xffffff, null), sd * 0.08, 0.93, 0.15, inner); c.rotation.set(-0.5, 0, sd * 0.45); c.material = clothS; });
+    }
+    if (OF.skirt) { const [sc2, y1, r1] = OF.skirt; outline(add(new T.LatheGeometry(lathe([[0.27, 0.5], [0.3, 0.42], [r1 * 0.8, (0.42 + y1) / 2], [r1, y1], [0, y1]].map(([x, y]) => [x, y - 0.5])), 28), TM(sc2, null, { side: T.DoubleSide }), 0, 0.5, 0, inner), 1.03); }
+    if (outfit === 'casual' && kind === 'm') { const hood = add(new T.TorusGeometry(0.17, 0.07, 8, 16, Math.PI), TM(0x4a68a8), 0, 0.95, -0.17, inner); hood.rotation.set(-0.3, 0, Math.PI); add(new T.BoxGeometry(0.22, 0.12, 0.02), TM(0x4a68a8), 0, 0.55, 0.3, inner); }
+    if (outfit === 'casual' && kind === 'f') { [0.62, 0.7, 0.78].forEach(y => add(new T.TorusGeometry(0.29 - (y - 0.62) * 0.2, 0.012, 6, 28), TM(0xe8d2b0), 0, y, 0, inner).rotation.x = Math.PI / 2); }
+    if (outfit === 'tux') { add(new T.BoxGeometry(0.14, 0.32, 0.02), white, 0, 0.76, 0.29, inner); [-1, 1].forEach(sd => { const b = add(new T.ConeGeometry(0.05, 0.09, 4), TM(0x111114), sd * 0.04, 0.9, 0.31, inner); b.rotation.z = sd * Math.PI / 2; });
+      [0.72, 0.62].forEach(y => add(new T.SphereGeometry(0.018, 6, 4), TM(0x111114), 0, y, 0.305, inner)); add(new T.SphereGeometry(0.04, 8, 6), TM(0xd8344a), 0.16, 0.84, 0.27, inner); }
+    if (outfit === 'reddress') add(new T.TorusGeometry(0.06, 0.02, 6, 12), TM(0xffd36b), 0, 0.88, 0.28, inner);
     /* 팔 + 손 */
     const arms = [-1, 1].map(sd => { const ag = new T.Group(); ag.position.set(sd * 0.27, 0.88, 0); ag.rotation.z = sd * 0.18; inner.add(ag);
       outline(add(new T.CylinderGeometry(0.075, 0.085, 0.32, 12), clothS, 0, -0.17, 0, ag), 1.1);
-      outline(add(new T.SphereGeometry(0.075, 12, 10), skin, 0, -0.36, 0, ag), 1.12); return ag; });
+      outline(add(new T.SphereGeometry(0.075, 12, 10), skin, 0, -0.36, 0, ag), 1.12);
+      if (outfit === 'wedding' && sd > 0) [[0, 0xffffff], [0.06, 0xff8fa6], [-0.06, 0xffc0d0], [0, 0xffd6e0]].forEach(([dx, c], i) => add(new T.SphereGeometry(0.06, 8, 6), TM(c), dx, -0.42 - (i === 3 ? 0.05 : 0), 0.08 + (i === 3 ? 0.03 : 0), ag));
+      return ag; });
     /* 머리 */
     const head = new T.Group(); head.position.y = 1.38; inner.add(head);
     outline(add(new T.SphereGeometry(0.42, 32, 24), skin, 0, 0, 0, head), 1.035);
@@ -674,26 +729,30 @@ window.makeWorld = function (o) {
       const clip = add(new T.BoxGeometry(0.16, 0.05, 0.04), TM(0xffd36b), 0.27, 0.22, 0.3, head); clip.rotation.z = 0.5;
       add(new T.SphereGeometry(0.035, 8, 6), TM(0xff8fa6), 0.3, 0.24, 0.32, head);
     }
+    if (outfit === 'wedding') { const vm = new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5, side: T.DoubleSide, depthWrite: false });
+      const veil = add(new T.SphereGeometry(0.5, 20, 12, Math.PI * 0.6, Math.PI * 0.8, 0, Math.PI * 0.62), vm, 0, 0.02, -0.04, head); veil.rotation.y = Math.PI; veil.scale.set(1, 1.6, 1);
+      [-0.12, 0, 0.12].forEach((x, i) => add(new T.SphereGeometry(i === 1 ? 0.045 : 0.03, 8, 6), TM(0xfff2c0), x, 0.44 - Math.abs(x) * 0.4, 0.12, head)); }
     const glow = add(new T.CircleGeometry(0.62, 24), new T.MeshBasicMaterial({ color: L.ring, transparent: true, opacity: 0.25 }), 0, 0.03, 0, g);
     glow.rotation.x = -Math.PI / 2;
     const tag = document.createElement('div'); tag.className = 'tag'; labels.appendChild(tag);
     const bub = document.createElement('div'); bub.className = 'bubble'; bub.hidden = true; labels.appendChild(bub);
     let curFace = 'normal';
     const setFace = ex => { if (ex === curFace) return; curFace = ex; faceM.map = faceTex(kind, ex); faceM.needsUpdate = true; };
-    return { kind, g, inner, head, legs, arms, tag, bub, setFace, blinkAt: performance.now() / 1000 + 2 + Math.random() * 3,
+    return { kind, outfit, g, inner, head, legs, arms, tag, bub, setFace, blinkAt: performance.now() / 1000 + 2 + Math.random() * 3,
       pos: new T.Vector3(), tgt: new T.Vector3(), rot: 0, walk: 0, moving: false, floor: 0, sit: false, act: null, actT: 0, bubT: 0, hasTgt: false };
   }
-  function swapKind(a, kind) { const b = avatar(kind); sc.remove(a.g); a.tag.remove(); a.bub.remove();
-    ['pos', 'tgt'].forEach(k => b[k].copy(a[k])); ['rot', 'rotT', 'id', 'floor', 'sit', 'lie', 'scope', 'hasTgt'].forEach(k => { b[k] = a[k]; }); return b; }
+  function swapKind(a, kind, outfit) { const b = avatar(kind, outfit === undefined ? a.outfit : outfit); sc.remove(a.g); a.tag.remove(); a.bub.remove();
+    ['pos', 'tgt'].forEach(k => b[k].copy(a[k])); ['rot', 'rotT', 'id', 'floor', 'sit', 'lie', 'scope', 'hasTgt', 'act', 'actT', 'liftBy'].forEach(k => { b[k] = a[k]; }); return b; }
   let meA = avatar(o.kind || 'm'); meA.tag.classList.add('me');
   meA.pos.set((Math.random() - 0.5) * 3, 0, 11); meA.tgt.copy(meA.pos); meA.rot = Math.PI;
   const others = new Map();
 
   /* 말풍선·동작 */
-  const SAY = { dance: '♪ ♬', wave: '안녕!', laugh: 'ㅋㅋㅋㅋ', hit: '퍽!', hurt: '아야!', sit: '', pet: '착하다~' };
+  const SAY = { dance: '♪ ♬', wave: '안녕!', laugh: 'ㅋㅋㅋㅋ', hit: '퍽!', hurt: '아야!', sit: '', pet: '착하다~', cry: '엉엉 ㅠㅠ', angry: '흥! 💢', fly: '슝~ 날아간다!', spin: '빙글빙글~', lifted: '꺄아~!', throw: '물어와!', snow: '받아라!', feed: '밥 먹자~', snowhit: '앗 차가워!' };
   function say(a, text, sec) { if (!text) return; a.bub.textContent = text; a.bub.hidden = false; a.bubT = performance.now() / 1000 + (sec || 2.2); }
-  function play(a, k) { a.act = k; a.actT = performance.now() / 1000; say(a, SAY[k], k === 'dance' ? 3 : 2); if (k !== 'hurt') { a.sit = false; a.lie = false; } }
-  const DUR = { dance: 3.2, wave: 2.2, laugh: 2.2, hit: 0.7, hurt: 1.0, pet: 3.0 };
+  function play(a, k) { a.act = k; a.actT = performance.now() / 1000; say(a, SAY[k], k === 'dance' || k === 'cry' ? 3 : 2); if (k !== 'hurt' && k !== 'snowhit') { a.sit = false; a.lie = false; }
+    if (o.sfx && (a === meA || a.floor === meA.floor)) { if (k === 'dance') o.sfx('dance'); else if (k === 'fly' || k === 'spin') o.sfx('whee'); else if (k === 'snowhit' && a === meA) o.sfx('splat'); } }
+  const DUR = { dance: 3.2, wave: 2.2, laugh: 2.2, hit: 0.7, hurt: 1.0, pet: 3.0, cry: 3.2, angry: 2.6, fly: 6, spin: 3.6, lifted: 3.6, throw: 0.8, snow: 0.7, feed: 2.2, snowhit: 1.0 };
   let myAct = null;
   function act(k) {
     const now = performance.now() / 1000;
@@ -701,13 +760,23 @@ window.makeWorld = function (o) {
     if (k === 'hit') { let best = 3.2; others.forEach((a, key) => { if (a.floor !== meA.floor) return; const d = a.pos.distanceTo(meA.pos); if (d < best) { best = d; to = key; } });
       if (to) { const a = others.get(to); meA.rot = Math.atan2(a.pos.x - meA.pos.x, a.pos.z - meA.pos.z); play(a, 'hurt'); kick = { a, t: now }; } }
     if (k === 'wave' || k === 'dance' || k === 'laugh') { let best = 6, near = null; others.forEach(a => { const d = a.pos.distanceTo(meA.pos); if (a.floor === meA.floor && d < best) { best = d; near = a; } }); if (near) meA.rot = Math.atan2(near.pos.x - meA.pos.x, near.pos.z - meA.pos.z); }
+    if (k === 'fly' && meA.kind !== 'm') return false;
+    if (k === 'spin') { if (meA.kind !== 'm') return false; let best = 3.2; others.forEach((a, key) => { if (a.floor !== meA.floor || a.kind !== 'f' || a.lie) return; const d = a.pos.distanceTo(meA.pos); if (d < best) { best = d; to = key; } });
+      if (!to) return null; const a = others.get(to); meA.rot = Math.atan2(a.pos.x - meA.pos.x, a.pos.z - meA.pos.z); a.liftBy = meA; play(a, 'lifted'); }
+    if (k === 'throw') { if (meA.floor !== 0 || insideHouse(meA.pos.x, meA.pos.z)) return false;
+      const p = new T.Vector3(meA.pos.x + Math.sin(meA.rot) * 7, 0, meA.pos.z + Math.cos(meA.rot) * 7); resolve(p, 0, 0.4); if (insideHouse(p.x, p.z)) p.z = -4;
+      to = p.x.toFixed(1) + ',' + p.z.toFixed(1); throwBall(meA, p.x, p.z); }
+    if (k === 'snow') { if (meA.floor !== 0) return false; let best = 12, tgtA = null; others.forEach((a, key) => { if (a.floor !== 0) return; const d = a.pos.distanceTo(meA.pos); if (d < best) { best = d; to = key; tgtA = a; } });
+      if (tgtA) meA.rot = Math.atan2(tgtA.pos.x - meA.pos.x, tgtA.pos.z - meA.pos.z); throwSnow(meA, tgtA); }
+    if (k === 'feed') { if (meA.floor !== 0) return false; meA.rot = Math.atan2(BOWL.x - meA.pos.x, BOWL.z - meA.pos.z); dogEat(); }
     meA.hasTgt = false; meA.tgt.copy(meA.pos);
     play(meA, k); myAct = { k, t: Date.now(), to }; lastSent = '';
-    return to;
+    return k === 'hit' ? to : (to || true);
   }
   let kick = null;
+  const bedSlot = kd => new T.Vector3(kd === 'f' ? 9.05 : 7.95, 0, -13.15);
   function lie(v) {
-    if (v) { meA.floor = 0; meA.pos.set(meA.kind === 'f' ? 9.05 : 7.95, 0, -13.15); meA.tgt.copy(meA.pos); meA.hasTgt = false; meA.rot = 0; meA.sit = false; meA.lie = true; }
+    if (v) { meA.floor = 0; meA.pos.copy(bedSlot(meA.kind)); meA.tgt.copy(meA.pos); meA.hasTgt = false; meA.rot = 0; meA.sit = false; meA.lie = true; }
     else { meA.lie = false; meA.pos.set(8.3, 0, -11.9); meA.tgt.copy(meA.pos); }
     lastSent = '';
   }
@@ -782,7 +851,7 @@ window.makeWorld = function (o) {
   let lastSent = '', lastT = 0;
   function send(now) {
     if (!o.sendPos || now - lastT < 150) return;
-    const s = [+meA.pos.x.toFixed(2), +meA.pos.z.toFixed(2), +meA.rot.toFixed(2), meA.floor, meA.scope ? 3 : meA.lie ? 2 : meA.sit ? 1 : 0], k = s.join() + (myAct ? myAct.t : '');
+    const s = [+meA.pos.x.toFixed(2), +meA.pos.z.toFixed(2), +meA.rot.toFixed(2), meA.floor, meA.scope ? 3 : meA.lie ? 2 : meA.sit ? 1 : 0, OUTS.indexOf(meA.outfit)], k = s.join() + (myAct ? myAct.t : '');
     if (k === lastSent) return; lastSent = k; lastT = now;
     o.sendPos(s, meA.kind, myAct);
   }
@@ -791,13 +860,14 @@ window.makeWorld = function (o) {
     const seen = new Set();
     list.forEach(pe => {
       if (pe.isMe || pe.kind !== 'viewer') return;
-      const p = pe.presence && pe.presence.p; if (!Array.isArray(p) || p.length < 3 || !p.slice(0, 3).every(Number.isFinite)) return;
+      let p = pe.presence && pe.presence.p; if (!Array.isArray(p) || p.length < 3 || !p.slice(0, 3).every(Number.isFinite)) return;
       seen.add(pe.peer);
       let a = others.get(pe.peer);
-      const kd = pe.presence.c === 'f' ? 'f' : 'm', fl = [0, 1, 2].includes(p[3]) ? p[3] : 0;
+      const kd = pe.presence.c === 'f' ? 'f' : 'm', fl = [0, 1, 2].includes(p[3]) ? p[3] : 0, ot = OUTS[p[5]] || 'pj';
       const fresh = !a;
-      if (!a) { a = avatar(kd); a.pos.set(p[0], 0, p[1]); a.tgt.copy(a.pos); a.floor = fl; others.set(pe.peer, a); }
-      else if (a.kind !== kd) { a = swapKind(a, kd); others.set(pe.peer, a); }
+      if (!a) { a = avatar(kd, ot); a.pos.set(p[0], 0, p[1]); a.tgt.copy(a.pos); a.floor = fl; others.set(pe.peer, a); }
+      else if (a.kind !== kd || a.outfit !== ot) { a = swapKind(a, kd, ot); others.set(pe.peer, a); }
+      if (p[4] === 2) { const b = bedSlot(kd); p = [b.x, b.z, 0, 0, 2, p[5]]; }
       if (a.floor !== fl) { a.floor = fl; a.pos.set(p[0], 0, p[1]); }
       a.tgt.set(p[0], 0, p[1]); a.rotT = p[2]; a.sit = p[4] === 1 || p[4] === true; a.lie = p[4] === 2; a.scope = p[4] === 3; a.id = pe.by || pe.presence.id;
       if (fresh && fl === 0 && !insideHouse(p[0], p[1])) callDog(a);
@@ -809,15 +879,32 @@ window.makeWorld = function (o) {
           play(a, ac.k);
           if (ac.k === 'hit' && ac.to && ac.to === o.getMe()) { play(meA, 'hurt'); kick = { a: meA, t: performance.now() / 1000 }; if (o.hurt) o.hurt(a.id); }
           else if (ac.k === 'hit' && ac.to) { const v = others.get(ac.to); if (v) play(v, 'hurt'); }
+          if (ac.k === 'spin' && ac.to) { const v = ac.to === o.getMe() ? meA : others.get(ac.to); if (v) { v.liftBy = a; v.sit = false; v.lie = false; play(v, 'lifted'); } }
+          if (ac.k === 'throw' && typeof ac.to === 'string') { const [x, z] = ac.to.split(',').map(Number); if (Number.isFinite(x) && Number.isFinite(z)) throwBall(a, x, z); }
+          if (ac.k === 'snow') { const v = ac.to === o.getMe() ? meA : ac.to ? others.get(ac.to) : null; throwSnow(a, v, ac.to === o.getMe() && o.snowHit ? () => o.snowHit(a.id) : null); }
+          if (ac.k === 'feed') dogEat();
         }
       }
     });
     others.forEach((a, k) => { if (!seen.has(k)) { sc.remove(a.g); a.tag.remove(); a.bub.remove(); others.delete(k); } });
   }
-  function callDog(a) { dog.mode = 'run'; dog.follow = a; dog.t = 0; }
+  function callDog(a) { if (dog.mode === 'fetch' || dog.mode === 'return' || dog.mode === 'goeat' || dog.mode === 'eat') return; dog.mode = 'run'; dog.follow = a; dog.t = 0; }
+  /* 공 던지기 → 강아지가 물어옴 */
+  const ball = { mesh: add(new T.SphereGeometry(0.15, 14, 10), M(0xc8e84a), 0, 0.15, 0), phase: 'none', t: 0, from: new T.Vector3(), to: new T.Vector3(), by: null, hideAt: 0 };
+  ball.mesh.visible = false;
+  function throwBall(by, x, z) { ball.by = by; ball.phase = 'fly'; ball.t = 0; ball.hideAt = 0; ball.mesh.visible = true; ball.from.set(by.pos.x, 1.3, by.pos.z); ball.to.set(x, 0.15, z);
+    if (o.sfx && by.floor === meA.floor) o.sfx('throw'); dog.mode = 'fetch'; dog.follow = by; dog.t = 0; dogBark(); }
+  /* 눈덩이 */
+  const snowballs = [], puffs = [], sbG = new T.SphereGeometry(0.14, 10, 8), puffG = new T.SphereGeometry(0.07, 6, 4);
+  function throwSnow(by, target, onHit) { const m = add(sbG, M(0xffffff), by.pos.x, 1.3, by.pos.z); const fw = new T.Vector3(Math.sin(by.rot), 0, Math.cos(by.rot));
+    snowballs.push({ m, from: new T.Vector3(by.pos.x + fw.x * 0.4, 1.3, by.pos.z + fw.z * 0.4), to: target ? new T.Vector3(target.pos.x, 1.0, target.pos.z) : new T.Vector3(by.pos.x + fw.x * 8, 0.1, by.pos.z + fw.z * 8), target, onHit, t: 0, dur: target ? Math.max(0.35, by.pos.distanceTo(target.pos) / 14) : 0.6 });
+    if (o.sfx && by.floor === meA.floor) o.sfx('throw'); }
+  function splash(at) { for (let i = 0; i < 9; i++) { const m = add(puffG, new T.MeshBasicMaterial({ color: 0xffffff, transparent: true }), at.x, Math.max(0.1, at.y), at.z); puffs.push({ m, t: 0, v: new T.Vector3((Math.random() - 0.5) * 3, 1.5 + Math.random() * 2, (Math.random() - 0.5) * 3) }); } }
+  /* 강아지 밥 */
+  function dogEat() { if (ball.phase === 'carried') { ball.phase = 'ground'; ball.mesh.position.set(dog.pos.x, 0.15, dog.pos.z); ball.hideAt = performance.now() / 1000 + 4; } food.visible = true; food.scale.setScalar(1); dog.mode = 'goeat'; dog.t = 0; dog.follow = null; dogBub.textContent = '멍! 밥이다!'; dogBub.hidden = false; barkT = performance.now() / 1000 + 1; if (o.sfx) o.sfx('eat'); }
 
   /* ───── 루프 ───── */
-  let on = true, W = 0, H2 = 0, prev = performance.now(), nearK = '', snapCam = true, wasInside = false;
+  let on = true, W = 0, H2 = 0, prev = performance.now(), nearK = '', snapCam = true, wasInside = false, inKar = false;
   const camOff = new T.Vector3(0, 9, 13.5), camIn = new T.Vector3(0, 6.2, 7.2), camPos = new T.Vector3(0, 9, 24), look = new T.Vector3(0, 2, 0);
   let camK = 1;
   const ro = new ResizeObserver(() => { W = el.clientWidth; H2 = el.clientHeight; r.setSize(W, H2, false);
@@ -837,18 +924,27 @@ window.makeWorld = function (o) {
     if (k === 'wave') { a1z = 2.6; a1 = Math.sin(at * 14) * 0.5; hz = Math.sin(at * 5) * 0.12; }
     if (k === 'laugh') { iy = Math.abs(Math.sin(at * 16)) * 0.1; rx = -0.2 + Math.sin(at * 16) * 0.08; a0z = -0.6; a1z = 0.6; hz = 0.2; }
     if (k === 'hit') { const s = Math.min(1, at / 0.25); a1 = -1.6 * s + (at > 0.3 ? (at - 0.3) * 3 : 0); rx = 0.15 * s; }
-    if (k === 'hurt') { rx = -0.45 * Math.exp(-at * 3) * Math.cos(at * 14); rz = 0.2 * Math.exp(-at * 3) * Math.sin(at * 11); }
+    if (k === 'hurt' || k === 'snowhit') { rx = -0.45 * Math.exp(-at * 3) * Math.cos(at * 14); rz = 0.2 * Math.exp(-at * 3) * Math.sin(at * 11); }
+    if (k === 'cry') { a0 = a1 = -2.5; a0z = 0.45; a1z = -0.45; rx = 0.18; rz = reduce ? 0 : Math.sin(at * 22) * 0.03; iy = reduce ? 0 : Math.abs(Math.sin(at * 11)) * 0.03; }
+    if (k === 'angry') { a0 = a1 = -1.25; a0z = 0.75; a1z = -0.75; const st = Math.sin(at * 13); l0 = st > 0 ? -st * 0.6 : 0; l1 = st < 0 ? st * 0.6 : 0; iy = Math.abs(st) * 0.05; rz = st * 0.04; }
+    if (k === 'fly') { const up = Math.min(1, at * 1.2) * Math.min(1, Math.max(0, (6 - at) / 0.9)); iy = up * 2.2 + (reduce ? 0 : Math.sin(at * 3) * 0.12 * up); rx = 1.0 * up; a0 = a1 = -2.9 * up; l0 = l1 = 0.25 * up; }
+    if (k === 'spin') { ry = at * 9; a0 = a1 = -1.45; a0z = 0.2; a1z = -0.2; iy = 0.02; }
+    if (k === 'lifted') { l0 = Math.sin(at * 10) * 0.6; l1 = -l0; a0z = -1.3; a1z = 1.3; }
+    if (k === 'throw' || k === 'snow') { a1 = at < 0.25 ? 2.0 * (at / 0.25) : 2.0 - Math.min(1, (at - 0.25) / 0.12) * 4.2; rx = at < 0.25 ? -0.1 : 0.15; }
+    if (k === 'feed') { iy = -0.22; rx = 0.35; a1 = -1.2; a0 = -0.4; l0 = l1 = -0.5; }
     a.inner.position.y = iy; a.inner.rotation.set(rx, ry, rz);
     if (a.setFace) { let ex = 'normal';
-      if (a.lie) ex = 'sleep'; else if (k === 'hurt') ex = 'hurt'; else if (k === 'laugh' || k === 'dance' || k === 'pet' || k === 'wave') ex = 'happy';
+      if (a.lie) ex = 'sleep'; else if (k === 'hurt' || k === 'snowhit') ex = 'hurt'; else if (k === 'cry') ex = 'cry'; else if (k === 'angry') ex = 'angry'; else if (k === 'laugh' || k === 'dance' || k === 'pet' || k === 'wave' || k === 'fly' || k === 'spin' || k === 'lifted' || k === 'feed') ex = 'happy';
       else if (t > a.blinkAt) { if (t < a.blinkAt + 0.14) ex = 'blink'; else a.blinkAt = t + 2.5 + Math.random() * 3; }
       a.setFace(ex); }
     a.legs[0].rotation.x = l0; a.legs[1].rotation.x = l1; a.arms[0].rotation.x = a0; a.arms[1].rotation.x = a1;
     a.arms[0].rotation.z = -0.12 + a0z; a.arms[1].rotation.z = 0.12 + a1z; a.head.rotation.z = hz;
   }
   function step(a, dt, isMe) {
+    if (!isMe && (a.lie || a.sit || a.scope)) a.pos.copy(a.tgt);   /* 누운·앉은 상대는 그 자리로 바로 */
     const d = v3.copy(a.tgt).sub(a.pos); d.y = 0; const dist = d.length();
-    a.moving = !a.sit && !a.lie && !a.scope && dist > 0.05 && !(a.act === 'dance' || a.act === 'wave' || a.act === 'pet');
+    const lifted = a.act === 'lifted' && a.liftBy && performance.now() / 1000 - a.actT < DUR.lifted;
+    a.moving = !a.sit && !a.lie && !a.scope && !lifted && dist > 0.05 && !(a.act === 'dance' || a.act === 'wave' || a.act === 'pet' || a.act === 'spin' || a.act === 'feed' || a.act === 'cry');
     if (a.moving) {
       const sp = Math.min(dist, (isMe ? 4.2 : 6) * dt * (isMe ? 1 : Math.max(1, dist)));
       const before = a.pos.clone();
@@ -857,7 +953,9 @@ window.makeWorld = function (o) {
     }
     if (!isMe && a.rotT != null) a.rot += (((a.rotT - a.rot + Math.PI * 3) % (Math.PI * 2)) - Math.PI) * Math.min(1, dt * 8);
     a.walk += a.moving ? dt * 9 : 0;
-    if (a.lie) { a.g.position.set(a.pos.x, F[a.floor] + 0.97, a.pos.z); a.g.rotation.set(-Math.PI / 2, 0, 0); a.moving = false; }
+    if (lifted) { const L = a.liftBy, ang = L.rot + (performance.now() / 1000 - L.actT) * 9;
+      a.g.position.set(L.pos.x + Math.sin(ang) * 0.62, F[L.floor] + 0.85, L.pos.z + Math.cos(ang) * 0.62); a.g.rotation.set(-0.55, ang + Math.PI, 0); }
+    else if (a.lie) { a.g.position.set(a.pos.x, F[a.floor] + 0.97, a.pos.z); a.g.rotation.set(-Math.PI / 2, 0, 0); a.moving = false; }
     else { a.g.position.set(a.pos.x, F[a.floor], a.pos.z); a.g.rotation.set(0, a.rot, 0); }
   }
   function placeLabel(div, x, y, z, text, show) {
@@ -893,26 +991,41 @@ window.makeWorld = function (o) {
       if (hide !== w.hid) { w.hid = hide; w.ms.forEach(m => { m.visible = !hide; }); w.stubs.forEach(m => { m.visible = hide; }); (w.front || []).forEach(m => { m.visible = !hide; }); } });
     if (f === 1 && inside && !reduce) { disco.rotation.y = t * 0.8; discoDots.forEach((m, i) => { const a = m.userData.a + t * 0.6; m.position.x = DISCO[0] + Math.cos(a) * m.userData.rr; m.position.z = DISCO[1] + Math.sin(a) * m.userData.rr * 1.2; }); }
     if (inside !== wasInside) { wasInside = inside; if (inside === false) callDog(meA); }
+    { const kar = inside && f === 1 && meA.pos.x < -2.5 && meA.pos.z > -11; if (kar !== inKar) { inKar = kar; if (o.music) o.music(kar ? 'disco' : 'xmas'); } }
     others.forEach(a => { a.g.visible = !inside || a.floor === f || (f === 2 && a.floor === 1); });
     /* 강아지 */
     dog.t += dt;
     if (dog.mode === 'run' && dog.follow) {
       const fa = dog.follow; if (fa.floor !== 0 || insideHouse(fa.pos.x, fa.pos.z)) dog.mode = 'wander';
       else { const d = dog.pos.distanceTo(fa.pos); if (d > 1.3) { dog.tgt.copy(fa.pos); } else { dog.mode = 'happy'; dog.t = 0; dog.tgt.copy(dog.pos); dogBark(); } if (dog.t > 9) dog.mode = 'wander'; }
-    } else if (dog.mode === 'pet') { if (dog.follow) dog.rot = Math.atan2(dog.follow.pos.x - dog.pos.x, dog.follow.pos.z - dog.pos.z); if (dog.t > 3.2) { dog.mode = 'wander'; dog.wait = 2; } }
+    } else if (dog.mode === 'fetch') { if (ball.phase === 'ground' || ball.phase === 'fly') { dog.tgt.copy(ball.mesh.position); dog.tgt.y = 0; if (ball.phase === 'ground' && dog.pos.distanceTo(dog.tgt) < 0.7) { ball.phase = 'carried'; dog.mode = 'return'; dog.t = 0; } } else dog.mode = 'wander'; if (dog.t > 14) { dog.mode = 'wander'; ball.phase = 'none'; ball.mesh.visible = false; } }
+    else if (dog.mode === 'return') { const fa = ball.by; if (!fa || fa.floor !== 0 || insideHouse(fa.pos.x, fa.pos.z) || dog.t > 12) { ball.phase = 'ground'; ball.mesh.position.set(dog.pos.x, 0.15, dog.pos.z); dog.mode = 'wander'; ball.hideAt = t + 4; }
+      else { const d = dog.pos.distanceTo(fa.pos); if (d > 1.2) dog.tgt.copy(fa.pos); else { ball.phase = 'ground'; const fw = v3.set(Math.sin(dog.rot), 0, Math.cos(dog.rot)); ball.mesh.position.set(dog.pos.x + fw.x * 0.6, 0.15, dog.pos.z + fw.z * 0.6); ball.hideAt = t + 4; dog.mode = 'happy'; dog.follow = fa; dog.t = 0; dog.tgt.copy(dog.pos); dogBark(); } } }
+    else if (dog.mode === 'goeat') { dog.tgt.copy(EATAT); if (dog.pos.distanceTo(EATAT) < 0.25 || dog.t > 10) { dog.mode = 'eat'; dog.t = 0; dog.tgt.copy(dog.pos); } }
+    else if (dog.mode === 'eat') { dog.rot = Math.atan2(BOWL.x - dog.pos.x, BOWL.z - dog.pos.z); if (Math.floor(dog.t * 2) !== Math.floor((dog.t - dt) * 2)) { dogBub.textContent = '냠냠'; dogBub.hidden = false; barkT = t; } food.scale.setScalar(Math.max(0.05, 1 - dog.t / 5)); if (dog.t > 5) { food.visible = false; dog.mode = 'happy'; dog.follow = null; dog.t = 0; dogBub.textContent = '꺼억 ♥'; barkT = t + 1; } }
+    else if (dog.mode === 'pet') { if (dog.follow) dog.rot = Math.atan2(dog.follow.pos.x - dog.pos.x, dog.follow.pos.z - dog.pos.z); if (dog.t > 3.2) { dog.mode = 'wander'; dog.wait = 2; } }
     else if (dog.mode === 'happy') { if (dog.follow) dog.rot = Math.atan2(dog.follow.pos.x - dog.pos.x, dog.follow.pos.z - dog.pos.z); if (dog.t > 4) { dog.mode = 'wander'; dog.wait = 1; } }
     else if (dog.pos.distanceTo(dog.tgt) < 0.2) { dog.wait -= dt; if (dog.wait <= 0) { dog.tgt.copy(yardPoint()); dog.wait = 2 + Math.random() * 4; } }
-    { const d = v3.copy(dog.tgt).sub(dog.pos); d.y = 0; const dist = d.length(), sp = dog.mode === 'run' ? 7 : 1.6;
-      dog.moving = dist > 0.15 && dog.mode !== 'happy' && !(dog.mode === 'pet' && dog.t > 0.6);
+    { const d = v3.copy(dog.tgt).sub(dog.pos); d.y = 0; const dist = d.length(), sp = dog.mode === 'run' || dog.mode === 'fetch' || dog.mode === 'return' ? 7 : dog.mode === 'goeat' ? 4 : 1.6;
+      dog.moving = dist > 0.15 && dog.mode !== 'happy' && dog.mode !== 'eat' && !(dog.mode === 'pet' && dog.t > 0.6);
       if (dog.moving) { dog.pos.addScaledVector(d.normalize(), Math.min(dist, sp * dt)); resolve(dog.pos, 0, 0.45); if (insideHouse(dog.pos.x, dog.pos.z)) dog.pos.z = -5.4; dog.rot += (((Math.atan2(d.x, d.z) - dog.rot + Math.PI * 3) % (Math.PI * 2)) - Math.PI) * Math.min(1, dt * 10); }
-      dog.walk += dog.moving ? dt * (dog.mode === 'run' ? 18 : 9) : 0;
+      dog.walk += dog.moving ? dt * (sp > 3 ? 18 : 9) : 0;
       const jumpY = dog.jump > 0 ? Math.sin((0.6 - dog.jump) / 0.6 * Math.PI) * 0.6 : (dog.mode === 'happy' ? Math.abs(Math.sin(t * 8)) * 0.15 : 0); dog.jump = Math.max(0, dog.jump - dt);
       dog.g.position.set(dog.pos.x, jumpY, dog.pos.z); dog.g.rotation.y = dog.rot;
       const ls = dog.moving && !reduce ? Math.sin(dog.walk) * 0.6 : 0; dog.legs[0].rotation.x = ls; dog.legs[3].rotation.x = ls; dog.legs[1].rotation.x = -ls; dog.legs[2].rotation.x = -ls;
       dog.tail.rotation.z = reduce ? 0 : Math.sin(t * (dog.mode === 'wander' ? 6 : dog.mode === 'pet' ? 28 : 20)) * 0.6;
-      dog.head.rotation.x = dog.mode === 'happy' ? -0.25 : dog.mode === 'pet' ? -0.35 + Math.sin(t * 6) * 0.08 : 0;
+      dog.head.rotation.x = dog.mode === 'happy' ? -0.25 : dog.mode === 'pet' ? -0.35 + Math.sin(t * 6) * 0.08 : dog.mode === 'eat' ? 0.55 + Math.abs(Math.sin(t * 10)) * 0.2 : 0;
       dog.g.rotation.z = dog.mode === 'pet' && dog.t > 0.6 ? Math.sin(t * 3) * 0.08 : 0; }
     if (t - barkT > 1.2) dogBub.hidden = true;
+    /* 공·눈덩이 */
+    if (ball.phase === 'fly') { ball.t += dt; const k2 = Math.min(1, ball.t / 0.9); ball.mesh.position.lerpVectors(ball.from, ball.to, k2); ball.mesh.position.y = ball.from.y * (1 - k2) + 0.15 + Math.sin(k2 * Math.PI) * 3; if (k2 >= 1) { ball.phase = 'ground'; ball.mesh.position.y = 0.15; } }
+    else if (ball.phase === 'carried') { ball.mesh.position.copy(dog.head.localToWorld(v3.set(0, -0.16, 0.36))); }
+    else if (ball.phase === 'ground' && ball.hideAt && t > ball.hideAt && dog.mode !== 'fetch') { ball.phase = 'none'; ball.mesh.visible = false; ball.hideAt = 0; }
+    for (let i = snowballs.length - 1; i >= 0; i--) { const sb = snowballs[i]; sb.t += dt; const k2 = Math.min(1, sb.t / sb.dur);
+      if (sb.target) sb.to.set(sb.target.pos.x, 1.0, sb.target.pos.z);
+      sb.m.position.lerpVectors(sb.from, sb.to, k2); sb.m.position.y += Math.sin(k2 * Math.PI) * 1.2;
+      if (k2 >= 1) { sc.remove(sb.m); snowballs.splice(i, 1); splash(sb.to); if (sb.target && sb.target.floor === 0) { play(sb.target, 'snowhit'); if (sb.onHit) sb.onHit(); } } }
+    for (let i = puffs.length - 1; i >= 0; i--) { const pf = puffs[i]; pf.t += dt; pf.m.position.addScaledVector(pf.v, dt); pf.v.y -= dt * 6; pf.m.material.opacity = Math.max(0, 1 - pf.t / 0.7); if (pf.t > 0.7) { sc.remove(pf.m); puffs.splice(i, 1); } }
     { const pulse = 0.45 + 0.35 * Math.abs(Math.sin(t * 2.5)); if (downArrow) downArrow.material.opacity = pulse; if (exitArrow) { exitArrow.material.opacity = pulse; exitArrow.visible = inside; } if (atticArrow) atticArrow.material.opacity = pulse; }
     /* 반짝임·눈·트리 */
     if (!reduce) {
@@ -949,6 +1062,8 @@ window.makeWorld = function (o) {
     water() { waterT = performance.now() / 1000; },
     setPic,
     setKind(k) { k = k === 'f' ? 'f' : 'm'; if (meA.kind === k) return; meA = swapKind(meA, k); meA.tag.classList.add('me'); lastSent = ''; },
+    setOutfit(ot) { if (!OUTS.includes(ot) || meA.outfit === ot) return; meA = swapKind(meA, meA.kind, ot); meA.tag.classList.add('me'); lastSent = ''; },
+    outfit() { return meA.outfit; },
     welcome() { meA.floor = 0; meA.pos.set((Math.random() - 0.5) * 3, 0, 11); meA.tgt.copy(meA.pos); snapCam = true; callDog(meA); },
     kind() { return meA.kind; },
     active(v) { on = v; prev = performance.now(); },

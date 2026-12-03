@@ -23,7 +23,9 @@ const note = m => { const n = $('#note'); n.textContent = m || ''; n.style.displ
 const ruleHint = '잠시 후 다시 해주세요.';
 /* 일기·리플·물주기는 이미 두 사람에게 열려 있는 events/bell 아래에 저장 (보안 규칙을 바꾸지 않아도 됨) */
 const ROOT = 'events/bell/';
-const P = { replies: ROOT + 'replies', diary: ROOT + 'diary', water: ROOT + 'water', pic: ROOT + 'pic' };
+const P = { replies: ROOT + 'replies', diary: ROOT + 'diary', water: ROOT + 'water', pic: ROOT + 'pic', react: ROOT + 'react', wish: ROOT + 'wish' };
+let reacts = {}, wishes = [];
+const SND = () => window.Sound || null;
 
 let ready = Promise.resolve(), me = null, dbx = null, posts = [], replies = {}, diary = [], waters = [], subs = [], presRef = null, loadedAt = Date.now();
 const photoCache = new Map();
@@ -38,7 +40,10 @@ const W3 = window.makeWorld ? window.makeWorld({
   sendPos: (p, c, a) => { if (presRef) set(presRef, a ? { p, c, a, t: serverTimestamp() } : { p, c, t: serverTimestamp() }).catch(() => {}); },
   photo: id => loadPhoto(id),
   pic: () => pickPic(),
-  hurt: id => toast(`${nm(id)}한테 맞았어요! 아야`)
+  hurt: id => toast(`${nm(id)}한테 맞았어요! 아야`),
+  snowHit: id => toast(`${nm(id)}한테 눈덩이를 맞았어요! 차가워`),
+  sfx: k => { const S = SND(); if (S) S.sfx(k); },
+  music: m => { const S = SND(); if (S) S.mode(m); }
 }) : null;
 if (!W3) $('#hint').textContent = '3D 마당을 불러오지 못했어요.';
 
@@ -53,6 +58,9 @@ $('#near').addEventListener('click', () => {
   else if (k === 'getup') { if (W3) W3.lie(false); }
   else if (k === 'dog') { if (W3) W3.pet(); }
   else if (k === 'pic') pickPic();
+  else if (k === 'closet') openOutfit();
+  else if (k === 'feed') { if (W3) { W3.act('feed'); toast('강아지 밥그릇에 밥을 담았어요'); } }
+  else if (k === 'snow') { if (W3) W3.act('snow'); }
   else if (k === 'scope') { if (W3) W3.scope(true); if (window.openScope) window.openScope(() => { if (W3) W3.scope(false); }); }
   else if (W3) W3.go(k);
 });
@@ -109,7 +117,9 @@ if (auth) onAuthStateChanged(auth, user => {
   if (!who) { me = null; $('#gate').hidden = false; if (user) { signOut(auth); $('#gerr').textContent = '이 집에 등록된 사람이 아니에요.'; } renderBoard(); renderPeers({}); return; }
   me = who; $('#gate').hidden = true; resetZoom();
   $('#whoami').textContent = nm(me) + '으로 입장';
-  if (W3) { W3.setKind(PEOPLE[me].kind); W3.welcome(); W3.net(); }
+  if (W3) { W3.setKind(PEOPLE[me].kind); let ot = 'pj'; try { ot = localStorage.getItem('ourhome.outfit.' + me) || 'pj'; } catch (e) { } W3.setOutfit(ot); W3.welcome(); W3.net(); }
+  document.querySelectorAll('[data-only]').forEach(b => { b.hidden = b.dataset.only !== me; });
+  { const S = SND(); if (S) { S.start(); $('#mus').setAttribute('aria-pressed', S.on() ? 'true' : 'false'); } }
   loadedAt = Date.now(); start();
 });
 
@@ -134,6 +144,8 @@ function start() {
   subs.push(onValue(ref(dbx, P.replies), s => { const v = s.val() || {}; replies = {}; Object.keys(v).forEach(k => { if (v[k] && typeof v[k] === 'object') replies[k] = Object.fromEntries(Object.entries(v[k]).filter(([, x]) => x && typeof x.text === 'string' && PEOPLE[x.by])); }); renderBoard(); }, () => {}));
   subs.push(onValue(query(ref(dbx, P.diary), limitToLast(300)), s => { const v = s.val() || {}; diary = Object.keys(v).map(id => ({ id, ...v[id] })).filter(d => typeof d.text === 'string' && PEOPLE[d.by]).sort((a, b) => (b.at || 0) - (a.at || 0)); renderDiary(); }, () => {}));
   subs.push(onValue(ref(dbx, P.pic), s => { const v = s.val(); if (v && typeof v.url === 'string' && v.url.startsWith('data:image/')) { picUrl = v.url; if (W3 && W3.setPic) W3.setPic(v.url); } }, () => {}));
+  subs.push(onValue(ref(dbx, P.react), s => { reacts = s.val() || {}; renderBoard(); renderDiary(); }, () => {}));
+  subs.push(onValue(query(ref(dbx, P.wish), limitToLast(200)), s => { const v = s.val() || {}; wishes = Object.keys(v).map(id => ({ id, ...v[id] })).filter(w => typeof w.text === 'string' && PEOPLE[w.by]).sort((a, b) => (b.at || 0) - (a.at || 0)); }, () => {}));
   let firstW = true;
   subs.push(onValue(query(ref(dbx, P.water), limitToLast(1000)), s => {
     const v = s.val() || {}; const list = Object.keys(v).map(id => ({ id, ...v[id] })).filter(w => PEOPLE[w.by]).sort((a, b) => (b.at || 0) - (a.at || 0));
@@ -152,8 +164,10 @@ function renderPeers(all) {
 /* 행동: 춤추기·인사하기·웃기·때리기 */
 $('#actT').addEventListener('click', () => { const l = $('#actList'), v = l.hidden; l.hidden = !v; $('#actT').setAttribute('aria-expanded', v); });
 $('#actList').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || !W3) return;
-  const to = W3.act(b.dataset.a);
-  if (b.dataset.a === 'hit' && !to) toast('가까이 있는 사람이 없어서 허공을 쳤어요');
+  const a = b.dataset.a, to = W3.act(a);
+  if (a === 'hit' && !to) toast('가까이 있는 사람이 없어서 허공을 쳤어요');
+  if (a === 'throw' && to === false) toast('공은 마당에서만 던질 수 있어요');
+  if (a === 'spin' && !to) toast('도경이가 바로 옆에 있어야 들어 올릴 수 있어요');
   $('#actList').hidden = true; $('#actT').setAttribute('aria-expanded', 'false'); });
 
 /* 사진 */
@@ -196,7 +210,7 @@ function renderBoard() {
   el.innerHTML = posts.map(b => {
     const rs = Object.entries(replies[b.id] || {}).map(([rid, v]) => ({ rid, ...v })).sort((x, y) => (x.at || 0) - (y.at || 0));
     return `<article class="post" id="post-${esc(b.id)}">${b.photo ? `<img alt="" data-photo="${esc(b.photo)}" data-z>` : ''}${b.text ? `<div class="in"><p>${esc(b.text)}</p></div>` : ''}
-      <div class="in" style="padding-top:0"><span class="meta">${esc(nm(b.by))} · ${esc(when(b.at))}</span> ${b.by === me ? `<button class="link" data-bdel="${esc(b.id)}">떼기</button>` : ''}</div>
+      <div class="in" style="padding-top:0"><span class="meta">${esc(nm(b.by))} · ${esc(when(b.at))}</span> ${b.by === me ? `<button class="link" data-bdel="${esc(b.id)}">떼기</button>` : ''}${reactBar('b_' + b.id)}</div>
       <div class="reps" style="margin-top:auto">${rs.map(x => `<div class="rep"><b>${esc(nm(x.by))}</b> ${esc(x.text)} <span class="meta">· ${esc(when(x.at))}</span>${x.by === me ? ` <button class="link" data-rdel="${esc(b.id)}/${esc(x.rid)}">지우기</button>` : ''}</div>`).join('')}
         <form class="rform" data-rform="${esc(b.id)}"><input data-rin="${esc(b.id)}" maxlength="300" placeholder="리플 달기" aria-label="리플"><button type="submit">등록</button></form></div></article>`;
   }).join('');
@@ -257,10 +271,34 @@ $('#bform').addEventListener('submit', async e => {
   finally { btn.disabled = false; btn.textContent = '게시판에 붙이기'; }
 });
 
+/* 하트·화나요 (한 사람당 하나, 다시 누르면 취소) */
+function reactBar(key) {
+  const v = reacts[key] || {}, h = Object.values(v).filter(x => x === 'h').length, a = Object.values(v).filter(x => x === 'a').length, mine = v[me];
+  return `<div class="reacts"><button type="button" class="rx${mine === 'h' ? ' on' : ''}" data-react="${esc(key)}" data-v="h" aria-pressed="${mine === 'h'}">♥ 하트 ${h || ''}</button><button type="button" class="rx${mine === 'a' ? ' on' : ''}" data-react="${esc(key)}" data-v="a" aria-pressed="${mine === 'a'}">😠 화나요 ${a || ''}</button></div>`;
+}
+async function onReact(e) { const b = e.target.closest('[data-react]'); if (!b || !dbx || !me) return; const key = b.dataset.react, v = b.dataset.v, cur = (reacts[key] || {})[me];
+  try { await ready; if (cur === v) await remove(ref(dbx, P.react + '/' + key + '/' + me)); else await set(ref(dbx, P.react + '/' + key + '/' + me), v); }
+  catch (err) { toast('누르지 못했어요. 잠시 후 다시 해 주세요.'); } }
+$('#blist').addEventListener('click', onReact);
+$('#dlist').addEventListener('click', onReact);
+
+/* 옷 갈아입기 */
+function openOutfit() { const cur = W3 ? W3.outfit() : 'pj'; document.querySelectorAll('#outs [data-out]').forEach(b => { b.classList.toggle('on', b.dataset.out === cur); b.setAttribute('aria-pressed', b.dataset.out === cur); }); openSheet('#outp'); }
+$('#outclose').addEventListener('click', () => closeSheet('#outp'));
+$('#outs').addEventListener('click', e => { const b = e.target.closest('[data-out]'); if (!b || !W3) return; W3.setOutfit(b.dataset.out); try { localStorage.setItem('ourhome.outfit.' + me, b.dataset.out); } catch (err) { }
+  closeSheet('#outp'); toast(({ casual: '캐주얼로', reddress: '붉은 드레스로', pj: '잠옷으로', tux: '신랑 턱시도로', wedding: '신부 웨딩드레스로' })[b.dataset.out] + ' 갈아입었어요'); });
+
+/* 배경음악 */
+$('#mus').addEventListener('click', () => { const S = SND(); if (!S) return; const on = S.toggle(); $('#mus').setAttribute('aria-pressed', on ? 'true' : 'false'); toast(on ? '음악을 켰어요' : '음악을 껐어요'); });
+
+/* 별똥별 소원 */
+window.__saveWish = async text => { if (!dbx || !me) throw new Error('no'); await ready; await set(push(ref(dbx, P.wish)), { text: String(text).slice(0, 200), by: me, at: serverTimestamp() }); };
+window.__wishList = () => wishes.map(w => ({ text: w.text, by: nm(w.by), at: when(w.at) }));
+
 /* 서재 일기장 */
 function renderDiary() {
   $('#dcount').textContent = diary.length ? `둘이 쓴 일기 ${diary.length}편` : '서재 책상에서 둘이 함께 쓰는 일기예요.';
-  $('#dlist').innerHTML = diary.length ? diary.map(d => `<article class="entry"><span class="meta">${esc(nm(d.by))} · ${esc(when(d.at))}</span>${d.by === me ? ` <button class="link" data-ddel="${esc(d.id)}">지우기</button>` : ''}<p>${esc(d.text)}</p></article>`).join('')
+  $('#dlist').innerHTML = diary.length ? diary.map(d => `<article class="entry"><span class="meta">${esc(nm(d.by))} · ${esc(when(d.at))}</span>${d.by === me ? ` <button class="link" data-ddel="${esc(d.id)}">지우기</button>` : ''}<p>${esc(d.text)}</p>${reactBar('d_' + d.id)}</article>`).join('')
     : '<p class="empty">아직 일기가 없어요. \'일기 쓰기\'로 첫 장을 써보세요.</p>';
 }
 function openDiary() { if (W3) W3.sit(true); openSheet('#diaryp'); showDForm(false); renderDiary(); $('#dclose').focus(); }
