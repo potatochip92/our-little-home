@@ -1,4 +1,4 @@
-/* 우리의 작은 집 — 3D 전원주택 마당 (three.js r128) */
+/* 우리의 작은 집 — 3D 크리스마스 마당과 2층 집 (three.js r128) */
 window.makeWorld = function (o) {
   const T = window.THREE;
   if (!T) return null;
@@ -10,83 +10,211 @@ window.makeWorld = function (o) {
   const sc = new T.Scene();
   const bgc = document.createElement('canvas'); bgc.width = 2; bgc.height = 256;
   { const g = bgc.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 256);
-    gr.addColorStop(0, '#3a4f86'); gr.addColorStop(0.45, '#9b86b8'); gr.addColorStop(0.72, '#f4b196'); gr.addColorStop(1, '#ffe0b0'); g.fillStyle = gr; g.fillRect(0, 0, 2, 256); }
+    gr.addColorStop(0, '#1d2a52'); gr.addColorStop(0.5, '#4d4d86'); gr.addColorStop(0.8, '#c98aa0'); gr.addColorStop(1, '#f3c7a8'); g.fillStyle = gr; g.fillRect(0, 0, 2, 256); }
   sc.background = new T.CanvasTexture(bgc);
-  sc.fog = new T.Fog(0xd8b3a8, 50, 150);
+  sc.fog = new T.Fog(0x8f7d9e, 45, 140);
   const cam = new T.PerspectiveCamera(48, 1, 0.1, 300);
 
-  sc.add(new T.HemisphereLight(0xffe6d0, 0x3f5c33, 0.62));
-  const sun = new T.DirectionalLight(0xffc995, 0.85); sun.position.set(-30, 22, 25); sc.add(sun);
-  const warm = new T.PointLight(0xffc98a, 0.7, 14); warm.position.set(0, 3.5, -5); sc.add(warm);
-  const warm2 = new T.PointLight(0xffd2a8, 0.6, 24); warm2.position.set(0, 6, 4); sc.add(warm2);
+  sc.add(new T.HemisphereLight(0xdfe4ff, 0x3a4a3a, 0.62));
+  const sun = new T.DirectionalLight(0xffd9b5, 0.55); sun.position.set(-30, 22, 25); sc.add(sun);
+  const warm2 = new T.PointLight(0xffc98a, 0.5, 22); warm2.position.set(10, 5, 6); sc.add(warm2);
 
   const M = (c, e, ei) => new T.MeshStandardMaterial({ color: c, roughness: 0.85, emissive: e || 0, emissiveIntensity: ei || 0 });
   const FM = c => new T.MeshStandardMaterial({ color: c, roughness: 0.9, flatShading: true });
+  const B = c => new T.MeshBasicMaterial({ color: c });
   const add = (g, m, x, y, z, parent) => { const k = new T.Mesh(g, m); k.position.set(x, y, z); (parent || sc).add(k); return k; };
+  const box = (w, h, d, m, x, y, z, p) => add(new T.BoxGeometry(w, h, d), m, x, y, z, p);
   const flat = m => { m.rotation.x = -Math.PI / 2; return m; };
+  const F = [0, 3.5, 7.0];            /* 1층·2층·다락 바닥 높이 */
+  const HX0 = -7, HX1 = 7, HZ0 = -15, HZ1 = -6;   /* 집 바깥 경계 */
+  const insideHouse = (x, z) => x > HX0 && x < HX1 && z > HZ0 && z < HZ1;
 
-  /* 땅·잔디·디딤돌 */
-  flat(add(new T.PlaneGeometry(320, 320), M(0x587f43), 0, 0, 0));
-  flat(add(new T.PlaneGeometry(36, 30), M(0x6c9a4f), 0, 0.01, 2));
-  for (let i = 0; i < 9; i++) { const s = flat(add(new T.CircleGeometry(0.55, 18), M(0xcfc6b8), (i % 2 ? 0.25 : -0.25), 0.03, 15 - i * 2.1)); s.scale.set(1, 0.8, 1); }
+  /* 땅·잔디(살짝 서리)·디딤돌 */
+  flat(add(new T.PlaneGeometry(320, 320), M(0x5d7a52), 0, 0, 0));
+  flat(add(new T.PlaneGeometry(36, 36), M(0x6f9561), 0, 0.01, 0));
+  { const snowM = new T.MeshStandardMaterial({ color: 0xeef2f5, roughness: 1, transparent: true, opacity: 0.55, depthWrite: false });
+    for (let i = 0; i < 40; i++) { const s = flat(add(new T.CircleGeometry(0.6 + Math.random() * 1.4, 10), snowM, (Math.random() - 0.5) * 34, 0.012 + i * 0.0006, -4 + Math.random() * 21)); s.renderOrder = 1; } }
+  for (let i = 0; i < 9; i++) { const s = flat(add(new T.CircleGeometry(0.55, 18), M(0xcfc6b8), (i % 2 ? 0.25 : -0.25), 0.03, 15 - i * 2.2)); s.scale.set(1, 0.8, 1); }
 
-  /* 집 */
-  const house = new T.Group(); house.position.set(0, 0, -11); sc.add(house);
-  const WALL = M(0xf6f0e6), WOOD = M(0xa8734a), DARK = M(0x3f3a3d), GLASS = M(0x3b2a18, 0xffcf8a, 1.0);
-  add(new T.BoxGeometry(11, 4.2, 7), WALL, 0, 2.1, 0, house);
-  { const sh = new T.Shape(); sh.moveTo(-6.3, 0); sh.lineTo(0, 3.4); sh.lineTo(6.3, 0); sh.lineTo(-6.3, 0);
-    const rf = add(new T.ExtrudeGeometry(sh, { depth: 7.8, bevelEnabled: false }), WALL, 0, 4.2, -3.9, house);
-    const rg = new T.Shape(); rg.moveTo(-6.6, -0.05); rg.lineTo(0, 3.55); rg.lineTo(6.6, -0.05); rg.lineTo(6.6, 0.3); rg.lineTo(0, 3.95); rg.lineTo(-6.6, 0.3);
-    add(new T.ExtrudeGeometry(rg, { depth: 8.2, bevelEnabled: false }), DARK, 0, 4.2, -4.1, house); }
-  add(new T.BoxGeometry(5, 3.2, 5.5), WOOD, 7.8, 1.6, 0.6, house);
-  add(new T.BoxGeometry(5.6, 0.3, 6.1), DARK, 7.8, 3.35, 0.6, house);
-  add(new T.PlaneGeometry(2.6, 1.6), GLASS, 7.8, 1.7, 3.36, house);
-  add(new T.BoxGeometry(0.9, 2.2, 0.9), M(0x9a8f86), 3, 7, -1.5, house);
-  [[-3.2, 2.1, 2.4, 1.9], [3.1, 2.1, 1.8, 1.9]].forEach(([x, y, w, h]) => { add(new T.BoxGeometry(w + 0.25, h + 0.25, 0.1), WOOD, x, y, 3.51, house); add(new T.PlaneGeometry(w, h), GLASS, x, y, 3.57, house); add(new T.BoxGeometry(0.06, h, 0.04), WOOD, x, y, 3.6, house); });
-  add(new T.BoxGeometry(1.4, 2.6, 0.12), M(0x6e4a30), 0, 1.3, 3.53, house);
-  add(new T.SphereGeometry(0.06, 8, 6), M(0xd9b36b), 0.45, 1.3, 3.62, house);
-  add(new T.CircleGeometry(0.55, 24), GLASS, 0, 5.6, 3.92, house);
-  add(new T.BoxGeometry(14, 0.3, 3.2), WOOD, 1.2, 0.15, 5.1, house);
-  add(new T.BoxGeometry(2.4, 0.15, 0.7), WOOD, 0, 0.08, 7, house);
-  [[-1.1, 1.2], [1.1, 1.2]].forEach(([x]) => { add(new T.SphereGeometry(0.12, 10, 8), M(0xffe2b0, 0xffc77a, 1.4), x, 2.7, 3.7, house); });
-  [-4.6, -3.4, 3.5, 4.6].forEach(x => add(new T.IcosahedronGeometry(0.55, 1), FM(0x4f7d3c), x, 0.6, 4.3, house));
+  /* ───── 집: 2층 평지붕 + 다락방 ───── */
+  const WALL = M(0xf4efe7), WOOD = M(0xa8734a), DARKW = M(0x6e4a30), DARK = M(0x3a3a40), GLASS = M(0x3b2a18, 0xffd29a, 0.9);
+  const FLOORW = M(0xc89a6a), TILE = M(0xe9e4dc), MARBLE = M(0xf2f0ec), STEEL = M(0xb9c0c6);
+  const G = { g1: new T.Group(), g1f: new T.Group(), g2: new T.Group(), g2f: new T.Group(), roof: new T.Group(), gA: new T.Group(), gAf: new T.Group(), gAr: new T.Group() };
+  Object.values(G).forEach(g => sc.add(g));
+  const H = 3.5, TH = 0.3;
+  /* 벽 만들기: 앞벽은 front 그룹(실내에 들어가면 숨김) */
+  function shell(y, grp, front, doorGap) {
+    box(14, H, TH, WALL, 0, y + H / 2, HZ0 + TH / 2, grp);
+    box(TH, H, 9, WALL, HX0 + TH / 2, y + H / 2, -10.5, grp);
+    box(TH, H, 9, WALL, HX1 - TH / 2, y + H / 2, -10.5, grp);
+    if (doorGap) { box(6, H, TH, WALL, -4, y + H / 2, HZ1 - TH / 2, front); box(6, H, TH, WALL, 4, y + H / 2, HZ1 - TH / 2, front); box(2, H - 2.6, TH, WALL, 0, y + 2.6 + (H - 2.6) / 2, HZ1 - TH / 2, front); }
+    else box(14, H, TH, WALL, 0, y + H / 2, HZ1 - TH / 2, front);
+  }
+  shell(0, G.g1, G.g1f, true);
+  shell(F[1], G.g2, G.g2f, false);
+  /* 바닥 */
+  flat(add(new T.PlaneGeometry(13.4, 8.4), FLOORW, 0, 0.03, -10.5, G.g1));
+  flat(add(new T.PlaneGeometry(6.4, 4.4), TILE, -2, 0.04, -12.4, G.g1));
+  box(14, 0.3, 9, M(0xd9d2c8), 0, F[1] - 0.15, -10.5, G.g2);
+  flat(add(new T.PlaneGeometry(13.4, 8.4), M(0xb98a5c), 0, F[1] + 0.01, -10.5, G.g2));
+  /* 1층 앞면: 문·창·화환 */
+  box(1.8, 2.5, 0.12, DARKW, 0, 1.25, HZ1 + 0.02, G.g1f);
+  add(new T.SphereGeometry(0.07, 8, 6), M(0xd9b36b), 0.6, 1.25, HZ1 + 0.12, G.g1f);
+  const wreath = add(new T.TorusGeometry(0.38, 0.12, 8, 20), M(0x2f6b3a), 0, 2.05, HZ1 + 0.12, G.g1f);
+  add(new T.TorusGeometry(0.1, 0.05, 6, 10), M(0xc0283a), 0, 1.7, HZ1 + 0.16, G.g1f);
+  [[-4.3, 1.7], [4.3, 1.7]].forEach(([x, y]) => { box(3.2, 1.9, 0.08, DARKW, x, y, HZ1 + 0.03, G.g1f); add(new T.PlaneGeometry(3, 1.7), GLASS, x, y, HZ1 + 0.08, G.g1f); });
+  [[-4, 5.3], [0, 5.3], [4, 5.3]].forEach(([x, y]) => { box(2.6, 1.8, 0.08, DARKW, x, y, HZ1 + 0.03, G.g2f); add(new T.PlaneGeometry(2.4, 1.6), GLASS, x, y, HZ1 + 0.08, G.g2f); });
+  box(14.6, 0.25, 0.5, DARK, 0, F[1] + 0.05, HZ1 + 0.2, G.g2f);   /* 층 사이 띠 */
+  box(15, 1.2, 4, WOOD, 0, 0.0, HZ1 + 2, sc).position.y = -0.45;  /* 현관 데크 */
+  /* 평지붕 + 난간 */
+  box(14.4, 0.35, 9.4, DARK, 0, F[2] - 0.17, -10.5, G.roof);
+  [[0, HZ1 + 0.1, 14.4, 0.2], [0, HZ0 - 0.1, 14.4, 0.2]].forEach(([x, z, w, d]) => box(w, 0.5, d, M(0x55555c), x, F[2] + 0.25, z, G.roof));
+  [[HX0 - 0.1], [HX1 + 0.1]].forEach(([x]) => box(0.2, 0.5, 9.4, M(0x55555c), x, F[2] + 0.25, -10.5, G.roof));
+  /* 다락방 (지붕 위 작은 방) */
+  const AX0 = -3, AX1 = 3, AZ0 = -14.4, AZ1 = -10.2, AH = 2.4;
+  box(6, AH, 0.25, WALL, 0, F[2] + AH / 2, AZ0, G.gA);
+  box(0.25, AH, 4.2, WALL, AX0, F[2] + AH / 2, -12.3, G.gA);
+  box(0.25, AH, 4.2, WALL, AX1, F[2] + AH / 2, -12.3, G.gA);
+  box(6, AH, 0.25, WALL, 0, F[2] + AH / 2, AZ1, G.gAf);
+  add(new T.CircleGeometry(0.55, 24), GLASS, 0, F[2] + 1.4, AZ1 + 0.14, G.gAf);
+  box(6.6, 0.25, 4.8, WOOD, 0, F[2] + AH + 0.12, -12.3, G.gAr);
+  flat(add(new T.PlaneGeometry(5.7, 3.9), M(0xd2a679), 0, F[2] + 0.02, -12.3, G.gA));
+  /* 다락: 쿠션·러그·꼬마전구·망원경 */
+  flat(add(new T.CircleGeometry(1.2, 24), M(0xc9a6ff), -0.5, F[2] + 0.04, -12.6, G.gA));
+  [[-1.4, 0xff8fa6], [-0.4, 0xffd36b], [0.6, 0x8fd6b4]].forEach(([x, c]) => add(new T.SphereGeometry(0.42, 12, 8), M(c), x, F[2] + 0.3, -13.6, G.gA).scale.set(1, 0.55, 0.8));
+  box(0.08, 1.1, 0.08, DARK, 2.1, F[2] + 0.55, -11, G.gA);
+  add(new T.CylinderGeometry(0.1, 0.14, 0.9, 10), M(0x2c3a5a), 2.1, F[2] + 1.2, -11, G.gA).rotation.x = -0.9;
+  for (let i = 0; i < 14; i++) add(new T.SphereGeometry(0.05, 6, 4), B([0xffe08a, 0xff9fb0, 0x9fe3ff][i % 3]), -2.7 + i * 0.41, F[2] + AH - 0.2 - Math.sin(i / 13 * Math.PI) * 0.25, AZ0 + 0.2, G.gA);
+  const atticL = new T.PointLight(0xffd8a0, 0.8, 6); atticL.position.set(0, F[2] + 1.8, -12.3); G.gA.add(atticL);
+
+  /* 1층 거실·주방: 큰 아일랜드 식탁 + 큰 싱크대 */
+  box(3.8, 0.9, 1.5, M(0x7a5a43), -1.6, 0.45, -10.6, G.g1);
+  box(4.1, 0.1, 1.8, MARBLE, -1.6, 0.95, -10.6, G.g1);
+  [-3, -2.1, -1.1, -0.2].forEach(x => { add(new T.CylinderGeometry(0.22, 0.22, 0.06, 14), M(0x3a3a40), x, 0.72, -9.35, G.g1); add(new T.CylinderGeometry(0.04, 0.04, 0.7, 6), STEEL, x, 0.36, -9.35, G.g1); });
+  [[-2.6, 0xff8fa6], [-0.6, 0xffd36b]].forEach(([x, c]) => add(new T.CylinderGeometry(0.18, 0.12, 0.2, 12), M(c), x, 1.1, -10.6, G.g1));
+  box(5.8, 0.9, 0.85, M(0x4d6b74), -1.7, 0.45, -14.35, G.g1);           /* 싱크대 하부장 */
+  box(6, 0.08, 0.95, MARBLE, -1.7, 0.94, -14.32, G.g1);
+  box(1.6, 0.05, 0.6, STEEL, -1.7, 0.97, -14.3, G.g1);                   /* 큰 싱크볼 */
+  box(1.4, 0.3, 0.5, M(0x8a9198), -1.7, 0.82, -14.3, G.g1);
+  add(new T.CylinderGeometry(0.03, 0.03, 0.5, 8), STEEL, -1.7, 1.2, -14.6, G.g1);
+  box(0.06, 0.06, 0.35, STEEL, -1.7, 1.43, -14.45, G.g1);
+  box(5.8, 0.8, 0.45, M(0x5f7f88), -1.7, 2.6, -14.6, G.g1);             /* 상부장 */
+  add(new T.PlaneGeometry(3, 1.6), GLASS, -1.5, 1.9, -14.83, G.g1);
+  box(1.0, 1.9, 0.8, STEEL, 1.1, 0.95, -14.3, G.g1);                     /* 냉장고 */
+  flat(add(new T.PlaneGeometry(3, 2), M(0xb14b5a), -3.8, 0.05, -7.6, G.g1));
+  box(2.6, 0.45, 0.9, M(0x8fa3c7), -3.6, 0.3, -6.95, G.g1);            /* 소파 */
+  box(2.6, 0.5, 0.25, M(0x7f93b7), -3.6, 0.7, -6.6, G.g1);
+  const l1 = new T.PointLight(0xffd8a8, 0.9, 10); l1.position.set(-2, 2.9, -10.5); G.g1.add(l1);
+  /* 1층 서재 (칸막이 벽 + 책상·책장) */
+  box(TH, H, 4.6, WALL, 2, H / 2, -12.7, G.g1);
+  box(TH, H, 2.2, WALL, 2, H / 2, -7.4, G.g1);
+  box(TH, H - 2.5, 1.6, WALL, 2, 2.5 + (H - 2.5) / 2, -9.6, G.g1);
+  flat(add(new T.PlaneGeometry(4.4, 8.4), M(0x9b7353), 4.5, 0.04, -10.5, G.g1));
+  flat(add(new T.PlaneGeometry(2.6, 1.8), M(0x3f6b8a), 4.4, 0.05, -12.6, G.g1));
+  box(2.4, 0.08, 1.0, M(0x6b4a33), 4.4, 0.82, -14.2, G.g1);                /* 책상 */
+  [[3.35, -14.55], [5.45, -14.55], [3.35, -13.8], [5.45, -13.8]].forEach(([x, z]) => box(0.08, 0.8, 0.08, M(0x4a3426), x, 0.4, z, G.g1));
+  box(0.5, 0.04, 0.7, M(0xf6efe0), 4.2, 0.87, -14.1, G.g1);              /* 펼친 일기장 */
+  box(0.04, 0.02, 0.5, M(0x2a2a2a), 4.55, 0.9, -14.1, G.g1);
+  add(new T.CylinderGeometry(0.02, 0.02, 0.45, 6), M(0x333333), 5.2, 1.08, -14.4, G.g1);
+  add(new T.ConeGeometry(0.2, 0.22, 12, 1, true), M(0xffe2b0, 0xffc77a, 1.0), 5.2, 1.36, -14.4, G.g1);
+  const chair = new T.Group(); chair.position.set(4.4, 0, -13.25); G.g1.add(chair);
+  box(0.6, 0.08, 0.6, M(0x7a5237), 0, 0.5, 0, chair); box(0.6, 0.7, 0.08, M(0x7a5237), 0, 0.85, 0.28, chair);
+  [[-0.25, -0.25], [0.25, -0.25], [-0.25, 0.25], [0.25, 0.25]].forEach(([x, z]) => box(0.06, 0.5, 0.06, M(0x5a3c28), x, 0.25, z, chair));
+  const bookC = [0xb3333c, 0x3f7fd0, 0xf0b43c, 0x4b8a5c, 0x8a5a9a, 0xe5e0d6];
+  [-13.9, -12.4, -10.9].forEach((z, k) => { box(0.45, 2.6, 1.3, M(0x6b4a33), 6.55, 1.3, z, G.g1);
+    for (let s = 0; s < 4; s++) for (let b = 0; b < 6; b++) box(0.3, 0.42, 0.14, M(bookC[(b + s + k) % 6]), 6.45, 0.45 + s * 0.6, z - 0.5 + b * 0.19, G.g1); });
+  const l2 = new T.PointLight(0xffe1b8, 0.8, 8); l2.position.set(4.4, 2.8, -11); G.g1.add(l2);
+  /* 계단 (1층 왼쪽 벽, 앞에서 뒤로 올라감) */
+  for (let i = 0; i < 12; i++) box(1.4, 0.29 * (i + 1), 0.5, WOOD, -5.95, 0.145 * (i + 1), -8.1 - i * 0.48, G.g1);
+  box(0.06, 1, 5.8, DARKW, -5.2, 2.3, -10.7, G.g2);
+  /* 2층: 침실·창가 */
+  box(2.4, 0.5, 3, M(0xffffff), 3.8, F[1] + 0.3, -13.2, G.g2);            /* 침대 */
+  box(2.4, 0.12, 2.2, M(0xc9a6ff), 3.8, F[1] + 0.6, -12.8, G.g2);
+  box(2.4, 1, 0.2, M(0x8a6a50), 3.8, F[1] + 0.6, -14.65, G.g2);
+  [[3.2], [4.4]].forEach(([x]) => box(0.8, 0.18, 0.45, M(0xfff6e8), x, F[1] + 0.65, -14.2, G.g2));
+  flat(add(new T.CircleGeometry(1.4, 24), M(0x8fd6b4), -1, F[1] + 0.03, -9.5, G.g2));
+  box(1.2, 0.5, 1.2, M(0xd9c7a8), -1, F[1] + 0.25, -9.5, G.g2);
+  for (let i = 0; i < 6; i++) box(0.9, 0.1, 0.25, WOOD, -1.5, F[1] + 0.4 + i * 0.5, -14.6, G.g2);  /* 다락 사다리 */
+  [-1.95, -1.05].forEach(x => box(0.08, 3.5, 0.08, WOOD, x, F[1] + 1.75, -14.6, G.g2));
+  const l3 = new T.PointLight(0xffd8b0, 0.8, 10); l3.position.set(0, F[1] + 2.8, -10.5); G.g2.add(l3);
+
+  /* 크리스마스 조명 (지붕 테두리·층 사이·현관) */
+  const bulbs = [], BC = [0xff4d5e, 0xffd36b, 0x58d68d, 0x5aa9ff, 0xffffff];
+  const bulbMats = BC.map(c => new T.MeshBasicMaterial({ color: c }));
+  const bulbGeo = new T.SphereGeometry(0.09, 8, 6);
+  const bulb = (x, y, z, i, grp) => { const m = add(bulbGeo, bulbMats[i % 5], x, y, z, grp); bulbs.push(m); };
+  let bi = 0;
+  for (let x = HX0 - 0.2; x <= HX1 + 0.2; x += 0.45) { bulb(x, F[2] + 0.45 - Math.abs(Math.sin(x * 0.9)) * 0.12, HZ1 + 0.25, bi++, G.roof); bulb(x, F[1] + 0.2 - Math.abs(Math.sin(x * 0.9)) * 0.15, HZ1 + 0.5, bi++, G.g2f); }
+  for (let z = HZ0; z <= HZ1; z += 0.45) { bulb(HX0 - 0.25, F[2] + 0.45, z, bi++, G.roof); bulb(HX1 + 0.25, F[2] + 0.45, z, bi++, G.roof); }
+  for (let t = 0; t <= 1; t += 0.06) { const a = Math.PI * t; bulb(Math.cos(a) * 1.25, 1.3 + Math.sin(a) * 1.35, HZ1 + 0.15, bi++, G.g1f); }
+  /* 다락 지붕 위 별 */
+  const star = (x, y, z, s, grp) => { const sh = new T.Shape(); for (let i = 0; i < 10; i++) { const rr = i % 2 ? 0.42 : 1, a = Math.PI / 2 + i * Math.PI / 5; i ? sh.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : sh.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+    const m = add(new T.ExtrudeGeometry(sh, { depth: 0.2, bevelEnabled: false }), new T.MeshBasicMaterial({ color: 0xffe27a }), x, y, z, grp); m.scale.setScalar(s); return m; };
 
   /* 울타리 */
   const pk = new T.BoxGeometry(0.12, 1.1, 0.08), pkM = M(0xf7f3ea), pts = [];
   for (let x = -17; x <= 17; x += 0.5) if (Math.abs(x) > 1.6) pts.push([x, 16.5, 0]);
-  for (let z = -6; z < 16.5; z += 0.5) { pts.push([-17.5, z, Math.PI / 2]); pts.push([17.5, z, Math.PI / 2]); }
+  for (let z = -16; z < 16.5; z += 0.5) { pts.push([-17.5, z, Math.PI / 2]); pts.push([17.5, z, Math.PI / 2]); }
   const inst = new T.InstancedMesh(pk, pkM, pts.length), dm = new T.Object3D();
   pts.forEach(([x, z, ry], i) => { dm.position.set(x, 0.55, z); dm.rotation.set(0, ry, 0); dm.updateMatrix(); inst.setMatrixAt(i, dm.matrix); }); sc.add(inst);
-  [[-9.3, 16.5, 15.4, 0], [9.3, 16.5, 15.4, 0], [-17.5, 5.25, 22.5, Math.PI / 2], [17.5, 5.25, 22.5, Math.PI / 2]].forEach(([x, z, l, ry]) => { add(new T.BoxGeometry(l, 0.1, 0.06), pkM, x, 0.75, z).rotation.y = ry; add(new T.BoxGeometry(l, 0.1, 0.06), pkM, x, 0.35, z).rotation.y = ry; });
+  [[-9.3, 16.5, 15.4, 0], [9.3, 16.5, 15.4, 0], [-17.5, 0.25, 32.5, Math.PI / 2], [17.5, 0.25, 32.5, Math.PI / 2]].forEach(([x, z, l, ry]) => { box(l, 0.1, 0.06, pkM, x, 0.75, z).rotation.y = ry; box(l, 0.1, 0.06, pkM, x, 0.35, z).rotation.y = ry; });
 
-  /* 나무·꽃·언덕·해 */
+  /* 나무·언덕·달 */
   const tree = (x, z, s, c) => { const g = new T.Group(); g.position.set(x, 0, z); g.scale.setScalar(s); sc.add(g);
     add(new T.CylinderGeometry(0.22, 0.32, 2.2, 7), M(0x6b4a33), 0, 1.1, 0, g);
-    add(new T.IcosahedronGeometry(1.6, 1), FM(c), 0, 3.2, 0, g); add(new T.IcosahedronGeometry(1.1, 1), FM(c), 0.8, 2.6, 0.3, g); };
-  [[-14.5, -4, 1.2, 0x5c8f45], [14.5, 12, 1.1, 0x6b9a4a], [-14.5, 13, 1.0, 0x4f8240], [-20, -12, 1.5, 0x4a7a3c], [22, -8, 1.6, 0x5c8f45], [-24, 6, 1.4, 0x6b9a4a], [24, 8, 1.3, 0x4f8240], [10, -20, 1.8, 0x4a7a3c], [-10, -21, 1.7, 0x5c8f45]].forEach(a => tree(...a));
-  const fl = [0xff8fa6, 0xffd36b, 0xffffff, 0xc9a6ff];
-  for (let i = 0; i < 60; i++) { const side = i % 2 ? 1 : -1, x = side * (14.2 + Math.random() * 2.4), z = -3 + Math.random() * 18;
-    add(new T.SphereGeometry(0.13, 6, 5), M(fl[i % 4]), x, 0.25, z); if (i % 3 === 0) add(new T.IcosahedronGeometry(0.35, 0), FM(0x4f7d3c), x, 0.2, z + 0.3); }
-  [[-70, -110, 60, 14], [10, -130, 80, 18], [90, -100, 60, 13], [-130, -40, 50, 12], [140, -30, 55, 12]].forEach(([x, z, rr, h]) => { const m = add(new T.SphereGeometry(rr, 20, 12), new T.MeshBasicMaterial({ color: 0x6f8f6a }), x, -2, z); m.scale.y = h / rr; });
-  add(new T.SphereGeometry(7, 24, 16), new T.MeshBasicMaterial({ color: 0xffd7a0, fog: false }), -70, 9, -190);
+    add(new T.ConeGeometry(1.7, 2.6, 8), FM(c), 0, 3.0, 0, g); add(new T.ConeGeometry(1.2, 2.0, 8), FM(c), 0, 4.2, 0, g);
+    add(new T.ConeGeometry(1.25, 0.5, 8), M(0xf4f6f8), 0, 4.95, 0, g); };
+  [[-15, -10, 1.1, 0x2f5a3c], [15, 12, 1.0, 0x386845], [-15, 13, 0.95, 0x2f5a3c], [-21, -14, 1.4, 0x2a5236], [22, -10, 1.5, 0x386845], [-24, 6, 1.3, 0x2f5a3c], [24, 8, 1.2, 0x2a5236], [10, -22, 1.7, 0x2f5a3c], [-10, -23, 1.6, 0x386845]].forEach(a => tree(...a));
+  [[-70, -110, 60, 14], [10, -130, 80, 18], [90, -100, 60, 13], [-130, -40, 50, 12], [140, -30, 55, 12]].forEach(([x, z, rr, h]) => { const m = add(new T.SphereGeometry(rr, 20, 12), new T.MeshBasicMaterial({ color: 0x8e95b0 }), x, -2, z); m.scale.y = h / rr; });
+  add(new T.SphereGeometry(5, 24, 16), new T.MeshBasicMaterial({ color: 0xfff3d6, fog: false }), -60, 45, -170);
 
-  /* 마당 종 */
-  const bp = new T.Group(); bp.position.set(10.5, 0, -1.5); sc.add(bp);
-  add(new T.BoxGeometry(0.22, 3, 0.22), WOOD, 0, 1.5, 0, bp);
-  add(new T.BoxGeometry(1.3, 0.16, 0.18), WOOD, -0.5, 2.95, 0, bp);
-  const bellG = new T.Group(); bellG.position.set(-0.95, 2.85, 0); bp.add(bellG);
-  const prof = []; [[0, 0], [0.18, -0.04], [0.24, -0.2], [0.28, -0.5], [0.36, -0.68], [0.33, -0.7]].forEach(([x, y]) => prof.push(new T.Vector2(x, y)));
-  add(new T.LatheGeometry(prof, 20), M(0xc79a4a, 0x3a2a10, 0.4), 0, 0, 0, bellG);
-  const BELL = new T.Vector3(10.5, 0, -1.5);
+  /* 큰 크리스마스 트리 */
+  const XT = new T.Vector3(9, 0, 3.5);
+  const xt = new T.Group(); xt.position.copy(XT); sc.add(xt);
+  add(new T.CylinderGeometry(0.35, 0.45, 1.2, 8), M(0x6b4a33), 0, 0.6, 0, xt);
+  [[2.6, 2.6, 2.0], [2.1, 2.3, 3.6], [1.6, 2.0, 5.0], [1.0, 1.7, 6.2]].forEach(([rr, h, y]) => add(new T.ConeGeometry(rr, h, 10), FM(0x1f5a35), 0, y, 0, xt));
+  const orn = [];
+  for (let i = 0; i < 46; i++) { const y = 1.3 + Math.random() * 5.2, rr = 2.5 * (1 - (y - 1) / 6.4) + 0.05, a = Math.random() * Math.PI * 2;
+    const m = add(new T.SphereGeometry(0.13, 10, 8), new T.MeshStandardMaterial({ color: BC[i % 5], emissive: BC[i % 5], emissiveIntensity: 0.6, roughness: 0.3, metalness: 0.4 }), Math.cos(a) * rr, y, Math.sin(a) * rr, xt); orn.push(m); }
+  star(0, 7.25, -0.1, 0.55, xt);
+  const xtL = new T.PointLight(0xffd08a, 0.9, 10); xtL.position.set(0, 4, 2); xt.add(xtL);
+  [[1.6, 0.9, 0xc0283a, 0xffd36b], [-1.5, 1.2, 0x2f6fb5, 0xffffff], [0.4, 1.9, 0x3a8a4a, 0xc0283a], [-0.6, -1.9, 0xffd36b, 0xc0283a]].forEach(([x, z, c, rb]) => { const s = 0.5 + Math.random() * 0.3;
+    box(s, s, s, M(c), x, s / 2, z, xt); box(s + 0.02, s + 0.02, 0.08, M(rb), x, s / 2, z, xt); box(0.08, s + 0.02, s + 0.02, M(rb), x, s / 2, z, xt); });
+
+  /* 우리 나무 (보고 싶을 때 물 주기) */
+  const LT = new T.Vector3(-10.5, 0, -2.5);
+  const lt = new T.Group(); lt.position.copy(LT); sc.add(lt);
+  add(new T.CylinderGeometry(0.7, 0.55, 0.7, 14), M(0xb5653c), 0, 0.35, 0, lt);
+  add(new T.CylinderGeometry(0.66, 0.66, 0.05, 14), M(0x4a3426), 0, 0.68, 0, lt);
+  const ltTree = new T.Group(); ltTree.position.y = 0.7; lt.add(ltTree);
+  add(new T.CylinderGeometry(0.08, 0.12, 1.2, 6), M(0x6b4a33), 0, 0.6, 0, ltTree);
+  const ltLeaves = [[0, 1.45, 0, 0.6], [0.35, 1.2, 0.1, 0.42], [-0.32, 1.25, -0.05, 0.45], [0.05, 1.8, 0.1, 0.4]].map(([x, y, z, s]) => add(new T.IcosahedronGeometry(s, 1), FM(0x57a05a), x, y, z, ltTree));
+  const hearts = [];
+  const heartShape = new T.Shape(); heartShape.moveTo(0, -0.5); heartShape.bezierCurveTo(-0.9, 0.1, -0.5, 0.8, 0, 0.35); heartShape.bezierCurveTo(0.5, 0.8, 0.9, 0.1, 0, -0.5);
+  const heartGeo = new T.ShapeGeometry(heartShape);
+  box(0.06, 0.9, 0.06, WOOD, 1.1, 0.45, 0.6, lt);
+  const sign = box(0.9, 0.45, 0.05, M(0xf6efe0), 1.1, 1.0, 0.62, lt);
+  const can = new T.Group(); can.position.set(-0.9, 0, 0.6); lt.add(can);
+  add(new T.CylinderGeometry(0.22, 0.25, 0.4, 12), M(0x6fa8c9), 0, 0.2, 0, can);
+  add(new T.CylinderGeometry(0.03, 0.05, 0.45, 6), M(0x6fa8c9), 0.25, 0.35, 0, can).rotation.z = -0.9;
+  const drops = [];
+  for (let i = 0; i < 14; i++) { const d = add(new T.SphereGeometry(0.04, 6, 4), new T.MeshBasicMaterial({ color: 0x8fd3ff, transparent: true, opacity: 0.85 }), 0, -9, 0, lt); d.visible = false; drops.push(d); }
+  let treeCount = 0, waterT = -9;
+  function setTree(n) { treeCount = n | 0; const s = 0.75 + Math.min(1.5, treeCount * 0.03); ltTree.scale.setScalar(s);
+    while (hearts.length < Math.min(12, Math.floor(treeCount / 3))) { const h = add(heartGeo, new T.MeshBasicMaterial({ color: 0xff6f8a, side: T.DoubleSide }), 0, 0, 0, ltTree);
+      const k = hearts.length, a = k * 2.4; h.position.set(Math.cos(a) * 0.55, 1.1 + (k % 4) * 0.22, Math.sin(a) * 0.55); h.scale.setScalar(0.18); hearts.push(h); } }
+  setTree(0);
 
   /* 게시판 */
-  const BOARD = new T.Vector3(-9.5, 0, 2.5);
+  const BOARD = new T.Vector3(-9.5, 0, 4.5);
   const bd = new T.Group(); bd.position.copy(BOARD); bd.rotation.y = 0.35; sc.add(bd);
-  [-2.3, 2.3].forEach(x => add(new T.BoxGeometry(0.22, 3.6, 0.22), WOOD, x, 1.8, 0, bd));
-  add(new T.BoxGeometry(4.9, 2.9, 0.16), M(0x7a5237), 0, 2.15, 0, bd);
+  [-2.3, 2.3].forEach(x => box(0.22, 3.6, 0.22, WOOD, x, 1.8, 0, bd));
+  box(4.9, 2.9, 0.16, M(0x7a5237), 0, 2.15, 0, bd);
   const panel = add(new T.PlaneGeometry(4.5, 2.5), M(0xc49a6c), 0, 2.15, 0.09, bd);
   { const rs = new T.Shape(); rs.moveTo(-2.8, 0); rs.lineTo(0, 0.7); rs.lineTo(2.8, 0); rs.lineTo(-2.8, 0);
-    add(new T.ExtrudeGeometry(rs, { depth: 0.8, bevelEnabled: false }), DARK, 0, 3.6, -0.4, bd); }
+    add(new T.ExtrudeGeometry(rs, { depth: 0.8, bevelEnabled: false }), DARK, 0, 3.6, -0.4, bd);
+    box(5.8, 0.12, 0.9, M(0xf4f6f8), 0, 3.66, 0, bd); }
+  for (let i = 0; i < 10; i++) add(bulbGeo, bulbMats[i % 5], -2.4 + i * 0.53, 3.55, 0.45, bd);
   const pinsG = new T.Group(); pinsG.position.set(0, 2.15, 0.1); bd.add(pinsG);
   let pins = [];
   const texCache = {};
@@ -119,35 +247,69 @@ window.makeWorld = function (o) {
       add(new T.SphereGeometry(0.045, 8, 6), M([0xe2475a, 0x3f7fd0, 0xf0b43c][i % 3]), 0, 0.44, 0.04, card);
     });
   }
-  pins = [];
 
-  /* 연등 줄 */
-  const STR = [{ z: 0.5, y: 6.4 }, { z: 6, y: 6.0 }];
-  const along = (s, t) => new T.Vector3(-13 + 26 * t, s.y - Math.sin(Math.PI * t) * 1.3, s.z);
-  STR.forEach(s => { const pts = []; for (let i = 0; i <= 30; i++) pts.push(along(s, i / 30));
-    sc.add(new T.Line(new T.BufferGeometry().setFromPoints(pts), new T.LineBasicMaterial({ color: 0x4a3c34 })));
-    [-13, 13].forEach(x => add(new T.CylinderGeometry(0.09, 0.11, s.y, 8), M(0x6b4a33), x, s.y / 2, s.z)); });
-  const lanG = new T.Group(); sc.add(lanG);
-  let lanMeshes = [];
-  const lanGeo = new T.SphereGeometry(0.42, 16, 12), capGeo = new T.CylinderGeometry(0.2, 0.2, 0.12, 10);
-  function lan(list, sel) {
-    lanG.clear ? lanG.clear() : lanG.children.slice().forEach(c => lanG.remove(c));
-    lanMeshes = [];
-    const k = Math.ceil(list.length / 2), rows = [list.slice(0, k), list.slice(k)];
-    rows.forEach((row, ri) => row.forEach((d, i) => {
-      const p = along(STR[ri], (i + 1) / (row.length + 1)), g = new T.Group();
-      g.position.copy(p); g.userData = { ph: i * 1.3 + ri * 2 }; lanG.add(g);
-      const c = new T.Color(d.color || '#ff8fa6');
-      const body = add(lanGeo, new T.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: d.id === sel ? 1.2 : 0.55, roughness: 0.6 }), 0, -0.75, 0, g);
-      body.scale.set(1, 1.18, 1); body.userData.id = d.id;
-      if (d.id === sel) body.scale.multiplyScalar(1.25);
-      add(capGeo, M(0x3d2830), 0, -0.25, 0, g); add(capGeo, M(0x3d2830), 0, -1.25, 0, g);
-      const ln = new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(0, 0, 0), new T.Vector3(0, -0.2, 0)]), new T.LineBasicMaterial({ color: 0x4a3c34 })); g.add(ln);
-      lanMeshes.push(body);
-    }));
+  /* 눈 */
+  const SN = 700, snowGeo = new T.BufferGeometry(), sp = new Float32Array(SN * 3);
+  for (let i = 0; i < SN; i++) { sp[i * 3] = (Math.random() - 0.5) * 60; sp[i * 3 + 1] = Math.random() * 22; sp[i * 3 + 2] = (Math.random() - 0.5) * 60; }
+  snowGeo.setAttribute('position', new T.BufferAttribute(sp, 3));
+  const snow = new T.Points(snowGeo, new T.PointsMaterial({ color: 0xffffff, size: 0.12, transparent: true, opacity: 0.9 })); sc.add(snow);
+
+
+  /* ───── 강아지 ───── */
+  const dog = { g: new T.Group(), pos: new T.Vector3(6, 0, 9), tgt: new T.Vector3(6, 0, 9), rot: 0, mode: 'wander', wait: 1, follow: null, t: 0, walk: 0, jump: 0 };
+  sc.add(dog.g);
+  { const D = dog.g, OR = M(0xd98a3d), WH = M(0xfaf3e8), BK = M(0x221a16);
+    const body = add(new T.SphereGeometry(0.42, 16, 12), OR, 0, 0.62, 0, D); body.scale.set(0.75, 0.75, 1.25);
+    add(new T.SphereGeometry(0.3, 12, 10), WH, 0, 0.5, 0.15, D).scale.set(0.9, 0.7, 1.2);
+    dog.head = new T.Group(); dog.head.position.set(0, 0.98, 0.48); D.add(dog.head);
+    add(new T.SphereGeometry(0.3, 16, 12), OR, 0, 0, 0, dog.head);
+    add(new T.SphereGeometry(0.17, 12, 10), WH, 0, -0.08, 0.22, dog.head).scale.set(1, 0.8, 1.1);
+    add(new T.SphereGeometry(0.05, 8, 6), BK, 0, -0.03, 0.4, dog.head);
+    [-1, 1].forEach(s => { add(new T.SphereGeometry(0.04, 8, 6), BK, s * 0.12, 0.06, 0.26, dog.head); const e = add(new T.ConeGeometry(0.1, 0.22, 6), OR, s * 0.17, 0.27, -0.02, dog.head); e.rotation.z = -s * 0.3; });
+    add(new T.BoxGeometry(0.5, 0.06, 0.06), M(0xc0283a), 0, 0.78, 0.4, D).rotation.x = 0.4;
+    dog.legs = [[-0.17, 0.3], [0.17, 0.3], [-0.17, -0.3], [0.17, -0.3]].map(([x, z]) => { const lg = new T.Group(); lg.position.set(x, 0.42, z); D.add(lg); add(new T.CylinderGeometry(0.07, 0.06, 0.42, 8), OR, 0, -0.21, 0, lg); add(new T.SphereGeometry(0.07, 8, 6), WH, 0, -0.42, 0.02, lg); return lg; });
+    dog.tail = new T.Group(); dog.tail.position.set(0, 0.85, -0.5); D.add(dog.tail);
+    add(new T.TorusGeometry(0.14, 0.06, 8, 14, Math.PI * 1.5), OR, 0, 0.12, 0, dog.tail).rotation.y = Math.PI / 2;
+    dog.hit = add(new T.SphereGeometry(0.75, 8, 6), new T.MeshBasicMaterial({ visible: false }), 0, 0.6, 0, D);
   }
+  const yardPoint = () => { for (let k = 0; k < 20; k++) { const p = new T.Vector3((Math.random() - 0.5) * 30, 0, -3 + Math.random() * 18); if (!blockedAt(p, 0, 0.8)) return p; } return new T.Vector3(0, 0, 8); };
 
-  /* 캐릭터 — 남자: 턱선 길이 가르마 웨이브 머리·뿔테 안경·체크 셔츠 / 여자: 단발 보브·옆으로 넘긴 앞머리·스트라이프 티 */
+  /* ───── 이동 가능 구역과 충돌 ───── */
+  const BOUND = [[-16.6, 16.6, -15.6, 15.9], [-6.55, 6.55, -14.55, -6.45], [-2.65, 2.65, -14.05, -10.55]];
+  const wallBoxes = [[-7, 7, -15, -14.7], [-7, -6.7, -15, -6], [6.7, 7, -15, -6], [-7, -1.05, -6.3, -6], [1.05, 7, -6.3, -6]];
+  const OBS = [
+    [...wallBoxes, [1.85, 2.15, -15, -10.3], [1.85, 2.15, -8.85, -6],
+      [-3.7, 0.5, -11.5, -9.7], [-4.7, 1.7, -14.8, -13.8], [-6.7, -5.2, -13.9, -7.8], [-4.9, -2.3, -7.4, -6.3],
+      [3.2, 5.6, -14.8, -13.6], [6.2, 6.7, -14.6, -10.2], [4.05, 4.75, -13.6, -12.9],
+      [-12.1, -6.9, 3.3, 5.6], [-16, -14, -11, -9]],
+    [[-6.7, -5.1, -13.9, -7.8], [2.5, 5.1, -14.8, -11.6], [-1.65, -0.35, -10.15, -8.85], [-2.1, -0.9, -14.8, -14.3]],
+    [[-2, 1, -14.05, -13.1]]
+  ];
+  const CIRC = [[[XT.x, XT.z, 2.6], [LT.x, LT.z, 0.9], [15, 12, 0.6], [-15, 13, 0.6]], [], []];
+  function resolve(p, f, rr) {
+    const b = BOUND[f]; p.x = Math.max(b[0], Math.min(b[1], p.x)); p.z = Math.max(b[2], Math.min(b[3], p.z));
+    for (let it = 0; it < 2; it++) {
+      for (const [x0, x1, z0, z1] of OBS[f]) { const cx = Math.max(x0, Math.min(x1, p.x)), cz = Math.max(z0, Math.min(z1, p.z)); let dx = p.x - cx, dz = p.z - cz; const d = Math.hypot(dx, dz);
+        if (d < rr) { if (d < 1e-4) { const l = p.x - x0, rgt = x1 - p.x, tp = p.z - z0, bt = z1 - p.z, m = Math.min(l, rgt, tp, bt); if (m === l) p.x = x0 - rr; else if (m === rgt) p.x = x1 + rr; else if (m === tp) p.z = z0 - rr; else p.z = z1 + rr; } else { p.x = cx + dx / d * rr; p.z = cz + dz / d * rr; } } }
+      for (const [x, z, R] of CIRC[f]) { const dx = p.x - x, dz = p.z - z, d = Math.hypot(dx, dz), m = R + rr; if (d < m) { if (d < 1e-4) p.x = x + m; else { p.x = x + dx / d * m; p.z = z + dz / d * m; } } }
+    }
+    return p;
+  }
+  const blockedAt = (p, f, rr) => { const q = p.clone(); resolve(q, f, rr); return q.distanceTo(p) > 0.01; };
+
+  /* 버튼이 뜨는 자리 */
+  const ZONES = [
+    { k: 'board', f: 0, x: BOARD.x + 0.8, z: BOARD.z + 2.2, r: 3.4, label: '게시판 열기' },
+    { k: 'tree', f: 0, x: LT.x, z: LT.z + 1.2, r: 2.6, label: '우리 나무에 물 주기' },
+    { k: 'desk', f: 0, x: 4.4, z: -12.3, r: 1.6, label: '책상에 앉아 일기 쓰기' },
+    { k: 'up1', f: 0, x: -5.95, z: -7.1, r: 1.3, label: '2층으로 올라가기' },
+    { k: 'down2', f: 1, x: -4.5, z: -13.4, r: 1.5, label: '1층으로 내려가기' },
+    { k: 'up2', f: 1, x: -1.5, z: -13.6, r: 1.8, label: '다락방으로 올라가기' },
+    { k: 'downA', f: 2, x: -1.0, z: -12.2, r: 2.6, label: '2층으로 내려가기' }
+  ];
+  const GO = { up1: [1, -4.4, -13.1, Math.PI / 2], down2: [0, -5.95, -7.0, 0], up2: [2, -0.4, -11.4, 0], downA: [1, -1.5, -13.2, 0] };
+
+  /* ───── 캐릭터 ───── */
   const tex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.magFilter = T.NearestFilter; return t; };
   const check = (base, light, dark) => { const t = tex(32, 32, (g) => { g.fillStyle = base; g.fillRect(0, 0, 32, 32); g.fillStyle = light; g.fillRect(0, 12, 32, 8); g.fillRect(12, 0, 8, 32); g.fillStyle = dark; g.fillRect(0, 28, 32, 2); g.fillRect(28, 0, 2, 32); g.fillStyle = 'rgba(255,255,255,.4)'; g.fillRect(0, 5, 32, 1); g.fillRect(5, 0, 1, 32); }); return t; };
   const fab = (t, rx, ry) => { const c = t.clone(); c.needsUpdate = true; c.repeat.set(rx, ry); return new T.MeshStandardMaterial({ map: c, roughness: 0.95 }); };
@@ -193,20 +355,46 @@ window.makeWorld = function (o) {
     const glow = add(new T.CircleGeometry(0.7, 24), new T.MeshBasicMaterial({ color: L.ring, transparent: true, opacity: 0.22 }), 0, 0.03, 0, g);
     glow.rotation.x = -Math.PI / 2;
     const tag = document.createElement('div'); tag.className = 'tag'; labels.appendChild(tag);
-    return { kind, g, inner, legs, arms, tag, pos: new T.Vector3(), tgt: new T.Vector3(), rot: 0, walk: 0, moving: false };
+    const bub = document.createElement('div'); bub.className = 'bubble'; bub.hidden = true; labels.appendChild(bub);
+    return { kind, g, inner, head, legs, arms, tag, bub, pos: new T.Vector3(), tgt: new T.Vector3(), rot: 0, walk: 0, moving: false, floor: 0, sit: false, act: null, actT: 0, bubT: 0, hasTgt: false };
   }
-  function swapKind(a, kind) { const b = avatar(kind); sc.remove(a.g); a.tag.remove(); b.pos.copy(a.pos); b.tgt.copy(a.tgt); b.rot = a.rot; b.rotT = a.rotT; b.id = a.id; return b; }
+
+  function swapKind(a, kind) { const b = avatar(kind); sc.remove(a.g); a.tag.remove(); a.bub.remove();
+    ['pos', 'tgt'].forEach(k => b[k].copy(a[k])); ['rot', 'rotT', 'id', 'floor', 'sit', 'hasTgt'].forEach(k => { b[k] = a[k]; }); return b; }
   let meA = avatar(o.kind || 'm'); meA.tag.classList.add('me');
-  meA.pos.set((Math.random() - 0.5) * 4, 0, 11); meA.tgt.copy(meA.pos); meA.rot = Math.PI;
+  meA.pos.set((Math.random() - 0.5) * 3, 0, 11); meA.tgt.copy(meA.pos); meA.rot = Math.PI;
   const others = new Map();
 
-  /* 입력 */
+  /* 말풍선·동작 */
+  const SAY = { dance: '♪ ♬', wave: '안녕!', laugh: 'ㅋㅋㅋㅋ', hit: '퍽!', hurt: '아야!', sit: '' };
+  function say(a, text, sec) { if (!text) return; a.bub.textContent = text; a.bub.hidden = false; a.bubT = performance.now() / 1000 + (sec || 2.2); }
+  function play(a, k) { a.act = k; a.actT = performance.now() / 1000; say(a, SAY[k], k === 'dance' ? 3 : 2); if (k !== 'hurt') a.sit = false; }
+  const DUR = { dance: 3.2, wave: 2.2, laugh: 2.2, hit: 0.7, hurt: 1.0 };
+  let myAct = null;
+  function act(k) {
+    const now = performance.now() / 1000;
+    let to = null;
+    if (k === 'hit') { let best = 3.2; others.forEach((a, key) => { if (a.floor !== meA.floor) return; const d = a.pos.distanceTo(meA.pos); if (d < best) { best = d; to = key; } });
+      if (to) { const a = others.get(to); meA.rot = Math.atan2(a.pos.x - meA.pos.x, a.pos.z - meA.pos.z); play(a, 'hurt'); kick = { a, t: now }; } }
+    if (k === 'wave' || k === 'dance' || k === 'laugh') { let best = 6, near = null; others.forEach(a => { const d = a.pos.distanceTo(meA.pos); if (a.floor === meA.floor && d < best) { best = d; near = a; } }); if (near) meA.rot = Math.atan2(near.pos.x - meA.pos.x, near.pos.z - meA.pos.z); }
+    meA.hasTgt = false; meA.tgt.copy(meA.pos);
+    play(meA, k); myAct = { k, t: Date.now(), to }; lastSent = '';
+    return to;
+  }
+  let kick = null;
+  function sit(v) {
+    if (v) { meA.floor = 0; meA.pos.set(4.4, 0, -13.25); meA.tgt.copy(meA.pos); meA.hasTgt = false; meA.rot = Math.PI; meA.sit = true; }
+    else { meA.sit = false; meA.pos.set(4.4, 0, -12.4); meA.tgt.copy(meA.pos); }
+    lastSent = '';
+  }
+  function go(key) { const g = GO[key]; if (!g) return; meA.floor = g[0]; meA.pos.set(g[1], 0, g[2]); meA.tgt.copy(meA.pos); meA.hasTgt = false; meA.rot = g[3]; meA.sit = false; snapCam = true; lastSent = ''; }
+
+  /* ───── 입력 ───── */
   const keys = {};
   const KM = { ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r' };
   const typing = () => { const a = document.activeElement; return a && /INPUT|TEXTAREA|SELECT/.test(a.tagName); };
   addEventListener('keydown', e => { if (!on || typing() || !KM[e.code]) return; keys[KM[e.code]] = true; e.preventDefault(); });
   addEventListener('keyup', e => { if (KM[e.code]) keys[KM[e.code]] = false; });
-  /* 터치 조이스틱 */
   let jv = null;
   const joy = el.querySelector('.joy'), knob = joy && joy.querySelector('i');
   if (joy) {
@@ -227,109 +415,179 @@ window.makeWorld = function (o) {
       ['pointerup', 'pointercancel'].forEach(n => window.addEventListener(n, e => { if (e.pointerId === jid) stop(); }));
     }
   }
-  const ray = new T.Raycaster(), mv = new T.Vector2(), ground = new T.Plane(new T.Vector3(0, 1, 0), 0);
+  const ray = new T.Raycaster(), mv = new T.Vector2();
   const ndc = e => { const b = cv.getBoundingClientRect(); mv.set(((e.clientX - b.left) / b.width) * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1); ray.setFromCamera(mv, cam); };
   let down = null;
   cv.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
   cv.addEventListener('pointerup', e => {
-    if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 8) return; down = null;
+    if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 10) return; down = null;
     ndc(e);
-    const hit = ray.intersectObjects([...pins, panel], false)[0];
-    if (hit && (hit.object.userData.post || hit.object === panel)) { o.board(hit.object.userData.post || null); return; }
-    const p = new T.Vector3(); if (ray.ray.intersectPlane(ground, p)) meA.tgt.copy(clamp(p));
+    if (meA.floor === 0) {
+      const hit = ray.intersectObjects([...pins, panel, dog.hit], false)[0];
+      if (hit && hit.object === dog.hit) { dog.jump = 0.6; dogBark(); return; }
+      if (hit && (hit.object.userData.post || hit.object === panel)) { o.board(hit.object.userData.post || null); return; }
+    }
+    const p = new T.Vector3(); if (ray.ray.intersectPlane(new T.Plane(new T.Vector3(0, 1, 0), -F[meA.floor]), p)) { p.y = 0; meA.tgt.copy(p); meA.hasTgt = true; meA.sit = false; }
   });
-  cv.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; ndc(e); cv.style.cursor = ray.intersectObjects([...pins, panel], false).length ? 'pointer' : 'crosshair'; });
+  cv.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; ndc(e); cv.style.cursor = meA.floor === 0 && ray.intersectObjects([...pins, panel, dog.hit], false).length ? 'pointer' : 'crosshair'; });
+  let barkT = -9;
+  function dogBark() { barkT = performance.now() / 1000; dogBub.textContent = '멍!'; dogBub.hidden = false; }
+  const dogBub = document.createElement('div'); dogBub.className = 'bubble dogb'; dogBub.hidden = true; labels.appendChild(dogBub);
 
-  /* 충돌 */
-  const OB = [[10.5, -1.5, 0.7], [-9.5, 2.5, 1.2], [-11.2, 3.1, 1.0], [-7.8, 1.9, 1.0], [-14.5, -4, 1.2], [14.5, 12, 1.1], [-14.5, 13, 1.0]];
-  function clamp(p) {
-    p.x = Math.max(-16.6, Math.min(16.6, p.x)); p.z = Math.max(-3.4, Math.min(15.8, p.z)); p.y = 0;
-    OB.forEach(([x, z, rr]) => { const dx = p.x - x, dz = p.z - z, d = Math.hypot(dx, dz); if (d < rr) { const f = d ? rr / d : 1; p.x = x + (d ? dx : rr) * f; p.z = z + (d ? dz : 0) * f; } });
-    return p;
-  }
-
-  /* 실시간 동기화 */
+  /* ───── 실시간 동기화 ───── */
   let lastSent = '', lastT = 0;
   function send(now) {
     if (!o.sendPos || now - lastT < 150) return;
-    const s = [+meA.pos.x.toFixed(2), +meA.pos.z.toFixed(2), +meA.rot.toFixed(2)], k = s.join();
+    const s = [+meA.pos.x.toFixed(2), +meA.pos.z.toFixed(2), +meA.rot.toFixed(2), meA.floor, meA.sit ? 1 : 0], k = s.join() + (myAct ? myAct.t : '');
     if (k === lastSent) return; lastSent = k; lastT = now;
-    o.sendPos(s, meA.kind);
+    o.sendPos(s, meA.kind, myAct);
   }
+  const seenAct = new Map();
   function peers(list) {
     const seen = new Set();
     list.forEach(pe => {
       if (pe.isMe || pe.kind !== 'viewer') return;
-      const p = pe.presence && pe.presence.p; if (!Array.isArray(p) || p.length < 3 || !p.every(Number.isFinite)) return;
+      const p = pe.presence && pe.presence.p; if (!Array.isArray(p) || p.length < 3 || !p.slice(0, 3).every(Number.isFinite)) return;
       seen.add(pe.peer);
       let a = others.get(pe.peer);
-      const kd = pe.presence.c === 'f' ? 'f' : 'm';
-      if (!a) { a = avatar(kd); a.pos.set(p[0], 0, p[1]); a.tgt.copy(a.pos); others.set(pe.peer, a); }
+      const kd = pe.presence.c === 'f' ? 'f' : 'm', fl = [0, 1, 2].includes(p[3]) ? p[3] : 0;
+      const fresh = !a;
+      if (!a) { a = avatar(kd); a.pos.set(p[0], 0, p[1]); a.tgt.copy(a.pos); a.floor = fl; others.set(pe.peer, a); }
       else if (a.kind !== kd) { a = swapKind(a, kd); others.set(pe.peer, a); }
-      a.tgt.copy(clamp(new T.Vector3(p[0], 0, p[1]))); a.rotT = p[2]; a.id = pe.by || pe.presence.id;
+      if (a.floor !== fl) { a.floor = fl; a.pos.set(p[0], 0, p[1]); }
+      a.tgt.set(p[0], 0, p[1]); a.rotT = p[2]; a.sit = !!p[4]; a.id = pe.by || pe.presence.id;
+      if (fresh && fl === 0 && !insideHouse(p[0], p[1])) callDog(a);
+      const ac = pe.presence.a;
+      if (!seenAct.has(pe.peer)) seenAct.set(pe.peer, (ac && ac.t) || 0);
+      else if (ac && ac.k && ac.t && seenAct.get(pe.peer) !== ac.t) {
+        seenAct.set(pe.peer, ac.t);
+        if (Date.now() - ac.t < 15000 && DUR[ac.k]) {
+          play(a, ac.k);
+          if (ac.k === 'hit' && ac.to && ac.to === o.getMe()) { play(meA, 'hurt'); kick = { a: meA, t: performance.now() / 1000 }; if (o.hurt) o.hurt(a.id); }
+          else if (ac.k === 'hit' && ac.to) { const v = others.get(ac.to); if (v) play(v, 'hurt'); }
+        }
+      }
     });
-    others.forEach((a, k) => { if (!seen.has(k)) { sc.remove(a.g); a.tag.remove(); others.delete(k); } });
+    others.forEach((a, k) => { if (!seen.has(k)) { sc.remove(a.g); a.tag.remove(); a.bub.remove(); others.delete(k); } });
   }
+  function callDog(a) { dog.mode = 'run'; dog.follow = a; dog.t = 0; }
 
-  /* 종 */
-  let ringT = -9;
-  function ring() { ringT = performance.now() / 1000; }
-
-  /* 루프 */
-  let on = true, W = 0, H = 0, prev = performance.now(), nearB = '';
-  const baseOff = new T.Vector3(0, 9, 13.5);
-  const ro = new ResizeObserver(() => { W = el.clientWidth; H = el.clientHeight; r.setSize(W, H, false);
-    const asp = W / Math.max(H, 1); cam.aspect = asp; cam.fov = asp < 0.9 ? 60 : 48; cam.updateProjectionMatrix();
-    camOff.copy(baseOff).multiplyScalar(asp < 1 ? Math.min(1.45, 0.95 / asp) : 1); });
+  /* ───── 루프 ───── */
+  let on = true, W = 0, H2 = 0, prev = performance.now(), nearK = '', snapCam = true, wasInside = false;
+  const camOff = new T.Vector3(0, 9, 13.5), camIn = new T.Vector3(0, 6.2, 7.2), camPos = new T.Vector3(0, 9, 24), look = new T.Vector3(0, 2, 0);
+  let camK = 1;
+  const ro = new ResizeObserver(() => { W = el.clientWidth; H2 = el.clientHeight; r.setSize(W, H2, false);
+    const asp = W / Math.max(H2, 1); cam.aspect = asp; cam.fov = asp < 0.9 ? 60 : 48; cam.updateProjectionMatrix(); camK = asp < 1 ? Math.min(1.45, 0.95 / asp) : 1; });
   ro.observe(el);
-  const v3 = new T.Vector3(), camOff = new T.Vector3(0, 9, 13.5), camPos = new T.Vector3(0, 9, 24);
+  const v3 = new T.Vector3();
+  function pose(a, now, dt) {
+    const t = now / 1000, at = t - a.actT, k = a.act && at < (DUR[a.act] || 0) ? a.act : null; if (!k) a.act = null;
+    const sw = a.moving && !reduce ? Math.sin(a.walk) * 0.55 : 0;
+    let iy = a.moving && !reduce ? Math.abs(Math.sin(a.walk)) * 0.06 : 0, ry = 0, rx = 0, rz = 0;
+    let l0 = sw, l1 = -sw, a0 = -sw * 0.8, a1 = sw * 0.8, a0z = 0, a1z = 0, hz = 0;
+    if (a.sit) { l0 = l1 = -1.45; iy = 0; a0 = a1 = -0.9; }
+    if (k === 'dance') { iy = Math.abs(Math.sin(at * 9)) * 0.22; ry = Math.sin(at * 4) * 0.9; a0z = -2.4 + Math.sin(at * 12) * 0.4; a1z = 2.4 - Math.sin(at * 12) * 0.4; l0 = Math.sin(at * 9) * 0.5; l1 = -l0; }
+    if (k === 'wave') { a1z = 2.6; a1 = Math.sin(at * 14) * 0.5; hz = Math.sin(at * 5) * 0.12; }
+    if (k === 'laugh') { iy = Math.abs(Math.sin(at * 16)) * 0.1; rx = -0.2 + Math.sin(at * 16) * 0.08; a0z = -0.6; a1z = 0.6; hz = 0.2; }
+    if (k === 'hit') { const s = Math.min(1, at / 0.25); a1 = -1.6 * s + (at > 0.3 ? (at - 0.3) * 3 : 0); rx = 0.15 * s; }
+    if (k === 'hurt') { rx = -0.45 * Math.exp(-at * 3) * Math.cos(at * 14); rz = 0.2 * Math.exp(-at * 3) * Math.sin(at * 11); }
+    a.inner.position.y = iy; a.inner.rotation.set(rx, ry, rz);
+    a.legs[0].rotation.x = l0; a.legs[1].rotation.x = l1; a.arms[0].rotation.x = a0; a.arms[1].rotation.x = a1;
+    a.arms[0].rotation.z = -0.12 + a0z; a.arms[1].rotation.z = 0.12 + a1z; a.head.rotation.z = hz;
+  }
   function step(a, dt, isMe) {
     const d = v3.copy(a.tgt).sub(a.pos); d.y = 0; const dist = d.length();
-    a.moving = dist > 0.05;
+    a.moving = !a.sit && dist > 0.05 && !(a.act === 'dance' || a.act === 'wave');
     if (a.moving) {
       const sp = Math.min(dist, (isMe ? 4.2 : 6) * dt * (isMe ? 1 : Math.max(1, dist)));
+      const before = a.pos.clone();
       a.pos.addScaledVector(d.normalize(), sp);
-      if (isMe) a.rot = Math.atan2(d.x, d.z);
+      if (isMe) { resolve(a.pos, a.floor, 0.35); if (a.pos.distanceTo(before) < sp * 0.2) { a.tgt.copy(a.pos); a.hasTgt = false; } a.rot = Math.atan2(d.x, d.z); }
     }
     if (!isMe && a.rotT != null) a.rot += (((a.rotT - a.rot + Math.PI * 3) % (Math.PI * 2)) - Math.PI) * Math.min(1, dt * 8);
     a.walk += a.moving ? dt * 9 : 0;
-    a.g.position.copy(a.pos); a.g.rotation.y = a.rot;
-    a.inner.position.y = a.moving && !reduce ? Math.abs(Math.sin(a.walk)) * 0.06 : 0;
-    const sw = a.moving && !reduce ? Math.sin(a.walk) * 0.55 : 0;
-    a.legs[0].rotation.x = sw; a.legs[1].rotation.x = -sw; a.arms[0].rotation.x = -sw * 0.8; a.arms[1].rotation.x = sw * 0.8;
+    a.g.position.set(a.pos.x, F[a.floor], a.pos.z); a.g.rotation.y = a.rot;
   }
-  function placeTag(a, text) {
-    v3.copy(a.pos); v3.y = 2.25; v3.project(cam);
+  function placeLabel(div, x, y, z, text, show) {
+    if (!show) { div.style.display = 'none'; return; }
+    v3.set(x, y, z).project(cam);
     const vis = v3.z < 1 && Math.abs(v3.x) < 1.1 && Math.abs(v3.y) < 1.1;
-    a.tag.style.display = vis ? '' : 'none';
-    if (vis) { a.tag.style.left = ((v3.x + 1) / 2 * W) + 'px'; a.tag.style.top = ((1 - v3.y) / 2 * H) + 'px'; if (a.tag.textContent !== text) a.tag.textContent = text; }
+    div.style.display = vis ? '' : 'none';
+    if (vis) { div.style.left = ((v3.x + 1) / 2 * W) + 'px'; div.style.top = ((1 - v3.y) / 2 * H2) + 'px'; if (text != null && div.textContent !== text) div.textContent = text; }
   }
   function frame(now) {
     requestAnimationFrame(frame);
     const dt = Math.min(0.05, (now - prev) / 1000); prev = now;
     if (!on || !W) return;
+    const t = now / 1000;
     let kx = (keys.r ? 1 : 0) - (keys.l ? 1 : 0), kz = (keys.d ? 1 : 0) - (keys.u ? 1 : 0);
     if (jv && Math.hypot(jv.x, jv.z) > 0.18) { kx = jv.x; kz = jv.z; }
-    if (kx || kz) { const l = Math.hypot(kx, kz); meA.tgt.copy(clamp(meA.pos.clone().add(new T.Vector3(kx / l, 0, kz / l).multiplyScalar(0.6)))); }
-    step(meA, dt, true);
-    others.forEach(a => step(a, dt, false));
+    if (kx || kz) { const l = Math.hypot(kx, kz); meA.sit = false; meA.tgt.copy(meA.pos).add(new T.Vector3(kx / l, 0, kz / l).multiplyScalar(0.6)); meA.hasTgt = true; }
+    step(meA, dt, true); pose(meA, now, dt);
+    others.forEach(a => { step(a, dt, false); pose(a, now, dt); });
     send(now);
-    const nb = meA.pos.distanceTo(BELL) < 3 ? 'bell' : meA.pos.distanceTo(BOARD) < 5.2 ? 'board' : ''; if (nb !== nearB) { nearB = nb; o.near(nb); }
-    const t = now / 1000;
-    if (!reduce) lanG.children.forEach(g => { g.rotation.z = Math.sin(t * 0.9 + g.userData.ph) * 0.06; g.rotation.x = Math.cos(t * 0.7 + g.userData.ph) * 0.04; });
-    const rt = t - ringT; bellG.rotation.x = rt < 3 && !reduce ? Math.sin(rt * 9) * 0.35 * Math.exp(-rt * 1.4) : 0;
-    warm2.intensity = 0.25 + (rt < 3 ? Math.exp(-rt * 1.5) * 1.5 : 0);
-    camPos.lerp(v3.copy(meA.pos).add(camOff), Math.min(1, dt * 3));
-    cam.position.copy(camPos); cam.lookAt(meA.pos.x * 0.85, 2.2, meA.pos.z - 6);
+    /* 버튼 자리 */
+    let nk = ''; if (!meA.sit) { let best = 1e9; ZONES.forEach(zn => { if (zn.f !== meA.floor) return; const d = Math.hypot(meA.pos.x - zn.x, meA.pos.z - zn.z); if (d < zn.r && d < best) { best = d; nk = zn.k; } }); }
+    if (nk !== nearK) { nearK = nk; o.near(nk ? ZONES.find(z => z.k === nk) : null); }
+    /* 실내: 위층과 앞벽 숨기기 */
+    const inside = meA.floor > 0 || insideHouse(meA.pos.x, meA.pos.z);
+    const f = meA.floor;
+    G.g1f.visible = !inside; G.g2f.visible = !inside; G.g2.visible = !inside || f >= 1; G.roof.visible = !inside || f >= 2;
+    G.gA.visible = !inside || f >= 2; G.gAf.visible = !inside; G.gAr.visible = !inside;
+    if (inside !== wasInside) { wasInside = inside; if (inside === false) callDog(meA); }
+    others.forEach(a => { a.g.visible = !inside || a.floor <= f; });
+    /* 강아지 */
+    dog.t += dt;
+    if (dog.mode === 'run' && dog.follow) {
+      const fa = dog.follow; if (fa.floor !== 0 || insideHouse(fa.pos.x, fa.pos.z)) dog.mode = 'wander';
+      else { const d = dog.pos.distanceTo(fa.pos); if (d > 1.3) { dog.tgt.copy(fa.pos); } else { dog.mode = 'happy'; dog.t = 0; dog.tgt.copy(dog.pos); dogBark(); } if (dog.t > 9) dog.mode = 'wander'; }
+    } else if (dog.mode === 'happy') { if (dog.follow) dog.rot = Math.atan2(dog.follow.pos.x - dog.pos.x, dog.follow.pos.z - dog.pos.z); if (dog.t > 4) { dog.mode = 'wander'; dog.wait = 1; } }
+    else if (dog.pos.distanceTo(dog.tgt) < 0.2) { dog.wait -= dt; if (dog.wait <= 0) { dog.tgt.copy(yardPoint()); dog.wait = 2 + Math.random() * 4; } }
+    { const d = v3.copy(dog.tgt).sub(dog.pos); d.y = 0; const dist = d.length(), sp = dog.mode === 'run' ? 7 : 1.6;
+      dog.moving = dist > 0.15 && dog.mode !== 'happy';
+      if (dog.moving) { dog.pos.addScaledVector(d.normalize(), Math.min(dist, sp * dt)); resolve(dog.pos, 0, 0.45); if (insideHouse(dog.pos.x, dog.pos.z)) dog.pos.z = -5.4; dog.rot += (((Math.atan2(d.x, d.z) - dog.rot + Math.PI * 3) % (Math.PI * 2)) - Math.PI) * Math.min(1, dt * 10); }
+      dog.walk += dog.moving ? dt * (dog.mode === 'run' ? 18 : 9) : 0;
+      const jumpY = dog.jump > 0 ? Math.sin((0.6 - dog.jump) / 0.6 * Math.PI) * 0.6 : (dog.mode === 'happy' ? Math.abs(Math.sin(t * 8)) * 0.15 : 0); dog.jump = Math.max(0, dog.jump - dt);
+      dog.g.position.set(dog.pos.x, jumpY, dog.pos.z); dog.g.rotation.y = dog.rot;
+      const ls = dog.moving && !reduce ? Math.sin(dog.walk) * 0.6 : 0; dog.legs[0].rotation.x = ls; dog.legs[3].rotation.x = ls; dog.legs[1].rotation.x = -ls; dog.legs[2].rotation.x = -ls;
+      dog.tail.rotation.z = reduce ? 0 : Math.sin(t * (dog.mode === 'wander' ? 6 : 20)) * 0.6;
+      dog.head.rotation.x = dog.mode === 'happy' ? -0.25 : 0; }
+    if (t - barkT > 1.2) dogBub.hidden = true;
+    /* 반짝임·눈·트리 */
+    if (!reduce) {
+      bulbMats.forEach((m, i) => { const v = 0.55 + 0.45 * Math.max(0, Math.sin(t * 2.2 + i * 1.3)); m.color.setHex(BC[i]).multiplyScalar(v); });
+      orn.forEach((m, i) => { m.material.emissiveIntensity = 0.3 + 0.5 * Math.max(0, Math.sin(t * 1.8 + i)); });
+      const pa = snowGeo.attributes.position.array; for (let i = 0; i < SN; i++) { pa[i * 3 + 1] -= dt * (0.6 + (i % 5) * 0.12); pa[i * 3] += Math.sin(t + i) * dt * 0.2; if (pa[i * 3 + 1] < 0) pa[i * 3 + 1] = 20 + Math.random() * 2; }
+      snowGeo.attributes.position.needsUpdate = true;
+      hearts.forEach((h, i) => { h.rotation.y = t * 1.5 + i; });
+    }
+    snow.position.set(meA.pos.x, 0, meA.pos.z);
+    /* 물주기 효과 */
+    const wt = t - waterT;
+    can.rotation.z = wt < 2.2 ? -0.9 * Math.min(1, wt * 3) * (wt < 1.8 ? 1 : (2.2 - wt) / 0.4) : 0; can.position.set(wt < 2.2 ? -0.55 : -0.9, wt < 2.2 ? 0.9 : 0, 0.4);
+    drops.forEach((d, i) => { const p = (wt * 1.6 + i / drops.length) % 1; d.visible = wt < 2; d.position.set(-0.15 + Math.sin(i) * 0.08, 1.2 - p * 0.6, 0.35 + Math.cos(i) * 0.08); });
+    ltLeaves.forEach((m, i) => { m.scale.setScalar(1 + (wt < 1.5 ? Math.sin(wt * 8 + i) * 0.06 : 0)); });
+    /* 카메라 */
+    const off = inside ? camIn : v3.copy(camOff).multiplyScalar(camK);
+    const want = new T.Vector3(meA.pos.x, F[f], meA.pos.z).add(off);
+    if (kick && t - kick.t < 0.4 && kick.a === meA) want.x += Math.sin(t * 60) * 0.15;
+    if (snapCam) { camPos.copy(want); snapCam = false; } else camPos.lerp(want, Math.min(1, dt * (inside ? 5 : 3)));
+    look.lerp(new T.Vector3(inside ? meA.pos.x : meA.pos.x * 0.85, F[f] + (inside ? 1 : 2.2), meA.pos.z - (inside ? 2.5 : 6)), Math.min(1, dt * 5));
+    cam.position.copy(camPos); cam.lookAt(look);
     r.render(sc, cam);
-    { const n = o.nm(o.getMe()); placeTag(meA, n === '나' ? '나' : n + ' (나)'); }
-    others.forEach(a => placeTag(a, o.nm(a.id)));
+    { const n = o.nm(o.getMe()); placeLabel(meA.tag, meA.pos.x, F[f] + 2.25, meA.pos.z, n === '나' ? '나' : n + ' (나)', true);
+      placeLabel(meA.bub, meA.pos.x, F[f] + 2.75, meA.pos.z, null, true); if (t > meA.bubT) meA.bub.hidden = true; }
+    others.forEach(a => { const vis = a.g.visible; placeLabel(a.tag, a.pos.x, F[a.floor] + 2.25, a.pos.z, o.nm(a.id), vis); placeLabel(a.bub, a.pos.x, F[a.floor] + 2.75, a.pos.z, null, vis); if (t > a.bubT) a.bub.hidden = true; });
+    placeLabel(dogBub, dog.pos.x, 1.7, dog.pos.z, null, true);
   }
   requestAnimationFrame(frame);
+  callDog(meA);
 
   return {
-    lan, peers, ring, board,
+    peers, board, act, sit, go, setTree,
+    water() { waterT = performance.now() / 1000; },
     setKind(k) { k = k === 'f' ? 'f' : 'm'; if (meA.kind === k) return; meA = swapKind(meA, k); meA.tag.classList.add('me'); lastSent = ''; },
+    welcome() { meA.floor = 0; meA.pos.set((Math.random() - 0.5) * 3, 0, 11); meA.tgt.copy(meA.pos); snapCam = true; callDog(meA); },
     kind() { return meA.kind; },
     active(v) { on = v; prev = performance.now(); },
     net() { lastSent = ''; }

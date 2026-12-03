@@ -1,0 +1,116 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "board": {
+      ".read": "(auth != null && auth.token.email === 'minseong@ourhome.example') || (auth != null && auth.token.email === 'dokyung@ourhome.example')",
+      ".indexOn": [
+        "at"
+      ],
+      "$id": {
+        ".write": "(auth != null && auth.token.email === 'minseong@ourhome.example' && ((!data.exists() && newData.child('by').val() === 'minseong') || (data.child('by').val() === 'minseong' && !newData.exists()))) || (auth != null && auth.token.email === 'dokyung@ourhome.example' && ((!data.exists() && newData.child('by').val() === 'dokyung') || (data.child('by').val() === 'dokyung' && !newData.exists())))",
+        ".validate": "newData.hasChildren(['by','at'])",
+        "text": {
+          ".validate": "newData.isString() && newData.val().length <= 500"
+        },
+        "photo": {
+          ".validate": "newData.isString() && newData.val().length < 40"
+        },
+        "by": {
+          ".validate": "newData.val() === 'minseong' || newData.val() === 'dokyung'"
+        },
+        "at": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "photos": {
+      ".read": "(auth != null && auth.token.email === 'minseong@ourhome.example') || (auth != null && auth.token.email === 'dokyung@ourhome.example')",
+      "$id": {
+        ".write": "((auth != null && auth.token.email === 'minseong@ourhome.example') || (auth != null && auth.token.email === 'dokyung@ourhome.example')) && (!data.exists() || !newData.exists())",
+        ".validate": "newData.isString() && newData.val().beginsWith('data:image/') && newData.val().length < 1400000"
+      }
+    },
+    "replies": {
+      ".read": "(auth != null && auth.token.email === 'minseong@ourhome.example') || (auth != null && auth.token.email === 'dokyung@ourhome.example')",
+      "$post": {
+        ".write": "((auth != null && auth.token.email === 'minseong@ourhome.example') || (auth != null && auth.token.email === 'dokyung@ourhome.example')) && !newData.exists() && !root.child('board').child($post).exists()",
+        "$rid": {
+          ".write": "(auth != null && auth.token.email === 'minseong@ourhome.example' && ((!data.exists() && newData.child('by').val() === 'minseong') || (data.child('by').val() === 'minseong' && !newData.exists()))) || (auth != null && auth.token.email === 'dokyung@ourhome.example' && ((!data.exists() && newData.child('by').val() === 'dokyung') || (data.child('by').val() === 'dokyung' && !newData.exists())))",
+          ".validate": "newData.hasChildren(['text','by','at'])",
+          "text": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 300"
+          },
+          "by": {
+            ".validate": "newData.val() === 'minseong' || newData.val() === 'dokyung'"
+          },
+          "at": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "diary": {
+      ".read": "(auth != null && auth.token.email === 'minseong@ourhome.example') || (auth != null && auth.token.email === 'dokyung@ourhome.example')",
+      ".indexOn": [
+        "at"
+      ],
+      "$id": {
+        ".write": "(auth != null && auth.token.email === 'minseong@ourhome.example' && ((!data.exists() && newData.child('by').val() === 'minseong') || (data.child('by').val() === 'minseong' && !newData.exists()))) || (auth != null && auth.token.email === 'dokyung@ourhome.example' && ((!data.exists() && newData.child('by').val() === 'dokyung') || (data.child('by').val() === 'dokyung' && !newData.exists())))",
+        ".validate": "newData.hasChildren(['text','by','at'])",
+        "text": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 3000"
+        },
+        "by": {
+          ".validate": "newData.val() === 'minseong' || newData.val() === 'dokyung'"
+        },
+        "at": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "water": {
+      ".read": "(auth != null && auth.token.email === 'minseong@ourhome.example') || (auth != null && auth.token.email === 'dokyung@ourhome.example')",
+      ".indexOn": [
+        "at"
+      ],
+      "$id": {
+        ".write": "(auth != null && auth.token.email === 'minseong@ourhome.example' && !data.exists() && newData.child('by').val() === 'minseong') || (auth != null && auth.token.email === 'dokyung@ourhome.example' && !data.exists() && newData.child('by').val() === 'dokyung')",
+        ".validate": "newData.hasChildren(['by','at'])",
+        "by": {
+          ".validate": "newData.val() === 'minseong' || newData.val() === 'dokyung'"
+        },
+        "at": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "presence": {
+      ".read": "(auth != null && auth.token.email === 'minseong@ourhome.example') || (auth != null && auth.token.email === 'dokyung@ourhome.example')",
+      "minseong": {
+        ".write": "auth != null && auth.token.email === 'minseong@ourhome.example'",
+        ".validate": "!newData.exists() || newData.hasChildren(['p','c','t'])"
+      },
+      "dokyung": {
+        ".write": "auth != null && auth.token.email === 'dokyung@ourhome.example'",
+        ".validate": "!newData.exists() || newData.hasChildren(['p','c','t'])"
+      }
+    },
+    "events": {
+      ".read": "(auth != null && auth.token.email === 'minseong@ourhome.example') || (auth != null && auth.token.email === 'dokyung@ourhome.example')",
+      ".write": "(auth != null && auth.token.email === 'minseong@ourhome.example') || (auth != null && auth.token.email === 'dokyung@ourhome.example')"
+    }
+  }
+}

@@ -85,6 +85,23 @@ textarea{min-height:90px;resize:vertical}
 .pick svg{width:64px;height:64px}
 .err{color:var(--accent);min-height:1.6em;margin:8px 0 0;font-size:15px}
 .out{background:none;border:0;color:#fff;font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;margin-left:4px;padding:0 10px;min-height:36px}
+.bubble{position:absolute;transform:translate(-50%,-100%);padding:4px 12px;border-radius:14px;background:#fff;color:#2a2128;font-size:15px;font-weight:700;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+.bubble[hidden]{display:none!important}.bubble.dogb{font-size:13px;padding:2px 8px}
+.actbar{position:absolute;left:max(12px,env(safe-area-inset-left));bottom:calc(66px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.pill{min-height:44px;padding:0 18px;border-radius:999px;border:0;background:rgba(20,16,28,.6);color:#fff;font:inherit;font-size:15px;cursor:pointer}
+.pill[aria-expanded=true]{background:#c9455f}
+#actList{display:flex;flex-wrap:wrap;gap:6px;max-width:220px}#actList[hidden]{display:none}
+#actList button{min-height:44px;padding:0 14px;border-radius:999px;border:0;background:#fff;color:#2a2128;font:inherit;font-size:15px;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.2)}
+.sheetin.small{width:min(520px,100%)}
+.tbig{font-family:"Gowun Batang",serif;font-size:30px;margin:12px 0 0}
+.h3{font-size:17px;margin:20px 0 6px}
+.log{list-style:none;padding:0;margin:0}.log li{padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.diary{display:flex;flex-direction:column;gap:14px;margin-top:18px}
+.entry{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.entry p{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font-family:"Gowun Batang",serif;font-size:17px;line-height:1.7}
+.reps{border-top:1px dashed var(--line);margin-top:4px;padding:8px 14px 12px}
+.rep{font-size:14px;padding:4px 0;overflow-wrap:anywhere}.rep b{font-weight:700}.rep .meta{font-size:12px}
+.rform{display:flex;gap:6px;margin-top:6px}.rform input{padding:8px 10px}.rform button{min-height:40px;padding:0 12px;border-radius:10px;border:0;background:var(--accent);color:var(--onl);font:inherit;font-size:14px;cursor:pointer;flex:none}
 #toast{position:fixed;left:50%;bottom:24px;z-index:40;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:999px;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90vw}
 #toast.on{opacity:1}
 </style>
@@ -96,12 +113,15 @@ textarea{min-height:90px;resize:vertical}
 </header>
 <p id="note" role="status"></p>
 
-<main class="scene" id="scene" aria-label="걸어 다닐 수 있는 3D 전원주택 마당">
+<main class="scene" id="scene" aria-label="걸어 다닐 수 있는 3D 크리스마스 마당과 2층 집">
   <canvas id="cv"></canvas>
   <div id="labels" aria-hidden="true"></div>
-  <p class="hint" id="hint">잔디를 누르거나 방향키·조이스틱으로 걸어보세요 · 게시판을 누르면 사진과 글을 남길 수 있어요</p>
-  <button class="btn near" id="bellnear" hidden>종 치기</button>
-  <button class="btn near" id="boardnear" hidden>게시판 열기</button>
+  <p class="hint" id="hint">잔디를 누르거나 방향키·조이스틱으로 걸어보세요 · 현관으로 집에 들어갈 수 있어요 · 게시판·우리 나무·서재 책상 가까이 가면 버튼이 떠요</p>
+  <button class="btn near" id="near" hidden></button>
+  <div class="actbar" id="actbar">
+    <div id="actList" hidden><button data-a="dance">춤추기</button><button data-a="wave">인사하기</button><button data-a="laugh">웃기</button><button data-a="hit">때리기</button></div>
+    <button class="pill" id="actT" aria-expanded="false" aria-controls="actList">행동</button>
+  </div>
   <div class="who"><span id="whoami">입장 확인 중…</span><button class="out" id="logout" type="button">나가기</button></div>
   <div class="joy" aria-label="이동 조이스틱"><i></i></div>
 </main>
@@ -116,6 +136,27 @@ textarea{min-height:90px;resize:vertical}
       <div class="row"><button class="btn" type="submit" id="bsub">게시판에 붙이기</button><button class="ghostbtn" type="button" id="bcancel">취소</button><span class="meta">사진은 자동으로 줄여서 올라가요</span></div>
     </form>
     <div id="blist" class="posts"></div>
+  </div>
+</div>
+<div class="sheet" id="diaryp" hidden role="dialog" aria-modal="true" aria-labelledby="dph">
+  <div class="sheetin">
+    <div class="top"><h2 id="dph">우리 일기장</h2><div class="acts"><button class="btn" id="dwrite" type="button" aria-expanded="false" aria-controls="dform">일기 쓰기</button><button class="ghostbtn" id="dclose">일어나기</button></div></div>
+    <p class="sub" id="dcount">서재 책상에서 둘이 함께 쓰는 일기예요.</p>
+    <form id="dform" class="card" hidden>
+      <label class="f" for="dtext" style="margin-top:0">오늘의 일기</label><textarea id="dtext" maxlength="3000" style="min-height:180px" placeholder="오늘은 어떤 하루였어?"></textarea>
+      <div class="row"><button class="btn" type="submit" id="dsub">일기 저장</button><button class="ghostbtn" type="button" id="dcancel">취소</button></div>
+    </form>
+    <div id="dlist" class="diary"></div>
+  </div>
+</div>
+<div class="sheet" id="treep" hidden role="dialog" aria-modal="true" aria-labelledby="tph">
+  <div class="sheetin small">
+    <div class="top"><h2 id="tph">우리 나무</h2><button class="ghostbtn" id="tclose">닫기</button></div>
+    <p class="sub">보고 싶을 때 물을 주는 나무예요. 물을 줄수록 자라고 하트가 열려요. 누가 언제 줬는지 기록이 남아요.</p>
+    <p class="tbig" id="tcount">물 0번</p>
+    <div class="row"><button class="btn" id="twater" type="button">한 번 더 물 주기</button></div>
+    <h3 class="h3">물 준 기록</h3>
+    <ol id="tlog" class="log"></ol>
   </div>
 </div>
 <div class="zoom" id="zoom" hidden><img id="zimg" alt=""></div>
