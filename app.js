@@ -162,7 +162,7 @@ function loadPhoto(id) {
   if (!photoCache.has(id)) photoCache.set(id, get(ref(dbx, 'photos/' + id)).then(s => { const v = s.val(); return typeof v === 'string' && v.startsWith('data:image/') ? v : null; }).catch(() => null));
   return photoCache.get(id);
 }
-/* 침실 그림: 사진을 골라 걸면 둘 다에게 보여요 */
+/* 계단 그림: 사진을 골라 걸면 둘 다에게 보여요 */
 let picUrl = '';
 function pickPic() { if (!me) return; $('#picerr').textContent = ''; $('#picprev').hidden = !picUrl; if (picUrl) $('#picprev').src = picUrl; openSheet('#picp'); }
 $('#picclose').addEventListener('click', () => closeSheet('#picp'));
@@ -170,7 +170,7 @@ $('#picin').addEventListener('change', async () => {
   const inp = $('#picin'), f = inp.files && inp.files[0]; if (!f) return;
   $('#picerr').textContent = '거는 중이에요…';
   try { const url = await shrink(f, 900, 0.8); await ready; await set(ref(dbx, P.pic), { url, by: me, at: Date.now() });
-    picUrl = url; if (W3 && W3.setPic) W3.setPic(url); $('#picerr').textContent = ''; closeSheet('#picp'); toast('침실에 그림을 걸었어요'); }
+    picUrl = url; if (W3 && W3.setPic) W3.setPic(url); $('#picerr').textContent = ''; closeSheet('#picp'); toast('계단에 그림을 걸었어요'); }
   catch (e) { $('#picerr').textContent = (e && e.code && String(e.code).includes('PERMISSION')) || (e && /permission/i.test(e.message || '')) ? '저장할 권한이 없대요. 알려주시면 고칠게요.' : (e && e.message) || '그림을 걸지 못했어요. 다시 해 주세요.'; }
   finally { inp.value = ''; }
 });

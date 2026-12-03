@@ -107,7 +107,7 @@ window.makeWorld = function (o) {
   /* 2층 바닥: 계단 자리(x 4.2~9.0, z -11~-9.6)는 뚫어 둠 */
   [[-10, 4.2, -16, -6], [9.0, 10, -16, -6], [4.2, 9.0, -9.6, -6], [4.2, 9.0, -16, -11]].forEach(([x0, x1, z0, z1]) => { const w = x1 - x0, d = z1 - z0, x = (x0 + x1) / 2, z = (z0 + z1) / 2;
     box(w, 0.3, d, M(0xd9d2c8), x, F[1] - 0.15, z, G.g2); flat(add(new T.PlaneGeometry(w, d), M(0xb98a5c), x, F[1] + 0.01, z, G.g2)); });
-  [[-6.25, -8.5, 7.2, 4.6, 0xa0704a], [-6.25, -13.5, 7.2, 4.6, 0x6a6a7a]].forEach(([x, z, w, d, c]) => flat(add(new T.PlaneGeometry(w, d), M(c), x, F[1] + 0.02, z, G.g2)));
+  [[-6.25, -8.5, 7.2, 4.6, 0xa0704a], [-6.25, -13.5, 7.2, 4.6, 0x9b7353]].forEach(([x, z, w, d, c]) => flat(add(new T.PlaneGeometry(w, d), M(c), x, F[1] + 0.02, z, G.g2)));
   for (let x = 4.2; x <= 9.0; x += 0.4) box(0.06, 0.9, 0.06, DARKW, x, F[1] + 0.45, -9.6, G.g2);
   box(4.8, 0.08, 0.1, WOOD, 6.6, F[1] + 0.92, -9.6, G.g2);
   for (let z = -10.95; z <= -9.6; z += 0.45) box(0.06, 0.9, 0.06, DARKW, 4.2, F[1] + 0.45, z, G.g2);
@@ -122,7 +122,7 @@ window.makeWorld = function (o) {
     iwall(f, grp, 'z', -2.5, -16, -6, [[-8.5, 1.4], [-13.5, 1.4]]);
     iwall(f, grp, 'z', 2.5, -16, -11, [[-14.2, 1.3]]); });
   plate('침실', 2.88, 2.95, -13.5, -Math.PI / 2, G.g1); plate('화장실', -7.0, 2.95, -11.38, 0, G.g1);
-  plate('음악·노래방', -2.38, F[1] + 2.95, -8.5, Math.PI / 2, G.g2); plate('서재·게임방', -2.38, F[1] + 2.95, -13.5, Math.PI / 2, G.g2); plate('드레스룸', 2.38, F[1] + 2.95, -14.2, -Math.PI / 2, G.g2);
+  plate('음악·노래방', -2.38, F[1] + 2.95, -8.5, Math.PI / 2, G.g2); plate('서재', -2.38, F[1] + 2.95, -13.5, Math.PI / 2, G.g2); plate('드레스룸', 2.38, F[1] + 2.95, -14.2, -Math.PI / 2, G.g2);
   /* 1층 앞면: 문·창·화환 */
   box(1.8, 2.5, 0.12, DARKW, 0, 1.25, HZ1 + 0.02, G.g1f);
   /* 실내에서도 보이는 현관: 낮은 벽선·문틀·열린 문·발매트 */
@@ -151,7 +151,7 @@ window.makeWorld = function (o) {
   roomWin('right', -8.0, 2.0, 1.4, 1.0, G.g1);          /* 계단 옆 */
   roomWin('right', -13.4, 2.1, 1.8, 0.9, G.g1);         /* 침실: 침대 옆 */
   roomWin('left', -8.5, F[1] + 1.9, 2.0, 1.3, G.g2);    /* 음악·노래방 */
-  roomWin('back', -5.85, F[1] + 1.9, 1.0, 1.0, G.g2);   /* 게임방: 컴퓨터 사이 */
+  roomWin('back', -6.0, F[1] + 1.9, 1.2, 1.0, G.g2);    /* 서재: 책장 사이 */
   roomWin('left', -12.8, F[1] + 1.95, 2.0, 1.2, G.g2);  /* 서재: 책상 앞 */
   roomWin('right', -8.0, F[1] + 1.8, 1.6, 1.3, G.g2);   /* 계단 올라오는 곳 */
   roomWin('right', -12.4, F[1] + 1.8, 1.6, 1.3, G.g2);  /* 드레스룸 */
@@ -261,13 +261,13 @@ window.makeWorld = function (o) {
   box(0.8, 0.6, 0.7, M(0x8a6a50), 6.7, 0.3, -15.3, G.g1); add(new T.SphereGeometry(0.18, 12, 8), M(0xffe2b0, 0xffc77a, 0.9), 6.7, 0.8, -15.3, G.g1);
   flat(add(new T.PlaneGeometry(2.2, 1.6), M(0xf6efe0), 5.4, 0.05, -13.3, G.g1));
   flat(add(new T.PlaneGeometry(0.7, 1.3), M(0x6e4a30), 3.45, 0.065, -13.5, G.g1));     /* 침실 문 표시 (현관처럼) */
-  /* 침실 뒷벽(계단 오른쪽 뒤): 눌러서 바꾸는 그림 */
+  /* 계단 벽(침실 벽 앞면): 눌러서 바꾸는 그림 */
   const picCan = document.createElement('canvas'); picCan.width = 512; picCan.height = 400;
   { const g = picCan.getContext('2d'), gr = g.createLinearGradient(0, 0, 512, 400); gr.addColorStop(0, '#ffe3ec'); gr.addColorStop(1, '#e3ecff'); g.fillStyle = gr; g.fillRect(0, 0, 512, 400);
     g.fillStyle = '#7a5a6a'; g.font = 'bold 40px "Gowun Dodum", sans-serif'; g.textAlign = 'center'; g.fillText('우리 그림', 256, 180); g.font = '28px "Gowun Dodum", sans-serif'; g.fillText('눌러서 사진을 걸어요', 256, 235); }
   const picTex = new T.CanvasTexture(picCan);
-  box(1.3, 1.05, 0.06, M(0xd9b36b), 4.15, 1.75, -15.66, G.g1);
-  const picMesh = add(new T.PlaneGeometry(1.15, 0.9), new T.MeshBasicMaterial({ map: picTex }), 4.15, 1.75, -15.62, G.g1);
+  box(1.3, 1.05, 0.06, M(0xd9b36b), 5.6, 2.6, -10.86, G.g1);
+  const picMesh = add(new T.PlaneGeometry(1.15, 0.9), new T.MeshBasicMaterial({ map: picTex }), 5.6, 2.6, -10.82, G.g1);
   function setPic(url) { const im = new Image(); im.onload = () => { const g = picCan.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 512, 400);
       const k = Math.max(512 / im.width, 400 / im.height), w = im.width * k, h = im.height * k; g.drawImage(im, (512 - w) / 2, (400 - h) / 2, w, h); picTex.needsUpdate = true; }; im.src = url; }
 
@@ -306,24 +306,12 @@ window.makeWorld = function (o) {
   box(0.02, 0.3, 0.02, DARK, -7.8, F[1] + 3.35, -7.0, G.g2);
   const DISCO = [-5.6, -8.5], discoDots = [];
   for (let i = 0; i < 20; i++) { const a = i * 0.9, rr = 0.6 + (i % 4) * 0.35, m = flat(add(new T.CircleGeometry(0.1, 10), new T.MeshBasicMaterial({ color: [0xff4d5e, 0xffd36b, 0x58d68d, 0x5aa9ff, 0xff8fd0][i % 5], transparent: true, opacity: 0.8 }), DISCO[0] + Math.cos(a) * rr, F[1] + 0.05, DISCO[1] + Math.sin(a) * rr * 0.55, G.g2)); m.userData = { a, rr }; discoDots.push(m); }
-  /* 게임방: PC 2대 + 게이머용 의자 2개 */
-  [-7.4, -4.3].forEach((x, k) => { box(1.6, 0.08, 0.8, M(0x22222a), x, F[1] + 0.78, -15.25, G.g2);
-    [-0.7, 0.7].forEach(dx => box(0.06, 0.76, 0.6, DARK, x + dx, F[1] + 0.38, -15.25, G.g2));
-    box(1.1, 0.65, 0.05, DARK, x, F[1] + 1.3, -15.45, G.g2);
-    add(new T.PlaneGeometry(1.0, 0.55), M(k ? 0x2a6aa8 : 0x5a2aa8, k ? 0x3a8ad8 : 0x8a4ad8, 0.9), x, F[1] + 1.3, -15.42, G.g2);
-    box(0.08, 0.3, 0.08, DARK, x, F[1] + 0.95, -15.45, G.g2);
-    box(0.7, 0.03, 0.22, M(0x3a3a44), x - 0.1, F[1] + 0.83, -15.0, G.g2); box(0.12, 0.03, 0.18, M(0x3a3a44), x + 0.45, F[1] + 0.83, -15.0, G.g2);
-    box(0.25, 0.5, 0.5, M(0x22222a), x + 0.95, F[1] + 1.07, -15.3, G.g2); box(0.02, 0.4, 0.4, M(k ? 0x5aa9ff : 0xff4d9e, k ? 0x5aa9ff : 0xff4d9e, 1), x + 0.82, F[1] + 1.07, -15.3, G.g2);
-    const ch = new T.Group(); ch.position.set(x, F[1], -14.2); G.g2.add(ch); const CA = M(k ? 0x2f6fd0 : 0xd8344a), CB = M(0x1e1e24);
-    add(new T.CylinderGeometry(0.04, 0.04, 0.4, 8), STEEL, 0, 0.25, 0, ch);
-    for (let i = 0; i < 5; i++) { const a = i * 1.2566; box(0.04, 0.04, 0.32, CB, Math.sin(a) * 0.16, 0.05, Math.cos(a) * 0.16, ch).rotation.y = a; }
-    box(0.62, 0.12, 0.6, CB, 0, 0.5, 0, ch); box(0.5, 0.04, 0.5, CA, 0, 0.57, 0, ch);
-    box(0.6, 0.95, 0.12, CB, 0, 1.03, 0.3, ch); box(0.32, 0.8, 0.02, CA, 0, 1.03, 0.235, ch);
-    [-0.33, 0.33].forEach(dx => { box(0.06, 0.3, 0.4, CB, dx, 0.65, 0.02, ch); box(0.12, 0.7, 0.1, CA, dx * 0.9, 1.05, 0.26, ch); });
-    box(0.36, 0.14, 0.1, CA, 0, 1.38, 0.22, ch); });
-  [[-6.3, -15.85, 3.8, 0.04], [-9.85, -13.5, 0.04, 4.6]].forEach(([x, z, w, d]) => box(w, 0.05, d, M(0x8f6bff, 0x8f6bff, 1), x, F[1] + 3.35, z, G.g2));
-  flat(add(new T.PlaneGeometry(4.6, 2.2), M(0x2a2a38), -6.3, F[1] + 0.03, -13.6, G.g2));
-  /* 서재 (게임방과 함께, 왼쪽 뒤): 창문 앞 책상·의자·책장 */
+  /* 서재 (왼쪽 뒤): 창문 앞 책상·의자·책장 2개·독서 의자·러그 */
+  flat(add(new T.PlaneGeometry(4.0, 2.6), M(0xc9a27a), -5.6, F[1] + 0.035, -13.4, G.g2));
+  { const ac = new T.Group(); ac.position.set(-4.2, F[1], -12.2); ac.rotation.y = -Math.PI / 2 - 0.4; G.g2.add(ac);
+    box(1.0, 0.4, 0.9, M(0x8a6a8a), 0, 0.3, 0, ac); box(1.0, 0.7, 0.2, M(0x765a76), 0, 0.8, -0.38, ac);
+    [-0.5, 0.5].forEach(x => box(0.14, 0.55, 0.9, M(0x765a76), x, 0.42, 0, ac)); }
+  add(new T.CylinderGeometry(0.03, 0.03, 1.6, 6), DARK, -9.3, F[1] + 0.8, -14.7, G.g2); add(new T.ConeGeometry(0.28, 0.3, 12, 1, true), M(0xfff0d0, 0xffd89a, 0.9), -9.3, F[1] + 1.7, -14.7, G.g2);
   flat(add(new T.PlaneGeometry(1.6, 2.4), M(0x3f6b8a), -8.0, F[1] + 0.045, -12.8, G.g2));
   box(1.0, 0.08, 2.4, M(0x6b4a33), -9.2, F[1] + 0.82, -12.8, G.g2);
   [[-8.8, -13.9], [-8.8, -11.7], [-9.6, -13.9], [-9.6, -11.7]].forEach(([x, z]) => box(0.08, 0.8, 0.08, M(0x4a3426), x, F[1] + 0.4, z, G.g2));
@@ -337,6 +325,8 @@ window.makeWorld = function (o) {
   const bookC = [0xb3333c, 0x3f7fd0, 0xf0b43c, 0x4b8a5c, 0x8a5a9a, 0xe5e0d6];
   [-11.85].forEach((z, k) => { box(0.45, 2.6, 1.3, M(0x6b4a33), -2.85, F[1] + 1.3, z, G.g2);
     for (let s = 0; s < 4; s++) for (let b = 0; b < 6; b++) box(0.3, 0.42, 0.14, M(bookC[(b + s + k) % 6]), -2.95, F[1] + 0.45 + s * 0.6, z - 0.5 + b * 0.19, G.g2); });
+  [-7.6, -4.4].forEach((x, k) => { box(1.3, 2.6, 0.45, M(0x6b4a33), x, F[1] + 1.3, -15.45, G.g2);
+    for (let s = 0; s < 4; s++) for (let b = 0; b < 6; b++) box(0.14, 0.42, 0.3, M(bookC[(b + s + k + 2) % 6]), x - 0.5 + b * 0.19, F[1] + 0.45 + s * 0.6, -15.35, G.g2); });
   /* 계단 올라오는 곳 (오른쪽 앞): 러그·화분 */
   flat(add(new T.PlaneGeometry(3.0, 2.0), M(0xd9c7a8), 7.0, F[1] + 0.04, -7.6, G.g2));
   add(new T.CylinderGeometry(0.28, 0.22, 0.45, 10), M(0xb5653c), 3.2, F[1] + 0.22, -6.7, G.g2); add(new T.IcosahedronGeometry(0.45, 1), FM(0x4f8f55), 3.2, F[1] + 0.85, -6.7, G.g2);
@@ -561,7 +551,7 @@ window.makeWorld = function (o) {
     [...OBSI[1], [4.15, 9.0, -11.0, -9.55], [-2.1, -1.1, -15.7, -14.5],
       [-9.7, -9.0, -9.6, -7.4], [-8.45, -7.95, -9.05, -7.95], [-3.7, -2.9, -7.3, -6.4],
       [-8.2, -2.8, -10.9, -10.2], [-6.3, -4.7, -9.1, -8.7],
-      [-8.25, -3.45, -15.7, -14.8], [-7.75, -7.05, -14.55, -13.85], [-4.65, -3.95, -14.55, -13.85],
+      [-8.3, -6.9, -15.7, -15.2], [-5.1, -3.7, -15.7, -15.2], [-4.75, -3.65, -12.75, -11.65], [-9.45, -9.15, -14.85, -14.55],
       [-9.75, -8.65, -14.05, -11.55], [-8.6, -7.9, -13.15, -12.45], [-3.1, -2.6, -12.5, -11.2],
       [2.6, 9.7, -15.7, -14.9], [5.25, 7.25, -13.55, -12.45], [2.55, 2.75, -12.45, -11.55], [2.95, 3.45, -6.95, -6.45]],
     [[0.2, 2.2, -15.6, -14.75], [1.85, 2.4, -12.6, -12.0], [-2.25, -0.95, -15.6, -14.55]]
@@ -588,7 +578,7 @@ window.makeWorld = function (o) {
     { k: 'up1', f: 0, x: 3.85, z: -10.3, r: 0.6, label: '2층으로 올라가기' },
     { k: 'down2', f: 1, x: 9.2, z: -8.8, r: 0.8, label: '1층으로 내려가기' },
     { k: 'up2', f: 1, x: -1.6, z: -14.0, r: 0.7, label: '다락방으로 올라가기' },
-    { k: 'pic', f: 0, x: 4.15, z: -14.7, r: 0.8, label: '그림 바꾸기' },
+    { k: 'pic', f: 0, x: 5.6, z: -8.9, r: 0.8, label: '그림 바꾸기' },
     { k: 'bed', f: 0, x: 8.3, z: -12.0, r: 1.0, label: '침대에 눕기' },
     { k: 'scope', f: 2, x: 1.4, z: -12.5, r: 1.0, label: '망원경으로 별 보기' },
     { k: 'downA', f: 2, x: -1.6, z: -14.1, r: 1.0, label: '2층으로 내려가기' }
