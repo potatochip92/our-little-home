@@ -23,7 +23,7 @@ const note = m => { const n = $('#note'); n.textContent = m || ''; n.style.displ
 const ruleHint = '잠시 후 다시 해주세요.';
 /* 일기·리플·물주기는 이미 두 사람에게 열려 있는 events/bell 아래에 저장 (보안 규칙을 바꾸지 않아도 됨) */
 const ROOT = 'events/bell/';
-const P = { replies: ROOT + 'replies', diary: ROOT + 'diary', water: ROOT + 'water' };
+const P = { replies: ROOT + 'replies', diary: ROOT + 'diary', water: ROOT + 'water', pic: ROOT + 'pic' };
 
 let ready = Promise.resolve(), me = null, dbx = null, posts = [], replies = {}, diary = [], waters = [], subs = [], presRef = null, loadedAt = Date.now();
 const photoCache = new Map();
@@ -37,6 +37,7 @@ const W3 = window.makeWorld ? window.makeWorld({
   getMe: () => me, nm,
   sendPos: (p, c, a) => { if (presRef) set(presRef, a ? { p, c, a, t: serverTimestamp() } : { p, c, t: serverTimestamp() }).catch(() => {}); },
   photo: id => loadPhoto(id),
+  pic: () => pickPic(),
   hurt: id => toast(`${nm(id)}한테 맞았어요! 아야`)
 }) : null;
 if (!W3) $('#hint').textContent = '3D 마당을 불러오지 못했어요.';
@@ -51,6 +52,7 @@ $('#near').addEventListener('click', () => {
   else if (k === 'bed') { if (W3) W3.lie(true); }
   else if (k === 'getup') { if (W3) W3.lie(false); }
   else if (k === 'dog') { if (W3) W3.pet(); }
+  else if (k === 'pic') pickPic();
   else if (k === 'scope') { if (W3) W3.scope(true); if (window.openScope) window.openScope(() => { if (W3) W3.scope(false); }); }
   else if (W3) W3.go(k);
 });
@@ -131,6 +133,7 @@ function start() {
   }, () => note('게시판을 불러오지 못했어요. 보안 규칙과 사용자 이메일을 확인해 주세요.')));
   subs.push(onValue(ref(dbx, P.replies), s => { const v = s.val() || {}; replies = {}; Object.keys(v).forEach(k => { if (v[k] && typeof v[k] === 'object') replies[k] = Object.fromEntries(Object.entries(v[k]).filter(([, x]) => x && typeof x.text === 'string' && PEOPLE[x.by])); }); renderBoard(); }, () => {}));
   subs.push(onValue(query(ref(dbx, P.diary), limitToLast(300)), s => { const v = s.val() || {}; diary = Object.keys(v).map(id => ({ id, ...v[id] })).filter(d => typeof d.text === 'string' && PEOPLE[d.by]).sort((a, b) => (b.at || 0) - (a.at || 0)); renderDiary(); }, () => {}));
+  subs.push(onValue(ref(dbx, P.pic), s => { const v = s.val(); if (v && typeof v.url === 'string' && v.url.startsWith('data:image/') && W3 && W3.setPic) W3.setPic(v.url); }, () => {}));
   let firstW = true;
   subs.push(onValue(query(ref(dbx, P.water), limitToLast(1000)), s => {
     const v = s.val() || {}; const list = Object.keys(v).map(id => ({ id, ...v[id] })).filter(w => PEOPLE[w.by]).sort((a, b) => (b.at || 0) - (a.at || 0));
@@ -158,6 +161,15 @@ function loadPhoto(id) {
   if (!dbx) return Promise.resolve(null);
   if (!photoCache.has(id)) photoCache.set(id, get(ref(dbx, 'photos/' + id)).then(s => { const v = s.val(); return typeof v === 'string' && v.startsWith('data:image/') ? v : null; }).catch(() => null));
   return photoCache.get(id);
+}
+/* 침실 그림: 사진을 골라 걸면 둘 다에게 보여요 */
+function pickPic() {
+  if (!me) return;
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+  inp.onchange = async () => { const f = inp.files && inp.files[0]; if (!f) return;
+    try { const url = await shrink(f, 900, 0.8); await ready; await set(ref(dbx, P.pic), { url, by: me, at: Date.now() }); toast('침실에 그림을 걸었어요'); }
+    catch (e) { toast(e && e.message ? e.message : '그림을 걸지 못했어요. 다시 해 주세요.'); } };
+  inp.click();
 }
 function shrink(file, max = 1280, q = 0.78) {
   return new Promise((res, rej) => {
