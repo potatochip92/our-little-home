@@ -1,7 +1,7 @@
 // 우리의 작은 집 — Firebase(Authentication + Realtime Database) 연결
 import config from './firebase-config.js';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, EmailAuthProvider, reauthenticateWithCredential, updatePassword } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { getDatabase, ref, set, push, remove, get, update, onValue, query, limitToLast, onDisconnect, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
 
 const PEOPLE = {
@@ -63,6 +63,9 @@ else { const app = initializeApp(config); auth = getAuth(app); dbx = getDatabase
 
 /* 입장 화면 */
 let chosen = null;
+/* Firebase는 비밀번호가 6자 이상이어야 해서, 짧은 비밀번호(예: 숫자 4자리)는 뒤에 고정 글자를 붙여 저장해요 */
+const PW_PAD = '#ourhome';
+const realPw = s => (s.length < 6 ? s + PW_PAD : s);
 document.querySelectorAll('.pick button').forEach(b => b.addEventListener('click', () => {
   chosen = b.dataset.who;
   document.querySelectorAll('.pick button').forEach(x => x.setAttribute('aria-pressed', x === b));
@@ -71,10 +74,30 @@ document.querySelectorAll('.pick button').forEach(b => b.addEventListener('click
 $('#gform').addEventListener('submit', async e => {
   e.preventDefault(); if (!auth || !chosen) { $('#gerr').textContent = chosen ? '설정이 아직 안 됐어요.' : '먼저 민성이나 도경을 골라주세요.'; return; }
   $('#gsub').disabled = true; $('#gerr').textContent = '';
-  try { await signInWithEmailAndPassword(auth, PEOPLE[chosen].email, $('#gpw').value); $('#gpw').value = ''; }
+  try { const v = $('#gpw').value;
+    try { await signInWithEmailAndPassword(auth, PEOPLE[chosen].email, realPw(v)); }
+    catch (e1) { if (v.length >= 6 || String(e1 && e1.code).includes('too-many') || String(e1 && e1.code).includes('network')) throw e1; await signInWithEmailAndPassword(auth, PEOPLE[chosen].email, v); }
+    $('#gpw').value = ''; }
   catch (err) { const c = err && err.code || '';
     $('#gerr').textContent = c.includes('too-many') ? '여러 번 틀려서 잠시 막혔어요. 조금 뒤에 다시 해주세요.' : c.includes('network') ? '인터넷 연결을 확인해 주세요.' : '비밀번호가 맞지 않아요.'; }
   finally { $('#gsub').disabled = false; }
+});
+$('#pwbtn').addEventListener('click', () => { $('#pwform').reset(); $('#pwerr').textContent = ''; $('#pwp').hidden = false; $('#pwcur').focus(); });
+$('#pwclose').addEventListener('click', () => { $('#pwform').reset(); $('#pwp').hidden = true; });
+$('#pwform').addEventListener('submit', async e => {
+  e.preventDefault(); const cur = $('#pwcur').value, nw = $('#pwnew').value, nw2 = $('#pwnew2').value, user = auth && auth.currentUser;
+  if (!user) return;
+  if (nw.length < 4) { $('#pwerr').textContent = '새 비밀번호는 4자리 이상이어야 해요.'; return; }
+  if (nw !== nw2) { $('#pwerr').textContent = '새 비밀번호 두 칸이 서로 달라요.'; return; }
+  $('#pwsub').disabled = true; $('#pwerr').textContent = '';
+  try {
+    try { await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, realPw(cur))); }
+    catch (e1) { if (cur.length >= 6 || String(e1 && e1.code).includes('too-many')) throw e1; await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, cur)); }
+    await updatePassword(user, realPw(nw));
+    $('#pwform').reset(); $('#pwp').hidden = true; if (window.__toast) window.__toast('비밀번호를 바꿨어요. 다음부터 새 비밀번호로 들어오면 돼요.');
+  } catch (err) { const c = err && err.code || '';
+    $('#pwerr').textContent = c.includes('too-many') ? '여러 번 틀려서 잠시 막혔어요. 조금 뒤에 다시 해주세요.' : c.includes('network') ? '인터넷 연결을 확인해 주세요.' : c.includes('weak') ? '너무 쉬운 비밀번호라 안 된대요. 다른 걸로 해주세요.' : '지금 비밀번호가 맞지 않아요.'; }
+  finally { $('#pwsub').disabled = false; }
 });
 $('#logout').addEventListener('click', async () => { if (presRef) await remove(presRef).catch(() => {}); if (auth) signOut(auth); });
 
