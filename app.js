@@ -44,6 +44,9 @@ $('#near').addEventListener('click', () => {
   if (k === 'board') openBoard(null);
   else if (k === 'tree') water();
   else if (k === 'desk') openDiary();
+  else if (k === 'bed') { if (W3) W3.lie(true); }
+  else if (k === 'getup') { if (W3) W3.lie(false); }
+  else if (k === 'dog') { if (W3) W3.pet(); }
   else if (W3) W3.go(k);
 });
 

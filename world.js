@@ -41,7 +41,7 @@ window.makeWorld = function (o) {
   const FLOORW = M(0xc89a6a), TILE = M(0xe9e4dc), MARBLE = M(0xf2f0ec), STEEL = M(0xb9c0c6);
   const G = { g1: new T.Group(), g1f: new T.Group(), g2: new T.Group(), g2f: new T.Group(), roof: new T.Group(), gA: new T.Group(), gAf: new T.Group(), gAr: new T.Group() };
   Object.values(G).forEach(g => sc.add(g));
-  const H = 3.5, TH = 0.3;
+  const H = 3.5, TH = 0.3; let downArrow = null;
   /* 벽 만들기: 앞벽은 front 그룹(실내에 들어가면 숨김) */
   function shell(y, grp, front, doorGap) {
     box(14, H, TH, WALL, 0, y + H / 2, HZ0 + TH / 2, grp);
@@ -55,8 +55,15 @@ window.makeWorld = function (o) {
   /* 바닥 */
   flat(add(new T.PlaneGeometry(13.4, 8.4), FLOORW, 0, 0.03, -10.5, G.g1));
   flat(add(new T.PlaneGeometry(6.4, 4.4), TILE, -2, 0.04, -12.4, G.g1));
-  box(14, 0.3, 9, M(0xd9d2c8), 0, F[1] - 0.15, -10.5, G.g2);
-  flat(add(new T.PlaneGeometry(13.4, 8.4), M(0xb98a5c), 0, F[1] + 0.01, -10.5, G.g2));
+  /* 2층 바닥: 계단 자리(x -7~-5.1, z -13.4~-7.9)는 뚫어 둠 */
+  [[0.95, 12.1, -10.5, 9], [-6.05, 1.9, -14.2, 1.6], [-6.05, 1.9, -6.95, 1.9]].forEach(([x, w, z, d]) => {
+    box(w, 0.3, d, M(0xd9d2c8), x, F[1] - 0.15, z, G.g2); flat(add(new T.PlaneGeometry(w, d), M(0xb98a5c), x, F[1] + 0.01, z, G.g2)); });
+  for (let z = -13.3; z <= -7.9; z += 0.6) box(0.06, 0.9, 0.06, DARKW, -5.05, F[1] + 0.45, z, G.g2);
+  box(0.1, 0.08, 5.6, WOOD, -5.05, F[1] + 0.92, -10.6, G.g2);
+  for (let x = -6.6; x <= -5.1; x += 0.5) box(0.06, 0.9, 0.06, DARKW, x, F[1] + 0.45, -7.85, G.g2);
+  box(1.7, 0.08, 0.1, WOOD, -5.9, F[1] + 0.92, -7.85, G.g2);
+  { const ar = new T.Shape(); ar.moveTo(-0.3, 0.35); ar.lineTo(0.3, 0.35); ar.lineTo(0.3, -0.05); ar.lineTo(0.55, -0.05); ar.lineTo(0, -0.55); ar.lineTo(-0.55, -0.05); ar.lineTo(-0.3, -0.05);
+    const am = flat(add(new T.ShapeGeometry(ar), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.75 }), -5.9, F[1] + 0.03, -14.0, G.g2)); downArrow = am; }
   /* 1층 앞면: 문·창·화환 */
   box(1.8, 2.5, 0.12, DARKW, 0, 1.25, HZ1 + 0.02, G.g1f);
   add(new T.SphereGeometry(0.07, 8, 6), M(0xd9b36b), 0.6, 1.25, HZ1 + 0.12, G.g1f);
@@ -101,9 +108,9 @@ window.makeWorld = function (o) {
   box(5.8, 0.8, 0.45, M(0x5f7f88), -1.7, 2.6, -14.6, G.g1);             /* 상부장 */
   add(new T.PlaneGeometry(3, 1.6), GLASS, -1.5, 1.9, -14.83, G.g1);
   box(1.0, 1.9, 0.8, STEEL, 1.1, 0.95, -14.3, G.g1);                     /* 냉장고 */
-  flat(add(new T.PlaneGeometry(3, 2), M(0xb14b5a), -3.8, 0.05, -7.6, G.g1));
-  box(2.6, 0.45, 0.9, M(0x8fa3c7), -3.6, 0.3, -6.95, G.g1);            /* 소파 */
-  box(2.6, 0.5, 0.25, M(0x7f93b7), -3.6, 0.7, -6.6, G.g1);
+  flat(add(new T.PlaneGeometry(2.8, 1.6), M(0xb14b5a), -2.4, 0.05, -8.1, G.g1));
+  box(2.2, 0.42, 0.8, M(0x8fa3c7), -2.4, 0.28, -8.45, G.g1);            /* 소파 (계단 길과 떨어뜨림) */
+  box(2.2, 0.45, 0.22, M(0x7f93b7), -2.4, 0.66, -8.78, G.g1);
   const l1 = new T.PointLight(0xffd8a8, 0.9, 10); l1.position.set(-2, 2.9, -10.5); G.g1.add(l1);
   /* 1층 서재 (칸막이 벽 + 책상·책장) */
   box(TH, H, 4.6, WALL, 2, H / 2, -12.7, G.g1);
@@ -126,7 +133,7 @@ window.makeWorld = function (o) {
   const l2 = new T.PointLight(0xffe1b8, 0.8, 8); l2.position.set(4.4, 2.8, -11); G.g1.add(l2);
   /* 계단 (1층 왼쪽 벽, 앞에서 뒤로 올라감) */
   for (let i = 0; i < 12; i++) box(1.4, 0.29 * (i + 1), 0.5, WOOD, -5.95, 0.145 * (i + 1), -8.1 - i * 0.48, G.g1);
-  box(0.06, 1, 5.8, DARKW, -5.2, 2.3, -10.7, G.g2);
+  
   /* 2층: 침실·창가 */
   box(2.4, 0.5, 3, M(0xffffff), 3.8, F[1] + 0.3, -13.2, G.g2);            /* 침대 */
   box(2.4, 0.12, 2.2, M(0xc9a6ff), 3.8, F[1] + 0.6, -12.8, G.g2);
@@ -279,10 +286,10 @@ window.makeWorld = function (o) {
   const wallBoxes = [[-7, 7, -15, -14.7], [-7, -6.7, -15, -6], [6.7, 7, -15, -6], [-7, -1.05, -6.3, -6], [1.05, 7, -6.3, -6]];
   const OBS = [
     [...wallBoxes, [1.85, 2.15, -15, -10.3], [1.85, 2.15, -8.85, -6],
-      [-3.7, 0.5, -11.5, -9.7], [-4.7, 1.7, -14.8, -13.8], [-6.7, -5.2, -13.9, -7.8], [-4.9, -2.3, -7.4, -6.3],
+      [-3.7, 0.5, -11.5, -9.7], [-4.7, 1.7, -14.8, -13.8], [-6.7, -5.2, -13.9, -7.8], [-3.55, -1.25, -8.9, -8.0],
       [3.2, 5.6, -14.8, -13.6], [6.2, 6.7, -14.6, -10.2], [4.05, 4.75, -13.6, -12.9],
       [-12.1, -6.9, 3.3, 5.6], [-16, -14, -11, -9]],
-    [[-6.7, -5.1, -13.9, -7.8], [2.5, 5.1, -14.8, -11.6], [-1.65, -0.35, -10.15, -8.85], [-2.1, -0.9, -14.8, -14.3]],
+    [[-6.7, -5.0, -13.4, -7.8], [2.5, 5.1, -14.8, -11.6], [-1.65, -0.35, -10.15, -8.85], [-2.1, -0.9, -14.8, -14.3]],
     [[-2, 1, -14.05, -13.1]]
   ];
   const CIRC = [[[XT.x, XT.z, 2.6], [LT.x, LT.z, 0.9], [15, 12, 0.6], [-15, 13, 0.6]], [], []];
@@ -303,11 +310,13 @@ window.makeWorld = function (o) {
     { k: 'tree', f: 0, x: LT.x, z: LT.z + 1.2, r: 2.6, label: '우리 나무에 물 주기' },
     { k: 'desk', f: 0, x: 4.4, z: -12.3, r: 1.6, label: '책상에 앉아 일기 쓰기' },
     { k: 'up1', f: 0, x: -5.95, z: -7.1, r: 1.3, label: '2층으로 올라가기' },
-    { k: 'down2', f: 1, x: -4.5, z: -13.4, r: 1.5, label: '1층으로 내려가기' },
+    { k: 'down2', f: 1, x: -5.6, z: -13.9, r: 1.7, label: '1층으로 내려가기' },
     { k: 'up2', f: 1, x: -1.5, z: -13.6, r: 1.8, label: '다락방으로 올라가기' },
+    { k: 'bed', f: 1, x: 3.8, z: -11.0, r: 1.7, label: '침대에 눕기' },
     { k: 'downA', f: 2, x: -1.0, z: -12.2, r: 2.6, label: '2층으로 내려가기' }
   ];
-  const GO = { up1: [1, -4.4, -13.1, Math.PI / 2], down2: [0, -5.95, -7.0, 0], up2: [2, -0.4, -11.4, 0], downA: [1, -1.5, -13.2, 0] };
+  const EXTRA = { dog: { k: 'dog', label: '강아지 쓰다듬기' }, getup: { k: 'getup', label: '침대에서 일어나기' } };
+  const GO = { up1: [1, -5.6, -14.0, Math.PI / 2], down2: [0, -5.95, -7.0, 0], up2: [2, -0.4, -11.4, 0], downA: [1, -1.5, -13.2, 0] };
 
   /* ───── 캐릭터 ───── */
   const tex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.magFilter = T.NearestFilter; return t; };
@@ -360,16 +369,16 @@ window.makeWorld = function (o) {
   }
 
   function swapKind(a, kind) { const b = avatar(kind); sc.remove(a.g); a.tag.remove(); a.bub.remove();
-    ['pos', 'tgt'].forEach(k => b[k].copy(a[k])); ['rot', 'rotT', 'id', 'floor', 'sit', 'hasTgt'].forEach(k => { b[k] = a[k]; }); return b; }
+    ['pos', 'tgt'].forEach(k => b[k].copy(a[k])); ['rot', 'rotT', 'id', 'floor', 'sit', 'lie', 'hasTgt'].forEach(k => { b[k] = a[k]; }); return b; }
   let meA = avatar(o.kind || 'm'); meA.tag.classList.add('me');
   meA.pos.set((Math.random() - 0.5) * 3, 0, 11); meA.tgt.copy(meA.pos); meA.rot = Math.PI;
   const others = new Map();
 
   /* 말풍선·동작 */
-  const SAY = { dance: '♪ ♬', wave: '안녕!', laugh: 'ㅋㅋㅋㅋ', hit: '퍽!', hurt: '아야!', sit: '' };
+  const SAY = { dance: '♪ ♬', wave: '안녕!', laugh: 'ㅋㅋㅋㅋ', hit: '퍽!', hurt: '아야!', sit: '', pet: '착하다~' };
   function say(a, text, sec) { if (!text) return; a.bub.textContent = text; a.bub.hidden = false; a.bubT = performance.now() / 1000 + (sec || 2.2); }
-  function play(a, k) { a.act = k; a.actT = performance.now() / 1000; say(a, SAY[k], k === 'dance' ? 3 : 2); if (k !== 'hurt') a.sit = false; }
-  const DUR = { dance: 3.2, wave: 2.2, laugh: 2.2, hit: 0.7, hurt: 1.0 };
+  function play(a, k) { a.act = k; a.actT = performance.now() / 1000; say(a, SAY[k], k === 'dance' ? 3 : 2); if (k !== 'hurt') { a.sit = false; a.lie = false; } }
+  const DUR = { dance: 3.2, wave: 2.2, laugh: 2.2, hit: 0.7, hurt: 1.0, pet: 3.0 };
   let myAct = null;
   function act(k) {
     const now = performance.now() / 1000;
@@ -382,12 +391,26 @@ window.makeWorld = function (o) {
     return to;
   }
   let kick = null;
+  function lie(v) {
+    if (v) { meA.floor = 1; meA.pos.set(meA.kind === 'f' ? 4.35 : 3.25, 0, -12.15); meA.tgt.copy(meA.pos); meA.hasTgt = false; meA.rot = 0; meA.sit = false; meA.lie = true; }
+    else { meA.lie = false; meA.pos.set(3.8, 0, -11.0); meA.tgt.copy(meA.pos); }
+    lastSent = '';
+  }
+  function pet() {
+    if (meA.floor !== 0) return false;
+    if (meA.pos.distanceTo(dog.pos) > 2.6) return false;
+    meA.rot = Math.atan2(dog.pos.x - meA.pos.x, dog.pos.z - meA.pos.z);
+    dog.mode = 'pet'; dog.follow = meA; dog.t = 0; dog.tgt.copy(dog.pos);
+    const toMe = v3.copy(meA.pos).sub(dog.pos); if (toMe.length() > 1.1) { dog.tgt.copy(meA.pos).addScaledVector(toMe.normalize(), -0.9); }
+    act('pet'); dogBub.textContent = '헥헥 ♥'; dogBub.hidden = false; barkT = performance.now() / 1000 + 2;
+    return true;
+  }
   function sit(v) {
     if (v) { meA.floor = 0; meA.pos.set(4.4, 0, -13.25); meA.tgt.copy(meA.pos); meA.hasTgt = false; meA.rot = Math.PI; meA.sit = true; }
     else { meA.sit = false; meA.pos.set(4.4, 0, -12.4); meA.tgt.copy(meA.pos); }
     lastSent = '';
   }
-  function go(key) { const g = GO[key]; if (!g) return; meA.floor = g[0]; meA.pos.set(g[1], 0, g[2]); meA.tgt.copy(meA.pos); meA.hasTgt = false; meA.rot = g[3]; meA.sit = false; snapCam = true; lastSent = ''; }
+  function go(key) { const g = GO[key]; if (!g) return; meA.floor = g[0]; meA.pos.set(g[1], 0, g[2]); meA.tgt.copy(meA.pos); meA.hasTgt = false; meA.rot = g[3]; meA.sit = false; meA.lie = false; snapCam = true; lastSent = ''; }
 
   /* ───── 입력 ───── */
   const keys = {};
@@ -424,7 +447,7 @@ window.makeWorld = function (o) {
     ndc(e);
     if (meA.floor === 0) {
       const hit = ray.intersectObjects([...pins, panel, dog.hit], false)[0];
-      if (hit && hit.object === dog.hit) { dog.jump = 0.6; dogBark(); return; }
+      if (hit && hit.object === dog.hit) { if (!pet()) { dog.jump = 0.6; dogBark(); } return; }
       if (hit && (hit.object.userData.post || hit.object === panel)) { o.board(hit.object.userData.post || null); return; }
     }
     const p = new T.Vector3(); if (ray.ray.intersectPlane(new T.Plane(new T.Vector3(0, 1, 0), -F[meA.floor]), p)) { p.y = 0; meA.tgt.copy(p); meA.hasTgt = true; meA.sit = false; }
@@ -438,7 +461,7 @@ window.makeWorld = function (o) {
   let lastSent = '', lastT = 0;
   function send(now) {
     if (!o.sendPos || now - lastT < 150) return;
-    const s = [+meA.pos.x.toFixed(2), +meA.pos.z.toFixed(2), +meA.rot.toFixed(2), meA.floor, meA.sit ? 1 : 0], k = s.join() + (myAct ? myAct.t : '');
+    const s = [+meA.pos.x.toFixed(2), +meA.pos.z.toFixed(2), +meA.rot.toFixed(2), meA.floor, meA.lie ? 2 : meA.sit ? 1 : 0], k = s.join() + (myAct ? myAct.t : '');
     if (k === lastSent) return; lastSent = k; lastT = now;
     o.sendPos(s, meA.kind, myAct);
   }
@@ -455,7 +478,7 @@ window.makeWorld = function (o) {
       if (!a) { a = avatar(kd); a.pos.set(p[0], 0, p[1]); a.tgt.copy(a.pos); a.floor = fl; others.set(pe.peer, a); }
       else if (a.kind !== kd) { a = swapKind(a, kd); others.set(pe.peer, a); }
       if (a.floor !== fl) { a.floor = fl; a.pos.set(p[0], 0, p[1]); }
-      a.tgt.set(p[0], 0, p[1]); a.rotT = p[2]; a.sit = !!p[4]; a.id = pe.by || pe.presence.id;
+      a.tgt.set(p[0], 0, p[1]); a.rotT = p[2]; a.sit = p[4] === 1 || p[4] === true; a.lie = p[4] === 2; a.id = pe.by || pe.presence.id;
       if (fresh && fl === 0 && !insideHouse(p[0], p[1])) callDog(a);
       const ac = pe.presence.a;
       if (!seenAct.has(pe.peer)) seenAct.set(pe.peer, (ac && ac.t) || 0);
@@ -486,6 +509,8 @@ window.makeWorld = function (o) {
     let iy = a.moving && !reduce ? Math.abs(Math.sin(a.walk)) * 0.06 : 0, ry = 0, rx = 0, rz = 0;
     let l0 = sw, l1 = -sw, a0 = -sw * 0.8, a1 = sw * 0.8, a0z = 0, a1z = 0, hz = 0;
     if (a.sit) { l0 = l1 = -1.45; iy = 0; a0 = a1 = -0.9; }
+    if (a.lie) { l0 = l1 = 0; a0 = a1 = 0; iy = 0; }
+    if (k === 'pet') { iy = -0.22; rx = 0.35; a1 = -1.1 + Math.sin(at * 8) * 0.25; a0 = -0.4; l0 = l1 = -0.5; }
     if (k === 'dance') { iy = Math.abs(Math.sin(at * 9)) * 0.22; ry = Math.sin(at * 4) * 0.9; a0z = -2.4 + Math.sin(at * 12) * 0.4; a1z = 2.4 - Math.sin(at * 12) * 0.4; l0 = Math.sin(at * 9) * 0.5; l1 = -l0; }
     if (k === 'wave') { a1z = 2.6; a1 = Math.sin(at * 14) * 0.5; hz = Math.sin(at * 5) * 0.12; }
     if (k === 'laugh') { iy = Math.abs(Math.sin(at * 16)) * 0.1; rx = -0.2 + Math.sin(at * 16) * 0.08; a0z = -0.6; a1z = 0.6; hz = 0.2; }
@@ -497,7 +522,7 @@ window.makeWorld = function (o) {
   }
   function step(a, dt, isMe) {
     const d = v3.copy(a.tgt).sub(a.pos); d.y = 0; const dist = d.length();
-    a.moving = !a.sit && dist > 0.05 && !(a.act === 'dance' || a.act === 'wave');
+    a.moving = !a.sit && !a.lie && dist > 0.05 && !(a.act === 'dance' || a.act === 'wave' || a.act === 'pet');
     if (a.moving) {
       const sp = Math.min(dist, (isMe ? 4.2 : 6) * dt * (isMe ? 1 : Math.max(1, dist)));
       const before = a.pos.clone();
@@ -506,7 +531,8 @@ window.makeWorld = function (o) {
     }
     if (!isMe && a.rotT != null) a.rot += (((a.rotT - a.rot + Math.PI * 3) % (Math.PI * 2)) - Math.PI) * Math.min(1, dt * 8);
     a.walk += a.moving ? dt * 9 : 0;
-    a.g.position.set(a.pos.x, F[a.floor], a.pos.z); a.g.rotation.y = a.rot;
+    if (a.lie) { a.g.position.set(a.pos.x, F[a.floor] + 0.97, a.pos.z); a.g.rotation.set(-Math.PI / 2, 0, 0); a.moving = false; }
+    else { a.g.position.set(a.pos.x, F[a.floor], a.pos.z); a.g.rotation.set(0, a.rot, 0); }
   }
   function placeLabel(div, x, y, z, text, show) {
     if (!show) { div.style.display = 'none'; return; }
@@ -522,13 +548,16 @@ window.makeWorld = function (o) {
     const t = now / 1000;
     let kx = (keys.r ? 1 : 0) - (keys.l ? 1 : 0), kz = (keys.d ? 1 : 0) - (keys.u ? 1 : 0);
     if (jv && Math.hypot(jv.x, jv.z) > 0.18) { kx = jv.x; kz = jv.z; }
-    if (kx || kz) { const l = Math.hypot(kx, kz); meA.sit = false; meA.tgt.copy(meA.pos).add(new T.Vector3(kx / l, 0, kz / l).multiplyScalar(0.6)); meA.hasTgt = true; }
+    if (kx || kz) { const l = Math.hypot(kx, kz); meA.sit = false; if (meA.lie) lie(false); meA.tgt.copy(meA.pos).add(new T.Vector3(kx / l, 0, kz / l).multiplyScalar(0.6)); meA.hasTgt = true; }
     step(meA, dt, true); pose(meA, now, dt);
     others.forEach(a => { step(a, dt, false); pose(a, now, dt); });
     send(now);
     /* 버튼 자리 */
-    let nk = ''; if (!meA.sit) { let best = 1e9; ZONES.forEach(zn => { if (zn.f !== meA.floor) return; const d = Math.hypot(meA.pos.x - zn.x, meA.pos.z - zn.z); if (d < zn.r && d < best) { best = d; nk = zn.k; } }); }
-    if (nk !== nearK) { nearK = nk; o.near(nk ? ZONES.find(z => z.k === nk) : null); }
+    let nk = '';
+    if (meA.lie) nk = 'getup';
+    else if (!meA.sit) { let best = 1e9; ZONES.forEach(zn => { if (zn.f !== meA.floor) return; const d = Math.hypot(meA.pos.x - zn.x, meA.pos.z - zn.z); if (d < zn.r && d < best) { best = d; nk = zn.k; } });
+      if (meA.floor === 0 && meA.pos.distanceTo(dog.pos) < 2.2 && meA.act !== 'pet') nk = 'dog'; }
+    if (nk !== nearK) { nearK = nk; o.near(nk ? (EXTRA[nk] || ZONES.find(z => z.k === nk)) : null); }
     /* 실내: 위층과 앞벽 숨기기 */
     const inside = meA.floor > 0 || insideHouse(meA.pos.x, meA.pos.z);
     const f = meA.floor;
@@ -541,18 +570,21 @@ window.makeWorld = function (o) {
     if (dog.mode === 'run' && dog.follow) {
       const fa = dog.follow; if (fa.floor !== 0 || insideHouse(fa.pos.x, fa.pos.z)) dog.mode = 'wander';
       else { const d = dog.pos.distanceTo(fa.pos); if (d > 1.3) { dog.tgt.copy(fa.pos); } else { dog.mode = 'happy'; dog.t = 0; dog.tgt.copy(dog.pos); dogBark(); } if (dog.t > 9) dog.mode = 'wander'; }
-    } else if (dog.mode === 'happy') { if (dog.follow) dog.rot = Math.atan2(dog.follow.pos.x - dog.pos.x, dog.follow.pos.z - dog.pos.z); if (dog.t > 4) { dog.mode = 'wander'; dog.wait = 1; } }
+    } else if (dog.mode === 'pet') { if (dog.follow) dog.rot = Math.atan2(dog.follow.pos.x - dog.pos.x, dog.follow.pos.z - dog.pos.z); if (dog.t > 3.2) { dog.mode = 'wander'; dog.wait = 2; } }
+    else if (dog.mode === 'happy') { if (dog.follow) dog.rot = Math.atan2(dog.follow.pos.x - dog.pos.x, dog.follow.pos.z - dog.pos.z); if (dog.t > 4) { dog.mode = 'wander'; dog.wait = 1; } }
     else if (dog.pos.distanceTo(dog.tgt) < 0.2) { dog.wait -= dt; if (dog.wait <= 0) { dog.tgt.copy(yardPoint()); dog.wait = 2 + Math.random() * 4; } }
     { const d = v3.copy(dog.tgt).sub(dog.pos); d.y = 0; const dist = d.length(), sp = dog.mode === 'run' ? 7 : 1.6;
-      dog.moving = dist > 0.15 && dog.mode !== 'happy';
+      dog.moving = dist > 0.15 && dog.mode !== 'happy' && !(dog.mode === 'pet' && dog.t > 0.6);
       if (dog.moving) { dog.pos.addScaledVector(d.normalize(), Math.min(dist, sp * dt)); resolve(dog.pos, 0, 0.45); if (insideHouse(dog.pos.x, dog.pos.z)) dog.pos.z = -5.4; dog.rot += (((Math.atan2(d.x, d.z) - dog.rot + Math.PI * 3) % (Math.PI * 2)) - Math.PI) * Math.min(1, dt * 10); }
       dog.walk += dog.moving ? dt * (dog.mode === 'run' ? 18 : 9) : 0;
       const jumpY = dog.jump > 0 ? Math.sin((0.6 - dog.jump) / 0.6 * Math.PI) * 0.6 : (dog.mode === 'happy' ? Math.abs(Math.sin(t * 8)) * 0.15 : 0); dog.jump = Math.max(0, dog.jump - dt);
       dog.g.position.set(dog.pos.x, jumpY, dog.pos.z); dog.g.rotation.y = dog.rot;
       const ls = dog.moving && !reduce ? Math.sin(dog.walk) * 0.6 : 0; dog.legs[0].rotation.x = ls; dog.legs[3].rotation.x = ls; dog.legs[1].rotation.x = -ls; dog.legs[2].rotation.x = -ls;
-      dog.tail.rotation.z = reduce ? 0 : Math.sin(t * (dog.mode === 'wander' ? 6 : 20)) * 0.6;
-      dog.head.rotation.x = dog.mode === 'happy' ? -0.25 : 0; }
+      dog.tail.rotation.z = reduce ? 0 : Math.sin(t * (dog.mode === 'wander' ? 6 : dog.mode === 'pet' ? 28 : 20)) * 0.6;
+      dog.head.rotation.x = dog.mode === 'happy' ? -0.25 : dog.mode === 'pet' ? -0.35 + Math.sin(t * 6) * 0.08 : 0;
+      dog.g.rotation.z = dog.mode === 'pet' && dog.t > 0.6 ? Math.sin(t * 3) * 0.08 : 0; }
     if (t - barkT > 1.2) dogBub.hidden = true;
+    if (downArrow) downArrow.material.opacity = 0.45 + 0.35 * Math.abs(Math.sin(t * 2.5));
     /* 반짝임·눈·트리 */
     if (!reduce) {
       bulbMats.forEach((m, i) => { const v = 0.55 + 0.45 * Math.max(0, Math.sin(t * 2.2 + i * 1.3)); m.color.setHex(BC[i]).multiplyScalar(v); });
@@ -584,7 +616,7 @@ window.makeWorld = function (o) {
   callDog(meA);
 
   return {
-    peers, board, act, sit, go, setTree,
+    peers, board, act, sit, go, setTree, lie, pet,
     water() { waterT = performance.now() / 1000; },
     setKind(k) { k = k === 'f' ? 'f' : 'm'; if (meA.kind === k) return; meA = swapKind(meA, k); meA.tag.classList.add('me'); lastSent = ''; },
     welcome() { meA.floor = 0; meA.pos.set((Math.random() - 0.5) * 3, 0, 11); meA.tgt.copy(meA.pos); snapCam = true; callDog(meA); },
