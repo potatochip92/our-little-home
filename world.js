@@ -240,11 +240,20 @@ window.makeWorld = function (o) {
   /* 화장실 (왼쪽 뒤, 부엌 왼쪽): 욕조·변기·세면대·거울·수건 */
   flat(add(new T.PlaneGeometry(4.3, 4.3), M(0xd6e4ea), -7.75, 0.045, -13.75, G.g1));
   for (let x = -9.5; x < -5.6; x += 0.6) box(0.02, 0.01, 4.3, M(0xb8cad2), x, 0.05, -13.75, G.g1);
-  { const tb = new T.Group(); tb.position.set(-9.0, 0, -14.3); G.g1.add(tb); const WH = M(0xffffff);
-    box(1.3, 0.6, 2.6, WH, 0, 0.3, 0, tb); box(1.05, 0.04, 2.35, M(0x9fd3ea, 0x5aa9d0, 0.25), 0, 0.56, 0, tb);
-    [[-0.2, 0.3], [0.15, -0.4], [0.3, 0.6], [-0.1, -0.8]].forEach(([x, z]) => add(new T.SphereGeometry(0.12, 8, 6), WH, x, 0.6, z, tb));
+  let tubWater = null; const tubFoam = [];
+  { const tb = new T.Group(); tb.position.set(-9.0, 0, -14.3); G.g1.add(tb); const WH = M(0xffffff), RIM = M(0xf4f1ec);
+    [-0.6, 0.6].forEach(x => box(0.1, 0.6, 2.6, WH, x, 0.3, 0, tb)); [-1.25, 1.25].forEach(z => box(1.1, 0.6, 0.1, WH, 0, 0.3, z, tb)); box(1.1, 0.1, 2.4, WH, 0, 0.05, 0, tb);
+    [-0.6, 0.6].forEach(x => box(0.16, 0.05, 2.66, RIM, x, 0.62, 0, tb)); [-1.27, 1.27].forEach(z => box(1.36, 0.05, 0.14, RIM, 0, 0.62, z, tb));
+    box(1.1, 0.4, 2.4, M(0x5aa9d8), 0, 0.27, 0, tb);   /* 물속 */
+    const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); const gr = g.createLinearGradient(0, 0, 128, 128); gr.addColorStop(0, '#9fdcff'); gr.addColorStop(1, '#5ab4e8'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+    g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 3; for (let k = 0; k < 9; k++) { g.beginPath(); const y0 = Math.random() * 128; g.moveTo(0, y0); for (let x = 0; x <= 128; x += 16) g.lineTo(x, y0 + Math.sin(x / 14 + k) * 5); g.stroke(); }
+    const wt = new T.CanvasTexture(c); wt.wrapS = wt.wrapT = T.RepeatWrapping; wt.repeat.set(1, 2);
+    tubWater = add(new T.PlaneGeometry(1.1, 2.4, 10, 22), new T.MeshBasicMaterial({ map: wt, transparent: true, opacity: 0.88 }), 0, 0.5, 0, tb); tubWater.rotation.x = -Math.PI / 2;
+    tubWater.userData.base = tubWater.geometry.attributes.position.array.slice();
+    [[-0.3, 0.9], [0.3, 0.95], [-0.35, -1.0], [0.28, -0.95], [0.4, 0.2], [-0.42, -0.2]].forEach(([x, z]) => { const f2 = add(new T.SphereGeometry(0.1, 8, 6), WH, x, 0.52, z, tb); f2.scale.set(1, 0.5, 1); tubFoam.push(f2); });
     add(new T.CylinderGeometry(0.03, 0.03, 0.4, 8), STEEL, -0.45, 0.8, -1.15, tb); box(0.06, 0.06, 0.3, STEEL, -0.45, 1.0, -1.02, tb);
-    const YL = M(0xffd23a); add(new T.SphereGeometry(0.11, 10, 8), YL, 0.3, 0.64, 0.85, tb).scale.set(1, 0.8, 1.2); add(new T.SphereGeometry(0.07, 10, 8), YL, 0.3, 0.77, 0.95, tb); add(new T.ConeGeometry(0.03, 0.07, 6), M(0xff8a2a), 0.3, 0.76, 1.04, tb).rotation.x = Math.PI / 2; }
+    const duck = new T.Group(); duck.position.set(0.3, 0.52, 0.5); tb.add(duck); tubFoam.push(duck); const YL = M(0xffd23a);
+    add(new T.SphereGeometry(0.11, 10, 8), YL, 0, 0.04, 0, duck).scale.set(1, 0.8, 1.2); add(new T.SphereGeometry(0.07, 10, 8), YL, 0, 0.17, 0.1, duck); add(new T.ConeGeometry(0.03, 0.07, 6), M(0xff8a2a), 0, 0.16, 0.19, duck).rotation.x = Math.PI / 2; }
   { const tl = new T.Group(); tl.position.set(-7.6, 0, -15.3); G.g1.add(tl); const WH = M(0xffffff);
     add(new T.CylinderGeometry(0.2, 0.17, 0.4, 14), WH, 0, 0.2, 0.05, tl); box(0.44, 0.06, 0.55, WH, 0, 0.43, 0.08, tl); box(0.5, 0.55, 0.22, WH, 0, 0.68, -0.28, tl); box(0.1, 0.04, 0.04, STEEL, 0.15, 0.9, -0.16, tl); }
   box(1.2, 0.8, 0.55, M(0x8fa3a8), -6.25, 0.4, -15.4, G.g1); box(1.3, 0.06, 0.62, MARBLE, -6.25, 0.83, -15.4, G.g1);
@@ -795,7 +804,7 @@ window.makeWorld = function (o) {
       pos: new T.Vector3(), tgt: new T.Vector3(), rot: 0, walk: 0, moving: false, floor: 0, sit: false, act: null, actT: 0, bubT: 0, hasTgt: false };
   }
   function swapKind(a, kind, outfit) { const b = avatar(kind, outfit === undefined ? a.outfit : outfit); sc.remove(a.g); a.tag.remove(); a.bub.remove();
-    ['pos', 'tgt'].forEach(k => b[k].copy(a[k])); ['rot', 'rotT', 'id', 'floor', 'sit', 'lie', 'scope', 'bath', 'hasTgt', 'act', 'actT', 'liftBy'].forEach(k => { b[k] = a[k]; }); return b; }
+    ['pos', 'tgt'].forEach(k => b[k].copy(a[k])); ['rot', 'rotT', 'id', 'floor', 'sit', 'lie', 'scope', 'bath', 'hasTgt', 'act', 'actT', 'liftBy', 'hugTo'].forEach(k => { b[k] = a[k]; }); return b; }
   let meA = avatar(o.kind || 'm'); meA.tag.classList.add('me');
   meA.pos.set((Math.random() - 0.5) * 3, 0, 11); meA.tgt.copy(meA.pos); meA.rot = Math.PI;
   const others = new Map();
@@ -819,7 +828,7 @@ window.makeWorld = function (o) {
     if (k === 'cat' && meA.kind !== 'f') return false;
     if (k === 'hug') { if (meA.kind !== 'f') return false; let best = 3.5; others.forEach((a, key) => { if (a.floor !== meA.floor || a.kind !== 'm' || a.lie) return; const d = a.pos.distanceTo(meA.pos); if (d < best) { best = d; to = key; } });
       if (!to) return null; const a = others.get(to), dv = v3.copy(meA.pos).sub(a.pos); dv.y = 0; if (dv.length() < 0.01) dv.set(0, 0, 1); dv.normalize();
-      meA.pos.copy(a.pos).addScaledVector(dv, 0.5); meA.rot = Math.atan2(a.pos.x - meA.pos.x, a.pos.z - meA.pos.z); play(a, 'hugged'); a.rot = Math.atan2(meA.pos.x - a.pos.x, meA.pos.z - a.pos.z); }
+      meA.pos.copy(a.pos).addScaledVector(dv, 0.5); meA.rot = Math.atan2(a.pos.x - meA.pos.x, a.pos.z - meA.pos.z); meA.hugTo = a; play(a, 'hugged'); a.rot = Math.atan2(meA.pos.x - a.pos.x, meA.pos.z - a.pos.z); }
     if (k === 'spin') { if (meA.kind !== 'm') return false; let best = 3.2; others.forEach((a, key) => { if (a.floor !== meA.floor || a.kind !== 'f' || a.lie) return; const d = a.pos.distanceTo(meA.pos); if (d < best) { best = d; to = key; } });
       if (!to) return null; const a = others.get(to); meA.rot = Math.atan2(a.pos.x - meA.pos.x, a.pos.z - meA.pos.z); a.liftBy = meA; play(a, 'lifted'); }
     if (k === 'throw') { if (meA.floor !== 0 || insideHouse(meA.pos.x, meA.pos.z)) return false;
@@ -853,8 +862,9 @@ window.makeWorld = function (o) {
     else meA.scope = false;
     lastSent = '';
   }
+  const bathSlot = kd => kd === 'f' ? [-9.0, -13.65, Math.PI] : [-9.0, -14.95, 0];   /* 욕조에서 마주 보기 */
   function bath(v) {
-    if (v) { meA.floor = 0; meA.pos.set(-9.0, 0, -14.1); meA.tgt.copy(meA.pos); meA.hasTgt = false; meA.rot = 0; meA.sit = false; meA.lie = false; meA.bath = true; say(meA, SAY.bath, 2); }
+    if (v) { const bs = bathSlot(meA.kind); meA.floor = 0; meA.pos.set(bs[0], 0, bs[1]); meA.tgt.copy(meA.pos); meA.hasTgt = false; meA.rot = bs[2]; meA.sit = false; meA.lie = false; meA.bath = true; say(meA, SAY.bath, 2); }
     else { meA.bath = false; meA.pos.set(-7.9, 0, -13.4); meA.tgt.copy(meA.pos); }
     lastSent = '';
   }
@@ -932,6 +942,7 @@ window.makeWorld = function (o) {
       if (!a) { a = avatar(kd, ot); a.pos.set(p[0], 0, p[1]); a.tgt.copy(a.pos); a.floor = fl; others.set(pe.peer, a); }
       else if (a.kind !== kd || a.outfit !== ot) { a = swapKind(a, kd, ot); others.set(pe.peer, a); }
       if (p[4] === 2) { const b = bedSlot(kd); p = [b.x, b.z, 0, 0, 2, p[5]]; }
+      if (p[4] === 4) { const b = bathSlot(kd); p = [b[0], b[1], b[2], 0, 4, p[5]]; }
       if (a.floor !== fl) { a.floor = fl; a.pos.set(p[0], 0, p[1]); }
       a.tgt.set(p[0], 0, p[1]); a.rotT = p[2]; a.sit = p[4] === 1 || p[4] === true; a.lie = p[4] === 2; a.scope = p[4] === 3; a.bath = p[4] === 4; a.id = pe.by || pe.presence.id;
       if (fresh && fl === 0 && !insideHouse(p[0], p[1])) callDog(a);
@@ -947,7 +958,7 @@ window.makeWorld = function (o) {
           if (ac.k === 'throw' && typeof ac.to === 'string') { const [x, z] = ac.to.split(',').map(Number); if (Number.isFinite(x) && Number.isFinite(z)) throwBall(a, x, z); }
           if (ac.k === 'snow') { const v = ac.to === o.getMe() ? meA : ac.to ? others.get(ac.to) : null; throwSnow(a, v, ac.to === o.getMe() && o.snowHit ? () => o.snowHit(a.id) : null); }
           if (ac.k === 'feed') dogEat();
-          if (ac.k === 'hug' && ac.to) { const v = ac.to === o.getMe() ? meA : others.get(ac.to); if (v) { v.sit = false; v.lie = false; v.bath = false; play(v, 'hugged'); v.rot = Math.atan2(a.tgt.x - v.pos.x, a.tgt.z - v.pos.z); } }
+          if (ac.k === 'hug' && ac.to) { const v = ac.to === o.getMe() ? meA : others.get(ac.to); a.hugTo = v || null; if (v) { v.sit = false; v.lie = false; v.bath = false; play(v, 'hugged'); v.rot = Math.atan2(a.tgt.x - v.pos.x, a.tgt.z - v.pos.z); } }
         }
       }
     });
@@ -1026,7 +1037,11 @@ window.makeWorld = function (o) {
     }
     if (!isMe && a.rotT != null) a.rot += (((a.rotT - a.rot + Math.PI * 3) % (Math.PI * 2)) - Math.PI) * Math.min(1, dt * 8);
     a.walk += a.moving ? dt * 9 : 0;
-    if (lifted) { const L = a.liftBy, ang = L.rot + (performance.now() / 1000 - L.actT) * 9;
+    const hugging = a.act === 'hug' && a.hugTo && performance.now() / 1000 - a.actT < DUR.hug;
+    if (hugging) { const H = a.hugTo, dv = v3.copy(a.pos).sub(H.pos); dv.y = 0; if (dv.length() < 0.01) dv.set(Math.sin(H.rot), 0, Math.cos(H.rot)); dv.normalize();
+      a.g.position.set(H.pos.x + dv.x * 0.48, F[H.floor], H.pos.z + dv.z * 0.48); a.g.rotation.set(0, Math.atan2(-dv.x, -dv.z), 0); a.moving = false;
+      if (H === meA || a === meA) { const other = H === meA ? a : H; H.rot = Math.atan2(dv.x, dv.z); } }
+    else if (lifted) { const L = a.liftBy, ang = L.rot + (performance.now() / 1000 - L.actT) * 9;
       a.g.position.set(L.pos.x + Math.sin(ang) * 0.62, F[L.floor] + 0.85, L.pos.z + Math.cos(ang) * 0.62); a.g.rotation.set(-0.55, ang + Math.PI, 0); }
     else if (a.lie) { a.g.position.set(a.pos.x, F[a.floor] + 0.97, a.pos.z); a.g.rotation.set(-Math.PI / 2, 0, 0); a.moving = false; }
     else { a.g.position.set(a.pos.x, F[a.floor], a.pos.z); a.g.rotation.set(0, a.rot, 0); }
@@ -1063,6 +1078,9 @@ window.makeWorld = function (o) {
     G.gA.visible = !inside || f >= 2; G.gAf.visible = !inside; G.gAr.visible = !inside; G.ext.visible = !inside; snow.visible = !inside;
     XWALLS.forEach(w => { const hide = inside && w.f === f && w.z > meA.pos.z && w.z < meA.pos.z + 9 && meA.pos.x > w.x0 - 0.3 && meA.pos.x < w.x1 + 0.3;
       if (hide !== w.hid) { w.hid = hide; w.ms.forEach(m => { m.visible = !hide; }); w.stubs.forEach(m => { m.visible = hide; }); (w.front || []).forEach(m => { m.visible = !hide; }); } });
+    if (tubWater && G.g1.visible && !reduce) { const pa = tubWater.geometry.attributes.position, b = tubWater.userData.base, amp = 0.012 + (meA.bath || [...others.values()].some(a => a.bath) ? 0.02 : 0);
+      for (let i = 0; i < pa.count; i++) { const x = b[i * 3], y = b[i * 3 + 1]; pa.array[i * 3 + 2] = Math.sin(x * 9 + t * 3) * amp + Math.cos(y * 7 - t * 2.4) * amp; }
+      pa.needsUpdate = true; tubWater.material.map.offset.y = (t * 0.03) % 1; tubFoam.forEach((m, i) => { m.position.y = 0.52 + Math.sin(t * 2 + i) * 0.015; m.rotation.y = Math.sin(t * 0.5 + i) * 0.4; }); }
     if (f === 1 && inside && !reduce) { disco.rotation.y = t * 0.8; discoDots.forEach((m, i) => { const a = m.userData.a + t * 0.6; m.position.x = DISCO[0] + Math.cos(a) * m.userData.rr; m.position.z = DISCO[1] + Math.sin(a) * m.userData.rr * 1.2; }); }
     if (inside !== wasInside) { wasInside = inside; if (inside === false) callDog(meA); }
     { const kar = inside && f === 1 && meA.pos.x < -2.5 && meA.pos.z > -11; if (kar !== inKar) { inKar = kar; if (o.music) o.music(kar ? 'disco' : 'xmas'); } }

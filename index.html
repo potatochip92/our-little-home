@@ -49,13 +49,13 @@ h2{font-size:24px;line-height:1.2}
 .btn,.ghostbtn{min-height:44px;padding:0 20px;border-radius:999px;border:0;font:inherit;cursor:pointer}
 .btn{background:var(--accent);color:var(--onl)}.btn:disabled{opacity:.45;cursor:default}
 .ghostbtn{background:transparent;color:var(--ink);border:1px solid var(--line)}
-.near{position:absolute;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);box-shadow:0 6px 24px rgba(0,0,0,.35);background:#c9455f;color:#fff;white-space:nowrap}
+.near{position:absolute;left:50%;top:58px;bottom:auto;transform:translateX(-50%);box-shadow:0 6px 24px rgba(0,0,0,.35);background:#c9455f;color:#fff;white-space:nowrap}
 .joy{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));width:128px;height:128px;border-radius:50%;background:rgba(20,16,28,.28);border:2px solid rgba(255,255,255,.45);touch-action:none;display:grid;place-items:center}
 .joy i{width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 4px 14px rgba(0,0,0,.3);transition:transform .12s ease-out;pointer-events:none}
 .joy.on i{transition:none}
 @media(hover:hover) and (pointer:fine){.joy{display:none}}
-@media(hover:none),(pointer:coarse){.near{bottom:calc(158px + env(safe-area-inset-bottom))}.who{bottom:calc(16px + env(safe-area-inset-bottom))}}
-@media(max-height:500px){header{padding-top:max(4px,env(safe-area-inset-top));padding-bottom:4px}h1{font-size:18px}.here>span:first-child{display:none}.chip{padding:1px 10px;font-size:13px}.joy{width:108px;height:108px}.joy i{width:46px;height:46px}.near{bottom:calc(18px + env(safe-area-inset-bottom))!important}}
+@media(hover:none),(pointer:coarse){.who{bottom:calc(16px + env(safe-area-inset-bottom))}}
+@media(max-height:500px){header{padding-top:max(4px,env(safe-area-inset-top));padding-bottom:4px}h1{font-size:18px}.here>span:first-child{display:none}.chip{padding:1px 10px;font-size:13px}.joy{width:108px;height:108px}.joy i{width:46px;height:46px}.near{top:44px!important}}
 @media(max-width:600px){h1{font-size:21px}.here>span:first-child{display:none}.chip{padding:2px 10px;font-size:13px}.hint{font-size:13px}.who{font-size:13px}.joy{width:116px;height:116px}}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--green);outline-offset:2px}
 .sheet{position:fixed;inset:0;z-index:20;background:rgba(14,10,18,.5);display:grid;place-items:center;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
@@ -232,9 +232,9 @@ textarea{min-height:90px;resize:vertical}
 <div id="toast" role="status"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="sound.js?v=1796298508"></script>
-<script src="world.js?v=1796298508"></script>
-<script src="scope.js?v=1796298508"></script>
-<script type="module" src="app.js?v=1796298508"></script>
+<script src="sound.js?v=1796299085"></script>
+<script src="world.js?v=1796299085"></script>
+<script src="scope.js?v=1796299085"></script>
+<script type="module" src="app.js?v=1796299085"></script>
 </body>
 </html>
