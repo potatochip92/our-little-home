@@ -2,7 +2,7 @@
 import config from './firebase-config.js';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { getDatabase, ref, set, push, remove, get, onValue, query, limitToLast, onDisconnect, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
+import { getDatabase, ref, set, push, remove, get, update, onValue, query, limitToLast, onDisconnect, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
 
 const PEOPLE = {
   minseong: { name: '민성', email: 'minseong@ourhome.example', kind: 'm' },
@@ -19,9 +19,12 @@ const when = d => { const t = new Date(d); if (isNaN(t)) return ''; const h = t.
   return `${t.getFullYear()}년 ${t.getMonth() + 1}월 ${t.getDate()}일 (${DAYS[t.getDay()]}) ${ap} ${hh}:${String(t.getMinutes()).padStart(2, '0')}`; };
 const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 3000); };
 const note = m => { const n = $('#note'); n.textContent = m || ''; n.style.display = m ? 'block' : 'none'; };
-const ruleHint = '이 기능은 Firebase 보안 규칙을 새로 넣어야 저장돼요.';
+const ruleHint = '잠시 후 다시 해주세요.';
+/* 일기·리플·물주기는 이미 두 사람에게 열려 있는 events/bell 아래에 저장 (보안 규칙을 바꾸지 않아도 됨) */
+const ROOT = 'events/bell/';
+const P = { replies: ROOT + 'replies', diary: ROOT + 'diary', water: ROOT + 'water' };
 
-let me = null, dbx = null, posts = [], replies = {}, diary = [], waters = [], subs = [], presRef = null, loadedAt = Date.now();
+let ready = Promise.resolve(), me = null, dbx = null, posts = [], replies = {}, diary = [], waters = [], subs = [], presRef = null, loadedAt = Date.now();
 const photoCache = new Map();
 let zone = null;
 
@@ -95,16 +98,17 @@ function resetZoom() {
 /* 실시간 연결 */
 function start() {
   presRef = ref(dbx, 'presence/' + me);
+  ready = update(ref(dbx, 'events/bell'), { by: me, t: Date.now() }).catch(() => {});
   subs.push(onValue(ref(dbx, '.info/connected'), s => { if (s.val() === true) { onDisconnect(presRef).remove(); if (W3) W3.net(); } }));
   subs.push(onValue(ref(dbx, 'presence'), s => renderPeers(s.val() || {}), () => {}));
   subs.push(onValue(query(ref(dbx, 'board'), limitToLast(100)), s => {
     const v = s.val() || {}; posts = Object.keys(v).map(id => ({ id, ...v[id] })).sort((a, b) => (b.at || 0) - (a.at || 0)); note(''); renderBoard();
   }, () => note('게시판을 불러오지 못했어요. 보안 규칙과 사용자 이메일을 확인해 주세요.')));
-  subs.push(onValue(ref(dbx, 'replies'), s => { replies = s.val() || {}; renderBoard(); }, () => {}));
-  subs.push(onValue(query(ref(dbx, 'diary'), limitToLast(300)), s => { const v = s.val() || {}; diary = Object.keys(v).map(id => ({ id, ...v[id] })).sort((a, b) => (b.at || 0) - (a.at || 0)); renderDiary(); }, () => {}));
+  subs.push(onValue(ref(dbx, P.replies), s => { const v = s.val() || {}; replies = {}; Object.keys(v).forEach(k => { if (v[k] && typeof v[k] === 'object') replies[k] = Object.fromEntries(Object.entries(v[k]).filter(([, x]) => x && typeof x.text === 'string' && PEOPLE[x.by])); }); renderBoard(); }, () => {}));
+  subs.push(onValue(query(ref(dbx, P.diary), limitToLast(300)), s => { const v = s.val() || {}; diary = Object.keys(v).map(id => ({ id, ...v[id] })).filter(d => typeof d.text === 'string' && PEOPLE[d.by]).sort((a, b) => (b.at || 0) - (a.at || 0)); renderDiary(); }, () => {}));
   let firstW = true;
-  subs.push(onValue(query(ref(dbx, 'water'), limitToLast(1000)), s => {
-    const v = s.val() || {}; const list = Object.keys(v).map(id => ({ id, ...v[id] })).sort((a, b) => (b.at || 0) - (a.at || 0));
+  subs.push(onValue(query(ref(dbx, P.water), limitToLast(1000)), s => {
+    const v = s.val() || {}; const list = Object.keys(v).map(id => ({ id, ...v[id] })).filter(w => PEOPLE[w.by]).sort((a, b) => (b.at || 0) - (a.at || 0));
     if (!firstW) { const fresh = list.filter(w => w.by !== me && w.at > loadedAt && !waters.some(x => x.id === w.id)); if (fresh.length) { toast(`${nm(fresh[0].by)}님이 우리 나무에 물을 줬어요. 보고 싶대요`); if (W3) W3.water(); } }
     firstW = false; waters = list; renderTree();
   }, () => {}));
@@ -185,18 +189,18 @@ addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('#zoom
 $('#blist').addEventListener('click', async e => {
   const z = e.target.closest('[data-z]'); if (z && z.src) { $('#zimg').src = z.src; $('#zoom').hidden = false; return; }
   const rd = e.target.closest('[data-rdel]');
-  if (rd) { if (rd.dataset.c !== '1') { rd.dataset.c = '1'; rd.textContent = '정말 지울까요?'; return; } try { await remove(ref(dbx, 'replies/' + rd.dataset.rdel)); } catch (err) { toast('지우지 못했어요.'); } return; }
+  if (rd) { if (rd.dataset.c !== '1') { rd.dataset.c = '1'; rd.textContent = '정말 지울까요?'; return; } try { await remove(ref(dbx, P.replies + '/' + rd.dataset.rdel)); } catch (err) { toast('지우지 못했어요.'); } return; }
   const b = e.target.closest('[data-bdel]'); if (!b || !dbx) return;
   if (b.dataset.c !== '1') { b.dataset.c = '1'; b.textContent = '정말 뗄까요?'; return; }
   const p = posts.find(x => x.id === b.dataset.bdel);
-  try { await remove(ref(dbx, 'board/' + b.dataset.bdel)); if (p && p.photo) await remove(ref(dbx, 'photos/' + p.photo)).catch(() => {}); remove(ref(dbx, 'replies/' + b.dataset.bdel)).catch(() => {}); }
+  try { await remove(ref(dbx, 'board/' + b.dataset.bdel)); if (p && p.photo) await remove(ref(dbx, 'photos/' + p.photo)).catch(() => {}); remove(ref(dbx, P.replies + '/' + b.dataset.bdel)).catch(() => {}); }
   catch (err) { toast('떼지 못했어요. 잠시 후 다시 해주세요.'); }
 });
 $('#blist').addEventListener('submit', async e => {
   const f = e.target.closest('[data-rform]'); if (!f) return; e.preventDefault();
   const inp = f.querySelector('input'), text = inp.value.trim(); if (!text || !dbx || !me) return;
   const pid = f.dataset.rform; inp.value = '';
-  try { await set(push(ref(dbx, 'replies/' + pid)), { text: text.slice(0, 300), by: me, at: serverTimestamp() }); }
+  try { await ready; await set(push(ref(dbx, P.replies + '/' + pid)), { text: text.slice(0, 300), by: me, at: serverTimestamp() }); }
   catch (err) { const i2 = document.querySelector(`input[data-rin="${CSS.escape(pid)}"]`); if (i2 && !i2.value) i2.value = text; toast('리플을 달지 못했어요. ' + ruleHint); }
 });
 $('#bform').addEventListener('submit', async e => {
@@ -227,10 +231,10 @@ $('#dcancel').addEventListener('click', () => showDForm(false));
 $('#dclose').addEventListener('click', closeDiary);
 $('#dlist').addEventListener('click', async e => { const b = e.target.closest('[data-ddel]'); if (!b) return;
   if (b.dataset.c !== '1') { b.dataset.c = '1'; b.textContent = '정말 지울까요?'; return; }
-  try { await remove(ref(dbx, 'diary/' + b.dataset.ddel)); } catch (err) { toast('지우지 못했어요.'); } });
+  try { await remove(ref(dbx, P.diary + '/' + b.dataset.ddel)); } catch (err) { toast('지우지 못했어요.'); } });
 $('#dform').addEventListener('submit', async e => { e.preventDefault(); const text = $('#dtext').value.trim(); if (!text || !dbx || !me) return;
   $('#dsub').disabled = true;
-  try { await set(push(ref(dbx, 'diary')), { text: text.slice(0, 3000), by: me, at: serverTimestamp() }); $('#dtext').value = ''; showDForm(false); toast('일기를 저장했어요'); }
+  try { await ready; await set(push(ref(dbx, P.diary)), { text: text.slice(0, 3000), by: me, at: serverTimestamp() }); $('#dtext').value = ''; showDForm(false); toast('일기를 저장했어요'); }
   catch (err) { toast('저장하지 못했어요. ' + ruleHint); }
   finally { $('#dsub').disabled = false; } });
 
@@ -247,7 +251,7 @@ async function water() {
   if (Date.now() - lastWater < 4000) return;
   lastWater = Date.now(); if (W3) W3.water();
   if (!dbx || !me) return;
-  try { await set(push(ref(dbx, 'water')), { by: me, at: serverTimestamp() }); toast('우리 나무에 물을 줬어요. 기록에 남았어요'); }
+  try { await ready; await set(push(ref(dbx, P.water)), { by: me, at: serverTimestamp() }); toast('우리 나무에 물을 줬어요. 기록에 남았어요'); }
   catch (err) { toast('기록하지 못했어요. ' + ruleHint); }
 }
 $('#twater').addEventListener('click', water);
