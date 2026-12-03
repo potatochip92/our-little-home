@@ -85,6 +85,7 @@
     splat(t) { hiss(t, 0.2, 400, 0.3, sfxBus, 'lowpass'); box(60, t, 0.1, sfxBus, 0.05); },
     wish(t) { [79, 84, 88, 91, 96].forEach((m, i) => box(m, t + i * 0.09, 0.4, sfxBus, 0.12)); },
     eat(t) { [0, 0.25, 0.5].forEach(o => hiss(t + o, 0.07, 2500, 0.1, sfxBus, 'bandpass')); },
+    meow(t) { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(620, t); o.frequency.linearRampToValueAtTime(900, t + 0.15); o.frequency.linearRampToValueAtTime(520, t + 0.5); env(g, t, 0.03, 0.12, 0.5); o.connect(g); g.connect(sfxBus); o.start(t); o.stop(t + 0.6); },
     whee(t) { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(500, t); o.frequency.exponentialRampToValueAtTime(1400, t + 0.6); env(g, t, 0.02, 0.08, 0.7); o.connect(g); g.connect(sfxBus); o.start(t); o.stop(t + 0.8); }
   };
 

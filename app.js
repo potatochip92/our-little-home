@@ -56,6 +56,8 @@ $('#near').addEventListener('click', () => {
   else if (k === 'desk') openDiary();
   else if (k === 'bed') { if (W3) W3.lie(true); }
   else if (k === 'getup') { if (W3) W3.lie(false); }
+  else if (k === 'bath') { if (W3) W3.bath(true); }
+  else if (k === 'getout') { if (W3) W3.bath(false); }
   else if (k === 'dog') { if (W3) W3.pet(); }
   else if (k === 'pic') pickPic();
   else if (k === 'closet') openOutfit();
@@ -168,6 +170,7 @@ $('#actList').addEventListener('click', e => { const b = e.target.closest('[data
   if (a === 'hit' && !to) toast('가까이 있는 사람이 없어서 허공을 쳤어요');
   if (a === 'throw' && to === false) toast('공은 마당에서만 던질 수 있어요');
   if (a === 'spin' && !to) toast('도경이가 바로 옆에 있어야 들어 올릴 수 있어요');
+  if (a === 'hug' && !to) toast('민성이가 바로 옆에 있어야 안길 수 있어요');
   $('#actList').hidden = true; $('#actT').setAttribute('aria-expanded', 'false'); });
 
 /* 사진 */
