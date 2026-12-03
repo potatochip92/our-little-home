@@ -41,7 +41,7 @@ window.makeWorld = function (o) {
   const FLOORW = M(0xc89a6a), TILE = M(0xe9e4dc), MARBLE = M(0xf2f0ec), STEEL = M(0xb9c0c6);
   const G = { g1: new T.Group(), g1f: new T.Group(), g2: new T.Group(), g2f: new T.Group(), roof: new T.Group(), gA: new T.Group(), gAf: new T.Group(), gAr: new T.Group() };
   Object.values(G).forEach(g => sc.add(g));
-  const H = 3.5, TH = 0.3; let downArrow = null;
+  const H = 3.5, TH = 0.3; let downArrow = null, exitArrow = null;
   /* 벽 만들기: 앞벽은 front 그룹(실내에 들어가면 숨김) */
   function shell(y, grp, front, doorGap) {
     box(14, H, TH, WALL, 0, y + H / 2, HZ0 + TH / 2, grp);
@@ -54,6 +54,8 @@ window.makeWorld = function (o) {
   shell(F[1], G.g2, G.g2f, false);
   /* 바닥 */
   flat(add(new T.PlaneGeometry(13.4, 8.4), FLOORW, 0, 0.03, -10.5, G.g1));
+  { const ar = new T.Shape(); ar.moveTo(-0.25, 0.3); ar.lineTo(0.25, 0.3); ar.lineTo(0.25, -0.02); ar.lineTo(0.48, -0.02); ar.lineTo(0, -0.48); ar.lineTo(-0.48, -0.02); ar.lineTo(-0.25, -0.02);
+    exitArrow = flat(add(new T.ShapeGeometry(ar), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.7 }), 0, 0.06, HZ1 - 1.6, G.g1)); }
   flat(add(new T.PlaneGeometry(6.4, 4.4), TILE, -2, 0.04, -12.4, G.g1));
   /* 2층 바닥: 계단 자리(x -7~-5.1, z -13.4~-7.9)는 뚫어 둠 */
   [[0.95, 12.1, -10.5, 9], [-6.05, 1.9, -14.2, 1.6], [-6.05, 1.9, -6.95, 1.9]].forEach(([x, w, z, d]) => {
@@ -66,6 +68,12 @@ window.makeWorld = function (o) {
     const am = flat(add(new T.ShapeGeometry(ar), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.75 }), -5.9, F[1] + 0.03, -14.0, G.g2)); downArrow = am; }
   /* 1층 앞면: 문·창·화환 */
   box(1.8, 2.5, 0.12, DARKW, 0, 1.25, HZ1 + 0.02, G.g1f);
+  /* 실내에서도 보이는 현관: 낮은 벽선·문틀·열린 문·발매트·화살표 */
+  box(6, 0.4, TH, WALL, -4, 0.2, HZ1 - TH / 2, G.g1); box(6, 0.4, TH, WALL, 4, 0.2, HZ1 - TH / 2, G.g1);
+  [-1.05, 1.05].forEach(x => box(0.14, 2.7, 0.34, DARKW, x, 1.35, HZ1 - 0.15, G.g1));
+  box(2.24, 0.16, 0.34, DARKW, 0, 2.62, HZ1 - 0.15, G.g1);
+  { const leaf = box(1.75, 2.45, 0.08, DARKW, 0, 1.23, 0, G.g1); leaf.geometry.translate(0.87, 0, 0); leaf.position.set(-0.95, 1.23, HZ1 - 0.35); leaf.rotation.y = 1.25; }
+  flat(add(new T.PlaneGeometry(1.8, 0.9), M(0x8a5a3c), 0, 0.05, HZ1 - 0.75, G.g1));
   add(new T.SphereGeometry(0.07, 8, 6), M(0xd9b36b), 0.6, 1.25, HZ1 + 0.12, G.g1f);
   const wreath = add(new T.TorusGeometry(0.38, 0.12, 8, 20), M(0x2f6b3a), 0, 2.05, HZ1 + 0.12, G.g1f);
   add(new T.TorusGeometry(0.1, 0.05, 6, 10), M(0xc0283a), 0, 1.7, HZ1 + 0.16, G.g1f);
@@ -87,8 +95,16 @@ window.makeWorld = function (o) {
   box(6.6, 0.25, 4.8, WOOD, 0, F[2] + AH + 0.12, -12.3, G.gAr);
   flat(add(new T.PlaneGeometry(5.7, 3.9), M(0xd2a679), 0, F[2] + 0.02, -12.3, G.gA));
   /* 다락: 쿠션·러그·꼬마전구·망원경 */
-  flat(add(new T.CircleGeometry(1.2, 24), M(0xc9a6ff), -0.5, F[2] + 0.04, -12.6, G.gA));
-  [[-1.4, 0xff8fa6], [-0.4, 0xffd36b], [0.6, 0x8fd6b4]].forEach(([x, c]) => add(new T.SphereGeometry(0.42, 12, 8), M(c), x, F[2] + 0.3, -13.6, G.gA).scale.set(1, 0.55, 0.8));
+  flat(add(new T.CircleGeometry(1.1, 24), M(0xc9a6ff), 0.5, F[2] + 0.04, -12.7, G.gA));
+  [[-0.4, 0xff8fa6], [0.6, 0xffd36b], [1.6, 0x8fd6b4]].forEach(([x, c]) => add(new T.SphereGeometry(0.42, 12, 8), M(c), x, F[2] + 0.3, -13.75, G.gA).scale.set(1, 0.55, 0.8));
+  /* 다락 바닥 구멍 + 사다리 윗부분 + 화살표 */
+  flat(add(new T.PlaneGeometry(1.1, 0.9), M(0x1a1414), -2.0, F[2] + 0.035, -13.75, G.gA));
+  [[-2.55, -13.75, 0.08, 1.0], [-1.45, -13.75, 0.08, 1.0], [-2.0, -14.22, 1.2, 0.08], [-2.0, -13.28, 1.2, 0.08]].forEach(([x, z, w, d]) => box(w, 0.06, d, WOOD, x, F[2] + 0.06, z, G.gA));
+  [-2.36, -1.64].forEach(x => box(0.08, 0.9, 0.1, WOOD, x, F[2] + 0.45, -13.9, G.gA));
+  box(0.72, 0.08, 0.12, WOOD, -2.0, F[2] + 0.85, -13.9, G.gA);
+  let atticArrow = null;
+  { const ar = new T.Shape(); ar.moveTo(-0.22, 0.28); ar.lineTo(0.22, 0.28); ar.lineTo(0.22, -0.02); ar.lineTo(0.42, -0.02); ar.lineTo(0, -0.42); ar.lineTo(-0.42, -0.02); ar.lineTo(-0.22, -0.02);
+    atticArrow = flat(add(new T.ShapeGeometry(ar), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.75 }), -2.0, F[2] + 0.05, -12.75, G.gA)); atticArrow.rotation.z = Math.PI; }
   { const tg = new T.Group(); tg.position.set(2.1, F[2], -11); G.gA.add(tg);   /* 망원경: 삼각대 + 황동 경통 */
     [0, 2.1, 4.2].forEach(a => { const l = box(0.05, 1.25, 0.05, DARK, Math.sin(a) * 0.28, 0.58, Math.cos(a) * 0.28, tg); l.rotation.set(Math.cos(a) * 0.42, 0, -Math.sin(a) * 0.42); });
     const tube = new T.Group(); tube.position.y = 1.2; tube.rotation.set(-0.75, -0.6, 0); tg.add(tube);
@@ -145,8 +161,8 @@ window.makeWorld = function (o) {
   [[3.2], [4.4]].forEach(([x]) => box(0.8, 0.18, 0.45, M(0xfff6e8), x, F[1] + 0.65, -14.2, G.g2));
   flat(add(new T.CircleGeometry(1.4, 24), M(0x8fd6b4), -1, F[1] + 0.03, -9.5, G.g2));
   box(1.2, 0.5, 1.2, M(0xd9c7a8), -1, F[1] + 0.25, -9.5, G.g2);
-  for (let i = 0; i < 6; i++) box(0.9, 0.1, 0.25, WOOD, -1.5, F[1] + 0.4 + i * 0.5, -14.6, G.g2);  /* 다락 사다리 */
-  [-1.95, -1.05].forEach(x => box(0.08, 3.5, 0.08, WOOD, x, F[1] + 1.75, -14.6, G.g2));
+  for (let i = 0; i < 8; i++) box(0.72, 0.08, 0.12, WOOD, -2.0, F[1] + 0.35 + i * 0.43, -13.9, G.g2);  /* 다락 사다리 */
+  [-2.36, -1.64].forEach(x => box(0.08, 3.9, 0.1, WOOD, x, F[1] + 1.95, -13.9, G.g2));
   const l3 = new T.PointLight(0xffd8b0, 0.8, 10); l3.position.set(0, F[1] + 2.8, -10.5); G.g2.add(l3);
 
   /* 크리스마스 조명 (지붕 테두리·층 사이·현관) */
@@ -290,11 +306,11 @@ window.makeWorld = function (o) {
   const wallBoxes = [[-7, 7, -15, -14.7], [-7, -6.7, -15, -6], [6.7, 7, -15, -6], [-7, -1.05, -6.3, -6], [1.05, 7, -6.3, -6]];
   const OBS = [
     [...wallBoxes, [1.85, 2.15, -15, -10.3], [1.85, 2.15, -8.85, -6],
-      [-3.7, 0.5, -11.5, -9.7], [-4.7, 1.7, -14.8, -13.8], [-6.7, -5.2, -13.9, -7.8], [-3.55, -1.25, -8.9, -8.0],
+      [-3.7, 0.5, -11.5, -9.7], [-1.05, -0.55, -8.1, -6.3], [-4.7, 1.7, -14.8, -13.8], [-6.7, -5.2, -13.9, -7.8], [-3.55, -1.25, -8.9, -8.0],
       [3.2, 5.6, -14.8, -13.6], [6.2, 6.7, -14.6, -10.2], [4.05, 4.75, -13.6, -12.9],
       [-12.1, -6.9, 3.3, 5.6], [-16, -14, -11, -9]],
-    [[-6.7, -5.0, -13.4, -7.8], [2.5, 5.1, -14.8, -11.6], [-1.65, -0.35, -10.15, -8.85], [-2.1, -0.9, -14.8, -14.3]],
-    [[-2, 1, -14.05, -13.1], [1.85, 2.4, -11.3, -10.7]]
+    [[-6.7, -5.0, -13.4, -7.8], [2.5, 5.1, -14.8, -11.6], [-1.65, -0.35, -10.15, -8.85], [-2.5, -1.5, -14.1, -13.7]],
+    [[-1, 2.1, -14.05, -13.4], [1.85, 2.4, -11.3, -10.7], [-2.65, -1.35, -14.05, -13.3]]
   ];
   const CIRC = [[[XT.x, XT.z, 2.6], [LT.x, LT.z, 0.9], [15, 12, 0.6], [-15, 13, 0.6]], [], []];
   function resolve(p, f, rr) {
@@ -313,15 +329,17 @@ window.makeWorld = function (o) {
     { k: 'board', f: 0, x: BOARD.x + 0.8, z: BOARD.z + 2.2, r: 3.4, label: '게시판 열기' },
     { k: 'tree', f: 0, x: LT.x, z: LT.z + 1.2, r: 2.6, label: '우리 나무에 물 주기' },
     { k: 'desk', f: 0, x: 4.4, z: -12.3, r: 1.6, label: '책상에 앉아 일기 쓰기' },
+    { k: 'exit', f: 0, x: 0, z: -7.3, r: 1.1, label: '밖으로 나가기' },
+    { k: 'enter', f: 0, x: 0, z: -4.6, r: 1.1, label: '집에 들어가기' },
     { k: 'up1', f: 0, x: -5.95, z: -7.1, r: 1.3, label: '2층으로 올라가기' },
     { k: 'down2', f: 1, x: -5.6, z: -13.9, r: 1.7, label: '1층으로 내려가기' },
-    { k: 'up2', f: 1, x: -1.5, z: -13.6, r: 1.8, label: '다락방으로 올라가기' },
+    { k: 'up2', f: 1, x: -2.0, z: -13.0, r: 1.5, label: '다락방으로 올라가기' },
     { k: 'bed', f: 1, x: 3.8, z: -11.0, r: 1.7, label: '침대에 눕기' },
     { k: 'scope', f: 2, x: 1.4, z: -11.2, r: 1.2, label: '망원경으로 별 보기' },
-    { k: 'downA', f: 2, x: -1.0, z: -12.2, r: 2.6, label: '2층으로 내려가기' }
+    { k: 'downA', f: 2, x: -2.0, z: -12.8, r: 1.6, label: '2층으로 내려가기' }
   ];
   const EXTRA = { dog: { k: 'dog', label: '강아지 쓰다듬기' }, getup: { k: 'getup', label: '침대에서 일어나기' } };
-  const GO = { up1: [1, -5.6, -14.0, Math.PI / 2], down2: [0, -5.95, -7.0, 0], up2: [2, -0.4, -11.4, 0], downA: [1, -1.5, -13.2, 0] };
+  const GO = { up1: [1, -5.6, -14.0, Math.PI / 2], down2: [0, -5.95, -7.0, 0], up2: [2, -1.0, -12.4, -0.6], downA: [1, -2.0, -12.9, 0], exit: [0, 0, -4.3, 0], enter: [0, 0, -7.4, Math.PI] };
 
   /* ───── 캐릭터 ───── */
   /* 캐릭터: 2.5등신 치비, 만화 음영 + 외곽선, 그려 넣은 얼굴(표정 바뀜) */
@@ -646,7 +664,7 @@ window.makeWorld = function (o) {
       dog.head.rotation.x = dog.mode === 'happy' ? -0.25 : dog.mode === 'pet' ? -0.35 + Math.sin(t * 6) * 0.08 : 0;
       dog.g.rotation.z = dog.mode === 'pet' && dog.t > 0.6 ? Math.sin(t * 3) * 0.08 : 0; }
     if (t - barkT > 1.2) dogBub.hidden = true;
-    if (downArrow) downArrow.material.opacity = 0.45 + 0.35 * Math.abs(Math.sin(t * 2.5));
+    { const pulse = 0.45 + 0.35 * Math.abs(Math.sin(t * 2.5)); if (downArrow) downArrow.material.opacity = pulse; if (exitArrow) { exitArrow.material.opacity = pulse; exitArrow.visible = inside; } if (atticArrow) atticArrow.material.opacity = pulse; }
     /* 반짝임·눈·트리 */
     if (!reduce) {
       bulbMats.forEach((m, i) => { const v = 0.55 + 0.45 * Math.max(0, Math.sin(t * 2.2 + i * 1.3)); m.color.setHex(BC[i]).multiplyScalar(v); });
