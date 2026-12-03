@@ -623,7 +623,7 @@ window.makeWorld = function (o) {
     { k: 'feed', f: 0, x: BOWL.x + 0.5, z: BOWL.z + 0.9, r: 1.3, label: '강아지 밥 주기' },
     { k: 'snow', f: 0, x: 14.2, z: 4.3, r: 3.8, label: '눈덩이 던지기' }
   ];
-  const EXTRA = { dog: { k: 'dog', label: '강아지 쓰다듬기' }, getup: { k: 'getup', label: '침대에서 일어나기' }, getout: { k: 'getout', label: '욕조에서 나오기' } };
+  const EXTRA = { dog: { k: 'dog', label: '강아지 쓰다듬기' }, getup: { k: 'getup', label: '침대에서 일어나기' }, getout: { k: 'getout', label: '욕조에서 나오기' }, cuddle: { k: 'cuddle', label: '껴안기 ♥' } };
   const GO = { up1: [1, 9.2, -8.9, -Math.PI / 2], down2: [0, 3.8, -10.3, -Math.PI / 2], up2: [2, -0.9, -13.6, -0.6], downA: [1, -1.6, -13.95, 0], exit: [0, 0, -4.3, 0], enter: [0, -0.3, -7.2, Math.PI] };
 
   /* ───── 캐릭터 ───── */
@@ -804,7 +804,7 @@ window.makeWorld = function (o) {
       pos: new T.Vector3(), tgt: new T.Vector3(), rot: 0, walk: 0, moving: false, floor: 0, sit: false, act: null, actT: 0, bubT: 0, hasTgt: false };
   }
   function swapKind(a, kind, outfit) { const b = avatar(kind, outfit === undefined ? a.outfit : outfit); sc.remove(a.g); a.tag.remove(); a.bub.remove();
-    ['pos', 'tgt'].forEach(k => b[k].copy(a[k])); ['rot', 'rotT', 'id', 'floor', 'sit', 'lie', 'scope', 'bath', 'hasTgt', 'act', 'actT', 'liftBy', 'hugTo'].forEach(k => { b[k] = a[k]; }); return b; }
+    ['pos', 'tgt'].forEach(k => b[k].copy(a[k])); ['rot', 'rotT', 'id', 'floor', 'sit', 'lie', 'cuddle', 'scope', 'bath', 'hasTgt', 'act', 'actT', 'liftBy', 'hugTo'].forEach(k => { b[k] = a[k]; }); return b; }
   let meA = avatar(o.kind || 'm'); meA.tag.classList.add('me');
   meA.pos.set((Math.random() - 0.5) * 3, 0, 11); meA.tgt.copy(meA.pos); meA.rot = Math.PI;
   const others = new Map();
@@ -845,7 +845,7 @@ window.makeWorld = function (o) {
   const bedSlot = kd => new T.Vector3(kd === 'f' ? 9.05 : 7.95, 0, -13.15);
   function lie(v) {
     if (v) { meA.floor = 0; meA.pos.copy(bedSlot(meA.kind)); meA.tgt.copy(meA.pos); meA.hasTgt = false; meA.rot = 0; meA.sit = false; meA.lie = true; }
-    else { meA.lie = false; meA.pos.set(8.3, 0, -11.9); meA.tgt.copy(meA.pos); }
+    else { meA.lie = false; meA.cuddle = false; meA.pos.set(8.3, 0, -11.9); meA.tgt.copy(meA.pos); }
     lastSent = '';
   }
   function pet() {
@@ -862,7 +862,9 @@ window.makeWorld = function (o) {
     else meA.scope = false;
     lastSent = '';
   }
-  const bathSlot = kd => kd === 'f' ? [-9.0, -13.65, Math.PI] : [-9.0, -14.95, 0];   /* 욕조에서 마주 보기 */
+  const BATH_BACK = [-9.0, -14.95, 0], BATH_FRONT = [-9.0, -13.65, Math.PI];   /* 먼저 들어간 사람은 안쪽(화면을 봄), 두 번째는 앞쪽(마주 봄) */
+  const bathSlot = () => ([...others.values()].some(a => a.bath && a.pos.z < -14.3) ? BATH_FRONT : BATH_BACK);
+  function cuddle() { if (!meA.lie || ![...others.values()].some(a => a.lie)) return false; meA.cuddle = true; hearts3(meA); say(meA, '꼬옥 ♥', 2); lastSent = ''; return true; }
   function bath(v) {
     if (v) { const bs = bathSlot(meA.kind); meA.floor = 0; meA.pos.set(bs[0], 0, bs[1]); meA.tgt.copy(meA.pos); meA.hasTgt = false; meA.rot = bs[2]; meA.sit = false; meA.lie = false; meA.bath = true; say(meA, SAY.bath, 2); }
     else { meA.bath = false; meA.pos.set(-7.9, 0, -13.4); meA.tgt.copy(meA.pos); }
@@ -925,7 +927,7 @@ window.makeWorld = function (o) {
   let lastSent = '', lastT = 0;
   function send(now) {
     if (!o.sendPos || now - lastT < 150) return;
-    const s = [+meA.pos.x.toFixed(2), +meA.pos.z.toFixed(2), +meA.rot.toFixed(2), meA.floor, meA.bath ? 4 : meA.scope ? 3 : meA.lie ? 2 : meA.sit ? 1 : 0, OUTS.indexOf(meA.outfit)], k = s.join() + (myAct ? myAct.t : '');
+    const s = [+meA.pos.x.toFixed(2), +meA.pos.z.toFixed(2), +meA.rot.toFixed(2), meA.floor, meA.bath ? 4 : meA.scope ? 3 : meA.lie ? (meA.cuddle ? 5 : 2) : meA.sit ? 1 : 0, OUTS.indexOf(meA.outfit)], k = s.join() + (myAct ? myAct.t : '');
     if (k === lastSent) return; lastSent = k; lastT = now;
     o.sendPos(s, meA.kind, myAct);
   }
@@ -941,10 +943,12 @@ window.makeWorld = function (o) {
       const fresh = !a;
       if (!a) { a = avatar(kd, ot); a.pos.set(p[0], 0, p[1]); a.tgt.copy(a.pos); a.floor = fl; others.set(pe.peer, a); }
       else if (a.kind !== kd || a.outfit !== ot) { a = swapKind(a, kd, ot); others.set(pe.peer, a); }
-      if (p[4] === 2) { const b = bedSlot(kd); p = [b.x, b.z, 0, 0, 2, p[5]]; }
-      if (p[4] === 4) { const b = bathSlot(kd); p = [b[0], b[1], b[2], 0, 4, p[5]]; }
+      if (p[4] === 2 || p[4] === 5) { const b = bedSlot(kd); p = [b.x, b.z, 0, 0, p[4], p[5]]; }
+      if (p[4] === 4) { const b = p[1] > -14.3 ? BATH_FRONT : BATH_BACK; p = [b[0], b[1], b[2], 0, 4, p[5]]; }
       if (a.floor !== fl) { a.floor = fl; a.pos.set(p[0], 0, p[1]); }
-      a.tgt.set(p[0], 0, p[1]); a.rotT = p[2]; a.sit = p[4] === 1 || p[4] === true; a.lie = p[4] === 2; a.scope = p[4] === 3; a.bath = p[4] === 4; a.id = pe.by || pe.presence.id;
+      a.tgt.set(p[0], 0, p[1]); a.rotT = p[2]; a.sit = p[4] === 1 || p[4] === true; const wasC = a.cuddle; a.lie = p[4] === 2 || p[4] === 5; a.cuddle = p[4] === 5; a.scope = p[4] === 3; a.bath = p[4] === 4;
+      if (a.cuddle && !wasC) { hearts3(a); if (meA.lie && !meA.cuddle) { meA.cuddle = true; hearts3(meA); lastSent = ''; } }
+      if (!a.lie && meA.cuddle) { meA.cuddle = false; lastSent = ''; } a.id = pe.by || pe.presence.id;
       if (fresh && fl === 0 && !insideHouse(p[0], p[1])) callDog(a);
       const ac = pe.presence.a;
       if (!seenAct.has(pe.peer)) seenAct.set(pe.peer, (ac && ac.t) || 0);
@@ -997,7 +1001,7 @@ window.makeWorld = function (o) {
     let l0 = sw, l1 = -sw, a0 = -sw * 0.8, a1 = sw * 0.8, a0z = 0, a1z = 0, hz = 0;
     if (a.sit) { l0 = l1 = -1.45; iy = 0.08; a0 = a1 = -0.9; }
     if (a.bath) { l0 = l1 = -1.45; iy = -0.34; a0 = a1 = -0.25; a0z = -0.5; a1z = 0.5; }
-    if (a.lie) { l0 = l1 = 0; a0 = a1 = 0; iy = 0; }
+    if (a.lie) { l0 = l1 = 0; a0 = a1 = 0; iy = 0; if (a.cuddle) { a0 = -1.4; a1 = -1.2; l0 = -0.3; l1 = -0.5; } }
     if (a.scope) { rx = 0.32; a0 = a1 = -1.25; a0z = 0.35; a1z = -0.35; hz = 0; }
     if (k === 'pet') { iy = -0.22; rx = 0.35; a1 = -1.1 + Math.sin(at * 8) * 0.25; a0 = -0.4; l0 = l1 = -0.5; }
     if (k === 'dance') { iy = Math.abs(Math.sin(at * 9)) * 0.22; ry = Math.sin(at * 4) * 0.9; a0z = -2.4 + Math.sin(at * 12) * 0.4; a1z = 2.4 - Math.sin(at * 12) * 0.4; l0 = Math.sin(at * 9) * 0.5; l1 = -l0; }
@@ -1017,7 +1021,7 @@ window.makeWorld = function (o) {
     { const isCat = k === 'cat'; a.inner.visible = !isCat; if (a.cat) { a.cat.visible = isCat; if (isCat) { const cs = a.moving && !reduce ? Math.sin(a.walk * 1.6) * 0.7 : 0, L = a.cat.userData.legs; L[0].rotation.x = cs; L[3].rotation.x = cs; L[1].rotation.x = -cs; L[2].rotation.x = -cs; a.cat.userData.tail.rotation.z = reduce ? 0 : Math.sin(t * 5) * 0.5; a.cat.position.y = a.moving ? Math.abs(Math.sin(a.walk * 1.6)) * 0.04 : 0; } } }
     a.inner.position.y = iy; a.inner.rotation.set(rx, ry, rz);
     if (a.setFace) { let ex = 'normal';
-      if (a.lie) ex = 'sleep'; else if (k === 'hurt' || k === 'snowhit') ex = 'hurt'; else if (k === 'cry') ex = 'cry'; else if (k === 'angry') ex = 'angry'; else if (k === 'laugh' || k === 'dance' || k === 'pet' || k === 'wave' || k === 'fly' || k === 'spin' || k === 'lifted' || k === 'feed' || k === 'hug' || k === 'hugged' || a.bath) ex = 'happy';
+      if (a.lie) ex = a.cuddle ? 'happy' : 'sleep'; else if (k === 'hurt' || k === 'snowhit') ex = 'hurt'; else if (k === 'cry') ex = 'cry'; else if (k === 'angry') ex = 'angry'; else if (k === 'laugh' || k === 'dance' || k === 'pet' || k === 'wave' || k === 'fly' || k === 'spin' || k === 'lifted' || k === 'feed' || k === 'hug' || k === 'hugged' || a.bath) ex = 'happy';
       else if (t > a.blinkAt) { if (t < a.blinkAt + 0.14) ex = 'blink'; else a.blinkAt = t + 2.5 + Math.random() * 3; }
       a.setFace(ex); }
     a.legs[0].rotation.x = l0; a.legs[1].rotation.x = l1; a.arms[0].rotation.x = a0; a.arms[1].rotation.x = a1;
@@ -1037,14 +1041,15 @@ window.makeWorld = function (o) {
     }
     if (!isMe && a.rotT != null) a.rot += (((a.rotT - a.rot + Math.PI * 3) % (Math.PI * 2)) - Math.PI) * Math.min(1, dt * 8);
     a.walk += a.moving ? dt * 9 : 0;
+    a.g.rotation.order = 'YXZ';
     const hugging = a.act === 'hug' && a.hugTo && performance.now() / 1000 - a.actT < DUR.hug;
     if (hugging) { const H = a.hugTo, dv = v3.copy(a.pos).sub(H.pos); dv.y = 0; if (dv.length() < 0.01) dv.set(Math.sin(H.rot), 0, Math.cos(H.rot)); dv.normalize();
       a.g.position.set(H.pos.x + dv.x * 0.48, F[H.floor], H.pos.z + dv.z * 0.48); a.g.rotation.set(0, Math.atan2(-dv.x, -dv.z), 0); a.moving = false;
       if (H === meA || a === meA) { const other = H === meA ? a : H; H.rot = Math.atan2(dv.x, dv.z); } }
     else if (lifted) { const L = a.liftBy, ang = L.rot + (performance.now() / 1000 - L.actT) * 9;
       a.g.position.set(L.pos.x + Math.sin(ang) * 0.62, F[L.floor] + 0.85, L.pos.z + Math.cos(ang) * 0.62); a.g.rotation.set(-0.55, ang + Math.PI, 0); }
-    else if (a.lie) { a.g.position.set(a.pos.x, F[a.floor] + 0.97, a.pos.z); a.g.rotation.set(-Math.PI / 2, 0, 0); a.moving = false; }
-    else { a.g.position.set(a.pos.x, F[a.floor], a.pos.z); a.g.rotation.set(0, a.rot, 0); }
+    else if (a.lie) { const roll = a.cuddle ? (a.kind === 'f' ? -1.15 : 1.15) : 0; a.g.rotation.order = 'XYZ'; a.g.position.set(a.pos.x + (a.cuddle ? (a.kind === 'f' ? -0.18 : 0.18) : 0), F[a.floor] + 0.97, a.pos.z); a.g.rotation.set(-Math.PI / 2, roll, 0); a.moving = false; }
+    else { a.g.rotation.order = 'YXZ'; a.g.position.set(a.pos.x, F[a.floor], a.pos.z); a.g.rotation.set(0, a.rot, 0); }
   }
   function placeLabel(div, x, y, z, text, show) {
     if (!show) { div.style.display = 'none'; return; }
@@ -1066,7 +1071,7 @@ window.makeWorld = function (o) {
     send(now);
     /* 버튼 자리 */
     let nk = '';
-    if (meA.lie) nk = 'getup';
+    if (meA.lie) nk = !meA.cuddle && [...others.values()].some(a => a.lie) ? 'cuddle' : 'getup';
     else if (meA.bath) nk = 'getout';
     else if (!meA.sit && !meA.scope) { let best = 1e9; ZONES.forEach(zn => { if (zn.f !== meA.floor) return; const d = Math.hypot(meA.pos.x - zn.x, meA.pos.z - zn.z); if (d < zn.r && d < best) { best = d; nk = zn.k; } });
       if (meA.floor === 0 && meA.pos.distanceTo(dog.pos) < 2.2 && meA.act !== 'pet') nk = 'dog'; }
@@ -1151,7 +1156,7 @@ window.makeWorld = function (o) {
   callDog(meA);
 
   return {
-    peers, board, act, sit, go, setTree, lie, pet, scope, bath,
+    peers, board, act, sit, go, setTree, lie, pet, scope, bath, cuddle,
     water() { waterT = performance.now() / 1000; },
     setPic,
     setKind(k) { k = k === 'f' ? 'f' : 'm'; if (meA.kind === k) return; meA = swapKind(meA, k); meA.tag.classList.add('me'); lastSent = ''; },

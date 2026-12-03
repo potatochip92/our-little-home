@@ -56,6 +56,7 @@ $('#near').addEventListener('click', () => {
   else if (k === 'desk') openDiary();
   else if (k === 'bed') { if (W3) W3.lie(true); }
   else if (k === 'getup') { if (W3) W3.lie(false); }
+  else if (k === 'cuddle') { if (W3) W3.cuddle(); }
   else if (k === 'bath') { if (W3) W3.bath(true); }
   else if (k === 'getout') { if (W3) W3.bath(false); }
   else if (k === 'dog') { if (W3) W3.pet(); }
