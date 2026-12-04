@@ -293,10 +293,43 @@ window.makeWorld = function (o) {
     [-0.85, 0.85].forEach(x => box(0.1, 0.78, 0.1, PK, x, 0.39, 0.6, P));
     box(0.5, 0.35, 0.03, M(0xf6efe0), 0, 1.15, 0.31, P); }
   box(1.0, 0.5, 0.4, M(0x2a1d18), 0.05, F[1] + 0.25, -14.45, G.g2);   /* 피아노 의자 */
-  { const gt = new T.Group(); gt.position.set(3.8, F[1], -10.35); gt.rotation.set(-0.2, -0.35, 0); G.g2.add(gt); const GW = M(0xc98a4a);   /* 기타: 2층 계단 난간 왼쪽 */
-    add(new T.SphereGeometry(0.42, 16, 10), GW, 0, 0.5, 0, gt).scale.set(1, 1, 0.3); add(new T.SphereGeometry(0.32, 16, 10), GW, 0, 0.98, 0, gt).scale.set(1, 1, 0.3);
-    add(new T.CircleGeometry(0.11, 14), DARK, 0, 0.78, 0.13, gt); box(0.1, 1.0, 0.06, M(0x5a3c28), 0, 1.6, 0, gt); box(0.16, 0.25, 0.07, M(0x5a3c28), 0, 2.2, 0, gt);
-    [-0.25, 0.25].forEach(x => box(0.04, 0.6, 0.04, DARK, x, 0.3, -0.2, gt)); }
+  /* 기타: 2층 계단 난간 왼쪽, 거치대에 세운 통기타 (몸통 윤곽·바인딩·사운드홀 로제트·브릿지·지판·프렛·헤드·줄감개·줄 6개) */
+  { const gt = new T.Group(); gt.position.set(3.8, F[1], -10.35); gt.rotation.y = -0.35; G.g2.add(gt);
+    const STAND = M(0x26262a), PAD = M(0x7a2a2a);
+    [-0.2, 0.2].forEach(x => { box(0.03, 0.05, 0.16, PAD, x, 0.12, 0.14, gt); add(new T.CylinderGeometry(0.016, 0.016, 0.36, 6), STAND, x, 0.06, -0.04, gt).rotation.x = Math.PI / 2; });
+    add(new T.CylinderGeometry(0.018, 0.018, 1.25, 6), STAND, 0, 0.62, -0.2, gt).rotation.x = -0.08;
+    [-0.18, 0.18].forEach(x => { add(new T.CylinderGeometry(0.016, 0.016, 0.42, 6), STAND, x * 0.5, 0.08, -0.32, gt).rotation.set(1.3, 0, x > 0 ? -0.5 : 0.5); });
+    box(0.44, 0.02, 0.03, STAND, 0, 0.1, 0.15, gt); box(0.2, 0.025, 0.03, STAND, 0, 1.22, -0.22, gt);
+    const g = new T.Group(); g.position.set(0, 0.1, 0.12); g.rotation.x = -0.2; gt.add(g);
+    const W = y => { const a = 0.36 * 0.36 - (y - 0.36) ** 2, b = 0.27 * 0.27 - (y - 0.8) ** 2; return Math.max(a > 0 ? Math.sqrt(a) : 0, b > 0 ? Math.sqrt(b) : 0) - 0.055 * Math.exp(-(((y - 0.6) / 0.08) ** 2)); };
+    const outline = k => { const sh = new T.Shape(), N = 48; for (let n = 0; n <= N; n++) { const y = 1.07 * n / N, w = Math.max(0.001, W(y)) * k; n ? sh.lineTo(w, y * k + (1 - k) * 0.53) : sh.moveTo(w, y * k + (1 - k) * 0.53); } for (let n = N; n >= 0; n--) { const y = 1.07 * n / N; sh.lineTo(-Math.max(0.001, W(y)) * k, y * k + (1 - k) * 0.53); } return sh; };
+    const TOP = M(0xd6a15f), SIDE = M(0x8a4a24), DK = M(0x2a1a12), IV = M(0xf3ead6), MET = new T.MeshStandardMaterial({ color: 0xd9d9de, metalness: 0.7, roughness: 0.3 }), BRZ = new T.MeshStandardMaterial({ color: 0xc9a46a, metalness: 0.6, roughness: 0.35 });
+    const bg = new T.ExtrudeGeometry(outline(1), { depth: 0.15, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.012, bevelSegments: 2, curveSegments: 6 }); bg.translate(0, 0, -0.075);
+    const body = new T.Mesh(bg, [TOP, SIDE]); g.add(body);
+    const FZ = 0.088;
+    { const ring = outline(1.0); ring.holes.push(outline(0.965)); add(new T.ShapeGeometry(ring), DK, 0, 0, FZ + 0.001, g); }
+    add(new T.CircleGeometry(0.095, 28), M(0x120b08), 0, 0.66, FZ + 0.002, g);
+    add(new T.RingGeometry(0.106, 0.128, 32), DK, 0, 0.66, FZ + 0.002, g); add(new T.RingGeometry(0.133, 0.142, 32), IV, 0, 0.66, FZ + 0.002, g); add(new T.RingGeometry(0.146, 0.150, 32), DK, 0, 0.66, FZ + 0.002, g);
+    { const pg = new T.Shape(); pg.moveTo(0.1, 0.53); pg.quadraticCurveTo(0.25, 0.47, 0.23, 0.39); pg.quadraticCurveTo(0.19, 0.33, 0.13, 0.42); pg.quadraticCurveTo(0.11, 0.48, 0.1, 0.53); add(new T.ShapeGeometry(pg), M(0x4a2414), 0, 0, FZ + 0.003, g); }
+    box(0.30, 0.07, 0.025, DK, 0, 0.3, FZ + 0.012, g); box(0.2, 0.012, 0.03, IV, 0, 0.315, FZ + 0.02, g);
+    for (let n = 0; n < 6; n++) add(new T.SphereGeometry(0.008, 6, 4), IV, -0.06 + n * 0.024, 0.288, FZ + 0.026, g);
+    box(0.035, 0.03, 0.02, DK, 0, -0.005, 0, g);
+    const NUT = 1.67, L = NUT - 0.315;
+    box(0.1, 0.66, 0.07, M(0xa0623a), 0, 1.36, 0.02, g); add(new T.CylinderGeometry(0.05, 0.06, 0.08, 10), M(0xa0623a), 0, 1.05, 0.0, g);
+    box(0.108, NUT - 0.84, 0.018, DK, 0, (NUT + 0.84) / 2, FZ + 0.012, g);
+    for (let n = 1; n <= 14; n++) box(0.108, 0.006, 0.026, MET, 0, NUT - L * (1 - Math.pow(2, -n / 12)), FZ + 0.012, g);
+    const fy = n => NUT - L * (1 - Math.pow(2, -n / 12));
+    [3, 5, 7, 9].forEach(n => add(new T.CircleGeometry(0.009, 10), IV, 0, (fy(n) + fy(n - 1)) / 2, FZ + 0.022, g));
+    [-0.025, 0.025].forEach(x => add(new T.CircleGeometry(0.009, 10), IV, x, (fy(12) + fy(11)) / 2, FZ + 0.022, g));
+    box(0.11, 0.014, 0.03, IV, 0, NUT + 0.005, FZ + 0.016, g);
+    const hd = new T.Group(); hd.position.set(0, NUT + 0.012, 0.03); hd.rotation.x = -0.25; g.add(hd);
+    { const hs = new T.Shape(); hs.moveTo(-0.055, 0); hs.lineTo(0.055, 0); hs.lineTo(0.075, 0.24); hs.quadraticCurveTo(0, 0.28, -0.075, 0.24); hs.lineTo(-0.055, 0);
+      const hg = new T.ExtrudeGeometry(hs, { depth: 0.03, bevelEnabled: false }); hg.translate(0, 0, -0.015); hd.add(new T.Mesh(hg, [DK, SIDE])); }
+    [0.06, 0.13, 0.2].forEach(y => [-1, 1].forEach(sd => { add(new T.CylinderGeometry(0.009, 0.009, 0.05, 8), MET, sd * 0.075, y, 0, hd).rotation.z = Math.PI / 2;
+      const bt = add(new T.CylinderGeometry(0.022, 0.022, 0.012, 12), IV, sd * 0.11, y, 0, hd); bt.rotation.z = Math.PI / 2; bt.scale.set(1, 1, 0.7);
+      add(new T.CylinderGeometry(0.008, 0.008, 0.03, 8), MET, sd * 0.03, y, 0.03, hd).rotation.x = Math.PI / 2; }));
+    for (let n = 0; n < 6; n++) { const xb = -0.05 + n * 0.02, xn = -0.033 + n * 0.0132, len = NUT - 0.315, st = box(0.0035 + (5 - n) * 0.0006, len, 0.0035, n < 3 ? BRZ : MET, (xb + xn) / 2, (NUT + 0.315) / 2, FZ + 0.03, g); st.rotation.z = Math.atan2(xb - xn, len); }
+  }
   flat(add(new T.PlaneGeometry(4.6, 2.6), M(0x3a2f5a), -5.6, F[1] + 0.03, -8.6, G.g2));
   const karG = new T.Group(); G.g2.add(karG);
   { const c = document.createElement('canvas'); c.width = 512; c.height = 280; const g = c.getContext('2d');
