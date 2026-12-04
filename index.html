@@ -111,6 +111,11 @@ textarea{min-height:90px;resize:vertical}
 .chatf .btn{flex:none}.chatf .ghostbtn{flex:none;background:rgba(255,255,255,.9)}
 .actrow{display:flex;gap:6px}
 .chatting .actbar,.chatting .joy,.chatting .who{display:none!important}
+.chatlog{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:calc(150px + env(safe-area-inset-bottom));width:min(210px,50vw);max-height:min(150px,24vh);overflow-y:auto;overscroll-behavior:contain;padding:8px 10px;border-radius:14px;background:rgba(20,16,28,.5);color:#fff;font-size:13px;line-height:1.4;z-index:4;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 18px);mask-image:linear-gradient(to bottom,transparent 0,#000 18px)}.chatlog[hidden]{display:none}
+.chatlog p{margin:0 0 3px;overflow-wrap:anywhere}.chatlog b{font-weight:700;margin-right:4px}.chatlog .m b{color:#9fd0ff}.chatlog .f b{color:#ffb3c8}.chatlog time{opacity:.6;font-size:11px;margin-left:4px}
+@media(hover:hover) and (pointer:fine){.chatlog{bottom:calc(16px + env(safe-area-inset-bottom))}}
+.chatting .chatlog{bottom:calc(70px + env(safe-area-inset-bottom))}
+
 .bubble[hidden]{display:none!important}.bubble.dogb{font-size:13px;padding:2px 8px}
 .actbar{position:absolute;left:max(12px,env(safe-area-inset-left));bottom:calc(66px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:flex-start;gap:6px}
 .pill{min-height:44px;padding:0 18px;border-radius:999px;border:0;background:rgba(20,16,28,.6);color:#fff;font:inherit;font-size:15px;cursor:pointer}
@@ -151,6 +156,7 @@ textarea{min-height:90px;resize:vertical}
     <div id="actList" hidden><button data-a="dance">춤추기</button><button data-a="wave">인사하기</button><button data-a="laugh">웃기</button><button data-a="cry">울기</button><button data-a="angry">짜증내기</button><button data-a="hit">때리기</button><button data-a="throw">공 던지기</button><button data-a="fly" data-only="minseong" hidden>날기</button><button data-a="spin" data-only="minseong" hidden>도경이 들어서 빙빙</button><button data-a="cat" data-only="dokyung" hidden>고양이 변신</button><button data-a="hug" data-only="dokyung" hidden>민성이한테 폭 안기기</button></div>
     <div class="actrow"><button class="pill" id="actT" aria-expanded="false" aria-controls="actList">행동</button><button class="pill" id="chatT" type="button" aria-controls="chatf">💬 말하기</button></div>
   </div>
+  <div class="chatlog" id="chatlog" hidden aria-live="polite" aria-label="대화 기록"></div>
   <form class="chatf" id="chatf" hidden><input id="chatin" maxlength="80" autocomplete="off" enterkeyhint="send" placeholder="할 말을 써요" aria-label="할 말"><button class="btn" type="submit">보내기</button><button class="ghostbtn" type="button" id="chatx">닫기</button></form>
   <div class="who"><span id="whoami">입장 확인 중…</span><button class="out" id="pwbtn" type="button">비밀번호</button><button class="out" id="logout" type="button">나가기</button></div>
   <div class="joy" aria-label="이동 조이스틱"><i></i></div>
@@ -242,6 +248,6 @@ textarea{min-height:90px;resize:vertical}
 <script src="sound.js?v=1796303464"></script>
 <script src="world.js?v=1796360209"></script>
 <script src="scope.js?v=1796303464"></script>
-<script type="module" src="app.js?v=1796359575"></script>
+<script type="module" src="app.js?v=1796360944"></script>
 </body>
 </html>

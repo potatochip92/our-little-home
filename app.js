@@ -43,7 +43,7 @@ const W3 = window.makeWorld ? window.makeWorld({
   hurt: id => toast(`${nm(id)}한테 맞았어요! 아야`),
   snowHit: id => toast(`${nm(id)}한테 눈덩이를 맞았어요! 차가워`),
   sfx: k => { const S = SND(); if (S) S.sfx(k); },
-  chat: (id, text, seen) => { if (!seen) toast(`${nm(id)}: ${text}`); },
+  chat: (id, text) => logChat(id, text),
   music: m => { const S = SND(); if (S) S.mode(m); }
 }) : null;
 if (!W3) $('#hint').textContent = '3D 마당을 불러오지 못했어요.';
@@ -118,9 +118,10 @@ $('#logout').addEventListener('click', async () => { if (presRef) await remove(p
 if (auth) onAuthStateChanged(auth, user => {
   subs.forEach(u => u()); subs = []; presRef = null;
   const who = user && whoByEmail(user.email);
-  if (!who) { me = null; $('#gate').hidden = false; if (user) { signOut(auth); $('#gerr').textContent = '이 집에 등록된 사람이 아니에요.'; } renderBoard(); renderPeers({}); return; }
+  if (!who) { me = null; chatLog = []; $('#chatlog').hidden = true; $('#gate').hidden = false; if (user) { signOut(auth); $('#gerr').textContent = '이 집에 등록된 사람이 아니에요.'; } renderBoard(); renderPeers({}); return; }
   me = who; $('#gate').hidden = true; resetZoom();
   $('#whoami').textContent = nm(me) + '으로 입장';
+  loadChatLog();
   if (W3) { W3.setKind(PEOPLE[me].kind); let ot = 'pj'; try { ot = localStorage.getItem('ourhome.outfit.' + me) || 'pj'; } catch (e) { } W3.setOutfit(ot); W3.welcome(); W3.net(); }
   document.querySelectorAll('[data-only]').forEach(b => { b.hidden = b.dataset.only !== me; });
   { const S = SND(); if (S) { S.start(); $('#mus').setAttribute('aria-pressed', S.on() ? 'true' : 'false'); } }
@@ -176,10 +177,20 @@ $('#actList').addEventListener('click', e => { const b = e.target.closest('[data
   $('#actList').hidden = true; $('#actT').setAttribute('aria-expanded', 'false'); });
 
 /* 말하기: 머리 위 말풍선 */
+/* 대화 기록: 오른쪽 아래에 쌓이고 위로 올라감 (이 기기에 최근 50개 저장) */
+let chatLog = [];
+const chatKey = () => 'ourhome.chatlog.' + me;
+function renderChatLog() {
+  const el = $('#chatlog'); el.hidden = !chatLog.length;
+  el.innerHTML = chatLog.map(c => { const d = new Date(c.t); return `<p class="${PEOPLE[c.by] ? PEOPLE[c.by].kind : ''}"><b>${esc(nm(c.by))}</b>${esc(c.text)}<time>${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}</time></p>`; }).join('');
+  el.scrollTop = el.scrollHeight;
+}
+function logChat(by, text) { if (!me || !text) return; chatLog.push({ by, text: String(text).slice(0, 80), t: Date.now() }); chatLog = chatLog.slice(-50); try { localStorage.setItem(chatKey(), JSON.stringify(chatLog)); } catch (e) { } renderChatLog(); }
+function loadChatLog() { try { chatLog = JSON.parse(localStorage.getItem(chatKey()) || '[]').filter(c => c && PEOPLE[c.by] && typeof c.text === 'string'); } catch (e) { chatLog = []; } renderChatLog(); }
 const showChat = v => { $('#chatf').hidden = !v; $('#scene').classList.toggle('chatting', v); if (v) setTimeout(() => $('#chatin').focus(), 30); else $('#chatin').blur(); };
 $('#chatT').addEventListener('click', () => { $('#actList').hidden = true; showChat(true); });
 $('#chatx').addEventListener('click', () => showChat(false));
-$('#chatf').addEventListener('submit', e => { e.preventDefault(); const v = $('#chatin').value; if (W3 && W3.chat(v)) $('#chatin').value = ''; $('#chatin').focus(); });
+$('#chatf').addEventListener('submit', e => { e.preventDefault(); const v = $('#chatin').value; if (W3 && W3.chat(v)) { logChat(me, v.trim()); $('#chatin').value = ''; } $('#chatin').focus(); });
 $('#chatin').addEventListener('keydown', e => { if (e.key === 'Escape') showChat(false); });
 
 /* 사진 */
