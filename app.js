@@ -43,14 +43,16 @@ const W3 = window.makeWorld ? window.makeWorld({
   near: z => { if (z && isGuest() && ['board', 'desk', 'pic'].includes(z.k)) z = null; zone = z; const b = $('#near'); b.hidden = !z; if (z) b.textContent = z.label; },
   board: id => openBoard(id),
   getMe: () => me, nm,
-  sendPos: (p, c, a, d) => { if (!presRef) return; const v = { p, c, t: serverTimestamp() }; if (isGuest()) v.n = guestNames[me] || '손님'; if (a) v.a = a; if (d) v.d = d; set(presRef, v).catch(() => {}); },
+  sendPos: (p, c, a, d) => { if (!presRef) return; const v = { p, c, t: serverTimestamp() }; if (isGuest()) v.n = guestNames[me] || '손님'; else if (PEOPLE[me]) v.r = runRec(me); if (a) v.a = a; if (d) v.d = d; set(presRef, v).catch(() => {}); },
   photo: id => loadPhoto(id),
   pic: () => pickPic(),
   hurt: id => toast(`${nm(id)}한테 맞았어요! 아야`),
   snowHit: id => toast(`${nm(id)}한테 눈덩이를 맞았어요! 차가워`),
   sfx: k => { const S = SND(); if (S) S.sfx(k); },
   chat: (id, text) => logChat(id, text),
-  music: m => { const S = SND(); if (S) S.mode(m); }
+  music: m => { const S = SND(); if (S) S.mode(m); },
+  runHud: h => runHud(h),
+  runLap: ms => runLap(ms)
 }) : null;
 if (!W3) $('#hint').textContent = '3D 마당을 불러오지 못했어요.';
 
@@ -65,6 +67,11 @@ $('#near').addEventListener('click', () => {
   else if (k === 'getup') { if (W3) W3.lie(false); }
   else if (k === 'sofa' || k === 'arm' || k === 'bench' || k === 'attic') { if (W3 && !W3.seat(k)) toast('자리가 꽉 찼어요'); }
   else if (k === 'standup') { if (W3) W3.seat(null); }
+  else if (k === 'sb1' || k === 'sb2') { if (W3 && !W3.seat(k)) toast('자리가 꽉 찼어요'); }
+  else if (k === 'beach') { if (W3) { W3.travel('beach'); toast('바닷가 해안도로에 왔어요 🌊 출발선을 지나면 기록이 재져요'); drawRunBoard(); } }
+  else if (k === 'home') { if (W3) { W3.travel('home'); toast('집에 돌아왔어요 🏠'); } }
+  else if (k === 'vend') openSheet('#vendp');
+  else if (k === 'photo') takePhoto();
   else if (k === 'cuddle') { if (W3) W3.cuddle(); }
   else if (k === 'bath') { if (W3) W3.bath(true); }
   else if (k === 'getout') { if (W3) W3.bath(false); }
@@ -186,6 +193,7 @@ function renderPeers(all) {
   ids.forEach(k => { if (isGuestId(k) && k !== me) guestNames[k] = cleanNick(all[k].n) || '손님'; });
   const shown = ids.filter(k => !isGuestId(k) || k === me), ng = ids.length - shown.length;
   $('#here').innerHTML = ids.length ? '<span>지금 집에</span>' + shown.map(k => `<span class="chip"><i></i>${esc(nm(k))}${k === me ? ' (나)' : ''}</span>`).join('') + (ng ? `<span class="chip"><i></i>손님 ${ng}명</span>` : '') : '';
+  ids.forEach(k => { if (PEOPLE[k] && k !== me && all[k] && all[k].r && typeof all[k].r === 'object') { const r = all[k].r, o2 = runRec(k); if ((r.dist || 0) >= (o2.dist || 0)) { saveRec(k, r); drawRunBoard(); } } });
   if (W3) W3.peers(ids.filter(k => k !== me).map(k => ({ peer: k, by: k, isMe: false, kind: 'viewer', presence: { p: all[k].p, c: kindOf(k), a: all[k].a, d: all[k].d } })));
 }
 
@@ -388,3 +396,39 @@ $('#twater').addEventListener('click', water);
 $('#tclose').addEventListener('click', () => closeSheet('#treep'));
 
 renderBoard(); renderDiary(); renderTree();
+
+
+/* ── 바닷가 러닝: 기록 (내 기록은 이 기기에, 상대 기록은 함께 접속했을 때 받아서 보관) ── */
+function runRec(id) { try { const r = JSON.parse(localStorage.getItem('olh_run_' + id) || '{}'); return { best: +r.best || 0, laps: +r.laps || 0, dist: +r.dist || 0 }; } catch (e) { return { best: 0, laps: 0, dist: 0 }; } }
+function saveRec(id, r) { try { localStorage.setItem('olh_run_' + id, JSON.stringify({ best: Math.max(0, Math.round(+r.best || 0)), laps: Math.max(0, Math.round(+r.laps || 0)), dist: Math.max(0, Math.round(+r.dist || 0)) })); } catch (e) {} }
+function drawRunBoard() { if (W3 && W3.runBoard) W3.runBoard({ minseong: runRec('minseong'), dokyung: runRec('dokyung') }); }
+const fmtLap = ms => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}.${Math.floor(ms / 100) % 10}`;
+let runLastDist = 0, runSaveT = 0;
+function runHud(h) {
+  const hud = $('#runhud'), rb = $('#runbtn');
+  if (!h.on) { hud.hidden = true; rb.hidden = true; addDist(h.dist); runLastDist = 0; if (W3) W3.setRun(false); rb.setAttribute('aria-pressed', 'false'); rb.textContent = '🚶 걷기'; return; }
+  hud.hidden = false; rb.hidden = false;
+  $('#rtime').textContent = h.lapMs >= 0 ? fmtLap(h.lapMs) : '출발선으로!';
+  $('#rlaps').textContent = h.laps + '바퀴'; $('#rdist').textContent = h.dist >= 1000 ? (h.dist / 1000).toFixed(2) + 'km' : Math.round(h.dist) + 'm';
+  $('#rlast').textContent = h.lastLap ? '방금 ' + fmtLap(h.lastLap) : '';
+  if (performance.now() - runSaveT > 5000) { runSaveT = performance.now(); addDist(h.dist); }
+}
+function addDist(total) { if (!PEOPLE[me]) return; const d = Math.max(0, (total || 0) - runLastDist); runLastDist = total || 0; if (d < 1) return; const r = runRec(me); r.dist += d; saveRec(me, r); drawRunBoard(); }
+function runLap(ms) {
+  const msg = ['한 바퀴 완주! 멋져요 👏', '숨 고르고 한 바퀴 더? 🏃', '바닷바람 최고~ 🌊'][Math.floor(Math.random() * 3)];
+  if (!PEOPLE[me]) { toast(`${fmtLap(ms)} · ${msg}`); return; }
+  const r = runRec(me), pb = !r.best || ms < r.best; r.laps++; if (pb) r.best = ms; saveRec(me, r); drawRunBoard();
+  toast(pb ? `🏆 신기록! ${fmtLap(ms)}` : `${fmtLap(ms)} · ${msg}`);
+  const S = SND(); if (S) S.sfx(pb ? 'whee' : 'dance');
+}
+$('#runbtn').addEventListener('click', () => { const b = $('#runbtn'), on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); b.textContent = on ? '🏃 달리기' : '🚶 걷기'; if (W3) W3.setRun(on); });
+/* 자판기 */
+$('#vendclose').addEventListener('click', () => closeSheet('#vendp'));
+$('#vends').addEventListener('click', e => { const b = e.target.closest('[data-dr]'); if (!b) return; closeSheet('#vendp'); if (W3) W3.act('drink', b.dataset.dr); });
+/* 포토존 */
+function takePhoto() { if (!W3 || !W3.photo) return; W3.photoPose(); toast('하나, 둘, 셋~ 📸');
+  setTimeout(() => { const f = $('#flash'); const S = SND(); if (S) S.sfx('throw'); let url = ''; try { url = W3.photo(); } catch (e) {} f.classList.add('on'); setTimeout(() => f.classList.remove('on'), 80); if (!url) { toast('사진을 찍지 못했어요'); return; }
+    const d = new Date(); $('#shotimg').src = url; $('#shotdl').href = url; $('#shotcap').textContent = `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()} 바닷가에서 ♥`; $('#shot').hidden = false; }, 900); }
+$('#shotx').addEventListener('click', () => { $('#shot').hidden = true; });
+$('#shot').addEventListener('click', e => { if (e.target.id === 'shot') $('#shot').hidden = true; });
+drawRunBoard();

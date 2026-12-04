@@ -142,6 +142,15 @@ textarea{min-height:90px;resize:vertical}
 .scopeclose{position:absolute;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%)}
 #toast{position:fixed;left:50%;bottom:24px;z-index:60;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:999px;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90vw}
 #toast.on{opacity:1}
+.runhud{position:absolute;right:12px;top:118px;background:rgba(20,16,28,.62);color:#fff;border-radius:14px;padding:8px 14px;text-align:right;pointer-events:none;font-variant-numeric:tabular-nums}
+.runhud .rt{font-size:22px;font-weight:700;letter-spacing:.5px}.runhud .rs{font-size:13px;opacity:.9}.runhud .rs2{font-size:12px;color:#ffd36b;min-height:0}
+.runbtn{position:absolute;right:12px;top:216px}.runbtn[aria-pressed="true"]{background:#c9455f}
+.shot{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:16px}
+.shotin{background:#fff8ef;border-radius:14px;padding:12px 12px 14px;max-width:min(560px,96vw);transform:rotate(-1.5deg);box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.shotin img{display:block;width:100%;border-radius:6px}.shotcap{font-family:"Gowun Dodum",sans-serif;color:#7a3b48;text-align:center;margin:10px 0 8px;font-size:17px}
+.shotin .row{display:flex;gap:8px;justify-content:center}.shotin .btn{text-decoration:none}
+.shot[hidden]{display:none}
+.flash{position:fixed;inset:0;z-index:69;background:#fff;opacity:0;pointer-events:none;transition:opacity .45s}.flash.on{opacity:.95;transition:none}
 </style>
 </head>
 <body>
@@ -156,6 +165,8 @@ textarea{min-height:90px;resize:vertical}
   <div id="labels" aria-hidden="true"></div>
   <p class="hint" id="hint">잔디를 누르거나 방향키·조이스틱으로 걸어보세요 · 현관으로 집에 들어갈 수 있어요 · 게시판·우리 나무·서재 책상 가까이 가면 버튼이 떠요</p>
   <button class="btn near" id="near" hidden></button>
+  <div class="runhud" id="runhud" hidden aria-live="off"><div class="rt" id="rtime">0:00.0</div><div class="rs"><span id="rlaps">0바퀴</span> · <span id="rdist">0m</span></div><div class="rs2" id="rlast"></div></div>
+  <button class="pill runbtn" id="runbtn" type="button" hidden aria-pressed="false">🚶 걷기</button>
   <div class="actbar" id="actbar">
     <div id="actList" hidden><button data-a="dance">춤추기</button><button data-a="wave">인사하기</button><button data-a="laugh">웃기</button><button data-a="cry">울기</button><button data-a="angry">짜증내기</button><button data-a="hit">때리기</button><button data-a="throw">공 던지기</button><button data-a="fly" data-only="minseong" hidden>날기</button><button data-a="spin" data-only="minseong" hidden>도경이 들어서 빙빙</button><button data-a="cat" data-only="dokyung" hidden>고양이 변신</button><button data-a="hug" data-only="dokyung" hidden>민성이한테 폭 안기기</button><button data-a="kiss" data-only="couple" hidden>뽀뽀하기</button></div>
     <div class="actrow"><button class="pill" id="actT" aria-expanded="false" aria-controls="actList">행동</button><button class="pill" id="chatT" type="button" aria-controls="chatf">💬 말하기</button></div>
@@ -231,6 +242,15 @@ textarea{min-height:90px;resize:vertical}
     <p class="err" id="picerr" role="alert"></p>
   </div>
 </div>
+<div class="sheet" id="vendp" hidden role="dialog" aria-modal="true" aria-labelledby="vh">
+  <div class="sheetin small">
+    <div class="top"><h2 id="vh">시원한 음료 자판기</h2><button class="ghostbtn" id="vendclose" type="button">닫기</button></div>
+    <p class="sub">뭐 마실래? 동전은 필요 없어요 ♥</p>
+    <div class="outs" id="vends"><button data-dr="ion" type="button">🥤 이온음료</button><button data-dr="banana" type="button">🍌 바나나우유</button><button data-dr="coffee" type="button">☕ 캔커피</button></div>
+  </div>
+</div>
+<div class="shot" id="shot" hidden role="dialog" aria-modal="true" aria-label="찍은 사진"><div class="shotin"><img id="shotimg" alt="포토존에서 찍은 사진"><div class="shotcap" id="shotcap"></div><div class="row"><a class="btn" id="shotdl" download="우리의작은집_바닷가.jpg">사진 저장</a><button class="ghostbtn" id="shotx" type="button">닫기</button></div></div></div>
+<div class="flash" id="flash"></div>
 <div class="zoom" id="zoom" hidden><img id="zimg" alt=""></div>
 <div class="gate" id="gate">
   <form class="gatein" id="gform">
@@ -255,8 +275,9 @@ textarea{min-height:90px;resize:vertical}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="sound.js?v=1796303464"></script>
-<script src="world.js?v=1796376932"></script>
+<script src="beach.js?v=1796382020"></script>
+<script src="world.js?v=1796382020"></script>
 <script src="scope.js?v=1796361784"></script>
-<script type="module" src="app.js?v=1796376932"></script>
+<script type="module" src="app.js?v=1796382020"></script>
 </body>
 </html>
