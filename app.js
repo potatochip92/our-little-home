@@ -171,6 +171,12 @@ function start() {
   ready = isGuest() ? Promise.resolve() : update(ref(dbx, 'events/bell'), { by: me, t: Date.now() }).catch(() => {});
   subs.push(onValue(ref(dbx, '.info/connected'), s => { if (s.val() === true) { onDisconnect(presRef).remove(); if (W3) W3.net(); } }));
   subs.push(onValue(ref(dbx, 'presence'), s => renderPeers(s.val() || {}), () => {}));
+  /* 러닝 기록: 서버에 저장 (이 기기에만 있던 기록이 더 많으면 서버로 올림) */
+  if (!isGuest()) subs.push(onValue(ref(dbx, 'run'), s => { const v = s.val() || {}; runSrvOk = true;
+    Object.keys(PEOPLE).forEach(id => { const sv = v[id], lc = runRec(id);
+      if (sv && typeof sv === 'object' && (+sv.dist || 0) >= lc.dist && (+sv.laps || 0) >= lc.laps) saveRec(id, sv, true);
+      else if (id === me && (lc.dist || lc.laps)) pushRec(); });
+    drawRunBoard(); }, () => { runSrvOk = false; }));
   if (!isGuest()) subs.push(onValue(query(ref(dbx, 'board'), limitToLast(100)), s => {
     const v = s.val() || {}; posts = Object.keys(v).map(id => ({ id, ...v[id] })).sort((a, b) => (b.at || 0) - (a.at || 0)); note(''); renderBoard();
   }, () => note('게시판을 불러오지 못했어요. 보안 규칙과 사용자 이메일을 확인해 주세요.')));
@@ -400,7 +406,10 @@ renderBoard(); renderDiary(); renderTree();
 
 /* ── 바닷가 러닝: 기록 (내 기록은 이 기기에, 상대 기록은 함께 접속했을 때 받아서 보관) ── */
 function runRec(id) { try { const r = JSON.parse(localStorage.getItem('olh_run_' + id) || '{}'); return { best: +r.best || 0, laps: +r.laps || 0, dist: +r.dist || 0 }; } catch (e) { return { best: 0, laps: 0, dist: 0 }; } }
-function saveRec(id, r) { try { localStorage.setItem('olh_run_' + id, JSON.stringify({ best: Math.max(0, Math.round(+r.best || 0)), laps: Math.max(0, Math.round(+r.laps || 0)), dist: Math.max(0, Math.round(+r.dist || 0)) })); } catch (e) {} }
+let runSrvOk = false, runPushT = 0, runPushQ = null;
+function saveRec(id, r, fromSrv) { try { localStorage.setItem('olh_run_' + id, JSON.stringify({ best: Math.max(0, Math.round(+r.best || 0)), laps: Math.max(0, Math.round(+r.laps || 0)), dist: Math.max(0, Math.round(+r.dist || 0)) })); } catch (e) {} if (!fromSrv && id === me) pushRec(); }
+function pushRec() { if (!PEOPLE[me] || !dbx) return; const go = () => { runPushQ = null; runPushT = Date.now(); set(ref(dbx, 'run/' + me), runRec(me)).catch(() => {}); };
+  if (Date.now() - runPushT > 4000) go(); else if (!runPushQ) runPushQ = setTimeout(go, 4000); }
 function drawRunBoard() { if (W3 && W3.runBoard) W3.runBoard({ minseong: runRec('minseong'), dokyung: runRec('dokyung') }); }
 const fmtLap = ms => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}.${Math.floor(ms / 100) % 10}`;
 let runLastDist = 0, runSaveT = 0;

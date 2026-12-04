@@ -170,6 +170,41 @@
           ".validate": false
         }
       }
+    },
+    "run": {
+      ".read": "auth != null && (auth.token.email === 'minseong@ourhome.example' || auth.token.email === 'dokyung@ourhome.example')",
+      "minseong": {
+        ".write": "auth != null && auth.token.email === 'minseong@ourhome.example'",
+        ".validate": "newData.hasChildren(['best','laps','dist'])",
+        "best": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 86400000"
+        },
+        "laps": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 1000000"
+        },
+        "dist": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 1000000000"
+        },
+        "$other": {
+          ".validate": false
+        }
+      },
+      "dokyung": {
+        ".write": "auth != null && auth.token.email === 'dokyung@ourhome.example'",
+        ".validate": "newData.hasChildren(['best','laps','dist'])",
+        "best": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 86400000"
+        },
+        "laps": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 1000000"
+        },
+        "dist": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 1000000000"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
     }
   }
 }
