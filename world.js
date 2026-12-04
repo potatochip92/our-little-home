@@ -816,14 +816,14 @@ window.makeWorld = function (o) {
   const others = new Map();
 
   /* 말풍선·동작 */
-  const SAY = { dance: '♪ ♬', wave: '안녕!', laugh: 'ㅋㅋㅋㅋ', hit: '퍽!', hurt: '아야!', sit: '', pet: '착하다~', cry: '엉엉 ㅠㅠ', angry: '흥! 💢', fly: '슝~ 날아간다!', spin: '빙글빙글~', lifted: '꺄아~!', throw: '물어와!', snow: '받아라!', feed: '밥 먹자~', snowhit: '앗 차가워!', cat: '야옹~ 🐱', hug: '강민성~♥', hugged: '♥', bath: '따뜻해~' };
+  const SAY = { dance: '♪ ♬', wave: '안녕!', laugh: 'ㅋㅋㅋㅋ', hit: '퍽!', hurt: '아야!', sit: '', pet: '착하다~', cry: '엉엉 ㅠㅠ', angry: '흥! 💢', fly: '슝~ 날아간다!', spin: '빙글빙글~', lifted: '꺄아~!', throw: '물어와!', snow: '받아라!', feed: '밥 먹자~', snowhit: '앗 차가워!', cat: '야옹~ 🐱', hug: '강민성~♥', hugged: '♥', kiss: '쪽♥', kissed: '♥///♥', bath: '따뜻해~' };
   function say(a, text, sec, chat) { if (!text) return; a.bub.textContent = text; a.bub.classList.toggle('chat', !!chat); a.bub.hidden = false; a.bubT = performance.now() / 1000 + (sec || 2.2); }
   function chat(text) { text = String(text || '').trim().slice(0, 80); if (!text) return false; say(meA, text, 6, true); myAct = { k: 'say', t: Date.now(), to: text }; lastSent = ''; return true; }
   function play(a, k) { a.act = k; a.actT = performance.now() / 1000; say(a, SAY[k], k === 'dance' || k === 'cry' ? 3 : 2); if (k !== 'hurt' && k !== 'snowhit') { a.sit = false; a.lie = false; }
     if (o.sfx && (a === meA || a.floor === meA.floor)) { if (k === 'dance') o.sfx('dance'); else if (k === 'fly' || k === 'spin') o.sfx('whee'); else if (k === 'snowhit' && a === meA) o.sfx('splat'); else if (k === 'cat') o.sfx('meow'); }
-    if (k === 'hug' || k === 'hugged') hearts3(a);
+    if (k === 'hug' || k === 'hugged' || k === 'kiss' || k === 'kissed') hearts3(a);
     if (k === 'cat' && a.floor === 0 && !insideHouse(a.pos.x, a.pos.z)) { dogBark(); dogBub.textContent = '멍멍! 고양이다!'; } }
-  const DUR = { dance: 3.2, wave: 2.2, laugh: 2.2, hit: 0.7, hurt: 1.0, pet: 3.0, cry: 3.2, angry: 2.6, fly: 6, spin: 3.6, lifted: 3.6, throw: 0.8, snow: 0.7, feed: 2.2, snowhit: 1.0, cat: 5, hug: 3, hugged: 3 };
+  const DUR = { dance: 3.2, wave: 2.2, laugh: 2.2, hit: 0.7, hurt: 1.0, pet: 3.0, cry: 3.2, angry: 2.6, fly: 6, spin: 3.6, lifted: 3.6, throw: 0.8, snow: 0.7, feed: 2.2, snowhit: 1.0, cat: 5, hug: 3, hugged: 3, kiss: 2.6, kissed: 2.6 };
   let myAct = null;
   function act(k) {
     const now = performance.now() / 1000;
@@ -831,6 +831,10 @@ window.makeWorld = function (o) {
     if (k === 'hit') { let best = 3.2; others.forEach((a, key) => { if (a.floor !== meA.floor) return; const d = a.pos.distanceTo(meA.pos); if (d < best) { best = d; to = key; } });
       if (to) { const a = others.get(to); meA.rot = Math.atan2(a.pos.x - meA.pos.x, a.pos.z - meA.pos.z); play(a, 'hurt'); kick = { a, t: now }; } }
     if (k === 'wave' || k === 'dance' || k === 'laugh') { let best = 6, near = null; others.forEach(a => { const d = a.pos.distanceTo(meA.pos); if (a.floor === meA.floor && d < best) { best = d; near = a; } }); if (near) meA.rot = Math.atan2(near.pos.x - meA.pos.x, near.pos.z - meA.pos.z); }
+    if (meA.kind === 'g' && !['dance', 'wave', 'laugh', 'cry', 'angry', 'hit', 'throw', 'snow', 'feed', 'pet', 'say'].includes(k)) return false; // 손님은 기본 행동만
+    if (k === 'kiss') { if (meA.kind !== 'm' && meA.kind !== 'f') return false; const want = meA.kind === 'm' ? 'f' : 'm'; let best = 3.5; others.forEach((a, key) => { if (a.floor !== meA.floor || a.kind !== want || a.lie || a.bath) return; const d = a.pos.distanceTo(meA.pos); if (d < best) { best = d; to = key; } });
+      if (!to) return null; const a = others.get(to), dv = v3.copy(meA.pos).sub(a.pos); dv.y = 0; if (dv.length() < 0.01) dv.set(0, 0, 1); dv.normalize();
+      meA.sit = false; meA.lie = false; meA.pos.copy(a.pos).addScaledVector(dv, 0.62); meA.tgt.copy(meA.pos); meA.hasTgt = false; meA.rot = Math.atan2(a.pos.x - meA.pos.x, a.pos.z - meA.pos.z); meA.hugTo = a; play(a, 'kissed'); a.rot = Math.atan2(meA.pos.x - a.pos.x, meA.pos.z - a.pos.z); }
     if (k === 'fly' && meA.kind !== 'm') return false;
     if (k === 'cat' && meA.kind !== 'f') return false;
     if (k === 'hug') { if (meA.kind !== 'f') return false; let best = 3.5; others.forEach((a, key) => { if (a.floor !== meA.floor || a.kind !== 'm' || a.lie) return; const d = a.pos.distanceTo(meA.pos); if (d < best) { best = d; to = key; } });
@@ -982,6 +986,7 @@ window.makeWorld = function (o) {
           if (ac.k === 'snow') { const v = ac.to === o.getMe() ? meA : ac.to ? others.get(ac.to) : null; throwSnow(a, v, ac.to === o.getMe() && o.snowHit ? () => o.snowHit(a.id) : null); }
           if (ac.k === 'feed') dogEat();
           if (ac.k === 'pet' && dogHost() && a.floor === 0) { dog.mode = 'pet'; dog.follow = a; dog.t = 0; dog.tgt.copy(dog.pos); const toA = v3.copy(a.tgt).sub(dog.pos); if (toA.length() > 1.1) dog.tgt.copy(a.tgt).addScaledVector(toA.normalize(), -0.9); }
+          if (ac.k === 'kiss' && ac.to) { const v = ac.to === o.getMe() ? meA : others.get(ac.to); a.hugTo = v || null; if (v) { v.sit = false; v.lie = false; play(v, 'kissed'); v.rot = Math.atan2(a.tgt.x - v.pos.x, a.tgt.z - v.pos.z); } }
           if (ac.k === 'hug' && ac.to) { const v = ac.to === o.getMe() ? meA : others.get(ac.to); a.hugTo = v || null; if (v) { v.sit = false; v.lie = false; v.bath = false; play(v, 'hugged'); v.rot = Math.atan2(a.tgt.x - v.pos.x, a.tgt.z - v.pos.z); } }
         }
       }
@@ -1046,10 +1051,11 @@ window.makeWorld = function (o) {
     if (k === 'feed') { iy = -0.22; rx = 0.35; a1 = -1.2; a0 = -0.4; l0 = l1 = -0.5; }
     if (k === 'hug') { a0 = a1 = -1.5; a0z = 0.55; a1z = -0.55; rx = 0.12; iy = at < 0.4 ? Math.sin(at / 0.4 * Math.PI) * 0.35 : 0; l0 = l1 = at < 0.4 ? -0.5 : 0; }
     if (k === 'hugged') { a0 = a1 = -1.3; a0z = 0.6; a1z = -0.6; hz = 0.15; }
+    if (k === 'kiss' || k === 'kissed') { const lean = Math.min(1, at / 0.5) * (at > DUR.kiss - 0.5 ? Math.max(0, (DUR.kiss - at) / 0.5) : 1); rx = 0.2 * lean; hz = (k === 'kiss' ? 0.22 : -0.22) * lean; if (k === 'kiss') { a0 = -0.9 * lean; a0z = 0.35 * lean; } else { a1 = -0.5 * lean; } }
     { const isCat = k === 'cat'; a.inner.visible = !isCat; if (a.cat) { a.cat.visible = isCat; if (isCat) { const cs = a.moving && !reduce ? Math.sin(a.walk * 1.6) * 0.7 : 0, L = a.cat.userData.legs; L[0].rotation.x = cs; L[3].rotation.x = cs; L[1].rotation.x = -cs; L[2].rotation.x = -cs; a.cat.userData.tail.rotation.z = reduce ? 0 : Math.sin(t * 5) * 0.5; a.cat.position.y = a.moving ? Math.abs(Math.sin(a.walk * 1.6)) * 0.04 : 0; } } }
     a.inner.position.y = iy; a.inner.rotation.set(rx, ry, rz);
     if (a.setFace) { let ex = 'normal';
-      if (a.lie) ex = a.cuddle ? 'happy' : 'sleep'; else if (k === 'hurt' || k === 'snowhit') ex = 'hurt'; else if (k === 'cry') ex = 'cry'; else if (k === 'angry') ex = 'angry'; else if (k === 'laugh' || k === 'dance' || k === 'pet' || k === 'wave' || k === 'fly' || k === 'spin' || k === 'lifted' || k === 'feed' || k === 'hug' || k === 'hugged' || a.bath) ex = 'happy';
+      if (a.lie) ex = a.cuddle ? 'happy' : 'sleep'; else if (k === 'hurt' || k === 'snowhit') ex = 'hurt'; else if (k === 'cry') ex = 'cry'; else if (k === 'angry') ex = 'angry'; else if (k === 'laugh' || k === 'dance' || k === 'pet' || k === 'wave' || k === 'fly' || k === 'spin' || k === 'lifted' || k === 'feed' || k === 'kiss' || k === 'kissed' || k === 'hug' || k === 'hugged' || a.bath) ex = 'happy';
       else if (t > a.blinkAt) { if (t < a.blinkAt + 0.14) ex = 'blink'; else a.blinkAt = t + 2.5 + Math.random() * 3; }
       a.setFace(ex); }
     a.legs[0].rotation.x = l0; a.legs[1].rotation.x = l1; a.arms[0].rotation.x = a0; a.arms[1].rotation.x = a1;
@@ -1059,7 +1065,7 @@ window.makeWorld = function (o) {
     if (!isMe && (a.lie || a.sit || a.scope || a.bath)) a.pos.copy(a.tgt);   /* 누운·앉은 상대는 그 자리로 바로 */
     const d = v3.copy(a.tgt).sub(a.pos); d.y = 0; const dist = d.length();
     const lifted = a.act === 'lifted' && a.liftBy && performance.now() / 1000 - a.actT < DUR.lifted;
-    a.moving = !a.sit && !a.lie && !a.scope && !a.bath && !lifted && dist > 0.05 && !(a.act === 'dance' || a.act === 'wave' || a.act === 'pet' || a.act === 'spin' || a.act === 'feed' || a.act === 'cry' || a.act === 'hug' || a.act === 'hugged');
+    a.moving = !a.sit && !a.lie && !a.scope && !a.bath && !lifted && dist > 0.05 && !(a.act === 'dance' || a.act === 'wave' || a.act === 'pet' || a.act === 'spin' || a.act === 'feed' || a.act === 'cry' || a.act === 'hug' || a.act === 'hugged' || a.act === 'kiss' || a.act === 'kissed');
     if (a.moving) {
       const catOn = a.act === 'cat' && performance.now() / 1000 - a.actT < DUR.cat;
       const sp = Math.min(dist, (isMe ? (catOn ? 8.4 : 4.2) : 6) * dt * (isMe ? 1 : Math.max(1, dist)));
@@ -1070,9 +1076,9 @@ window.makeWorld = function (o) {
     if (!isMe && a.rotT != null) a.rot += (((a.rotT - a.rot + Math.PI * 3) % (Math.PI * 2)) - Math.PI) * Math.min(1, dt * 8);
     a.walk += a.moving ? dt * 9 : 0;
     a.g.rotation.order = 'YXZ';
-    const hugging = a.act === 'hug' && a.hugTo && performance.now() / 1000 - a.actT < DUR.hug;
-    if (hugging) { const H = a.hugTo, dv = v3.copy(a.pos).sub(H.pos); dv.y = 0; if (dv.length() < 0.01) dv.set(Math.sin(H.rot), 0, Math.cos(H.rot)); dv.normalize();
-      a.g.position.set(H.pos.x + dv.x * 0.48, F[H.floor], H.pos.z + dv.z * 0.48); a.g.rotation.set(0, Math.atan2(-dv.x, -dv.z), 0); a.moving = false;
+    const hugging = (a.act === 'hug' || a.act === 'kiss') && a.hugTo && performance.now() / 1000 - a.actT < DUR[a.act];
+    if (hugging) { const H = a.hugTo, hd = a.act === 'kiss' ? 0.62 : 0.48, dv = v3.copy(a.pos).sub(H.pos); dv.y = 0; if (dv.length() < 0.01) dv.set(Math.sin(H.rot), 0, Math.cos(H.rot)); dv.normalize();
+      a.g.position.set(H.pos.x + dv.x * hd, F[H.floor], H.pos.z + dv.z * hd); a.g.rotation.set(0, Math.atan2(-dv.x, -dv.z), 0); a.moving = false;
       if (H === meA || a === meA) { const other = H === meA ? a : H; H.rot = Math.atan2(dv.x, dv.z); } }
     else if (lifted) { const L = a.liftBy, ang = L.rot + (performance.now() / 1000 - L.actT) * 9;
       a.g.position.set(L.pos.x + Math.sin(ang) * 0.62, F[L.floor] + 0.85, L.pos.z + Math.cos(ang) * 0.62); a.g.rotation.set(-0.55, ang + Math.PI, 0); }

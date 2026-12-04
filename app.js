@@ -142,7 +142,7 @@ if (auth) onAuthStateChanged(auth, user => {
   $('#whoami').textContent = isGuest() ? guestNames[me] + ' (손님)으로 입장' : nm(me) + '으로 입장';
   loadChatLog();
   if (W3) { W3.setKind(kindOf(me)); let ot = 'pj'; try { ot = localStorage.getItem('ourhome.outfit.' + me) || 'pj'; } catch (e) { } W3.setOutfit(ot); W3.welcome(); W3.net(); }
-  document.querySelectorAll('[data-only]').forEach(b => { b.hidden = b.dataset.only !== me; });
+  document.querySelectorAll('[data-only]').forEach(b => { b.hidden = !(b.dataset.only === me || (b.dataset.only === 'couple' && !!PEOPLE[me])); });
   { const S = SND(); if (S) { S.start(); $('#mus').setAttribute('aria-pressed', S.on() ? 'true' : 'false'); } }
   loadedAt = Date.now(); start();
 });
@@ -195,6 +195,7 @@ $('#actList').addEventListener('click', e => { const b = e.target.closest('[data
   if (a === 'throw' && to === false) toast('공은 마당에서만 던질 수 있어요');
   if (a === 'spin' && !to) toast('도경이가 바로 옆에 있어야 들어 올릴 수 있어요');
   if (a === 'hug' && !to) toast('민성이가 바로 옆에 있어야 안길 수 있어요');
+  if (a === 'kiss' && !to) toast((me === 'minseong' ? '도경이' : '민성이') + '가 바로 옆에 있어야 뽀뽀할 수 있어요');
   $('#actList').hidden = true; $('#actT').setAttribute('aria-expanded', 'false'); });
 
 /* 말하기: 머리 위 말풍선 */
