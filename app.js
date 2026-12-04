@@ -37,7 +37,7 @@ const W3 = window.makeWorld ? window.makeWorld({
   near: z => { zone = z; const b = $('#near'); b.hidden = !z; if (z) b.textContent = z.label; },
   board: id => openBoard(id),
   getMe: () => me, nm,
-  sendPos: (p, c, a) => { if (presRef) set(presRef, a ? { p, c, a, t: serverTimestamp() } : { p, c, t: serverTimestamp() }).catch(() => {}); },
+  sendPos: (p, c, a, d) => { if (!presRef) return; const v = { p, c, t: serverTimestamp() }; if (a) v.a = a; if (d) v.d = d; set(presRef, v).catch(() => {}); },
   photo: id => loadPhoto(id),
   pic: () => pickPic(),
   hurt: id => toast(`${nm(id)}한테 맞았어요! 아야`),
@@ -162,7 +162,7 @@ function start() {
 function renderPeers(all) {
   const ids = Object.keys(all).filter(k => PEOPLE[k]);
   $('#here').innerHTML = ids.length ? '<span>지금 집에</span>' + ids.map(k => `<span class="chip"><i></i>${esc(nm(k))}${k === me ? ' (나)' : ''}</span>`).join('') : '';
-  if (W3) W3.peers(ids.filter(k => k !== me).map(k => ({ peer: k, by: k, isMe: false, kind: 'viewer', presence: { p: all[k].p, c: PEOPLE[k].kind, a: all[k].a } })));
+  if (W3) W3.peers(ids.filter(k => k !== me).map(k => ({ peer: k, by: k, isMe: false, kind: 'viewer', presence: { p: all[k].p, c: PEOPLE[k].kind, a: all[k].a, d: all[k].d } })));
 }
 
 /* 행동: 춤추기·인사하기·웃기·때리기 */
