@@ -206,7 +206,10 @@ function renderChatLog() {
   const el = $('#chatlog'); el.hidden = !chatLog.length;
   el.innerHTML = chatLog.map(c => { const d = new Date(c.t); return `<p class="${kindOf(c.by)}"><b>${esc(c.name || nm(c.by))}</b>${esc(c.text)}<time>${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}</time></p>`; }).join('');
   el.scrollTop = el.scrollHeight;
+  el.classList.remove('idle'); clearTimeout(chatIdleT); chatIdleT = setTimeout(() => el.classList.add('idle'), 6000);
 }
+let chatIdleT = 0;
+$('#chatlog').addEventListener('click', e => { e.stopPropagation(); const el = $('#chatlog'), o = !el.classList.contains('open'); el.classList.toggle('open', o); el.classList.remove('idle'); clearTimeout(chatIdleT); if (!o) { chatIdleT = setTimeout(() => el.classList.add('idle'), 6000); } el.scrollTop = el.scrollHeight; });
 function logChat(by, text) { if (!me || !text) return; chatLog.push({ by, name: nm(by), text: String(text).slice(0, 80), t: Date.now() }); chatLog = chatLog.slice(-50); try { localStorage.setItem(chatKey(), JSON.stringify(chatLog)); } catch (e) { } renderChatLog(); }
 function loadChatLog() { try { chatLog = JSON.parse(localStorage.getItem(chatKey()) || '[]').filter(c => c && (PEOPLE[c.by] || isGuestId(c.by)) && typeof c.text === 'string'); } catch (e) { chatLog = []; } renderChatLog(); }
 const showChat = v => { $('#chatf').hidden = !v; $('#scene').classList.toggle('chatting', v); if (v) setTimeout(() => $('#chatin').focus(), 30); else $('#chatin').blur(); };
