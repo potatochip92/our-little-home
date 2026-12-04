@@ -751,8 +751,11 @@ window.makeWorld = function (o) {
   for (let i = 0; i < 14; i++) { const d = add(new T.SphereGeometry(0.04, 6, 4), new T.MeshBasicMaterial({ color: 0x8fd3ff, transparent: true, opacity: 0.85 }), 0, -9, 0, lt); d.visible = false; drops.push(d); }
   let treeCount = 0, waterT = -9;
   function setTree(n) { treeCount = n | 0; const s = 0.75 + Math.min(6.75, treeCount * 0.03); ltTree.scale.setScalar(s);   /* 물 1번에 +0.03, 최대 7.5 = 처음(0.75)의 10배 */
-    while (hearts.length < Math.min(12, Math.floor(treeCount / 3))) { const h = add(heartGeo, HEARTM, 0, 0, 0, ltTree);
-      const k = hearts.length, a = k * 2.4; h.position.set(Math.cos(a) * 0.55, 1.1 + (k % 4) * 0.22, Math.sin(a) * 0.55); h.scale.setScalar(0.18); hearts.push(h); } }
+    /* 하트: 물 3번마다 1개, 최대 75개 (물 225번). 잎 둘레에 골고루 매달림 */
+    while (hearts.length < Math.min(75, Math.floor(treeCount / 3))) { const h = add(heartGeo, HEARTM, 0, 0, 0, ltTree);
+      const k = hearts.length, a = k * 2.39996, yy = 0.85 - (k % 25) / 25 * 1.5, rr = Math.sqrt(Math.max(0, 1 - yy * yy)), R = 0.62 + Math.floor(k / 25) * 0.07;
+      h.position.set(Math.cos(a) * rr * R, 1.45 + yy * R * 0.85, Math.sin(a) * rr * R); h.scale.setScalar(k < 12 ? 0.18 : 0.13); hearts.push(h); }
+    while (hearts.length > Math.min(75, Math.floor(treeCount / 3))) { const h = hearts.pop(); ltTree.remove(h); } }
   setTree(0);
 
   /* 강아지 집 */
