@@ -63,7 +63,7 @@ $('#near').addEventListener('click', () => {
   else if (k === 'desk') openDiary();
   else if (k === 'bed') { if (W3) W3.lie(true); }
   else if (k === 'getup') { if (W3) W3.lie(false); }
-  else if (k === 'sofa' || k === 'arm') { if (W3 && !W3.seat(k)) toast('소파 자리가 꽉 찼어요'); }
+  else if (k === 'sofa' || k === 'arm' || k === 'bench') { if (W3 && !W3.seat(k)) toast('자리가 꽉 찼어요'); }
   else if (k === 'standup') { if (W3) W3.seat(null); }
   else if (k === 'cuddle') { if (W3) W3.cuddle(); }
   else if (k === 'bath') { if (W3) W3.bath(true); }

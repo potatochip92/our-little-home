@@ -707,7 +707,7 @@ window.makeWorld = function (o) {
 
   /* 카메라를 가리는 벽을 숨길 때 함께 숨길 것들 */
   XWALLS.forEach(w => { const grp = w.f ? G.g2 : G.g1;
-    w.front = grp.children.filter(c => c.position.z > w.z + 0.05 && c.position.z < w.z + 5.6 && c.position.x > w.x0 + 0.1 && c.position.x < w.x1 - 0.1 && c.material !== IWM && c.material !== WALL && !w.ms.includes(c) && !w.stubs.includes(c));
+    w.front = [...grp.children, ...(w.f ? G.i2 : G.i1).children].filter(c => c.position.z > w.z + 0.05 && c.position.z < w.z + 5.6 && c.position.x > w.x0 + 0.1 && c.position.x < w.x1 - 0.1 && c.material !== IWM && c.material !== WALL && !w.ms.includes(c) && !w.stubs.includes(c));
     if (w.f === 1 && w.x1 < 0) w.front.push(karG); });
 
   /* 크리스마스 조명 (지붕 테두리·층 사이·현관) */
@@ -1010,6 +1010,7 @@ window.makeWorld = function (o) {
     { k: 'desk', f: 1, x: -7.4, z: -12.8, r: 0.8, label: '책상에 앉아 일기 쓰기' },
     { k: 'sofa', f: 0, x: -6.2, z: -8.6, r: 1.5, label: '소파에 앉아 TV 보기' },
     { k: 'arm', f: 1, x: -4.2, z: -12.2, r: 1.3, label: '서재 소파에 앉기' },
+    { k: 'bench', f: 0, x: -5.2, z: 13.6, r: 1.5, label: '벤치에 앉기' },
     { k: 'exit', f: 0, x: -0.3, z: -7.1, r: 0.7, label: '밖으로 나가기' },
     { k: 'enter', f: 0, x: 0, z: -4.6, r: 1.1, label: '집에 들어가기' },
     { k: 'up1', f: 0, x: 3.85, z: -10.3, r: 0.6, label: '2층으로 올라가기' },
@@ -1024,7 +1025,7 @@ window.makeWorld = function (o) {
     { k: 'feed', f: 0, x: BOWL.x + 0.5, z: BOWL.z + 0.9, r: 1.3, label: '강아지 밥 주기' },
     { k: 'snow', f: 0, x: 14.2, z: 4.3, r: 3.8, label: '눈덩이 던지기' }
   ];
-  const EXTRA = { standup: { k: 'standup', label: '소파에서 일어나기' }, dog: { k: 'dog', label: '강아지 쓰다듬기' }, getup: { k: 'getup', label: '침대에서 일어나기' }, getout: { k: 'getout', label: '욕조에서 나오기' }, cuddle: { k: 'cuddle', label: '껴안기 ♥' } };
+  const EXTRA = { standup: { k: 'standup', label: '일어나기' }, dog: { k: 'dog', label: '강아지 쓰다듬기' }, getup: { k: 'getup', label: '침대에서 일어나기' }, getout: { k: 'getout', label: '욕조에서 나오기' }, cuddle: { k: 'cuddle', label: '껴안기 ♥' } };
   const GO = { up1: [1, 9.2, -8.9, -Math.PI / 2], down2: [0, 3.8, -10.3, -Math.PI / 2], up2: [2, -0.9, -13.6, -0.6], downA: [1, -1.6, -13.95, 0], exit: [0, 0, -4.3, 0], enter: [0, -0.3, -7.2, Math.PI] };
 
   /* ───── 캐릭터 ───── */
@@ -1282,7 +1283,8 @@ window.makeWorld = function (o) {
   /* 앉을 수 있는 소파: 자리·앉은 방향·일어설 곳·앉았을 때 보이는 시야 */
   const SEATS = {
     sofa: { f: 0, slots: [[-6.15, -8.25], [-6.15, -8.95], [-6.15, -7.6], [-6.15, -9.6]], rot: -Math.PI / 2, stand: [-5.35, -8.6], cam: [-5.0, 2.45, -8.6], look: [-9.4, 0.95, -8.6] },
-    arm: { f: 1, slots: [[-4.26, -12.22]], rot: Math.atan2(-0.921, -0.389), stand: [-3.45, -12.0], cam: [-3.45, 3.0, -11.27], look: [-6.9, 0.5, -14.2], fov: 74 } };
+    arm: { f: 1, slots: [[-4.26, -12.22]], rot: Math.atan2(-0.921, -0.389), stand: [-5.3, -12.6], cam: [-3.45, 3.0, -11.27], look: [-7.7, 0.55, -13.5], fov: 74 },
+    bench: { f: 0, slots: [[-5.62, 13.72], [-4.78, 13.72]], rot: Math.PI, stand: [-5.2, 12.8], cam: [-5.2, 3.3, 16.1], look: [-1.0, 1.2, 2.0], fov: 70 } };
   function seat(key) {
     if (!key) { if (meA.seat) { const S = SEATS[meA.seat]; meA.pos.set(S.stand[0], 0, S.stand[1]); meA.tgt.copy(meA.pos); meA.hasTgt = false; } meA.sit = false; meA.seat = null; lastSent = ''; return true; }
     const S = SEATS[key]; if (!S) return false; let pick = null;
@@ -1517,7 +1519,7 @@ window.makeWorld = function (o) {
     else if (meA.bath) nk = 'getout';
     else if (meA.sit && meA.seat) nk = 'standup';
     else if (!meA.sit && !meA.scope) { let best = 1e9; ZONES.forEach(zn => { if (zn.f !== meA.floor) return; const d = Math.hypot(meA.pos.x - zn.x, meA.pos.z - zn.z); if (d < zn.r && d < best) { best = d; nk = zn.k; } });
-      if (meA.floor === 0 && meA.pos.distanceTo(dog.pos) < 2.2 && meA.act !== 'pet') nk = 'dog'; }
+      if (!nk && meA.floor === 0 && meA.pos.distanceTo(dog.pos) < 2.2 && meA.act !== 'pet') nk = 'dog'; }
     if (nk !== nearK) { nearK = nk; o.near(nk ? (EXTRA[nk] || ZONES.find(z => z.k === nk)) : null); }
     /* 실내: 위층과 앞벽 숨기기 */
     const inside = meA.floor > 0 || insideHouse(meA.pos.x, meA.pos.z);
