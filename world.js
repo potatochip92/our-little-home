@@ -735,9 +735,10 @@ window.makeWorld = function (o) {
   const lt = new T.Group(); lt.position.copy(LT); sc.add(lt);
   add(new T.CylinderGeometry(0.7, 0.55, 0.7, 14), M(0xb5653c), 0, 0.35, 0, lt);
   add(new T.CylinderGeometry(0.66, 0.66, 0.05, 14), M(0x4a3426), 0, 0.68, 0, lt);
-  const ltTree = new T.Group(); ltTree.position.y = 0.7; lt.add(ltTree);
-  add(new T.CylinderGeometry(0.08, 0.12, 1.2, 6), M(0x6b4a33), 0, 0.6, 0, ltTree);
-  const ltLeaves = [[0, 1.45, 0, 0.6], [0.35, 1.2, 0.1, 0.42], [-0.32, 1.25, -0.05, 0.45], [0.05, 1.8, 0.1, 0.4]].map(([x, y, z, s]) => add(new T.IcosahedronGeometry(s, 1), FM(0x57a05a), x, y, z, ltTree));
+  const ltTree = new T.Group(); ltTree.position.y = 0.7; lt.add(ltTree); const LEAFM = new T.MeshStandardMaterial({ color: 0x57a05a, roughness: 0.9, flatShading: true, transparent: true, opacity: 1 });
+  const TRUNKM = new T.MeshStandardMaterial({ color: 0x6b4a33, roughness: 0.85, transparent: true, opacity: 1 }), HEARTM = new T.MeshBasicMaterial({ color: 0xff6f8a, side: T.DoubleSide, transparent: true, opacity: 1 });
+  add(new T.CylinderGeometry(0.08, 0.12, 1.2, 6), TRUNKM, 0, 0.6, 0, ltTree);
+  const ltLeaves = [[0, 1.45, 0, 0.6], [0.35, 1.2, 0.1, 0.42], [-0.32, 1.25, -0.05, 0.45], [0.05, 1.8, 0.1, 0.4]].map(([x, y, z, s]) => add(new T.IcosahedronGeometry(s, 1), LEAFM, x, y, z, ltTree));
   const hearts = [];
   const heartShape = new T.Shape(); heartShape.moveTo(0, -0.5); heartShape.bezierCurveTo(-0.9, 0.1, -0.5, 0.8, 0, 0.35); heartShape.bezierCurveTo(0.5, 0.8, 0.9, 0.1, 0, -0.5);
   const heartGeo = new T.ShapeGeometry(heartShape);
@@ -749,8 +750,8 @@ window.makeWorld = function (o) {
   const drops = [];
   for (let i = 0; i < 14; i++) { const d = add(new T.SphereGeometry(0.04, 6, 4), new T.MeshBasicMaterial({ color: 0x8fd3ff, transparent: true, opacity: 0.85 }), 0, -9, 0, lt); d.visible = false; drops.push(d); }
   let treeCount = 0, waterT = -9;
-  function setTree(n) { treeCount = n | 0; const s = 0.75 + Math.min(1.5, treeCount * 0.03); ltTree.scale.setScalar(s);
-    while (hearts.length < Math.min(12, Math.floor(treeCount / 3))) { const h = add(heartGeo, new T.MeshBasicMaterial({ color: 0xff6f8a, side: T.DoubleSide }), 0, 0, 0, ltTree);
+  function setTree(n) { treeCount = n | 0; const s = 0.75 + Math.min(6.75, treeCount * 0.03); ltTree.scale.setScalar(s);   /* 물 1번에 +0.03, 최대 7.5 = 처음(0.75)의 10배 */
+    while (hearts.length < Math.min(12, Math.floor(treeCount / 3))) { const h = add(heartGeo, HEARTM, 0, 0, 0, ltTree);
       const k = hearts.length, a = k * 2.4; h.position.set(Math.cos(a) * 0.55, 1.1 + (k % 4) * 0.22, Math.sin(a) * 0.55); h.scale.setScalar(0.18); hearts.push(h); } }
   setTree(0);
 
@@ -1485,6 +1486,9 @@ window.makeWorld = function (o) {
     if (snapCam) { camPos.copy(want); snapCam = false; } else camPos.lerp(want, Math.min(1, dt * (inside ? 5 : 3)));
     look.lerp(SS ? new T.Vector3(SS.look[0], F[SS.f] + SS.look[1], SS.look[2]) : new T.Vector3(inside ? meA.pos.x : meA.pos.x * 0.85, F[f] + (inside ? 1 : 2.2), meA.pos.z - (inside ? 2.5 : 6)), Math.min(1, dt * 5));
     { const fv = SS && SS.fov ? SS.fov : 48; if (Math.abs(cam.fov - fv) > 0.05) { cam.fov += (fv - cam.fov) * Math.min(1, dt * 5); cam.updateProjectionMatrix(); } }
+    { const ts = ltTree.scale.x, c = v3.set(lt.position.x, 0.7 + 1.2 * ts, lt.position.z), R = 0.95 * ts + 0.3, A = camPos, Bp = new T.Vector3(meA.pos.x, F[f] + 1, meA.pos.z);
+      const ab = Bp.clone().sub(A), u = Math.max(0, Math.min(1, c.clone().sub(A).dot(ab) / Math.max(1e-6, ab.lengthSq()))), d = A.clone().addScaledVector(ab, u).distanceTo(c);
+      const want2 = !inside && d < R ? 0.1 : 1; LEAFM.opacity += (want2 - LEAFM.opacity) * Math.min(1, dt * 6); [LEAFM, TRUNKM, HEARTM].forEach(m => { m.opacity = LEAFM.opacity; m.depthWrite = LEAFM.opacity > 0.95; }); }
     cam.position.copy(camPos); cam.lookAt(look);
     r.render(sc, cam);
     { const n = o.nm(o.getMe()); placeLabel(meA.tag, meA.pos.x, F[f] + 2.25, meA.pos.z, n === '나' ? '나' : n + ' (나)', true);
