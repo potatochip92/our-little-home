@@ -109,7 +109,7 @@ $('#gguest').addEventListener('click', async () => {
   try { localStorage.setItem('ourhome.guestnick', nick); } catch (e) { }
   $('#gguest').disabled = true; $('#gerr').textContent = '';
   try { await signInAnonymously(auth); }
-  catch (err) { const c = err && err.code || ''; $('#gerr').textContent = c.includes('network') ? '인터넷 연결을 확인해 주세요.' : c.includes('operation-not-allowed') || c.includes('admin-restricted') ? '손님 입장이 아직 열려 있지 않아요.' : '손님으로 들어가지 못했어요.'; }
+  catch (err) { const c = err && err.code || ''; $('#gerr').textContent = c.includes('network') ? '인터넷 연결을 확인해 주세요.' : c.includes('operation-not-allowed') || c.includes('admin-restricted') ? '손님 입장이 아직 열려 있지 않아요. (' + c.replace('auth/', '') + ')' : '손님으로 들어가지 못했어요. (' + (c.replace('auth/', '') || '알 수 없는 오류') + ')'; }
   finally { $('#gguest').disabled = false; }
 });
 try { $('#gnick').value = localStorage.getItem('ourhome.guestnick') || ''; } catch (e) { }
