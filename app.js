@@ -429,7 +429,21 @@ $('#vends').addEventListener('click', e => { const b = e.target.closest('[data-d
 /* 포토존 */
 function takePhoto() { if (!W3 || !W3.photo) return; W3.photoPose(); toast('하나, 둘, 셋~ 📸');
   setTimeout(() => { const f = $('#flash'); const S = SND(); if (S) S.sfx('throw'); let url = ''; try { url = W3.photo(); } catch (e) {} f.classList.add('on'); setTimeout(() => f.classList.remove('on'), 80); if (!url) { toast('사진을 찍지 못했어요'); return; }
-    const d = new Date(); $('#shotimg').src = url; $('#shotdl').href = url; $('#shotcap').textContent = `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()} 바닷가에서 ♥`; $('#shot').hidden = false; }, 900); }
+    const d = new Date(); const cap = `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()} 바닷가에서 ♥`; $('#shotcap').textContent = cap; $('#shothint').hidden = true;
+    polaroid(url, cap).then(p => { shotUrl = p; $('#shotimg').src = p; }).catch(() => { shotUrl = url; $('#shotimg').src = url; }); $('#shot').hidden = false; }, 900); }
+let shotUrl = '';
+/* 저장용: 폴라로이드 테두리 + 날짜를 넣은 한 장짜리 사진 */
+function polaroid(url, cap) { return new Promise((ok, no) => { const im = new Image(); im.onload = () => { const W = Math.min(1080, im.width), H = Math.round(im.height * W / im.width), m = Math.round(W * 0.05), cv = document.createElement('canvas');
+  cv.width = W + m * 2; cv.height = H + m + Math.round(W * 0.16); const g = cv.getContext('2d'); g.fillStyle = '#fff8ef'; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(im, m, m, W, H);
+  g.fillStyle = '#7a3b48'; g.font = `${Math.round(W * 0.045)}px "Gowun Dodum", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(cap, cv.width / 2, H + m + (cv.height - H - m) / 2);
+  ok(cv.toDataURL('image/jpeg', 0.92)); }; im.onerror = no; im.src = url; }); }
+async function saveShot() { if (!shotUrl) return; const name = `우리의작은집_바닷가_${Date.now()}.jpg`;
+  try { const blob = await (await fetch(shotUrl)).blob(), file = new File([blob], name, { type: 'image/jpeg' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file] }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+    const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
+    if (/KAKAOTALK|Instagram|FBAN|FBAV|Line\/|NAVER|; wv\)/i.test(navigator.userAgent) || /iPhone|iPad/.test(navigator.userAgent)) $('#shothint').hidden = false; else toast('사진을 저장했어요');
+  } catch (e) { $('#shothint').hidden = false; } }
+$('#shotdl').addEventListener('click', saveShot);
 $('#shotx').addEventListener('click', () => { $('#shot').hidden = true; });
 $('#shot').addEventListener('click', e => { if (e.target.id === 'shot') $('#shot').hidden = true; });
 drawRunBoard();

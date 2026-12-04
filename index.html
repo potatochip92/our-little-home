@@ -146,9 +146,9 @@ textarea{min-height:90px;resize:vertical}
 .runhud .rt{font-size:22px;font-weight:700;letter-spacing:.5px}.runhud .rs{font-size:13px;opacity:.9}.runhud .rs2{font-size:12px;color:#ffd36b;min-height:0}
 .runbtn{position:absolute;right:12px;top:216px}.runbtn[aria-pressed="true"]{background:#c9455f}
 .shot{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:16px}
-.shotin{background:#fff8ef;border-radius:14px;padding:12px 12px 14px;max-width:min(560px,96vw);transform:rotate(-1.5deg);box-shadow:0 10px 40px rgba(0,0,0,.5)}
-.shotin img{display:block;width:100%;border-radius:6px}.shotcap{font-family:"Gowun Dodum",sans-serif;color:#7a3b48;text-align:center;margin:10px 0 8px;font-size:17px}
-.shotin .row{display:flex;gap:8px;justify-content:center}.shotin .btn{text-decoration:none}
+.shotin{background:transparent;border-radius:6px;padding:0;max-width:min(560px,96vw);transform:rotate(-1.5deg);box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.shotin img{display:block;width:100%;border-radius:6px;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}.shothint{margin:8px 0 0;text-align:center;font-size:13px;color:#8a6a5a}.shotcap{font-family:"Gowun Dodum",sans-serif;color:#7a3b48;text-align:center;margin:10px 0 8px;font-size:17px}
+.shotin .row{display:flex;gap:8px;justify-content:center;margin-top:14px}.shothint{color:#fff!important}.shotin .btn{text-decoration:none}
 .shot[hidden]{display:none}
 .flash{position:fixed;inset:0;z-index:69;background:#fff;opacity:0;pointer-events:none;transition:opacity .45s}.flash.on{opacity:.95;transition:none}
 </style>
@@ -248,7 +248,7 @@ textarea{min-height:90px;resize:vertical}
     <div class="outs" id="vends"><button data-dr="ion" type="button">🥤 이온음료</button><button data-dr="banana" type="button">🍌 바나나우유</button><button data-dr="coffee" type="button">☕ 캔커피</button></div>
   </div>
 </div>
-<div class="shot" id="shot" hidden role="dialog" aria-modal="true" aria-label="찍은 사진"><div class="shotin"><img id="shotimg" alt="포토존에서 찍은 사진"><div class="shotcap" id="shotcap"></div><div class="row"><a class="btn" id="shotdl" download="우리의작은집_바닷가.jpg">사진 저장</a><button class="ghostbtn" id="shotx" type="button">닫기</button></div></div></div>
+<div class="shot" id="shot" hidden role="dialog" aria-modal="true" aria-label="찍은 사진"><div class="shotin"><img id="shotimg" alt="포토존에서 찍은 사진"><div class="shotcap" id="shotcap" hidden></div><div class="row"><button class="btn" id="shotdl" type="button">사진 저장</button><button class="ghostbtn" id="shotx" type="button">닫기</button></div><p class="shothint" id="shothint" hidden>저장이 안 되면 사진을 길게 눌러서 저장해 주세요</p></div></div>
 <div class="flash" id="flash"></div>
 <div class="zoom" id="zoom" hidden><img id="zimg" alt=""></div>
 <div class="gate" id="gate">
@@ -275,6 +275,6 @@ textarea{min-height:90px;resize:vertical}
 <script src="beach.js?v=1796390457"></script>
 <script src="world.js?v=1796391860"></script>
 <script src="scope.js?v=1796361784"></script>
-<script type="module" src="app.js?v=1796390457"></script>
+<script type="module" src="app.js?v=1796393685"></script>
 </body>
 </html>
