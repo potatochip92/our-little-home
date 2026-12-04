@@ -664,6 +664,9 @@ window.makeWorld = function (o) {
         box(bw, bh, 0.26 + R() * 0.06, Mc(c), cx + bw / 2, y0 + bh / 2, 0.02, g); if (R() < 0.5) box(bw + 0.002, 0.02, 0.005, Mc(0xf2e6c8), cx + bw / 2, y0 + bh * 0.8, 0.165, g); cx += bw + 0.004; } }
     return g; };
   shelf(-2.85, -11.85, -Math.PI / 2, 1.3, 1); shelf(-7.6, -15.45, 0, 1.3, 2); shelf(-4.4, -15.45, 0, 1.3, 3);
+  /* 2층에서 계단 구멍으로 내려다보이는 1층: 계단·바닥·벽 (2층 실내에서만 그림) */
+  for (let i = 0; i < 12; i++) box(0.38, 0.29 * (i + 1), 1.4, WOOD, 4.6 + i * 0.38, 0.145 * (i + 1), -10.28, G.i2);
+  flat(add(new T.PlaneGeometry(5.2, 1.8), FLOORW, 6.6, 0.03, -10.3, G.i2)); box(5.2, 3.45, 0.1, WALL, 6.6, 1.72, -10.98, G.i2); box(0.1, 3.45, 1.6, WALL, 4.15, 1.72, -10.3, G.i2);
   /* 계단 올라오는 곳 (오른쪽 앞): 러그·화분 */
   flat(add(new T.PlaneGeometry(3.0, 2.0), M(0xd9c7a8), 7.0, F[1] + 0.04, -7.6, G.i2));
   potPlant(3.2, F[1], -6.7, G.i2, 1.9, 0xb5653c, 0x4f8f55); potPlant(9.3, F[1], -6.6, G.i2, 1.5, 0xf4efe7, 0x6aaa5a);
@@ -1011,6 +1014,7 @@ window.makeWorld = function (o) {
     { k: 'sofa', f: 0, x: -6.2, z: -8.6, r: 1.5, label: '소파에 앉아 TV 보기' },
     { k: 'arm', f: 1, x: -4.2, z: -12.2, r: 1.3, label: '서재 소파에 앉기' },
     { k: 'bench', f: 0, x: -5.2, z: 13.6, r: 1.5, label: '벤치에 앉기' },
+    { k: 'attic', f: 2, x: 1.2, z: -14.5, r: 0.9, label: '다락 소파에 앉기' },
     { k: 'exit', f: 0, x: -0.3, z: -7.1, r: 0.7, label: '밖으로 나가기' },
     { k: 'enter', f: 0, x: 0, z: -4.6, r: 1.1, label: '집에 들어가기' },
     { k: 'up1', f: 0, x: 3.85, z: -10.3, r: 0.6, label: '2층으로 올라가기' },
@@ -1284,6 +1288,7 @@ window.makeWorld = function (o) {
   const SEATS = {
     sofa: { f: 0, slots: [[-6.15, -8.25], [-6.15, -8.95], [-6.15, -7.6], [-6.15, -9.6]], rot: -Math.PI / 2, stand: [-5.35, -8.6], cam: [-5.0, 2.45, -8.6], look: [-9.4, 0.95, -8.6] },
     arm: { f: 1, slots: [[-4.26, -12.22]], rot: Math.atan2(-0.921, -0.389), stand: [-5.3, -12.6], cam: [-3.45, 3.0, -11.27], look: [-7.7, 0.55, -13.5], fov: 74 },
+    attic: { f: 2, slots: [[0.8, -15.05], [1.6, -15.05]], rot: 0, stand: [1.2, -14.25], cam: [-0.9, 2.0, -11.8], look: [1.3, 0.5, -15.0], fov: 74 },
     bench: { f: 0, slots: [[-5.62, 13.72], [-4.78, 13.72]], rot: Math.PI, stand: [-5.2, 12.8], cam: [-5.2, 3.3, 16.1], look: [-1.0, 1.2, 2.0], fov: 70 } };
   function seat(key) {
     if (!key) { if (meA.seat) { const S = SEATS[meA.seat]; meA.pos.set(S.stand[0], 0, S.stand[1]); meA.tgt.copy(meA.pos); meA.hasTgt = false; } meA.sit = false; meA.seat = null; lastSent = ''; return true; }
