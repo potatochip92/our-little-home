@@ -35,7 +35,7 @@
       }
     },
     "presence": {
-      ".read": "auth != null && (auth.token.email === 'minseong@ourhome.example' || auth.token.email === 'dokyung@ourhome.example' || auth.provider === 'anonymous')",
+      ".read": "auth != null && (auth.token.firebase.sign_in_provider === 'anonymous' || auth.token.email === 'minseong@ourhome.example' || auth.token.email === 'dokyung@ourhome.example')",
       "minseong": {
         ".write": "auth != null && auth.token.email === 'minseong@ourhome.example'",
         ".validate": "!newData.exists() || newData.hasChildren(['p','c','t'])"
@@ -45,7 +45,7 @@
         ".validate": "!newData.exists() || newData.hasChildren(['p','c','t'])"
       },
       "$guest": {
-        ".write": "auth != null && auth.provider === 'anonymous' && $guest === 'g_' + auth.uid",
+        ".write": "auth != null && auth.token.firebase.sign_in_provider === 'anonymous' && $guest === 'g_' + auth.uid",
         ".validate": "!newData.exists() || (newData.hasChildren(['p','c','t']) && newData.child('c').val() === 'g')",
         "n": {
           ".validate": "newData.isString() && newData.val().length <= 10"
@@ -121,7 +121,7 @@
               ".validate": false
             }
           },
-          ".read": "auth != null && auth.provider === 'anonymous'"
+          ".read": "auth != null && auth.token.firebase.sign_in_provider === 'anonymous'"
         },
         "wish": {
           "$id": {
@@ -164,7 +164,7 @@
           "$other": {
             ".validate": false
           },
-          ".read": "auth != null && auth.provider === 'anonymous'"
+          ".read": "auth != null && auth.token.firebase.sign_in_provider === 'anonymous'"
         },
         "$other": {
           ".validate": false
