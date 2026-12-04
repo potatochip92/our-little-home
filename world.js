@@ -62,7 +62,7 @@ window.makeWorld = function (o) {
   /* 캔버스 무늬 텍스처 */
   const canTex = (w, h, draw, rx, ry) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); if (rx) { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rx, ry || rx); } return t; };
   const potPlant = (x, y, z, p, k, pot, leaf) => { const g = new T.Group(); g.position.set(x, y, z); g.scale.setScalar(k || 1); (p || sc).add(g);
-    add(new T.CylinderGeometry(0.16, 0.12, 0.26, 14), Mc(pot || 0xd9cfc2), 0, 0.13, 0, g); add(new T.CylinderGeometry(0.15, 0.15, 0.02, 14), Mc(0x4a3426), 0, 0.25, 0, g);
+    add(new T.CylinderGeometry(0.16, 0.12, 0.26, 14), Mc(pot || 0xd9cfc2), 0, 0.13, 0, g); add(new T.CylinderGeometry(0.15, 0.15, 0.02, 14), Mc(0x4a3426), 0, 0.272, 0, g);
     for (let i = 0; i < 9; i++) { const a = i * 2.39, l = add(new T.SphereGeometry(0.1, 8, 6), FM(leaf || 0x4f9a5a), Math.cos(a) * 0.1, 0.34 + (i % 3) * 0.08, Math.sin(a) * 0.1, g); l.scale.set(0.55, 1.5, 0.3); l.rotation.set(Math.sin(a) * 0.6, a, Math.cos(a) * 0.6); } return g; };
   const G = { g1: new T.Group(), g1f: new T.Group(), g2: new T.Group(), g2f: new T.Group(), roof: new T.Group(), gA: new T.Group(), gAf: new T.Group(), gAr: new T.Group(), ext: new T.Group() };
   Object.values(G).forEach(g => sc.add(g));
@@ -1207,7 +1207,7 @@ window.makeWorld = function (o) {
     if (outfit === 'wedding') { const vm = new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5, side: T.DoubleSide, depthWrite: false });
       const veil = add(new T.SphereGeometry(0.5, 20, 12, Math.PI * 0.6, Math.PI * 0.8, 0, Math.PI * 0.62), vm, 0, 0.02, -0.04, head); veil.rotation.y = Math.PI; veil.scale.set(1, 1.6, 1);
       [-0.12, 0, 0.12].forEach((x, i) => add(new T.SphereGeometry(i === 1 ? 0.045 : 0.03, 8, 6), TM(0xfff2c0), x, 0.44 - Math.abs(x) * 0.4, 0.12, head)); }
-    const glow = add(new T.CircleGeometry(0.62, 24), new T.MeshBasicMaterial({ color: L.ring, transparent: true, opacity: 0.25 }), 0, 0.03, 0, g);
+    const glow = add(new T.CircleGeometry(0.62, 24), new T.MeshBasicMaterial({ color: L.ring, transparent: true, opacity: 0.25, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), 0, 0.075, 0, g); glow.renderOrder = 2;
     glow.rotation.x = -Math.PI / 2;
     const tag = document.createElement('div'); tag.className = 'tag'; labels.appendChild(tag);
     const bub = document.createElement('div'); bub.className = 'bubble'; bub.hidden = true; labels.appendChild(bub);
