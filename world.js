@@ -1542,7 +1542,7 @@ window.makeWorld = function (o) {
     else if (meA.bath) nk = 'getout';
     else if (meA.sit && meA.seat) nk = 'standup';
     else if (!meA.sit && !meA.scope) { let best = 1e9; ZONES.forEach(zn => { if (zn.f !== meA.floor) return; const d = Math.hypot(meA.pos.x - zn.x, meA.pos.z - zn.z); if (d < zn.r && d < best) { best = d; nk = zn.k; } });
-      if (!nk && meA.floor === 0 && meA.pos.distanceTo(dog.pos) < 2.2 && meA.act !== 'pet') nk = 'dog'; }
+      if (!nk && meA.floor === 0 && meA.pos.distanceTo(dog.pos) < (onBeachX(meA.pos.x) ? 1.3 : 2.2) && meA.act !== 'pet') nk = 'dog'; }
     if (nk !== nearK) { nearK = nk; o.near(nk ? (EXTRA[nk] || ZONES.find(z => z.k === nk)) : null); }
     /* 실내: 위층과 앞벽 숨기기 */
     const inside = meA.floor > 0 || insideHouse(meA.pos.x, meA.pos.z);
@@ -1584,7 +1584,7 @@ window.makeWorld = function (o) {
       else { const d = dog.pos.distanceTo(fa.pos); if (d > 1.2) dog.tgt.copy(fa.pos); else { ball.phase = 'ground'; const fw = v3.set(Math.sin(dog.rot), 0, Math.cos(dog.rot)); ball.mesh.position.set(dog.pos.x + fw.x * 0.6, 0.15, dog.pos.z + fw.z * 0.6); ball.hideAt = t + 4; dog.mode = 'happy'; dog.follow = fa; dog.t = 0; dog.tgt.copy(dog.pos); dogBark(); } } }
     else if (dog.mode === 'goeat') { dog.tgt.copy(EATAT); if (dog.pos.distanceTo(EATAT) < 0.25 || dog.t > 10) { dog.mode = 'eat'; dog.t = 0; dog.tgt.copy(dog.pos); } }
     else if (dog.mode === 'eat') { dog.rot = Math.atan2(BOWL.x - dog.pos.x, BOWL.z - dog.pos.z); if (Math.floor(dog.t * 2) !== Math.floor((dog.t - dt) * 2)) { dogBub.textContent = '냠냠'; dogBub.hidden = false; barkT = t; } food.scale.setScalar(Math.max(0.05, 1 - dog.t / 5)); if (dog.t > 5) { food.visible = false; dog.mode = 'happy'; dog.follow = null; dog.t = 0; dogBub.textContent = '꺼억 ♥'; barkT = t + 1; } }
-    else if (dog.mode === 'beach') { const fa = dog.follow || meA, d = dog.pos.distanceTo(fa.pos); if (d > 2.2) dog.tgt.set(fa.pos.x - Math.sin(fa.rot) * 1.4 + 0.6, 0, fa.pos.z - Math.cos(fa.rot) * 1.4); else if (dog.pos.distanceTo(dog.tgt) < 0.2) dog.tgt.copy(dog.pos); }
+    else if (dog.mode === 'beach') { const fa = dog.follow || meA, d = dog.pos.distanceTo(fa.pos); if (d > 3.8) dog.tgt.set(fa.pos.x - Math.sin(fa.rot) * 2.9 + 0.8, 0, fa.pos.z - Math.cos(fa.rot) * 2.9); else if (dog.pos.distanceTo(dog.tgt) < 0.2) dog.tgt.copy(dog.pos); }
     else if (dog.mode === 'pet') { if (dog.follow) dog.rot = Math.atan2(dog.follow.pos.x - dog.pos.x, dog.follow.pos.z - dog.pos.z); if (dog.t > 3.2) { dog.mode = 'wander'; dog.wait = 2; } }
     else if (dog.mode === 'happy') { if (dog.follow) dog.rot = Math.atan2(dog.follow.pos.x - dog.pos.x, dog.follow.pos.z - dog.pos.z); if (dog.t > 4) { dog.mode = 'wander'; dog.wait = 1; } }
     else if (dog.pos.distanceTo(dog.tgt) < 0.2) { dog.wait -= dt; if (dog.wait <= 0) { dog.tgt.copy(yardPoint()); dog.wait = 2 + Math.random() * 4; } }

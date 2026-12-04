@@ -126,7 +126,7 @@ window.buildBeach = function (C) {
       [-0.85, 0.85].forEach(xx => { box(0.06, 0.46, 0.06, BI, xx, 0.23, -0.2, b); box(0.06, 0.95, 0.06, BI, xx, 0.48, 0.32, b).rotation.x = 0.1; box(0.06, 0.05, 0.5, BI, xx, 0.68, 0.02, b); });
       const wx = -48 + x, wz = -36.5 - 1.6; OB.push([wx - 1.0, wx + 1.0, wz - 0.3, wz + 0.42]);
       SEATS[key] = { f: 0, slots: [[BX + wx - 0.45, wz - 0.02], [BX + wx + 0.45, wz - 0.02]], rot: Math.PI, stand: [BX + wx, wz + 1.0], cam: [BX + wx + 0.6, 2.4, wz + 3.2], look: [BX + wx - 2, 1.4, wz - 30], fov: 70 };
-      ZONES.push({ k: key, f: 0, x: BX + wx, z: wz + 0.6, r: 1.4, label: '벤치에 앉아 바다 보기' }); };
+      ZONES.push({ k: key, f: 0, x: BX + wx, z: wz + 0.6, r: 1.9, label: '벤치에 앉아 바다 보기' }); };
     bench(-3.5, 'sb1'); bench(1.5, 'sb2');
     /* 파라솔 */
     { const pu = new T.Group(); pu.position.set(5.2, 0.3, -1.2); DK.add(pu); add(new T.CylinderGeometry(0.05, 0.05, 2.6, 8), M(0xeeeeee), 0, 1.3, 0, pu);
@@ -139,7 +139,7 @@ window.buildBeach = function (C) {
       for (let k = 0; k < 6; k++) box(0.06, 0.04, 0.02, M(0xffffff, 0xffffff, 0.5), 0.48, 1.6 - k * 0.12, 0.41, vm); box(0.7, 0.2, 0.05, M(0x2a2a2e), -0.08, 0.35, 0.41, vm);
       const lg = canTex(128, 32, (g, w, h) => { g.fillStyle = '#fff'; g.font = 'bold 22px "Gowun Dodum", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('시원한 음료', w / 2, h / 2); });
       add(new T.PlaneGeometry(0.9, 0.22), new T.MeshBasicMaterial({ map: lg, transparent: true }), -0.08, 1.85, 0.41, vm);
-      const wx = -48 - 5.5, wz = -36.5 + 1.9; OB.push([wx - 0.65, wx + 0.65, wz - 0.45, wz + 0.45]); ZONES.push({ k: 'vend', f: 0, x: BX + wx, z: wz + 1.1, r: 1.3, label: '자판기에서 음료 뽑기' }); }
+      const wx = -48 - 5.5, wz = -36.5 + 1.9; OB.push([wx - 0.65, wx + 0.65, wz - 0.45, wz + 0.45]); ZONES.push({ k: 'vend', f: 0, x: BX + wx, z: wz + 1.1, r: 1.7, label: '자판기에서 음료 뽑기' }); }
     OB.push([-55.2, -40.8, -39.6, -39.4]); }
 
   /* ── 포토존: 하트 조형물 + 이름판 ── */
@@ -151,7 +151,7 @@ window.buildBeach = function (C) {
     for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2; add(new T.SphereGeometry(0.08, 8, 6), M(0xfff1c8, 0xffd48a, 1), Math.sin(a) * 1.6 * (1 - 0.2 * Math.cos(a)), 2.1 + Math.cos(a) * 1.2, 0.25, PZ); }
     const np = canTex(256, 64, (g, w, h) => { g.fillStyle = '#fff6e4'; g.fillRect(0, 0, w, h); g.fillStyle = '#d8344a'; g.font = 'bold 30px "Gowun Dodum", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('민성 ♥ 도경 포토존', w / 2, h / 2 + 2); });
     add(new T.PlaneGeometry(1.8, 0.45), new T.MeshBasicMaterial({ map: np }), 0, 0.5, 0.27, PZ); box(1.9, 0.5, 0.05, M(0xa8734a), 0, 0.5, 0.24, PZ);
-    OB.push([-29.3, -26.7, -37.85, -37.15]); ZONES.push({ k: 'photo', f: 0, x: BX - 28, z: -35.4, r: 1.6, label: '포토존에서 사진 찍기' }); }
+    OB.push([-29.3, -26.7, -37.85, -37.15]); ZONES.push({ k: 'photo', f: 0, x: BX - 28, z: -35.4, r: 2.0, label: '포토존에서 사진 찍기' }); }
 
   /* ── 해변 소품: 파라솔·선베드·모래성·조개·게 ── */
   const crabs = [];
@@ -183,7 +183,7 @@ window.buildBeach = function (C) {
   { const sp = new T.Group(); sp.position.set(9, 0, 36.5); G.add(sp); box(0.14, 2.4, 0.14, M(0x8a5a3c), 0, 1.2, 0, sp);
     const c = canTex(256, 80, (g, w, h) => { g.fillStyle = '#a8734a'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff6e4'; g.font = 'bold 34px "Gowun Dodum", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('🏠 우리 집 ←', w / 2, h / 2 + 2); });
     const pl = add(new T.PlaneGeometry(1.6, 0.5), new T.MeshBasicMaterial({ map: c, side: T.DoubleSide }), 0.5, 2.0, 0, sp); CI.push([9, 36.5, 0.3]);
-    ZONES.push({ k: 'home', f: 0, x: BX + 9, z: 35.4, r: 1.5, label: '집으로 돌아가기' }); }
+    ZONES.push({ k: 'home', f: 0, x: BX + 9, z: 35.4, r: 2.0, label: '집으로 돌아가기' }); }
   const boardCan = document.createElement('canvas'); boardCan.width = 512; boardCan.height = 320; const boardTex = new T.CanvasTexture(boardCan);
   { const bd = new T.Group(); bd.position.set(-7, 0, 36.2); G.add(bd); [-1.5, 1.5].forEach(x => box(0.14, 3.2, 0.14, M(0x6e4a30), x, 1.6, 0, bd)); box(3.4, 2.15, 0.1, M(0x6e4a30), 0, 2.2, 0, bd);
     add(new T.PlaneGeometry(3.2, 2.0), new T.MeshBasicMaterial({ map: boardTex }), 0, 2.2, -0.06, bd).rotation.y = Math.PI; OB.push([-8.7, -5.3, 35.9, 36.5]); }

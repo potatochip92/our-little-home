@@ -98,14 +98,14 @@ textarea{min-height:90px;resize:vertical}
 .gate[hidden]{display:none}
 .gatein{background:var(--bg);border-radius:24px;width:min(460px,100%);padding:clamp(20px,4vw,32px);box-shadow:0 20px 60px rgba(40,20,40,.35)}
 .gatein h1{font-size:clamp(28px,6vw,38px)}
-.pick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.pick{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:18px}
 .pick button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 10px;border-radius:18px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:18px;cursor:pointer;min-height:44px}
 .pick button[aria-pressed=true]{border-color:var(--accent)}
 .guestin{margin-top:18px;padding-top:14px;border-top:1px dashed var(--line)}.guestin .sub{margin:0 0 8px}
 .grow{display:flex;gap:8px}.grow input{flex:1;min-width:0;min-height:44px;border-radius:12px;border:1px solid var(--line);padding:0 12px;font:inherit;font-size:16px;background:var(--card);color:var(--ink)}.grow .ghostbtn{flex:none}
 .gnote{margin:6px 0 0;font-size:13px;opacity:.7}
 .chatlog .g b{color:#c9f0a6}
-.pick img{width:96px;height:96px;object-fit:contain;transition:transform .2s}.pick button[aria-pressed=true] img{transform:scale(1.08)}
+.pick button{padding:12px 4px}.pick img{width:min(96px,100%);height:auto;aspect-ratio:1;object-fit:contain;transition:transform .2s}.pick button[aria-pressed=true] img{transform:scale(1.08)}
 .err{color:var(--accent);min-height:1.6em;margin:8px 0 0;font-size:15px}
 .out{background:none;border:0;color:#fff;font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;margin-left:4px;padding:0 10px;min-height:36px}
 .bubble{position:absolute;transform:translate(-50%,-100%);padding:4px 12px;border-radius:14px;background:#fff;color:#2a2128;font-size:15px;font-weight:700;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,.25)}
@@ -163,7 +163,7 @@ textarea{min-height:90px;resize:vertical}
 <main class="scene" id="scene" aria-label="걸어 다닐 수 있는 3D 크리스마스 마당과 2층 집">
   <canvas id="cv"></canvas>
   <div id="labels" aria-hidden="true"></div>
-  <p class="hint" id="hint">잔디를 누르거나 방향키·조이스틱으로 걸어보세요 · 현관으로 집에 들어갈 수 있어요 · 게시판·우리 나무·서재 책상 가까이 가면 버튼이 떠요</p>
+  <p class="hint" id="hint" hidden>잔디를 누르거나 방향키·조이스틱으로 걸어보세요 · 현관으로 집에 들어갈 수 있어요 · 게시판·우리 나무·서재 책상 가까이 가면 버튼이 떠요</p>
   <button class="btn near" id="near" hidden></button>
   <div class="runhud" id="runhud" hidden aria-live="off"><div class="rt" id="rtime">0:00.0</div><div class="rs"><span id="rlaps">0바퀴</span> · <span id="rdist">0m</span></div><div class="rs2" id="rlast"></div></div>
   <button class="pill runbtn" id="runbtn" type="button" hidden aria-pressed="false">🚶 걷기</button>
@@ -259,25 +259,23 @@ textarea{min-height:90px;resize:vertical}
     <div class="pick" role="group" aria-label="입장할 사람">
       <button type="button" data-who="minseong" aria-pressed="false"><img src="char-minseong.png" alt="" width="96" height="96">민성</button>
       <button type="button" data-who="dokyung" aria-pressed="false"><img src="char-dokyung.png" alt="" width="96" height="96">도경</button>
+      <button type="button" data-who="guest" aria-pressed="false"><img src="char-guest.png" alt="" width="96" height="96">손님</button>
     </div>
-    <label class="f" for="gpw">비밀번호</label>
-    <input type="password" id="gpw" autocomplete="current-password" required>
+    <div id="pwbox"><label class="f" for="gpw">비밀번호</label>
+    <input type="password" id="gpw" autocomplete="current-password" required></div>
+    <div id="nickbox" hidden><label class="f" for="gnick">손님 이름</label>
+    <input id="gnick" maxlength="8" autocomplete="nickname" placeholder="이름을 적어 주세요"></div>
     <p class="err" id="gerr" role="alert"></p>
     <div class="row" style="margin-top:6px"><button class="btn" type="submit" id="gsub" disabled>입장하기</button></div>
-    <div class="guestin">
-      <p class="sub">놀러 온 손님인가요?</p>
-      <div class="grow"><input id="gnick" maxlength="8" autocomplete="nickname" placeholder="손님 이름" aria-label="손님 이름"><button class="ghostbtn" type="button" id="gguest">손님으로 들어가기</button></div>
-      <p class="gnote">손님은 게시판·일기장·소원은 볼 수 없어요</p>
-    </div>
   </form>
 </div>
 <div id="toast" role="status"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="sound.js?v=1796303464"></script>
-<script src="beach.js?v=1796385841"></script>
-<script src="world.js?v=1796385841"></script>
+<script src="beach.js?v=1796388153"></script>
+<script src="world.js?v=1796388153"></script>
 <script src="scope.js?v=1796361784"></script>
-<script type="module" src="app.js?v=1796385841"></script>
+<script type="module" src="app.js?v=1796388153"></script>
 </body>
 </html>

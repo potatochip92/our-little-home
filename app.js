@@ -54,7 +54,7 @@ const W3 = window.makeWorld ? window.makeWorld({
   runHud: h => runHud(h),
   runLap: ms => runLap(ms)
 }) : null;
-if (!W3) $('#hint').textContent = '3D 마당을 불러오지 못했어요.';
+if (!W3) { $('#hint').hidden = false; $('#hint').textContent = '3D 마당을 불러오지 못했어요.'; }
 
 /* 버튼 하나로 그 자리의 일 하기 */
 $('#near').addEventListener('click', () => {
@@ -98,10 +98,12 @@ const realPw = s => (s.length < 6 ? s + PW_PAD : s);
 document.querySelectorAll('.pick button').forEach(b => b.addEventListener('click', () => {
   chosen = b.dataset.who;
   document.querySelectorAll('.pick button').forEach(x => x.setAttribute('aria-pressed', x === b));
-  $('#gsub').disabled = !configured; $('#gpw').focus();
+  const g = chosen === 'guest'; $('#pwbox').hidden = g; $('#nickbox').hidden = !g; $('#gpw').required = !g; $('#gsub').textContent = g ? '손님으로 입장하기' : '입장하기'; $('#gerr').textContent = '';
+  $('#gsub').disabled = !configured; (g ? $('#gnick') : $('#gpw')).focus();
 }));
 $('#gform').addEventListener('submit', async e => {
-  e.preventDefault(); if (!auth || !chosen) { $('#gerr').textContent = chosen ? '설정이 아직 안 됐어요.' : '먼저 민성이나 도경을 골라주세요.'; return; }
+  e.preventDefault(); if (chosen === 'guest') { guestIn(); return; }
+  if (!auth || !chosen) { $('#gerr').textContent = chosen ? '설정이 아직 안 됐어요.' : '먼저 누구로 들어갈지 골라 주세요.'; return; }
   $('#gsub').disabled = true; $('#gerr').textContent = '';
   try { const v = $('#gpw').value;
     try { await signInWithEmailAndPassword(auth, PEOPLE[chosen].email, realPw(v)); }
@@ -111,16 +113,16 @@ $('#gform').addEventListener('submit', async e => {
     $('#gerr').textContent = c.includes('too-many') ? '여러 번 틀려서 잠시 막혔어요. 조금 뒤에 다시 해주세요.' : c.includes('network') ? '인터넷 연결을 확인해 주세요.' : '비밀번호가 맞지 않아요.'; }
   finally { $('#gsub').disabled = false; }
 });
-$('#gguest').addEventListener('click', async () => {
+async function guestIn() {
   const nick = cleanNick($('#gnick').value);
   if (!nick) { $('#gerr').textContent = '손님 이름을 적어 주세요.'; $('#gnick').focus(); return; }
   if (!auth) { $('#gerr').textContent = '설정이 아직 안 됐어요.'; return; }
   try { localStorage.setItem('ourhome.guestnick', nick); } catch (e) { }
-  $('#gguest').disabled = true; $('#gerr').textContent = '';
+  $('#gsub').disabled = true; $('#gerr').textContent = '';
   try { await signInAnonymously(auth); }
   catch (err) { const c = err && err.code || ''; $('#gerr').textContent = c.includes('network') ? '인터넷 연결을 확인해 주세요.' : c.includes('operation-not-allowed') || c.includes('admin-restricted') ? '손님 입장이 아직 열려 있지 않아요. (' + c.replace('auth/', '') + ')' : '손님으로 들어가지 못했어요. (' + (c.replace('auth/', '') || '알 수 없는 오류') + ')'; }
-  finally { $('#gguest').disabled = false; }
-});
+  finally { $('#gsub').disabled = false; }
+}
 try { $('#gnick').value = localStorage.getItem('ourhome.guestnick') || ''; } catch (e) { }
 $('#pwbtn').addEventListener('click', () => { $('#pwform').reset(); $('#pwerr').textContent = ''; $('#pwp').hidden = false; $('#pwcur').focus(); });
 $('#pwclose').addEventListener('click', () => { $('#pwform').reset(); $('#pwp').hidden = true; });
