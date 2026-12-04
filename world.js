@@ -10,14 +10,14 @@ window.makeWorld = function (o) {
   const sc = new T.Scene();
   const bgc = document.createElement('canvas'); bgc.width = 2; bgc.height = 256;
   { const g = bgc.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 256);
-    gr.addColorStop(0, '#1d2a52'); gr.addColorStop(0.5, '#4d4d86'); gr.addColorStop(0.8, '#c98aa0'); gr.addColorStop(1, '#f3c7a8'); g.fillStyle = gr; g.fillRect(0, 0, 2, 256); }
+    gr.addColorStop(0, '#3f8fe0'); gr.addColorStop(0.55, '#7dbcf0'); gr.addColorStop(0.85, '#bfe2fa'); gr.addColorStop(1, '#e8f5ff'); g.fillStyle = gr; g.fillRect(0, 0, 2, 256); }
   sc.background = new T.CanvasTexture(bgc);
-  sc.fog = new T.Fog(0x8f7d9e, 45, 140);
+  sc.fog = new T.Fog(0xcfe7f8, 60, 170);
   const cam = new T.PerspectiveCamera(48, 1, 0.1, 300);
 
-  sc.add(new T.HemisphereLight(0xdfe4ff, 0x3a4a3a, 0.62));
-  const sun = new T.DirectionalLight(0xffd9b5, 0.55); sun.position.set(-30, 22, 25); sc.add(sun);
-  const warm2 = new T.PointLight(0xffc98a, 0.5, 22); warm2.position.set(10, 5, 6); sc.add(warm2);
+  sc.add(new T.HemisphereLight(0xeaf4ff, 0x4f6a45, 0.75));
+  const sun = new T.DirectionalLight(0xfff6e0, 0.95); sun.position.set(-30, 40, 25); sc.add(sun);
+  const warm2 = new T.PointLight(0xffc98a, 0.15, 22); warm2.position.set(10, 5, 6); sc.add(warm2);
 
   const M = (c, e, ei) => new T.MeshStandardMaterial({ color: c, roughness: 0.85, emissive: e || 0, emissiveIntensity: ei || 0 });
   const FM = c => new T.MeshStandardMaterial({ color: c, roughness: 0.9, flatShading: true });
@@ -424,8 +424,11 @@ window.makeWorld = function (o) {
     add(new T.ConeGeometry(1.7, 2.6, 8), FM(c), 0, 3.0, 0, g); add(new T.ConeGeometry(1.2, 2.0, 8), FM(c), 0, 4.2, 0, g);
     add(new T.ConeGeometry(1.25, 0.5, 8), M(0xf4f6f8), 0, 4.95, 0, g); };
   [[15, 12, 1.0, 0x386845], [-15, 13, 0.95, 0x2f5a3c], [-21, -14, 1.4, 0x2a5236], [22, -10, 1.5, 0x386845], [-24, 6, 1.3, 0x2f5a3c], [24, 8, 1.2, 0x2a5236], [10, -23, 1.7, 0x2f5a3c], [-10, -22, 1.6, 0x386845], [-21, -16, 1.3, 0x2f5a3c], [22, -14, 1.4, 0x386845], [-14, -12, 1.0, 0x2f5a3c], [14, -14, 1.1, 0x386845]].forEach(a => tree(...a));
-  [[-70, -110, 60, 14], [10, -130, 80, 18], [90, -100, 60, 13], [-130, -40, 50, 12], [140, -30, 55, 12]].forEach(([x, z, rr, h]) => { const m = add(new T.SphereGeometry(rr, 20, 12), new T.MeshBasicMaterial({ color: 0x8e95b0 }), x, -2, z); m.scale.y = h / rr; });
-  add(new T.SphereGeometry(5, 24, 16), new T.MeshBasicMaterial({ color: 0xfff3d6, fog: false }), -60, 45, -170);
+  [[-70, -110, 60, 14], [10, -130, 80, 18], [90, -100, 60, 13], [-130, -40, 50, 12], [140, -30, 55, 12]].forEach(([x, z, rr, h]) => { const m = add(new T.SphereGeometry(rr, 20, 12), new T.MeshBasicMaterial({ color: 0x9cc3a8 }), x, -2, z); m.scale.y = h / rr; });
+  add(new T.SphereGeometry(6, 24, 16), new T.MeshBasicMaterial({ color: 0xfff8d0, fog: false }), -60, 60, -170);
+  add(new T.SphereGeometry(10, 24, 16), new T.MeshBasicMaterial({ color: 0xfff3b0, fog: false, transparent: true, opacity: 0.25 }), -60, 60, -171);
+  /* 뭉게구름 */
+  { const cm = new T.MeshBasicMaterial({ color: 0xffffff, fog: false }); [[-40, 38, -150, 1.2], [25, 46, -160, 1.5], [80, 34, -140, 1.1], [-110, 30, -110, 1.3], [130, 40, -90, 1.2], [-5, 30, 150, 1.4], [-120, 36, 60, 1.1], [110, 32, 110, 1.3]].forEach(([x, y, z, k]) => { const g = new T.Group(); g.position.set(x, y, z); g.scale.setScalar(k * 3); g.lookAt(0, y, 0); sc.add(g); [[0, 0, 1.6], [1.8, -0.3, 1.2], [-1.8, -0.3, 1.2], [0.8, 0.8, 1.1], [-0.9, 0.6, 1.0]].forEach(([a, b, r]) => { const m = add(new T.SphereGeometry(r, 14, 10), cm, a, b, 0, g); m.scale.z = 0.5; }); }); }
 
   /* 큰 크리스마스 트리 */
   const XT = new T.Vector3(9, 0, 3.5);
@@ -436,7 +439,7 @@ window.makeWorld = function (o) {
   for (let i = 0; i < 46; i++) { const y = 1.3 + Math.random() * 5.2, rr = 2.5 * (1 - (y - 1) / 6.4) + 0.05, a = Math.random() * Math.PI * 2;
     const m = add(new T.SphereGeometry(0.13, 10, 8), new T.MeshStandardMaterial({ color: BC[i % 5], emissive: BC[i % 5], emissiveIntensity: 0.6, roughness: 0.3, metalness: 0.4 }), Math.cos(a) * rr, y, Math.sin(a) * rr, xt); orn.push(m); }
   star(0, 7.25, -0.1, 0.55, xt);
-  const xtL = new T.PointLight(0xffd08a, 0.9, 10); xtL.position.set(0, 4, 2); xt.add(xtL);
+  const xtL = new T.PointLight(0xffd08a, 0.35, 10); xtL.position.set(0, 4, 2); xt.add(xtL);
   [[1.6, 0.9, 0xc0283a, 0xffd36b], [-1.5, 1.2, 0x2f6fb5, 0xffffff], [0.4, 1.9, 0x3a8a4a, 0xc0283a], [-0.6, -1.9, 0xffd36b, 0xc0283a]].forEach(([x, z, c, rb]) => { const s = 0.5 + Math.random() * 0.3;
     box(s, s, s, M(c), x, s / 2, z, xt); box(s + 0.02, s + 0.02, 0.08, M(rb), x, s / 2, z, xt); box(0.08, s + 0.02, s + 0.02, M(rb), x, s / 2, z, xt); });
 
@@ -552,6 +555,7 @@ window.makeWorld = function (o) {
   for (let i = 0; i < SN; i++) { sp[i * 3] = (Math.random() - 0.5) * 60; sp[i * 3 + 1] = Math.random() * 22; sp[i * 3 + 2] = (Math.random() - 0.5) * 60; }
   snowGeo.setAttribute('position', new T.BufferAttribute(sp, 3));
   const snow = new T.Points(snowGeo, new T.PointsMaterial({ color: 0xffffff, size: 0.12, transparent: true, opacity: 0.9 })); sc.add(snow);
+  const SNOWING = false; // 눈 내리기 끔 (true로 바꾸면 다시 내림)
 
 
   /* ───── 강아지 ───── */
@@ -1102,7 +1106,7 @@ window.makeWorld = function (o) {
     const inside = meA.floor > 0 || insideHouse(meA.pos.x, meA.pos.z);
     const f = meA.floor;
     G.g1f.visible = !inside; G.g2f.visible = !inside; G.g1.visible = !inside || f === 0; G.g2.visible = !inside || f >= 1; G.roof.visible = !inside || f >= 2;
-    G.gA.visible = !inside || f >= 2; G.gAf.visible = !inside; G.gAr.visible = !inside; G.ext.visible = !inside; snow.visible = !inside;
+    G.gA.visible = !inside || f >= 2; G.gAf.visible = !inside; G.gAr.visible = !inside; G.ext.visible = !inside; snow.visible = SNOWING && !inside;
     XWALLS.forEach(w => { const hide = inside && w.f === f && w.z > meA.pos.z && w.z < meA.pos.z + 9 && meA.pos.x > w.x0 - 0.3 && meA.pos.x < w.x1 + 0.3;
       if (hide !== w.hid) { w.hid = hide; w.ms.forEach(m => { m.visible = !hide; }); w.stubs.forEach(m => { m.visible = hide; }); (w.front || []).forEach(m => { m.visible = !hide; }); } });
     if (tubWater && G.g1.visible && !reduce) { const pa = tubWater.geometry.attributes.position, b = tubWater.userData.base, amp = 0.012 + (meA.bath || [...others.values()].some(a => a.bath) ? 0.02 : 0);
