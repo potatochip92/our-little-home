@@ -146,7 +146,7 @@ $('#logout').addEventListener('click', async () => { if (presRef) await remove(p
 if (auth) onAuthStateChanged(auth, user => {
   subs.forEach(u => u()); subs = []; presRef = null;
   const who = user && (user.isAnonymous ? 'g_' + user.uid : whoByEmail(user.email));
-  if (!who) { me = null; chatLog = []; $('#chatlog').hidden = true; $('#gate').hidden = false; if (user) { signOut(auth); $('#gerr').textContent = '이 집에 등록된 사람이 아니에요.'; } renderBoard(); renderPeers({}); return; }
+  if (!who) { me = null; $('#gate').hidden = false; if (user) { signOut(auth); $('#gerr').textContent = '이 집에 등록된 사람이 아니에요.'; } renderBoard(); renderPeers({}); return; }
   me = who; $('#gate').hidden = true; resetZoom();
   if (isGuest()) { let nk = ''; try { nk = localStorage.getItem('ourhome.guestnick') || ''; } catch (e) { } guestNames[me] = cleanNick(nk) || '손님'; }
   window.__isGuest = isGuest(); $('#pwbtn').hidden = isGuest();
@@ -217,23 +217,13 @@ $('#actList').addEventListener('click', e => { const b = e.target.closest('[data
   $('#actList').hidden = true; $('#actT').setAttribute('aria-expanded', 'false'); });
 
 /* 말하기: 머리 위 말풍선 */
-/* 대화 기록: 오른쪽 아래에 쌓이고 위로 올라감 (이 기기에 최근 50개 저장) */
-let chatLog = [];
-const chatKey = () => 'ourhome.chatlog.' + me;
-function renderChatLog() {
-  const el = $('#chatlog'); el.hidden = !chatLog.length;
-  el.innerHTML = chatLog.map(c => { const d = new Date(c.t); return `<p class="${kindOf(c.by)}"><b>${esc(c.name || nm(c.by))}</b>${esc(c.text)}<time>${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}</time></p>`; }).join('');
-  el.scrollTop = el.scrollHeight;
-  el.classList.remove('idle'); clearTimeout(chatIdleT); chatIdleT = setTimeout(() => el.classList.add('idle'), 6000);
-}
-let chatIdleT = 0;
-$('#chatlog').addEventListener('click', e => { e.stopPropagation(); const el = $('#chatlog'), o = !el.classList.contains('open'); el.classList.toggle('open', o); el.classList.remove('idle'); clearTimeout(chatIdleT); if (!o) { chatIdleT = setTimeout(() => el.classList.add('idle'), 6000); } el.scrollTop = el.scrollHeight; });
-function logChat(by, text) { if (!me || !text) return; chatLog.push({ by, name: nm(by), text: String(text).slice(0, 80), t: Date.now() }); chatLog = chatLog.slice(-50); try { localStorage.setItem(chatKey(), JSON.stringify(chatLog)); } catch (e) { } renderChatLog(); }
-function loadChatLog() { try { chatLog = JSON.parse(localStorage.getItem(chatKey()) || '[]').filter(c => c && (PEOPLE[c.by] || isGuestId(c.by)) && typeof c.text === 'string'); } catch (e) { chatLog = []; } renderChatLog(); }
+/* 대화 기록은 남기지 않음 (말풍선만). 예전에 저장된 기록은 지움 */
+function logChat() {}
+function loadChatLog() { try { Object.keys(localStorage).filter(k => k.startsWith('ourhome.chatlog.')).forEach(k => localStorage.removeItem(k)); } catch (e) {} }
 const showChat = v => { $('#chatf').hidden = !v; $('#scene').classList.toggle('chatting', v); if (v) setTimeout(() => $('#chatin').focus(), 30); else $('#chatin').blur(); };
 $('#chatT').addEventListener('click', () => { $('#actList').hidden = true; showChat(true); });
 $('#chatx').addEventListener('click', () => showChat(false));
-$('#chatf').addEventListener('submit', e => { e.preventDefault(); const v = $('#chatin').value; if (W3 && W3.chat(v)) { logChat(me, v.trim()); $('#chatin').value = ''; } $('#chatin').focus(); });
+$('#chatf').addEventListener('submit', e => { e.preventDefault(); const v = $('#chatin').value; if (W3 && W3.chat(v)) { $('#chatin').value = ''; } $('#chatin').focus(); });
 $('#chatin').addEventListener('keydown', e => { if (e.key === 'Escape') showChat(false); });
 
 /* 사진 */
