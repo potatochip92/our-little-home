@@ -29,12 +29,11 @@ window.makeWorld = function (o) {
   const HX0 = -10, HX1 = 10, HZ0 = -16, HZ1 = -6, HW = 20, HD = 10, HCZ = -11;   /* 집 바깥 경계 */
   const insideHouse = (x, z) => x > HX0 && x < HX1 && z > HZ0 && z < HZ1;
 
-  /* 땅·잔디(살짝 서리)·디딤돌 */
+  /* 땅·잔디·디딤돌 */
   flat(add(new T.PlaneGeometry(320, 320), M(0x5d7a52), 0, 0, 0));
   flat(add(new T.PlaneGeometry(36, 38), M(0x6f9561), 0, 0.01, -1));
-  { const snowM = new T.MeshStandardMaterial({ color: 0xeef2f5, roughness: 1, transparent: true, opacity: 0.55, depthWrite: false });
-    for (let i = 0; i < 40; i++) { const s = flat(add(new T.CircleGeometry(0.6 + Math.random() * 1.4, 10), snowM, (Math.random() - 0.5) * 34, 0.012 + i * 0.0006, -4 + Math.random() * 21)); s.renderOrder = 1; } }
-  for (let i = 0; i < 9; i++) { const s = flat(add(new T.CircleGeometry(0.55, 18), M(0xcfc6b8), (i % 2 ? 0.25 : -0.25), 0.03, 15 - i * 2.2)); s.scale.set(1, 0.8, 1); }
+  /* 마당 눈 자국은 치움 */
+  for (let i = 0; i < 9; i++) { const s = flat(add(new T.CircleGeometry(0.55, 18), M(0x9e9282), (i % 2 ? 0.25 : -0.25), 0.03, 15 - i * 2.2)); s.scale.set(1, 0.8, 1); }
 
   /* ───── 집: 넓은 2층 평지붕 + 다락방 (가로 20 × 세로 10) ───── */
   const WALL = M(0xf4efe7), WOOD = M(0xa8734a), DARKW = M(0x6e4a30), DARK = M(0x3a3a40), GLASS = M(0x3b2a18, 0xffd29a, 0.9);
