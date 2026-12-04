@@ -1,7 +1,7 @@
 // 우리의 작은 집 — Firebase(Authentication + Realtime Database) 연결
 import config from './firebase-config.js';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, EmailAuthProvider, reauthenticateWithCredential, updatePassword } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import { getAuth, signInWithEmailAndPassword, signInAnonymously, onAuthStateChanged, signOut, EmailAuthProvider, reauthenticateWithCredential, updatePassword } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { getDatabase, ref, set, push, remove, get, update, onValue, query, limitToLast, onDisconnect, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
 
 const PEOPLE = {
@@ -12,7 +12,13 @@ const whoByEmail = e => Object.keys(PEOPLE).find(k => PEOPLE[k].email === String
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const nm = id => (PEOPLE[id] && PEOPLE[id].name) || '누군가';
+/* 손님: 익명 로그인, 아이디는 'g_' + uid. 게시판·일기·소원은 볼 수 없음 */
+const guestNames = {};
+const isGuestId = id => typeof id === 'string' && id.startsWith('g_');
+const isGuest = () => isGuestId(me);
+const cleanNick = v => String(v || '').replace(/[<>]/g, '').trim().slice(0, 8);
+const kindOf = id => PEOPLE[id] ? PEOPLE[id].kind : 'g';
+const nm = id => (PEOPLE[id] && PEOPLE[id].name) || (isGuestId(id) ? (guestNames[id] || '손님') + ' (손님)' : '누군가');
 const DAYS = ['일', '월', '화', '수', '목', '금', '토'];
 /* 작성 시간: 2026년 12월 3일 (목) 오전 10:43 */
 const when = d => { const t = new Date(d); if (isNaN(t)) return ''; const h = t.getHours(), ap = h < 12 ? '오전' : '오후', hh = h % 12 || 12;
@@ -34,10 +40,10 @@ let zone = null;
 /* 3D 마당 */
 const W3 = window.makeWorld ? window.makeWorld({
   kind: 'm', el: $('#scene'),
-  near: z => { zone = z; const b = $('#near'); b.hidden = !z; if (z) b.textContent = z.label; },
+  near: z => { if (z && isGuest() && ['board', 'desk', 'pic'].includes(z.k)) z = null; zone = z; const b = $('#near'); b.hidden = !z; if (z) b.textContent = z.label; },
   board: id => openBoard(id),
   getMe: () => me, nm,
-  sendPos: (p, c, a, d) => { if (!presRef) return; const v = { p, c, t: serverTimestamp() }; if (a) v.a = a; if (d) v.d = d; set(presRef, v).catch(() => {}); },
+  sendPos: (p, c, a, d) => { if (!presRef) return; const v = { p, c, t: serverTimestamp() }; if (isGuest()) v.n = guestNames[me] || '손님'; if (a) v.a = a; if (d) v.d = d; set(presRef, v).catch(() => {}); },
   photo: id => loadPhoto(id),
   pic: () => pickPic(),
   hurt: id => toast(`${nm(id)}한테 맞았어요! 아야`),
@@ -96,6 +102,17 @@ $('#gform').addEventListener('submit', async e => {
     $('#gerr').textContent = c.includes('too-many') ? '여러 번 틀려서 잠시 막혔어요. 조금 뒤에 다시 해주세요.' : c.includes('network') ? '인터넷 연결을 확인해 주세요.' : '비밀번호가 맞지 않아요.'; }
   finally { $('#gsub').disabled = false; }
 });
+$('#gguest').addEventListener('click', async () => {
+  const nick = cleanNick($('#gnick').value);
+  if (!nick) { $('#gerr').textContent = '손님 이름을 적어 주세요.'; $('#gnick').focus(); return; }
+  if (!auth) { $('#gerr').textContent = '설정이 아직 안 됐어요.'; return; }
+  try { localStorage.setItem('ourhome.guestnick', nick); } catch (e) { }
+  $('#gguest').disabled = true; $('#gerr').textContent = '';
+  try { await signInAnonymously(auth); }
+  catch (err) { const c = err && err.code || ''; $('#gerr').textContent = c.includes('network') ? '인터넷 연결을 확인해 주세요.' : c.includes('operation-not-allowed') || c.includes('admin-restricted') ? '손님 입장이 아직 열려 있지 않아요.' : '손님으로 들어가지 못했어요.'; }
+  finally { $('#gguest').disabled = false; }
+});
+try { $('#gnick').value = localStorage.getItem('ourhome.guestnick') || ''; } catch (e) { }
 $('#pwbtn').addEventListener('click', () => { $('#pwform').reset(); $('#pwerr').textContent = ''; $('#pwp').hidden = false; $('#pwcur').focus(); });
 $('#pwclose').addEventListener('click', () => { $('#pwform').reset(); $('#pwp').hidden = true; });
 $('#pwform').addEventListener('submit', async e => {
@@ -117,12 +134,14 @@ $('#logout').addEventListener('click', async () => { if (presRef) await remove(p
 
 if (auth) onAuthStateChanged(auth, user => {
   subs.forEach(u => u()); subs = []; presRef = null;
-  const who = user && whoByEmail(user.email);
+  const who = user && (user.isAnonymous ? 'g_' + user.uid : whoByEmail(user.email));
   if (!who) { me = null; chatLog = []; $('#chatlog').hidden = true; $('#gate').hidden = false; if (user) { signOut(auth); $('#gerr').textContent = '이 집에 등록된 사람이 아니에요.'; } renderBoard(); renderPeers({}); return; }
   me = who; $('#gate').hidden = true; resetZoom();
-  $('#whoami').textContent = nm(me) + '으로 입장';
+  if (isGuest()) { let nk = ''; try { nk = localStorage.getItem('ourhome.guestnick') || ''; } catch (e) { } guestNames[me] = cleanNick(nk) || '손님'; }
+  window.__isGuest = isGuest(); $('#pwbtn').hidden = isGuest();
+  $('#whoami').textContent = isGuest() ? guestNames[me] + ' (손님)으로 입장' : nm(me) + '으로 입장';
   loadChatLog();
-  if (W3) { W3.setKind(PEOPLE[me].kind); let ot = 'pj'; try { ot = localStorage.getItem('ourhome.outfit.' + me) || 'pj'; } catch (e) { } W3.setOutfit(ot); W3.welcome(); W3.net(); }
+  if (W3) { W3.setKind(kindOf(me)); let ot = 'pj'; try { ot = localStorage.getItem('ourhome.outfit.' + me) || 'pj'; } catch (e) { } W3.setOutfit(ot); W3.welcome(); W3.net(); }
   document.querySelectorAll('[data-only]').forEach(b => { b.hidden = b.dataset.only !== me; });
   { const S = SND(); if (S) { S.start(); $('#mus').setAttribute('aria-pressed', S.on() ? 'true' : 'false'); } }
   loadedAt = Date.now(); start();
@@ -140,17 +159,17 @@ function resetZoom() {
 /* 실시간 연결 */
 function start() {
   presRef = ref(dbx, 'presence/' + me);
-  ready = update(ref(dbx, 'events/bell'), { by: me, t: Date.now() }).catch(() => {});
+  ready = isGuest() ? Promise.resolve() : update(ref(dbx, 'events/bell'), { by: me, t: Date.now() }).catch(() => {});
   subs.push(onValue(ref(dbx, '.info/connected'), s => { if (s.val() === true) { onDisconnect(presRef).remove(); if (W3) W3.net(); } }));
   subs.push(onValue(ref(dbx, 'presence'), s => renderPeers(s.val() || {}), () => {}));
-  subs.push(onValue(query(ref(dbx, 'board'), limitToLast(100)), s => {
+  if (!isGuest()) subs.push(onValue(query(ref(dbx, 'board'), limitToLast(100)), s => {
     const v = s.val() || {}; posts = Object.keys(v).map(id => ({ id, ...v[id] })).sort((a, b) => (b.at || 0) - (a.at || 0)); note(''); renderBoard();
   }, () => note('게시판을 불러오지 못했어요. 보안 규칙과 사용자 이메일을 확인해 주세요.')));
-  subs.push(onValue(ref(dbx, P.replies), s => { const v = s.val() || {}; replies = {}; Object.keys(v).forEach(k => { if (v[k] && typeof v[k] === 'object') replies[k] = Object.fromEntries(Object.entries(v[k]).filter(([, x]) => x && typeof x.text === 'string' && PEOPLE[x.by])); }); renderBoard(); }, () => {}));
-  subs.push(onValue(query(ref(dbx, P.diary), limitToLast(300)), s => { const v = s.val() || {}; diary = Object.keys(v).map(id => ({ id, ...v[id] })).filter(d => typeof d.text === 'string' && PEOPLE[d.by]).sort((a, b) => (b.at || 0) - (a.at || 0)); renderDiary(); }, () => {}));
+  if (!isGuest()) subs.push(onValue(ref(dbx, P.replies), s => { const v = s.val() || {}; replies = {}; Object.keys(v).forEach(k => { if (v[k] && typeof v[k] === 'object') replies[k] = Object.fromEntries(Object.entries(v[k]).filter(([, x]) => x && typeof x.text === 'string' && PEOPLE[x.by])); }); renderBoard(); }, () => {}));
+  if (!isGuest()) subs.push(onValue(query(ref(dbx, P.diary), limitToLast(300)), s => { const v = s.val() || {}; diary = Object.keys(v).map(id => ({ id, ...v[id] })).filter(d => typeof d.text === 'string' && PEOPLE[d.by]).sort((a, b) => (b.at || 0) - (a.at || 0)); renderDiary(); }, () => {}));
   subs.push(onValue(ref(dbx, P.pic), s => { const v = s.val(); if (v && typeof v.url === 'string' && v.url.startsWith('data:image/')) { picUrl = v.url; if (W3 && W3.setPic) W3.setPic(v.url); } }, () => {}));
-  subs.push(onValue(ref(dbx, P.react), s => { reacts = s.val() || {}; renderBoard(); renderDiary(); }, () => {}));
-  subs.push(onValue(query(ref(dbx, P.wish), limitToLast(200)), s => { const v = s.val() || {}; wishes = Object.keys(v).map(id => ({ id, ...v[id] })).filter(w => typeof w.text === 'string' && PEOPLE[w.by]).sort((a, b) => (b.at || 0) - (a.at || 0)); }, () => {}));
+  if (!isGuest()) subs.push(onValue(ref(dbx, P.react), s => { reacts = s.val() || {}; renderBoard(); renderDiary(); }, () => {}));
+  if (!isGuest()) subs.push(onValue(query(ref(dbx, P.wish), limitToLast(200)), s => { const v = s.val() || {}; wishes = Object.keys(v).map(id => ({ id, ...v[id] })).filter(w => typeof w.text === 'string' && PEOPLE[w.by]).sort((a, b) => (b.at || 0) - (a.at || 0)); }, () => {}));
   let firstW = true;
   subs.push(onValue(query(ref(dbx, P.water), limitToLast(1000)), s => {
     const v = s.val() || {}; const list = Object.keys(v).map(id => ({ id, ...v[id] })).filter(w => PEOPLE[w.by]).sort((a, b) => (b.at || 0) - (a.at || 0));
@@ -161,9 +180,11 @@ function start() {
 
 /* 지금 마당에 */
 function renderPeers(all) {
-  const ids = Object.keys(all).filter(k => PEOPLE[k]);
-  $('#here').innerHTML = ids.length ? '<span>지금 집에</span>' + ids.map(k => `<span class="chip"><i></i>${esc(nm(k))}${k === me ? ' (나)' : ''}</span>`).join('') : '';
-  if (W3) W3.peers(ids.filter(k => k !== me).map(k => ({ peer: k, by: k, isMe: false, kind: 'viewer', presence: { p: all[k].p, c: PEOPLE[k].kind, a: all[k].a, d: all[k].d } })));
+  const ids = Object.keys(all).filter(k => PEOPLE[k] || (isGuestId(k) && all[k] && typeof all[k] === 'object'));
+  ids.forEach(k => { if (isGuestId(k) && k !== me) guestNames[k] = cleanNick(all[k].n) || '손님'; });
+  const shown = ids.filter(k => !isGuestId(k) || k === me), ng = ids.length - shown.length;
+  $('#here').innerHTML = ids.length ? '<span>지금 집에</span>' + shown.map(k => `<span class="chip"><i></i>${esc(nm(k))}${k === me ? ' (나)' : ''}</span>`).join('') + (ng ? `<span class="chip"><i></i>손님 ${ng}명</span>` : '') : '';
+  if (W3) W3.peers(ids.filter(k => k !== me).map(k => ({ peer: k, by: k, isMe: false, kind: 'viewer', presence: { p: all[k].p, c: kindOf(k), a: all[k].a, d: all[k].d } })));
 }
 
 /* 행동: 춤추기·인사하기·웃기·때리기 */
@@ -182,11 +203,11 @@ let chatLog = [];
 const chatKey = () => 'ourhome.chatlog.' + me;
 function renderChatLog() {
   const el = $('#chatlog'); el.hidden = !chatLog.length;
-  el.innerHTML = chatLog.map(c => { const d = new Date(c.t); return `<p class="${PEOPLE[c.by] ? PEOPLE[c.by].kind : ''}"><b>${esc(nm(c.by))}</b>${esc(c.text)}<time>${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}</time></p>`; }).join('');
+  el.innerHTML = chatLog.map(c => { const d = new Date(c.t); return `<p class="${kindOf(c.by)}"><b>${esc(c.name || nm(c.by))}</b>${esc(c.text)}<time>${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}</time></p>`; }).join('');
   el.scrollTop = el.scrollHeight;
 }
-function logChat(by, text) { if (!me || !text) return; chatLog.push({ by, text: String(text).slice(0, 80), t: Date.now() }); chatLog = chatLog.slice(-50); try { localStorage.setItem(chatKey(), JSON.stringify(chatLog)); } catch (e) { } renderChatLog(); }
-function loadChatLog() { try { chatLog = JSON.parse(localStorage.getItem(chatKey()) || '[]').filter(c => c && PEOPLE[c.by] && typeof c.text === 'string'); } catch (e) { chatLog = []; } renderChatLog(); }
+function logChat(by, text) { if (!me || !text) return; chatLog.push({ by, name: nm(by), text: String(text).slice(0, 80), t: Date.now() }); chatLog = chatLog.slice(-50); try { localStorage.setItem(chatKey(), JSON.stringify(chatLog)); } catch (e) { } renderChatLog(); }
+function loadChatLog() { try { chatLog = JSON.parse(localStorage.getItem(chatKey()) || '[]').filter(c => c && (PEOPLE[c.by] || isGuestId(c.by)) && typeof c.text === 'string'); } catch (e) { chatLog = []; } renderChatLog(); }
 const showChat = v => { $('#chatf').hidden = !v; $('#scene').classList.toggle('chatting', v); if (v) setTimeout(() => $('#chatin').focus(), 30); else $('#chatin').blur(); };
 $('#chatT').addEventListener('click', () => { $('#actList').hidden = true; showChat(true); });
 $('#chatx').addEventListener('click', () => showChat(false));
@@ -243,6 +264,7 @@ function renderBoard() {
 let lastFocus = null;
 function openSheet(id) { lastFocus = document.activeElement; $(id).hidden = false; $(id + ' .sheetin').scrollTop = 0; }
 function openBoard(id) {
+  if (isGuest()) { toast('게시판은 민성·도경만 볼 수 있어요'); return; }
   openSheet('#boardp');
   document.querySelectorAll('#blist .hl').forEach(x => x.classList.remove('hl'));
   const t = id && document.getElementById('post-' + id);
@@ -324,7 +346,7 @@ function renderDiary() {
   $('#dlist').innerHTML = diary.length ? diary.map(d => `<article class="entry"><span class="meta">${esc(nm(d.by))} · ${esc(when(d.at))}</span>${d.by === me ? ` <button class="link" data-ddel="${esc(d.id)}">지우기</button>` : ''}<p>${esc(d.text)}</p>${reactBar('d_' + d.id)}</article>`).join('')
     : '<p class="empty">아직 일기가 없어요. \'일기 쓰기\'로 첫 장을 써보세요.</p>';
 }
-function openDiary() { if (W3) W3.sit(true); openSheet('#diaryp'); showDForm(false); renderDiary(); $('#dclose').focus(); }
+function openDiary() { if (isGuest()) { toast('일기장은 민성·도경만 볼 수 있어요'); return; } if (W3) W3.sit(true); openSheet('#diaryp'); showDForm(false); renderDiary(); $('#dclose').focus(); }
 function closeDiary() { closeSheet('#diaryp'); showDForm(false); if (W3) W3.sit(false); }
 function showDForm(v) { $('#dform').hidden = !v; $('#dwrite').hidden = v; $('#dwrite').setAttribute('aria-expanded', v); if (v) { $('#diaryp .sheetin').scrollTop = 0; setTimeout(() => $('#dtext').focus(), 30); } }
 $('#dwrite').addEventListener('click', () => showDForm(true));
@@ -352,6 +374,7 @@ async function water() {
   if (Date.now() - lastWater < 4000) return;
   lastWater = Date.now(); if (W3) W3.water();
   if (!dbx || !me) return;
+  if (isGuest()) { toast('나무에 물을 줬어요 (손님은 기록이 남지 않아요)'); return; }
   try { await ready; await set(push(ref(dbx, P.water)), { by: me, at: serverTimestamp() }); toast('우리 나무에 물을 줬어요. 기록에 남았어요'); }
   catch (err) { toast('기록하지 못했어요. ' + ruleHint); }
 }

@@ -101,6 +101,10 @@ textarea{min-height:90px;resize:vertical}
 .pick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
 .pick button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 10px;border-radius:18px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:18px;cursor:pointer;min-height:44px}
 .pick button[aria-pressed=true]{border-color:var(--accent)}
+.guestin{margin-top:18px;padding-top:14px;border-top:1px dashed var(--line)}.guestin .sub{margin:0 0 8px}
+.grow{display:flex;gap:8px}.grow input{flex:1;min-width:0;min-height:44px;border-radius:12px;border:1px solid var(--line);padding:0 12px;font:inherit;font-size:16px;background:var(--card);color:var(--ink)}.grow .ghostbtn{flex:none}
+.gnote{margin:6px 0 0;font-size:13px;opacity:.7}
+.chatlog .g b{color:#c9f0a6}
 .pick img{width:96px;height:96px;object-fit:contain;transition:transform .2s}.pick button[aria-pressed=true] img{transform:scale(1.08)}
 .err{color:var(--accent);min-height:1.6em;margin:8px 0 0;font-size:15px}
 .out{background:none;border:0;color:#fff;font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;margin-left:4px;padding:0 10px;min-height:36px}
@@ -240,14 +244,19 @@ textarea{min-height:90px;resize:vertical}
     <input type="password" id="gpw" autocomplete="current-password" required>
     <p class="err" id="gerr" role="alert"></p>
     <div class="row" style="margin-top:6px"><button class="btn" type="submit" id="gsub" disabled>입장하기</button></div>
+    <div class="guestin">
+      <p class="sub">놀러 온 손님인가요?</p>
+      <div class="grow"><input id="gnick" maxlength="8" autocomplete="nickname" placeholder="손님 이름" aria-label="손님 이름"><button class="ghostbtn" type="button" id="gguest">손님으로 들어가기</button></div>
+      <p class="gnote">손님은 게시판·일기장·소원은 볼 수 없어요</p>
+    </div>
   </form>
 </div>
 <div id="toast" role="status"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="sound.js?v=1796303464"></script>
-<script src="world.js?v=1796360209"></script>
-<script src="scope.js?v=1796303464"></script>
-<script type="module" src="app.js?v=1796360944"></script>
+<script src="world.js?v=1796361784"></script>
+<script src="scope.js?v=1796361784"></script>
+<script type="module" src="app.js?v=1796361784"></script>
 </body>
 </html>

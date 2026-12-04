@@ -643,7 +643,9 @@ window.makeWorld = function (o) {
     m: { hair: 0x4a3226, hairHi: 0x6b4a38, cloth: check('#c23a44', 'rgba(255,200,200,.42)', 'rgba(70,12,20,.6)'), ring: 0x8fb4ff, brow: '#3b2418', lash: false, blush: 0.32,
       prof: [[0.41, 0.2], [0.432, 0.12], [0.443, 0.02], [0.447, -0.08], [0.442, -0.17], [0.425, -0.25], [0.395, -0.3]], open: 0.26 },
     f: { hair: 0x241a22, hairHi: 0x463542, cloth: check('#3f9466', 'rgba(215,250,225,.42)', 'rgba(10,50,28,.6)'), ring: 0xff8fa6, brow: '#2a1a22', lash: true, blush: 0.5,
-      prof: [[0.41, 0.2], [0.433, 0.12], [0.447, 0.02], [0.456, -0.1], [0.462, -0.25], [0.46, -0.4], [0.45, -0.52], [0.425, -0.6], [0.395, -0.6]], open: 0.2 }
+      prof: [[0.41, 0.2], [0.433, 0.12], [0.447, 0.02], [0.456, -0.1], [0.462, -0.25], [0.46, -0.4], [0.45, -0.52], [0.425, -0.6], [0.395, -0.6]], open: 0.2 },
+    g: { hair: 0x9a7552, hairHi: 0xb08b66, cloth: check('#8fb8d8', 'rgba(0,0,0,0)', 'rgba(0,0,0,0)'), ring: 0xc9cfd6, brow: '#6b5440', lash: false, blush: 0.2,
+      prof: [[0.41, 0.2], [0.43, 0.12], [0.44, 0.03], [0.44, -0.04], [0.43, -0.1]], open: 0.3 }
   };
   /* 얼굴 그림: normal·happy·blink·sleep·hurt */
   const faceCache = {};
@@ -707,7 +709,7 @@ window.makeWorld = function (o) {
   /* 옷: 잠옷(기본)·캐주얼·붉은 드레스·신랑 턱시도·신부 웨딩드레스 */
   const OUTS = ['pj', 'casual', 'reddress', 'tux', 'wedding'];
   function avatar(kind, outfit) {
-    kind = kind === 'f' ? 'f' : 'm'; const L = LOOK[kind]; outfit = OUTS.includes(outfit) ? outfit : 'pj';
+    const look = kind === 'g' ? 'g' : kind === 'f' ? 'f' : 'm'; kind = kind === 'f' ? 'f' : 'm'; const L = LOOK[look]; outfit = OUTS.includes(outfit) ? outfit : 'pj';
     const g = new T.Group(); g.rotation.order = 'YXZ'; sc.add(g);
     const inner = new T.Group(); g.add(inner);
     const skin = TM(SKIN), white = TM(0xfffaf2);
@@ -778,14 +780,15 @@ window.makeWorld = function (o) {
     /* 머리 */
     const head = new T.Group(); head.position.y = 1.38; inner.add(head);
     outline(add(new T.SphereGeometry(0.42, 32, 24), skin, 0, 0, 0, head), 1.035);
-    const faceM = new T.MeshBasicMaterial({ map: faceTex(kind, 'normal'), transparent: true, depthWrite: false });
+    const faceM = new T.MeshBasicMaterial({ map: faceTex(look, 'normal'), transparent: true, depthWrite: false });
     add(new T.SphereGeometry(0.424, 32, 20, Math.PI / 2 - 0.9, 1.8, Math.PI * 0.3, Math.PI * 0.42), faceM, 0, 0, 0, head);
     [-1, 1].forEach(sd => add(new T.SphereGeometry(0.08, 10, 8), skin, sd * 0.41, -0.04, 0, head));
     /* 머리카락: 정수리 + 옆·뒤로 흐르는 한 겹 + 앞머리 */
     const hm = TM(L.hair, null, { side: T.DoubleSide });
     add(new T.SphereGeometry(0.45, 32, 18, 0, Math.PI * 2, 0, Math.PI * 0.38), TM(L.hair), 0, 0.01, 0, head);
     add(new T.LatheGeometry(lathe(L.prof), 40, Math.PI * L.open, Math.PI * (2 - 2 * L.open)), hm, 0, 0, 0, head);
-    if (kind === 'm') {
+    if (look === 'g') { /* 손님: 장식 없는 단정한 머리 */ }
+    else if (kind === 'm') {
       [-1, 1].forEach(sd => { const b = add(new T.SphereGeometry(0.455, 20, 10, Math.PI / 2 + (sd > 0 ? 0.05 : -0.85), 0.8, Math.PI * 0.16, Math.PI * 0.2), hm, 0, -0.005, 0, head); });
       const tuft = add(new T.ConeGeometry(0.06, 0.18, 8), TM(L.hair), 0.04, 0.47, -0.05, head); tuft.rotation.z = -0.5;
     } else {
@@ -801,9 +804,9 @@ window.makeWorld = function (o) {
     const tag = document.createElement('div'); tag.className = 'tag'; labels.appendChild(tag);
     const bub = document.createElement('div'); bub.className = 'bubble'; bub.hidden = true; labels.appendChild(bub);
     let curFace = 'normal';
-    const setFace = ex => { if (ex === curFace) return; curFace = ex; faceM.map = faceTex(kind, ex); faceM.needsUpdate = true; };
+    const setFace = ex => { if (ex === curFace) return; curFace = ex; faceM.map = faceTex(look, ex); faceM.needsUpdate = true; };
     const cat = catModel(); g.add(cat); cat.visible = false;
-    return { kind, outfit, g, inner, head, legs, arms, tag, bub, setFace, cat, blinkAt: performance.now() / 1000 + 2 + Math.random() * 3,
+    return { kind: look, outfit, g, inner, head, legs, arms, tag, bub, setFace, cat, blinkAt: performance.now() / 1000 + 2 + Math.random() * 3,
       pos: new T.Vector3(), tgt: new T.Vector3(), rot: 0, walk: 0, moving: false, floor: 0, sit: false, act: null, actT: 0, bubT: 0, hasTgt: false };
   }
   function swapKind(a, kind, outfit) { const b = avatar(kind, outfit === undefined ? a.outfit : outfit); sc.remove(a.g); a.tag.remove(); a.bub.remove();
@@ -813,7 +816,7 @@ window.makeWorld = function (o) {
   const others = new Map();
 
   /* 말풍선·동작 */
-  const SAY = { dance: '♪ ♬', wave: '안녕!', laugh: 'ㅋㅋㅋㅋ', hit: '퍽!', hurt: '아야!', sit: '', pet: '착하다~', cry: '엉엉 ㅠㅠ', angry: '흥! 💢', fly: '슝~ 날아간다!', spin: '빙글빙글~', lifted: '꺄아~!', throw: '물어와!', snow: '받아라!', feed: '밥 먹자~', snowhit: '앗 차가워!', cat: '야옹~ 🐱', hug: '민성아~ ♥', hugged: '♥', bath: '따뜻해~' };
+  const SAY = { dance: '♪ ♬', wave: '안녕!', laugh: 'ㅋㅋㅋㅋ', hit: '퍽!', hurt: '아야!', sit: '', pet: '착하다~', cry: '엉엉 ㅠㅠ', angry: '흥! 💢', fly: '슝~ 날아간다!', spin: '빙글빙글~', lifted: '꺄아~!', throw: '물어와!', snow: '받아라!', feed: '밥 먹자~', snowhit: '앗 차가워!', cat: '야옹~ 🐱', hug: '강민성~♥', hugged: '♥', bath: '따뜻해~' };
   function say(a, text, sec, chat) { if (!text) return; a.bub.textContent = text; a.bub.classList.toggle('chat', !!chat); a.bub.hidden = false; a.bubT = performance.now() / 1000 + (sec || 2.2); }
   function chat(text) { text = String(text || '').trim().slice(0, 80); if (!text) return false; say(meA, text, 6, true); myAct = { k: 'say', t: Date.now(), to: text }; lastSent = ''; return true; }
   function play(a, k) { a.act = k; a.actT = performance.now() / 1000; say(a, SAY[k], k === 'dance' || k === 'cry' ? 3 : 2); if (k !== 'hurt' && k !== 'snowhit') { a.sit = false; a.lie = false; }
@@ -951,7 +954,7 @@ window.makeWorld = function (o) {
       let p = pe.presence && pe.presence.p; if (!Array.isArray(p) || p.length < 3 || !p.slice(0, 3).every(Number.isFinite)) return;
       seen.add(pe.peer);
       let a = others.get(pe.peer);
-      const kd = pe.presence.c === 'f' ? 'f' : 'm', fl = [0, 1, 2].includes(p[3]) ? p[3] : 0, ot = OUTS[p[5]] || 'pj';
+      const kd = pe.presence.c === 'f' ? 'f' : pe.presence.c === 'g' ? 'g' : 'm', fl = [0, 1, 2].includes(p[3]) ? p[3] : 0, ot = OUTS[p[5]] || 'pj';
       const fresh = !a;
       if (!a) { a = avatar(kd, ot); a.pos.set(p[0], 0, p[1]); a.tgt.copy(a.pos); a.floor = fl; others.set(pe.peer, a); }
       else if (a.kind !== kd || a.outfit !== ot) { a = swapKind(a, kd, ot); others.set(pe.peer, a); }
@@ -1187,7 +1190,7 @@ window.makeWorld = function (o) {
     peers, board, act, sit, go, setTree, lie, pet, scope, bath, cuddle, chat,
     water() { waterT = performance.now() / 1000; },
     setPic,
-    setKind(k) { k = k === 'f' ? 'f' : 'm'; if (meA.kind === k) return; meA = swapKind(meA, k); meA.tag.classList.add('me'); lastSent = ''; },
+    setKind(k) { k = k === 'f' ? 'f' : k === 'g' ? 'g' : 'm'; if (meA.kind === k) return; meA = swapKind(meA, k); meA.tag.classList.add('me'); lastSent = ''; },
     setOutfit(ot) { if (!OUTS.includes(ot) || meA.outfit === ot) return; meA = swapKind(meA, meA.kind, ot); meA.tag.classList.add('me'); lastSent = ''; },
     outfit() { return meA.outfit; },
     welcome() { meA.floor = 0; meA.pos.set((Math.random() - 0.5) * 3, 0, 11); meA.tgt.copy(meA.pos); snapCam = true; callDog(meA); },

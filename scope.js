@@ -50,7 +50,7 @@
   const lens = () => Math.min(W, H) * 0.46;
   function toScreen(x, y) { return [x - cx + W / 2, y - cy + H / 2]; }
   function tap(x, y) {
-    for (const s of shots) { const [sx, sy] = toScreen(s.x, s.y); if (Math.hypot(x - sx, y - sy) < 70 && s.life > 0) { s.life = 0; wished++; const wf = el.querySelector('.wishf'); wf.hidden = false; setTimeout(() => wf.querySelector('textarea').focus(), 30); if (window.Sound) window.Sound.sfx('wish'); return; } }
+    for (const s of shots) { const [sx, sy] = toScreen(s.x, s.y); if (Math.hypot(x - sx, y - sy) < 70 && s.life > 0) { s.life = 0; wished++; if (window.Sound) window.Sound.sfx('wish'); if (window.__isGuest) { if (window.__toast) window.__toast('별똥별을 잡았어요! ✨'); return; } const wf = el.querySelector('.wishf'); wf.hidden = false; setTimeout(() => wf.querySelector('textarea').focus(), 30); return; } }
     const [ox, oy] = toScreen(OUR.x, OUR.y); if (Math.hypot(x - ox, y - oy) < 70 && window.__toast) window.__toast('민성 별과 도경 별, 늘 나란히 반짝여요');
   }
   function shoot(t) { const sx = cx + (Math.random() - 0.3) * W * 0.8, sy = cy - H * 0.35 + Math.random() * H * 0.2; shots.push({ x: sx, y: sy, vx: -(260 + Math.random() * 200), vy: 140 + Math.random() * 90, life: 1.4, t0: t }); }
@@ -96,7 +96,7 @@
     g.strokeStyle = '#2b2b38'; g.lineWidth = 14; g.beginPath(); g.arc(W / 2, H / 2, R + 7, 0, Math.PI * 2); g.stroke();
     g.strokeStyle = '#6b6b80'; g.lineWidth = 2; g.beginPath(); g.arc(W / 2, H / 2, R + 14, 0, Math.PI * 2); g.stroke();
   }
-  function open(cb) { if (!el) build(); onClose = cb || null; el.hidden = false; size(); cx = OUR.x; cy = OUR.y + 10; clampView(); nextShot = performance.now() / 1000 + 1.5; cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); el.querySelector('.scopeclose').focus(); }
+  function open(cb) { if (!el) build(); onClose = cb || null; el.hidden = false; el.querySelector('.wlistb').hidden = !!window.__isGuest; el.querySelector('.wishf').hidden = true; el.querySelector('.scopehint').textContent = window.__isGuest ? '끌어서 둘러보기 · 별똥별을 잡아 보세요' : '끌어서 둘러보기 · 별똥별을 잡으면 소원을 적어요'; size(); cx = OUR.x; cy = OUR.y + 10; clampView(); nextShot = performance.now() / 1000 + 1.5; cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); el.querySelector('.scopeclose').focus(); }
   function close() { if (!el || el.hidden) return; el.hidden = true; cancelAnimationFrame(raf); if (onClose) onClose(); }
   window.openScope = open;
 })();
