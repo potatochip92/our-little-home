@@ -68,7 +68,7 @@ $('#near').addEventListener('click', () => {
   else if (k === 'sofa' || k === 'arm' || k === 'bench' || k === 'attic') { if (W3 && !W3.seat(k)) toast('자리가 꽉 찼어요'); }
   else if (k === 'standup') { if (W3) W3.seat(null); }
   else if (k === 'sb1' || k === 'sb2') { if (W3 && !W3.seat(k)) toast('자리가 꽉 찼어요'); }
-  else if (k === 'beach') { if (W3) { W3.travel('beach'); toast('바닷가 해안도로에 왔어요 🌊 출발선을 지나면 기록이 재져요'); drawRunBoard(); } }
+  else if (k === 'beach') { if (W3) { W3.travel('beach'); toast('바닷가 산책로에 왔어요 🌊 시작 표지판을 지나면 한 바퀴 기록이 재져요'); drawRunBoard(); } }
   else if (k === 'home') { if (W3) { W3.travel('home'); toast('집에 돌아왔어요 🏠'); } }
   else if (k === 'vend') openSheet('#vendp');
   else if (k === 'photo') takePhoto();
@@ -417,7 +417,7 @@ function runHud(h) {
   const hud = $('#runhud'), rb = $('#runbtn');
   if (!h.on) { hud.hidden = true; rb.hidden = true; addDist(h.dist); runLastDist = 0; if (W3) W3.setRun(false); rb.setAttribute('aria-pressed', 'false'); rb.textContent = '🚶 걷기'; return; }
   hud.hidden = false; rb.hidden = false;
-  $('#rtime').textContent = h.lapMs >= 0 ? fmtLap(h.lapMs) : '출발선으로!';
+  $('#rtime').textContent = h.lapMs >= 0 ? fmtLap(h.lapMs) : '시작점 지나면 기록';
   $('#rlaps').textContent = h.laps + '바퀴'; $('#rdist').textContent = h.dist >= 1000 ? (h.dist / 1000).toFixed(2) + 'km' : Math.round(h.dist) + 'm';
   $('#rlast').textContent = h.lastLap ? '방금 ' + fmtLap(h.lastLap) : '';
   if (performance.now() - runSaveT > 5000) { runSaveT = performance.now(); addDist(h.dist); }

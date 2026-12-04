@@ -1,103 +1,105 @@
-/* 바닷가 해안도로 러닝 맵 — world.js 가 같은 장면에 x = BX 만큼 떨어진 곳에 만든다.
-   순환 코스: 직선 2개(북쪽은 바다를 따라, 남쪽은 출발선) + 양 끝 반원. 한 바퀴 약 500m. */
+/* 바닷가 해안 산책로 맵 — world.js 가 같은 장면에 x = BX 만큼 떨어진 곳에 만든다.
+   바다 쪽 나무 데크길 + 소나무 숲 흙길로 이어진 자연스러운 순환 산책로 (한 바퀴 500m). */
 window.buildBeach = function (C) {
   const { T, sc, add, box, rbox, M, FM, Mc, FMc, flat, canTex, BRASS, CHROME, TRIM, potPlant } = C;
   const BX = 600, G = new T.Group(); G.position.set(BX, 0, 0); sc.add(G);
-  const R0 = 28, HL = 40, RW = 7;                         /* 반원 반지름, 직선 반길이, 도로 폭 */
-  const L = 4 * HL + 2 * Math.PI * R0;                    /* 중심선 길이 */
-  const UNIT_M = 1.5;                                     /* 1칸 = 1.5m → 한 바퀴 약 500m */
-  /* 중심선 위의 점: s(0..L) → 위치·진행 방향. s=0 은 남쪽 직선 가운데(출발선), 시계 반대 방향 */
-  function cl(s) { s = ((s % L) + L) % L; let x, z, tx, tz;
-    if (s < HL) { x = s; z = R0; tx = 1; tz = 0; }
-    else if (s < HL + Math.PI * R0) { const a = (s - HL) / R0; x = HL + Math.sin(a) * R0; z = Math.cos(a) * R0; tx = Math.cos(a); tz = -Math.sin(a); }
-    else if (s < 3 * HL + Math.PI * R0) { const u = s - HL - Math.PI * R0; x = HL - u; z = -R0; tx = -1; tz = 0; }
-    else if (s < 3 * HL + 2 * Math.PI * R0) { const a = (s - 3 * HL - Math.PI * R0) / R0; x = -HL - Math.sin(a) * R0; z = -Math.cos(a) * R0; tx = -Math.cos(a); tz = Math.sin(a); }
-    else { const u = s - 3 * HL - 2 * Math.PI * R0; x = -HL + u; z = R0; tx = 1; tz = 0; }
-    return { x, z, tx, tz }; }
-  /* 가까운 중심선 위치 (진행도 s, 떨어진 거리 d) */
-  function progress(x, z) { let s, d;
-    if (x >= -HL && x <= HL) { const dn = Math.abs(z - R0), dsn = Math.abs(z + R0); if (dn < dsn) { s = x >= 0 ? x : L + x; d = dn; } else { s = HL + Math.PI * R0 + (HL - x); d = dsn; } }
-    else { const cx = x > 0 ? HL : -HL, dx = x - cx, r = Math.hypot(dx, z); d = Math.abs(r - R0);
-      if (x > 0) { const a = Math.atan2(dx, z); s = HL + Math.max(0, Math.min(Math.PI, a < 0 ? a + Math.PI * 2 : a)) * R0; }
-      else { const a = Math.atan2(-dx, -z); s = 3 * HL + Math.PI * R0 + Math.max(0, Math.min(Math.PI, a < 0 ? a + Math.PI * 2 : a)) * R0; } }
-    return { s, d }; }
+  const RW = 4.6;                                         /* 산책로 폭 */
+  /* 바닷가 모양: 물가선은 구불구불, 모래사장 끝도 구불구불 */
+  const shoreZ = x => -40 + 1.6 * Math.sin(x * 0.07) + 0.9 * Math.sin(x * 0.19 + 1);
+  const sandS = x => -30.5 + 1.3 * Math.sin(x * 0.09 + 0.5) + 0.6 * Math.sin(x * 0.23);
+  /* 산책로: 해안을 따라 나무 데크길, 소나무 숲 사이로 흙길. 자연스러운 곡선 순환 코스 */
+  const CP = [[0, 28], [20, 30.5], [40, 26], [57, 21], [69, 8], [67, -9], [57, -21], [40, -26.5], [20, -25.5], [0, -27.5], [-20, -25.8], [-40, -27], [-57, -21.5], [-69, -7], [-67, 10], [-55, 23], [-37, 29], [-18, 26.5]];
+  const curve = new T.CatmullRomCurve3(CP.map(([x, z]) => new T.Vector3(x, 0, z)), true, 'centripetal');
+  const NS = 720, SP = curve.getSpacedPoints(NS), CUM = [0];
+  for (let i = 1; i <= NS; i++) CUM.push(CUM[i - 1] + SP[i].distanceTo(SP[i - 1]));
+  const L = CUM[NS];
+  const UNIT_M = 500 / L;                                 /* 한 바퀴 = 500m */
+  function cl(s) { s = ((s % L) + L) % L; let lo = 0, hi = NS; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (CUM[m] <= s) lo = m; else hi = m; }
+    const a = SP[lo], b = SP[hi], f = (s - CUM[lo]) / Math.max(1e-6, CUM[hi] - CUM[lo]), dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz) || 1;
+    return { x: a.x + dx * f, z: a.z + dz * f, tx: dx / d, tz: dz / d }; }
+  function progress(x, z) { let bi = 0, bd = 1e9; for (let i = 0; i < NS; i++) { const d = (SP[i].x - x) ** 2 + (SP[i].z - z) ** 2; if (d < bd) { bd = d; bi = i; } } return { s: CUM[bi], d: Math.sqrt(bd) }; }
+  const rnd = (() => { let r = 7; return () => ((r = (r * 9301 + 49297) % 233280) / 233280); })();
 
-  /* ── 바다 · 모래 · 땅 ── */
+  /* ── 바다 · 물가 · 모래 · 땅 ── */
   const waveTex = canTex(256, 256, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#2f8fd0'); gr.addColorStop(1, '#3fa3dc'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
-    g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 2; for (let k = 0; k < 14; k++) { const y = k * 18 + 6; g.beginPath(); for (let x = 0; x <= w; x += 8) g.lineTo(x, y + Math.sin((x + k * 37) * 0.06) * 3); g.stroke(); } }, 40, 22);
-  const sea = flat(add(new T.PlaneGeometry(900, 500), new T.MeshStandardMaterial({ map: waveTex, roughness: 0.25, metalness: 0.15 }), 0, -0.12, -290, G));
-  const shallow = flat(add(new T.PlaneGeometry(260, 10), new T.MeshStandardMaterial({ color: 0x7fd6e0, transparent: true, opacity: 0.75, roughness: 0.2 }), 0, -0.05, -44, G));
-  const foams = []; for (let k = 0; k < 3; k++) { const fm = flat(add(new T.PlaneGeometry(240, 0.5), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.7 }), 0, -0.02, -41 - k * 2.2, G)); foams.push(fm); }
-  const sandTex = canTex(256, 256, (g, w, h) => { g.fillStyle = '#ecd6a4'; g.fillRect(0, 0, w, h); let r = 9; const R = () => ((r = (r * 9301 + 49297) % 233280) / 233280); for (let k = 0; k < 2500; k++) { g.fillStyle = R() < 0.5 ? 'rgba(190,160,110,.35)' : 'rgba(255,245,220,.5)'; g.fillRect(R() * w, R() * h, 1.5, 1.5); } }, 40, 4);
-  flat(add(new T.PlaneGeometry(260, 16), new T.MeshStandardMaterial({ map: sandTex, roughness: 1 }), 0, 0.0, -40, G));
-  const grassTex = canTex(256, 256, (g, w, h) => { g.fillStyle = '#7fb069'; g.fillRect(0, 0, w, h); let r = 4; const R = () => ((r = (r * 9301 + 49297) % 233280) / 233280); for (let k = 0; k < 1200; k++) { g.strokeStyle = R() < 0.5 ? 'rgba(50,100,40,.3)' : 'rgba(200,235,160,.35)'; const x = R() * w, y = R() * h; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 1, y - 4); g.stroke(); } }, 50, 30);
-  flat(add(new T.PlaneGeometry(260, 160), new T.MeshStandardMaterial({ map: grassTex, roughness: 1 }), 0, -0.01, 48, G));
-  /* 산책로 보도 (도로와 모래 사이) */
-  const paveTex = canTex(128, 128, (g, w, h) => { g.fillStyle = '#d9cbb4'; g.fillRect(0, 0, w, h); g.strokeStyle = '#b8a88e'; g.lineWidth = 2; for (let k = 0; k <= 4; k++) { g.beginPath(); g.moveTo(k * 32, 0); g.lineTo(k * 32, h); g.stroke(); g.beginPath(); g.moveTo(0, k * 32); g.lineTo(w, k * 32); g.stroke(); } }, 60, 1);
-  flat(add(new T.PlaneGeometry(200, 2.2), new T.MeshStandardMaterial({ map: paveTex, roughness: 0.9 }), 0, 0.02, -32.6, G));
+    g.strokeStyle = 'rgba(255,255,255,.3)'; g.lineWidth = 2; for (let k = 0; k < 14; k++) { const y = k * 18 + 6; g.beginPath(); for (let x = 0; x <= w; x += 8) g.lineTo(x, y + Math.sin((x + k * 37) * 0.06) * 3); g.stroke(); } }, 40, 22);
+  add(new T.PlaneGeometry(900, 520), new T.MeshStandardMaterial({ map: waveTex, roughness: 0.25, metalness: 0.15 }), 0, -0.12, -288, G).rotation.x = -Math.PI / 2;
+  /* x 를 따라 위아래 가장자리가 구불구불한 띠 */
+  function strip(zA, zB, y, mat, x0 = -140, x1 = 140, step = 2) { const pos = [], uv = [], idx = []; let n = 0;
+    for (let x = x0; x <= x1; x += step, n++) { pos.push(x, y, zA(x), x, y, zB(x)); uv.push((x - x0) / 12, 0, (x - x0) / 12, 1); if (x + step <= x1) { const a = n * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return add(g, mat, 0, 0, 0, G); }
+  const shallow = strip(x => shoreZ(x) - 9, x => shoreZ(x) + 0.2, -0.06, new T.MeshStandardMaterial({ color: 0x7fd6e0, transparent: true, opacity: 0.72, roughness: 0.2, side: T.DoubleSide }));
+  const wetSand = strip(x => shoreZ(x), x => shoreZ(x) + 2.2, -0.005, new T.MeshStandardMaterial({ color: 0xd2b98a, roughness: 0.6, side: T.DoubleSide }));
+  const foams = []; for (let k = 0; k < 3; k++) foams.push(strip(x => shoreZ(x) - 0.35 + 0.15 * Math.sin(x * 0.5 + k), x => shoreZ(x) + 0.05, -0.03 + k * 0.004, new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.7, side: T.DoubleSide, depthWrite: false })));
+  const sandTex = canTex(256, 256, (g, w, h) => { g.fillStyle = '#ecd6a4'; g.fillRect(0, 0, w, h); let r = 9; const R = () => ((r = (r * 9301 + 49297) % 233280) / 233280); for (let k = 0; k < 2500; k++) { g.fillStyle = R() < 0.5 ? 'rgba(190,160,110,.35)' : 'rgba(255,245,220,.5)'; g.fillRect(R() * w, R() * h, 1.5, 1.5); } }, 1, 1);
+  sandTex.wrapS = sandTex.wrapT = T.RepeatWrapping;
+  strip(x => shoreZ(x) + 2.2, sandS, 0.0, new T.MeshStandardMaterial({ map: sandTex, roughness: 1, side: T.DoubleSide }));
+  /* 모래와 풀이 섞이는 경계 (사구) */
+  strip(sandS, x => sandS(x) + 2.4 + Math.sin(x * 0.31) * 0.6, -0.004, new T.MeshStandardMaterial({ color: 0xc8c890, roughness: 1, side: T.DoubleSide }));
+  const grassTex = canTex(256, 256, (g, w, h) => { g.fillStyle = '#7fb069'; g.fillRect(0, 0, w, h); let r = 4; const R = () => ((r = (r * 9301 + 49297) % 233280) / 233280); for (let k = 0; k < 1200; k++) { g.strokeStyle = R() < 0.5 ? 'rgba(50,100,40,.3)' : 'rgba(200,235,160,.35)'; const x = R() * w, y = R() * h; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 1, y - 4); g.stroke(); } }, 50, 32);
+  flat(add(new T.PlaneGeometry(280, 170), new T.MeshStandardMaterial({ map: grassTex, roughness: 1 }), 0, -0.01, 52, G));
 
-  /* ── 도로: 안쪽 붉은 러닝 레인 + 바깥 아스팔트(가운데 노란 점선·흰 가장자리선) ── */
-  { const tex = canTex(256, 256, (g, w, h) => { g.fillStyle = '#c4574a'; g.fillRect(0, 0, w * 0.3, h); g.fillStyle = '#d06a5c'; for (let y = 0; y < h; y += 6) g.fillRect(0, y, w * 0.3, 2);
-      g.fillStyle = '#fff'; g.fillRect(w * 0.145, 0, 3, h); g.fillRect(w * 0.3, 0, 6, h); g.fillStyle = '#4a4d55'; g.fillRect(w * 0.3 + 6, 0, w * 0.7 - 6, h);
-      let r = 2; const R = () => ((r = (r * 9301 + 49297) % 233280) / 233280); for (let k = 0; k < 900; k++) { g.fillStyle = R() < 0.5 ? 'rgba(0,0,0,.18)' : 'rgba(255,255,255,.08)'; g.fillRect(w * 0.31 + R() * w * 0.69, R() * h, 2, 2); }
-      g.fillStyle = '#f2c43a'; g.fillRect(w * 0.65, 0, 4, h * 0.5); g.fillStyle = '#fff'; g.fillRect(w * 0.97, 0, 4, h); }, 1, 1);
-    tex.wrapT = T.RepeatWrapping;
-    const N = 260, pos = [], uv = [], idx = [];
-    for (let i = 0; i <= N; i++) { const s = i / N * L, p = cl(s), nx = -p.tz, nz = p.tx;   /* 왼쪽(안쪽) 법선 */
-      pos.push(p.x + nx * RW / 2, 0.035, p.z + nz * RW / 2, p.x - nx * RW / 2, 0.035, p.z - nz * RW / 2); uv.push(0, s / 6, 1, s / 6);
-      if (i < N) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }
-    const rg = new T.BufferGeometry(); rg.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); rg.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); rg.setIndex(idx); rg.computeVertexNormals();
-    const road = add(rg, new T.MeshStandardMaterial({ map: tex, roughness: 0.85, side: T.DoubleSide }), 0, 0, 0, G);
-    /* 연석 (양쪽) */
-    [RW / 2 + 0.15, -RW / 2 - 0.15].forEach(off => { const cp = [], ci = []; for (let i = 0; i <= N; i++) { const p = cl(i / N * L), nx = -p.tz, nz = p.tx; [off - 0.15, off + 0.15].forEach(o2 => cp.push(p.x + nx * o2, 0.09, p.z + nz * o2)); if (i < N) { const a = i * 2; ci.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }
-      const cg = new T.BufferGeometry(); cg.setAttribute('position', new T.Float32BufferAttribute(cp, 3)); cg.setIndex(ci); cg.computeVertexNormals(); add(cg, new T.MeshStandardMaterial({ color: 0xe6e1d8, side: T.DoubleSide }), 0, 0, 0, G); }); }
-  /* 출발·도착선: 체크무늬 */
-  { const ck = canTex(64, 16, (g) => { for (let y = 0; y < 2; y++) for (let x = 0; x < 8; x++) { g.fillStyle = (x + y) % 2 ? '#111' : '#fff'; g.fillRect(x * 8, y * 8, 8, 8); } });
-    const fl = flat(add(new T.PlaneGeometry(1.0, RW), new T.MeshBasicMaterial({ map: ck }), 0, 0.045, R0, G)); fl.rotation.z = Math.PI / 2; }
+  /* ── 산책로: 바다 쪽은 나무 데크길, 숲 쪽은 흙길 ── */
+  { const deckT = canTex(128, 256, (g, w, h) => { for (let k = 0; k < 16; k++) { g.fillStyle = ['#b88457', '#ad7b50', '#c08c5e', '#b2804f'][k & 3]; g.fillRect(0, k * 16, w, 16); g.fillStyle = 'rgba(70,40,20,.45)'; g.fillRect(0, k * 16 + 15, w, 1); g.fillStyle = 'rgba(60,35,20,.5)'; g.fillRect(10, k * 16 + 7, 2, 2); g.fillRect(w - 12, k * 16 + 7, 2, 2); }
+      g.fillStyle = '#7a5434'; g.fillRect(0, 0, 5, h); g.fillRect(w - 5, 0, 5, h); }, 1, 1);
+    const dirtT = canTex(128, 256, (g, w, h) => { g.fillStyle = '#cdb68e'; g.fillRect(0, 0, w, h); let r = 3; const R = () => ((r = (r * 9301 + 49297) % 233280) / 233280);
+      for (let k = 0; k < 900; k++) { g.fillStyle = R() < 0.5 ? 'rgba(140,110,70,.35)' : 'rgba(250,235,205,.45)'; g.fillRect(R() * w, R() * h, 2, 2); }
+      for (let k = 0; k < 40; k++) { g.fillStyle = 'rgba(230,220,200,.8)'; g.beginPath(); g.ellipse(R() * w, R() * h, 3 + R() * 3, 2 + R() * 2, R() * 3, 0, 7); g.fill(); }
+      const gr = g.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, 'rgba(110,150,80,.9)'); gr.addColorStop(0.12, 'rgba(110,150,80,0)'); gr.addColorStop(0.88, 'rgba(110,150,80,0)'); gr.addColorStop(1, 'rgba(110,150,80,.9)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); }, 1, 1);
+    [deckT, dirtT].forEach(t => { t.wrapT = T.RepeatWrapping; });
+    const isDeck = z => z < -17;
+    const P = { d: [[], [], []], e: [[], [], []] };   /* 위치, uv, 인덱스 */
+    for (let i = 0; i < NS; i++) { const a = cl(CUM[i]), b = cl(CUM[i + 1] - 1e-4), key = isDeck((a.z + b.z) / 2) ? 'd' : 'e', [pos, uv, idx] = P[key], n = pos.length / 3, hw = key === 'd' ? RW / 2 : RW / 2 - 0.3, y = key === 'd' ? 0.06 : 0.03;
+      [[a, CUM[i]], [b, CUM[i + 1]]].forEach(([p, s]) => { const nx = -p.tz, nz = p.tx; pos.push(p.x + nx * hw, y, p.z + nz * hw, p.x - nx * hw, y, p.z - nz * hw); uv.push(0, s / 4, 1, s / 4); });
+      idx.push(n, n + 1, n + 2, n + 1, n + 3, n + 2); }
+    [['d', deckT, 0.8], ['e', dirtT, 1]].forEach(([k, tx, ro]) => { const [pos, uv, idx] = P[k]; const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); add(g, new T.MeshStandardMaterial({ map: tx, roughness: ro, side: T.DoubleSide }), 0, 0, 0, G); }); }
 
   const OB = [], CI = [];   /* 충돌: 상자 [x0,x1,z0,z1], 원 [x,z,r] (로컬 좌표) */
-  /* ── 출발 아치 + 배너 ── */
-  { const AR = new T.Group(); AR.position.set(0, 0, R0); G.add(AR); const PM = M(0xffffff), RM = M(0xd8344a);
-    [-RW / 2 - 0.7, RW / 2 + 0.7].forEach(z => { rbox(0.6, 5.2, 0.6, 0.12, PM, 0, 2.6, z, AR); for (let k = 0; k < 6; k++) box(0.62, 0.3, 0.62, RM, 0, 0.5 + k * 0.8, z, AR); add(new T.SphereGeometry(0.35, 14, 10), M(0xffd36b), 0, 5.45, z, AR); });
-    const bn = canTex(512, 96, (g, w, h) => { g.fillStyle = '#d8344a'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.font = 'bold 44px "Gowun Dodum", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('START · FINISH  ♥ 민성 & 도경 러닝로드', w / 2, h / 2 + 2); });
-    [1, -1].forEach(sd => { const bp = add(new T.PlaneGeometry(RW + 1.6, 1.0), new T.MeshBasicMaterial({ map: bn }), sd * 0.32, 4.4, 0, AR); bp.rotation.y = sd * Math.PI / 2; });
-    box(0.5, 1.1, RW + 1.6, M(0xb02a3a), 0, 4.4, 0, AR); CI.push([0, R0 - RW / 2 - 0.7, 0.45], [0, R0 + RW / 2 + 0.7, 0.45]);
-    for (let k = 0; k < 9; k++) add(new T.SphereGeometry(0.22, 10, 8), M([0xff6f8a, 0xffd36b, 0x8fd3ff][k % 3]), 0, 5.1 + Math.sin(k / 8 * Math.PI) * 0.4, -RW / 2 - 0.4 + k * (RW + 0.8) / 8, AR); }
+  /* ── 시작점: 작은 나무 이정표 (여기를 지나면 한 바퀴 기록 시작) ── */
+  { const p = cl(0), g = new T.Group(); g.position.set(p.x - 0.5, 0, p.z + RW / 2 + 0.8); G.add(g); const WD = M(0x8a5a3c);
+    add(new T.CylinderGeometry(0.1, 0.12, 2.2, 8), WD, 0, 1.1, 0, g);
+    const c = canTex(256, 96, (gg, w, h) => { gg.fillStyle = '#a8734a'; gg.fillRect(0, 0, w, h); gg.strokeStyle = '#6e4a30'; gg.lineWidth = 6; gg.strokeRect(3, 3, w - 6, h - 6); gg.fillStyle = '#fff6e4'; gg.font = 'bold 30px "Gowun Dodum", sans-serif'; gg.textAlign = 'center'; gg.textBaseline = 'middle'; gg.fillText('해안 산책로 시작 ↺', w / 2, h / 2 + 2); });
+    [1, -1].forEach(sd => { const pl = add(new T.PlaneGeometry(1.5, 0.56), new T.MeshBasicMaterial({ map: c }), 0, 1.85, sd * 0.03, g); if (sd < 0) pl.rotation.y = Math.PI; });
+    add(new T.DodecahedronGeometry(0.4, 0), FMc(0x9d938a), 0.5, 0.15, 0.2, g).scale.y = 0.55; CI.push([p.x - 0.5, p.z + RW / 2 + 0.8, 0.25]); }
 
-  /* ── 가드레일 (북쪽 직선, 바다 쪽) — 계단 자리 2곳은 비움 ── */
-  { const gz = -R0 - RW / 2 - 0.7, segs = [[-HL - 2, -21.5], [-18.5, 18.5], [21.5, HL + 2]], GM = CHROME, PM = M(0x8a8f96);
-    segs.forEach(([a, b]) => { const len = b - a, cx = (a + b) / 2; box(len, 0.12, 0.08, GM, cx, 0.75, gz, G); box(len, 0.12, 0.08, GM, cx, 0.45, gz, G); for (let x = a; x <= b + 0.01; x += 2) box(0.1, 0.85, 0.1, PM, x, 0.42, gz, G); OB.push([a, b, gz - 0.12, gz + 0.12]); });
-    [-20, 20].forEach(x => { for (let k = 0; k < 4; k++) box(2.6, 0.12, 0.5, M(0xc9b9a0), x, -0.04 - k * 0.04, gz - 0.4 - k * 0.5, G); }); }
+  /* ── 바다 쪽 밧줄 울타리 (군데군데) ── */
+  { const PM = M(0x8a6a4a), RM = M(0xe8dcc0);
+    [[-18, 12], [30, 52], [-66, -56]].forEach(([s0x, s1x]) => { const pts = []; for (let i = 0; i < NS; i++) { const p = SP[i]; if (p.z < -17 && p.x >= s0x && p.x <= s1x) pts.push(i); } pts.sort((a, b) => SP[a].x - SP[b].x);
+      let last = null; pts.forEach(i => { const p = cl(CUM[i]); const x = p.x - p.tz * (RW / 2 + 0.35), z = p.z + p.tx * (RW / 2 + 0.35); if (last && Math.hypot(x - last[0], z - last[1]) < 2.4) return;
+        add(new T.CylinderGeometry(0.07, 0.09, 0.9, 7), PM, x, 0.45, z, G); add(new T.SphereGeometry(0.09, 7, 5), PM, x, 0.92, z, G);
+        if (last) { const dx = x - last[0], dz = z - last[1], d = Math.hypot(dx, dz); [0.75, 0.45].forEach(h => { const r = add(new T.CylinderGeometry(0.025, 0.025, d, 5), RM, (x + last[0]) / 2, h - 0.04, (z + last[1]) / 2, G); r.rotation.z = Math.PI / 2; r.rotation.y = -Math.atan2(dz, dx); });
+          OB.push([Math.min(x, last[0]), Math.max(x, last[0]), Math.min(z, last[1]) - 0.15, Math.max(z, last[1]) + 0.15]); }
+        last = [x, z]; }); }); }
 
-  /* ── 가로등 (도로 바깥쪽) ── */
+  /* ── 옛날식 가로등 (바깥쪽, 듬성듬성) ── */
   { const LM = M(0x2f3a46), GL = M(0xfff1c8, 0xffd48a, 0.9);
-    for (let s = 10; s < L; s += 28) { const p = cl(s), nx = -p.tz, nz = p.tx, x = p.x - nx * (RW / 2 + 1.0), z = p.z - nz * (RW / 2 + 1.0);
-      const lp = new T.Group(); lp.position.set(x, 0, z); lp.rotation.y = Math.atan2(nx, nz); G.add(lp); add(new T.CylinderGeometry(0.08, 0.12, 4.6, 8), LM, 0, 2.3, 0, lp);
-      box(0.08, 0.08, 1.2, LM, 0, 4.55, 0.55, lp); box(0.5, 0.12, 0.3, LM, 0, 4.5, 1.1, lp); box(0.4, 0.05, 0.22, GL, 0, 4.43, 1.1, lp);
-      if (Math.round(s / 28) % 2 === 0) { const fb = box(0.06, 0.9, 0.5, M(0xd8344a), 0.08, 3.3, 0.1, lp); }
-      CI.push([x, z, 0.3]); } }
+    for (let s = 14; s < L - 10; s += 46) { const p = cl(s);
+      const ox = p.x + (-p.tz) * (RW / 2 + 1.0), oz = p.z + p.tx * (RW / 2 + 1.0);
+      const lp = new T.Group(); lp.position.set(ox, 0, oz); G.add(lp);
+      add(new T.CylinderGeometry(0.18, 0.24, 0.35, 10), LM, 0, 0.17, 0, lp); add(new T.CylinderGeometry(0.06, 0.09, 3.2, 8), LM, 0, 1.8, 0, lp);
+      add(new T.CylinderGeometry(0.22, 0.14, 0.12, 8), LM, 0, 3.45, 0, lp); add(new T.CylinderGeometry(0.2, 0.17, 0.45, 8), new T.MeshStandardMaterial({ color: 0xfff6d8, emissive: 0xffd48a, emissiveIntensity: 0.8, transparent: true, opacity: 0.9 }), 0, 3.73, 0, lp);
+      add(new T.ConeGeometry(0.3, 0.28, 8), LM, 0, 4.09, 0, lp); add(new T.SphereGeometry(0.05, 6, 4), LM, 0, 4.27, 0, lp);
+      CI.push([ox, oz, 0.3]); } }
 
-  /* ── 거리 표지판 (250m 마다) ── */
-  { const mk = (txt, s) => { const p = cl(s), nx = -p.tz, nz = p.tx, x = p.x + nx * (RW / 2 + 1.0), z = p.z + nz * (RW / 2 + 1.0);
-      const c = canTex(128, 96, (g, w, h) => { g.fillStyle = '#2f7d4f'; g.fillRect(0, 0, w, h); g.strokeStyle = '#fff'; g.lineWidth = 5; g.strokeRect(4, 4, w - 8, h - 8); g.fillStyle = '#fff'; g.font = 'bold 34px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, w / 2, h / 2); });
-      const sg = new T.Group(); sg.position.set(x, 0, z); sg.rotation.y = Math.atan2(p.tx, p.tz) + Math.PI; G.add(sg); box(0.08, 1.6, 0.08, M(0x8a8f96), 0, 0.8, 0, sg); add(new T.PlaneGeometry(0.9, 0.68), new T.MeshBasicMaterial({ map: c, side: T.DoubleSide }), 0, 1.75, 0, sg); CI.push([x, z, 0.25]); };
-    mk('125m', L / 4); mk('250m', L / 2); mk('375m', L * 3 / 4); }
-
-  /* ── 공원 (코스 안쪽): 분수 + 꽃밭 + 해송 ── */
-  const pine = (x, z, k) => { const g = new T.Group(); g.position.set(x, 0, z); g.scale.setScalar(k); g.rotation.y = x; G.add(g); add(new T.CylinderGeometry(0.18, 0.28, 2.4, 7), M(0x7a4a2e), 0, 1.2, 0, g).rotation.z = 0.06;
-    [[1.5, 1.3, 2.4], [1.2, 1.2, 3.2], [0.85, 1.1, 3.9], [0.5, 0.9, 4.5]].forEach(([r, h, y], i) => add(new T.ConeGeometry(r, h, 8), FMc(i % 2 ? 0x2f6b46 : 0x3a7a50), 0.1 * (i % 2), y, 0, g)); CI.push([x, z, 0.45 * k]); };
-  { const FN = new T.Group(); G.add(FN); const ST = M(0xd9d2c4);
-    add(new T.CylinderGeometry(3.2, 3.4, 0.5, 32), ST, 0, 0.25, 0, FN); const wt = flat(add(new T.CircleGeometry(2.9, 32), new T.MeshStandardMaterial({ color: 0x8fd3ff, roughness: 0.1, metalness: 0.2 }), 0, 0.46, 0, FN));
-    add(new T.CylinderGeometry(0.5, 0.7, 1.4, 16), ST, 0, 0.9, 0, FN); add(new T.CylinderGeometry(1.2, 0.9, 0.25, 20), ST, 0, 1.65, 0, FN); add(new T.CylinderGeometry(0.2, 0.3, 0.8, 12), ST, 0, 2.1, 0, FN);
-    const jets = []; for (let k = 0; k < 10; k++) { const j = add(new T.SphereGeometry(0.09, 8, 6), new T.MeshBasicMaterial({ color: 0xdff4ff, transparent: true, opacity: 0.8 }), 0, 2.6, 0, FN); j.userData.k = k; jets.push(j); }
-    FN.userData.jets = jets; CI.push([0, 0, 3.4]);
-    G.userData.fountain = FN; }
-  [[-14, 8, 1.1], [-22, -6, 1.2], [-8, -14, 1.0], [14, -9, 1.15], [22, 7, 1.1], [9, 14, 1.0], [-30, 2, 1.2], [30, -3, 1.2], [-4, 12, 0.9], [36, 12, 1.0], [-36, -12, 1.0]].forEach(([x, z, k]) => pine(x, z, k));
-  [[-10, 4], [10, -4], [0, -9], [0, 9]].forEach(([x, z], j) => { const fb = new T.Group(); fb.position.set(x, 0, z); fb.rotation.y = Math.atan2(x, z); G.add(fb); box(3, 0.25, 1.0, M(0x8a5a3c), 0, 0.12, 0, fb); box(2.8, 0.1, 0.8, M(0x5a3c28), 0, 0.2, 0, fb);
-    for (let k = 0; k < 10; k++) add(new T.SphereGeometry(0.13, 8, 6), Mc([0xff6f8a, 0xffd36b, 0xffffff, 0xb48ef0][(k + j) % 4]), -1.2 + k * 0.27, 0.38, (k % 2 ? 0.18 : -0.18), fb); OB.push([x - 1.6, x + 1.6, z - 0.6, z + 0.6]); });
-  /* 바깥 땅: 해송 줄 */
-  for (let k = 0; k < 14; k++) pine(-78 + k * 12, 78 + (k % 3) * 4, 1.2 + (k % 2) * 0.2);
-  [[-78, 10], [-80, -16], [78, 14], [82, -10], [-66, 46], [66, 48], [-30, 60], [34, 62]].forEach(([x, z]) => pine(x, z, 1.3));
+  /* ── 소나무 숲 (해송) ── */
+  const pine = (x, z, k) => { const g = new T.Group(); g.position.set(x, 0, z); g.scale.setScalar(k); g.rotation.y = x * 1.7 + z; G.add(g); const tr = add(new T.CylinderGeometry(0.16, 0.28, 3.2, 7), M(0x7a4a2e), 0, 1.6, 0, g); tr.rotation.z = 0.08 * Math.sin(x);
+    [[1.7, 0.9, 3.0, 0.2], [1.4, 0.8, 3.6, -0.3], [1.1, 0.7, 4.2, 0.25], [0.7, 0.6, 4.7, 0]].forEach(([r, h, y, o], i) => { const c = add(new T.SphereGeometry(r, 8, 6), FMc(i % 2 ? 0x2f6b46 : 0x3a7a50), o, y, -o * 0.6, g); c.scale.y = h / r * 0.9; });
+    CI.push([x, z, 0.4 * k]); };
+  const onPath = (x, z, m) => progress(x, z).d < RW / 2 + m;
+  for (let k = 0; k < 40; k++) { const x = -56 + rnd() * 112, z = -5 + rnd() * 19; if (onPath(x, z, 3) || Math.hypot(x, z - 28) < 8) continue; pine(x, z, 0.9 + rnd() * 0.5); }
+  for (let k = 0; k < 26; k++) pine(-110 + k * 9 + rnd() * 3, 70 + rnd() * 18, 1.1 + rnd() * 0.4);
+  [[-80, 6], [-84, -14], [80, 12], [84, -8], [-70, 40], [70, 42], [-34, 52], [38, 54], [-90, 30], [92, 26]].forEach(([x, z]) => pine(x, z, 1.2 + rnd() * 0.3));
+  /* 바위 · 들꽃 · 갯풀 */
+  { for (let k = 0; k < 18; k++) { const x = -60 + rnd() * 120, z = -16 + rnd() * 34; if (onPath(x, z, 1.5)) continue; const r = 0.3 + rnd() * 0.5, rk = add(new T.DodecahedronGeometry(r, 0), FMc([0x8a8278, 0x9d938a, 0x7d756c][k % 3]), x, r * 0.3, z, G); rk.scale.y = 0.6; rk.rotation.y = k; }
+    const fg = new T.SphereGeometry(0.09, 6, 4), fc = [0xffffff, 0xffd36b, 0xff9fb8, 0xb48ef0];
+    fc.forEach((c, ci) => { const im = new T.InstancedMesh(fg, Mc(c), 70), m4 = new T.Matrix4(); let n = 0;
+      for (let k = 0; k < 140 && n < 70; k++) { const x = -60 + rnd() * 120, z = -14 + rnd() * 32; if (onPath(x, z, 0.6)) continue; for (let j = 0; j < 3 && n < 70; j++) { m4.makeTranslation(x + (rnd() - 0.5) * 0.8, 0.12, z + (rnd() - 0.5) * 0.8); im.setMatrixAt(n++, m4); } }
+      im.count = n; G.add(im); });
+    const tg = new T.ConeGeometry(0.06, 0.7, 4); const im = new T.InstancedMesh(tg, FMc(0x9aa860), 520), m4 = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), sv = new T.Vector3(1, 1, 1), pv = new T.Vector3(); let n = 0;
+    for (let k = 0; k < 170; k++) { const x = -130 + rnd() * 260, z = sandS(x) + (rnd() - 0.3) * 3.2; if (progress(x, z).d < RW / 2 + 0.3) continue; for (let j = 0; j < 3 && n < 520; j++) { e.set((rnd() - 0.5) * 0.6, 0, (rnd() - 0.5) * 0.6); q.setFromEuler(e); pv.set(x + (rnd() - 0.5) * 0.5, 0.3, z + (rnd() - 0.5) * 0.5); sv.set(1, 0.7 + rnd() * 0.6, 1); m4.compose(pv, q, sv); im.setMatrixAt(n++, m4); } }
+    im.count = n; G.add(im);
+    /* 떠밀려온 나무 */
+    [[-12, 0.4], [46, -0.6], [-80, 1.1]].forEach(([x, ry]) => { const d = add(new T.CylinderGeometry(0.14, 0.2, 2.6, 7), M(0xb9a58a), x, 0.14, shoreZ(x) + 3.5, G); d.rotation.set(0, ry, Math.PI / 2); }); }
 
   /* ── 등대 (동쪽 바위 위) + 테트라포드 ── */
   const LH = new T.Group(); LH.position.set(70, 0, -46); G.add(LH);
@@ -106,7 +108,7 @@ window.buildBeach = function (C) {
     add(new T.CylinderGeometry(1.0, 1.6, 9, 20), new T.MeshStandardMaterial({ map: stripe, roughness: 0.6 }), 0, 1.6 + 4.5, 0, LH);
     add(new T.CylinderGeometry(1.5, 1.5, 0.2, 20), M(0x2a2a2e), 0, 10.7, 0, LH); for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2; box(0.05, 0.6, 0.05, M(0x2a2a2e), Math.cos(a) * 1.45, 11.0, Math.sin(a) * 1.45, LH); } add(new T.TorusGeometry(1.45, 0.04, 6, 24), M(0x2a2a2e), 0, 11.3, 0, LH).rotation.x = Math.PI / 2;
     add(new T.CylinderGeometry(0.75, 0.75, 1.3, 16), new T.MeshStandardMaterial({ color: 0xfff6d0, emissive: 0xffe08a, emissiveIntensity: 0.9, transparent: true, opacity: 0.85 }), 0, 11.45, 0, LH);
-    add(new T.ConeGeometry(0.95, 0.9, 16), M(0xd8344a), 0, 12.55, 0, LH); add(new T.SphereGeometry(0.15, 10, 8), M(0x2a2a2e), 0, 13.05, 0, LH); box(0.6, 1.1, 0.1, M(0x6e4a30), 0, 2.15, 1.4, LH).rotation.y = 0;
+    add(new T.ConeGeometry(0.95, 0.9, 16), M(0xd8344a), 0, 12.55, 0, LH); add(new T.SphereGeometry(0.15, 10, 8), M(0x2a2a2e), 0, 13.05, 0, LH); box(0.6, 1.1, 0.1, M(0x6e4a30), 0, 2.15, 1.4, LH);
     const beam = new T.Group(); beam.position.set(0, 11.45, 0); LH.add(beam); const bm = new T.MeshBasicMaterial({ color: 0xfff6c0, transparent: true, opacity: 0.22, depthWrite: false, side: T.DoubleSide });
     [1, -1].forEach(sd => { const c = add(new T.ConeGeometry(1.6, 14, 16, 1, true), bm, sd * 7.2, 0, 0, beam); c.rotation.z = sd * Math.PI / 2; });
     LH.userData.beam = beam; CI.push([70, -46, 3.6]); }
@@ -153,17 +155,17 @@ window.buildBeach = function (C) {
 
   /* ── 해변 소품: 파라솔·선베드·모래성·조개·게 ── */
   const crabs = [];
-  { [[8, -38.5, 0xff8fa6], [16, -38, 0xffd36b], [30, -38.6, 0x8fd6b4]].forEach(([x, z, c]) => { const u = new T.Group(); u.position.set(x, 0, z); G.add(u); add(new T.CylinderGeometry(0.05, 0.05, 2.6, 8), M(0xeeeeee), 0, 1.3, 0, u);
+  { [[8, 0xff8fa6], [16, 0xffd36b], [30, 0x8fd6b4]].forEach(([x, c]) => { const z = shoreZ(x) + 5; const u = new T.Group(); u.position.set(x, 0, z); G.add(u); add(new T.CylinderGeometry(0.05, 0.05, 2.6, 8), M(0xeeeeee), 0, 1.3, 0, u);
       add(new T.ConeGeometry(1.6, 0.55, 12, 1, true), new T.MeshStandardMaterial({ map: canTex(256, 32, (g, w, h) => { for (let k = 0; k < 12; k++) { g.fillStyle = k % 2 ? '#ffffff' : '#' + c.toString(16).padStart(6, '0'); g.fillRect(k * w / 12, 0, w / 12, h); } }), side: T.DoubleSide }), 0, 2.6, 0, u);
       [-0.8, 0.8].forEach(dx => { const sb = new T.Group(); sb.position.set(dx, 0, 0.6); u.add(sb); box(0.6, 0.06, 1.5, M(0xffffff), 0, 0.3, 0, sb); box(0.6, 0.06, 0.7, M(0xffffff), 0, 0.55, -0.85, sb).rotation.x = 0.6; [-0.25, 0.25].forEach(xx => [-0.6, 0.6].forEach(zz => box(0.04, 0.3, 0.04, M(0xcccccc), xx, 0.15, zz, sb))); rbox(0.55, 0.05, 1.3, 0.02, Mc(c), 0, 0.35, 0.05, sb); });
       CI.push([x, z, 0.3]); });
-    { const sc2 = new T.Group(); sc2.position.set(22, 0, -39.6); G.add(sc2); const SD = M(0xe2c48c); add(new T.CylinderGeometry(0.7, 0.8, 0.5, 4), SD, 0, 0.25, 0, sc2).rotation.y = Math.PI / 4;
+    { const sc2 = new T.Group(); sc2.position.set(22, 0, shoreZ(22) + 3); G.add(sc2); const SD = M(0xe2c48c); add(new T.CylinderGeometry(0.7, 0.8, 0.5, 4), SD, 0, 0.25, 0, sc2).rotation.y = Math.PI / 4;
       [[-0.5, -0.5], [0.5, -0.5], [-0.5, 0.5], [0.5, 0.5]].forEach(([x, z]) => { add(new T.CylinderGeometry(0.2, 0.24, 0.8, 10), SD, x, 0.4, z, sc2); add(new T.ConeGeometry(0.24, 0.3, 10), SD, x, 0.95, z, sc2); });
-      add(new T.CylinderGeometry(0.3, 0.35, 0.6, 12), SD, 0, 0.8, 0, sc2); add(new T.ConeGeometry(0.34, 0.4, 12), SD, 0, 1.3, 0, sc2); box(0.01, 0.4, 0.01, M(0x6e4a30), 0, 1.65, 0, sc2); box(0.22, 0.13, 0.01, M(0xd8344a), 0.11, 1.78, 0, sc2); CI.push([22, -39.6, 1.0]); }
-    for (let k = 0; k < 14; k++) { const x = -60 + k * 9.5 + (k % 3), z = -37.5 - (k * 7 % 5) * 0.6, sh = add(new T.SphereGeometry(0.12, 8, 6, 0, Math.PI * 2, 0, Math.PI / 2), Mc([0xffe4ec, 0xfff6e8, 0xffd0b0][k % 3]), x, 0.0, z, G); sh.scale.set(1, 0.5, 1.2); sh.rotation.y = k; }
-    [[12, -40.2], [40, -39.8]].forEach(([x, z], k) => { const cr = new T.Group(); cr.position.set(x, 0.1, z); G.add(cr); const CR = M(0xe2553f);
+      add(new T.CylinderGeometry(0.3, 0.35, 0.6, 12), SD, 0, 0.8, 0, sc2); add(new T.ConeGeometry(0.34, 0.4, 12), SD, 0, 1.3, 0, sc2); box(0.01, 0.4, 0.01, M(0x6e4a30), 0, 1.65, 0, sc2); box(0.22, 0.13, 0.01, M(0xd8344a), 0.11, 1.78, 0, sc2); CI.push([22, shoreZ(22) + 3, 1.0]); }
+    for (let k = 0; k < 14; k++) { const x = -60 + k * 9.5 + (k % 3), z = shoreZ(-60 + k * 9.5) + 1.2 + (k * 7 % 5) * 0.5, sh = add(new T.SphereGeometry(0.12, 8, 6, 0, Math.PI * 2, 0, Math.PI / 2), Mc([0xffe4ec, 0xfff6e8, 0xffd0b0][k % 3]), x, 0.0, z, G); sh.scale.set(1, 0.5, 1.2); sh.rotation.y = k; }
+    [12, 40].forEach((x, k) => { const z = shoreZ(x) + 1.4; const cr = new T.Group(); cr.position.set(x, 0.1, z); G.add(cr); const CR = M(0xe2553f);
       add(new T.SphereGeometry(0.2, 12, 8), CR, 0, 0.05, 0, cr).scale.set(1.3, 0.6, 1); [-1, 1].forEach(sd => { add(new T.SphereGeometry(0.08, 8, 6), CR, sd * 0.3, 0.1, 0.15, cr); add(new T.SphereGeometry(0.035, 6, 4), M(0x111111), sd * 0.07, 0.2, 0.12, cr); for (let j = 0; j < 3; j++) box(0.25, 0.03, 0.03, CR, sd * 0.25, 0.0, -0.1 + j * 0.1, cr).rotation.z = sd * 0.4; });
-      cr.userData = { x0: x, ph: k * 2 }; crabs.push(cr); }); }
+      cr.userData = { x0: x, ph: k * 2 }; crabs.push(cr); } ); }
 
   /* ── 하늘: 갈매기 · 배 · 해 · 구름 ── */
   const gulls = []; for (let k = 0; k < 5; k++) { const gl = new T.Group(); G.add(gl); const GW = M(0xffffff);
@@ -185,18 +187,18 @@ window.buildBeach = function (C) {
   const boardCan = document.createElement('canvas'); boardCan.width = 512; boardCan.height = 320; const boardTex = new T.CanvasTexture(boardCan);
   { const bd = new T.Group(); bd.position.set(-7, 0, 36.2); G.add(bd); [-1.5, 1.5].forEach(x => box(0.14, 3.2, 0.14, M(0x6e4a30), x, 1.6, 0, bd)); box(3.4, 2.15, 0.1, M(0x6e4a30), 0, 2.2, 0, bd);
     add(new T.PlaneGeometry(3.2, 2.0), new T.MeshBasicMaterial({ map: boardTex }), 0, 2.2, -0.06, bd).rotation.y = Math.PI; OB.push([-8.7, -5.3, 35.9, 36.5]); }
-  function drawBoard(rec) { const g = boardCan.getContext('2d'), w = 512, h = 320; g.fillStyle = '#20402e'; g.fillRect(0, 0, w, h); g.strokeStyle = '#c9a24a'; g.lineWidth = 8; g.strokeRect(6, 6, w - 12, h - 12);
-    g.fillStyle = '#ffd36b'; g.font = 'bold 36px "Gowun Dodum", sans-serif'; g.textAlign = 'center'; g.fillText('🏃 러닝 기록판', w / 2, 56);
+  function drawBoard(rec) { const g = boardCan.getContext('2d'), w = 512, h = 320; g.fillStyle = '#a8784e'; g.fillRect(0, 0, w, h); for (let k = 0; k < 10; k++) { g.fillStyle = k % 2 ? 'rgba(90,55,30,.12)' : 'rgba(255,230,190,.08)'; g.fillRect(0, k * 32, w, 32); } g.strokeStyle = '#6e4a30'; g.lineWidth = 8; g.strokeRect(6, 6, w - 12, h - 12);
+    g.fillStyle = '#fff6e4'; g.font = 'bold 36px "Gowun Dodum", sans-serif'; g.textAlign = 'center'; g.fillText('🌊 해안 산책로 기록', w / 2, 56);
     const fmt = ms => ms ? `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}.${Math.floor(ms / 100) % 10}` : '-';
-    [['민성', 'minseong', '#9fd0ff'], ['도경', 'dokyung', '#ffb3c8']].forEach(([nm, id, col], k) => { const r = (rec && rec[id]) || {}; const y = 130 + k * 90;
-      g.textAlign = 'left'; g.fillStyle = col; g.font = 'bold 32px "Gowun Dodum", sans-serif'; g.fillText(nm, 40, y); g.fillStyle = '#fff'; g.font = '24px "Gowun Dodum", sans-serif';
+    [['민성', 'minseong', '#1f4f7a'], ['도경', 'dokyung', '#a3324d']].forEach(([nm, id, col], k) => { const r = (rec && rec[id]) || {}; const y = 130 + k * 90;
+      g.textAlign = 'left'; g.fillStyle = col; g.font = 'bold 32px "Gowun Dodum", sans-serif'; g.fillText(nm, 40, y); g.fillStyle = '#3a2412'; g.font = '24px "Gowun Dodum", sans-serif';
       g.fillText(`최고 기록 ${fmt(r.best)}`, 150, y - 6); g.fillText(`${r.laps || 0}바퀴 · 누적 ${((r.dist || 0) / 1000).toFixed(2)}km`, 150, y + 26); });
-    g.fillStyle = 'rgba(255,255,255,.6)'; g.font = '18px sans-serif'; g.textAlign = 'center'; g.fillText(`한 바퀴 약 ${Math.round(L * UNIT_M)}m`, w / 2, h - 22); boardTex.needsUpdate = true; }
+    g.fillStyle = 'rgba(58,36,18,.7)'; g.font = '18px sans-serif'; g.textAlign = 'center'; g.fillText(`한 바퀴 약 ${Math.round(L * UNIT_M)}m`, w / 2, h - 22); boardTex.needsUpdate = true; }
   drawBoard(null);
 
   /* ── 충돌 · 이동 범위 ── */
-  const BOUNDS = [-86, 86, -43.2, 58];
-  function resolve(p, rr) { const x = p.x - BX, z = p.z; let lx = Math.max(BOUNDS[0], Math.min(BOUNDS[1], x)), lz = Math.max(BOUNDS[2], Math.min(BOUNDS[3], z));
+  const BOUNDS = [-92, 92, -50, 60];
+  function resolve(p, rr) { const x = p.x - BX, z = p.z; let lx = Math.max(BOUNDS[0], Math.min(BOUNDS[1], x)), lz = Math.max(shoreZ(lx) - 2.5, Math.min(BOUNDS[3], z));
     for (let it = 0; it < 2; it++) {
       for (const [x0, x1, z0, z1] of OB) { const cx = Math.max(x0, Math.min(x1, lx)), cz = Math.max(z0, Math.min(z1, lz)); const dx = lx - cx, dz = lz - cz, d = Math.hypot(dx, dz);
         if (d < rr) { if (d < 1e-4) { const a = lx - x0, b = x1 - lx, c = lz - z0, e = z1 - lz, m = Math.min(a, b, c, e); if (m === a) lx = x0 - rr; else if (m === b) lx = x1 + rr; else if (m === c) lz = z0 - rr; else lz = z1 + rr; } else { lx = cx + dx / d * rr; lz = cz + dz / d * rr; } } }
@@ -206,13 +208,12 @@ window.buildBeach = function (C) {
   /* ── 움직임: 파도·물거품·등대 빛·갈매기·배·게·분수 ── */
   function update(t, dt) {
     waveTex.offset.set((t * 0.01) % 1, (t * 0.025) % 1);
-    foams.forEach((fm, k) => { const ph = (t * 0.35 + k / 3) % 1; fm.position.z = -46 + ph * 6; fm.material.opacity = Math.sin(ph * Math.PI) * 0.8; });
+    foams.forEach((fm, k) => { const ph = (t * 0.35 + k / 3) % 1; fm.position.z = -3.2 + ph * 3.4; fm.material.opacity = Math.sin(ph * Math.PI) * 0.75; });
     shallow.material.opacity = 0.65 + Math.sin(t * 0.8) * 0.1;
     LH.userData.beam.rotation.y = t * 0.8;
     gulls.forEach(gl => { const u = gl.userData, a = t * u.sp + u.ph; gl.position.set(u.cx + Math.cos(a) * u.r, u.h + Math.sin(t * 0.7 + u.ph) * 0.6, u.cz + Math.sin(a) * u.r * 0.5); gl.rotation.y = -a; const fl = Math.sin(t * 6 + u.ph) * 0.5; u.wl.rotation.z = fl; u.wr.rotation.z = -fl; });
     boats.forEach(b => { const u = b.userData; b.position.x = u.x0 + Math.sin(t * 0.02 + u.ph) * 60; b.position.y = Math.sin(t * 1.2 + u.ph) * 0.12; b.rotation.z = Math.sin(t * 0.9 + u.ph) * 0.05; b.rotation.y = Math.cos(t * 0.02 + u.ph) > 0 ? 0 : Math.PI; });
     crabs.forEach(cr => { const u = cr.userData; cr.position.x = u.x0 + Math.sin(t * 0.5 + u.ph) * 2.5; cr.position.y = 0.1 + Math.abs(Math.sin(t * 8)) * 0.02; });
-    const fn = G.userData.fountain; fn.userData.jets.forEach(j => { const k = j.userData.k, ph = ((t * 0.9 + k / 10) % 1), a = k / 10 * Math.PI * 2; j.position.set(Math.cos(a) * ph * 2.2, 2.4 + Math.sin(ph * Math.PI) * 1.4, Math.sin(a) * ph * 2.2); j.material.opacity = 0.9 - ph * 0.5; });
   }
 
   /* 도착 지점 (집에서 오면 출발선 남쪽에서 북쪽을 봄) */
