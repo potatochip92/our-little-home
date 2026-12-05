@@ -182,7 +182,7 @@ function start() {
   if (!isGuest()) subs.push(onValue(query(ref(dbx, 'board'), limitToLast(100)), s => {
     const v = s.val() || {}; posts = Object.keys(v).map(id => ({ id, ...v[id] })).sort((a, b) => (b.at || 0) - (a.at || 0)); note(''); renderBoard();
   }, () => note('게시판을 불러오지 못했어요. 보안 규칙과 사용자 이메일을 확인해 주세요.')));
-  if (!isGuest()) subs.push(onValue(ref(dbx, P.replies), s => { const v = s.val() || {}; replies = {}; Object.keys(v).forEach(k => { if (v[k] && typeof v[k] === 'object') replies[k] = Object.fromEntries(Object.entries(v[k]).filter(([, x]) => x && typeof x.text === 'string' && PEOPLE[x.by])); }); renderBoard(); }, () => {}));
+  if (!isGuest()) subs.push(onValue(ref(dbx, P.replies), s => { const v = s.val() || {}; replies = {}; Object.keys(v).forEach(k => { if (v[k] && typeof v[k] === 'object') replies[k] = Object.fromEntries(Object.entries(v[k]).filter(([, x]) => x && typeof x.text === 'string' && PEOPLE[x.by])); }); renderBoard(); if (!$('#diaryp').hidden) renderDiary(); }, () => {}));
   if (!isGuest()) subs.push(onValue(query(ref(dbx, P.diary), limitToLast(300)), s => { const v = s.val() || {}; diary = Object.keys(v).map(id => ({ id, ...v[id] })).filter(d => typeof d.text === 'string' && PEOPLE[d.by]).sort((a, b) => (b.at || 0) - (a.at || 0)); renderDiary(); }, () => {}));
   subs.push(onValue(ref(dbx, P.pic), s => { const v = s.val(); if (v && typeof v.url === 'string' && v.url.startsWith('data:image/')) { picUrl = v.url; if (W3 && W3.setPic) W3.setPic(v.url); } }, () => {}));
   if (!isGuest()) subs.push(onValue(ref(dbx, P.react), s => { reacts = s.val() || {}; renderBoard(); renderDiary(); }, () => {}));
@@ -357,8 +357,14 @@ window.__wishList = () => wishes.map(w => ({ text: w.text, by: nm(w.by), at: whe
 /* 서재 일기장 */
 function renderDiary() {
   $('#dcount').textContent = diary.length ? `둘이 쓴 일기 ${diary.length}편` : '서재 책상에서 둘이 함께 쓰는 일기예요.';
-  $('#dlist').innerHTML = diary.length ? diary.map(d => `<article class="entry"><span class="meta">${esc(nm(d.by))} · ${esc(when(d.at))}</span>${d.by === me ? ` <button class="link" data-ddel="${esc(d.id)}">지우기</button>` : ''}<p>${esc(d.text)}</p>${reactBar('d_' + d.id)}</article>`).join('')
+  const el = $('#dlist'), drafts = {}; el.querySelectorAll('input[data-drin]').forEach(i => { if (i.value) drafts[i.dataset.drin] = i.value; });
+  const focused = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.drin;
+  el.innerHTML = diary.length ? diary.map(d => { const rs = Object.entries(replies[d.id] || {}).map(([rid, v]) => ({ rid, ...v })).sort((x, y) => (x.at || 0) - (y.at || 0));
+    return `<article class="entry"><span class="meta">${esc(nm(d.by))} · ${esc(when(d.at))}</span>${d.by === me ? ` <button class="link" data-ddel="${esc(d.id)}">지우기</button>` : ''}<p>${esc(d.text)}</p>${reactBar('d_' + d.id)}
+      <div class="reps dreps">${rs.map(x => `<div class="rep"><b>${esc(nm(x.by))}</b> ${esc(x.text)} <span class="meta">· ${esc(when(x.at))}</span>${x.by === me ? ` <button class="link" data-drdel="${esc(d.id)}/${esc(x.rid)}">지우기</button>` : ''}</div>`).join('')}
+        <form class="rform" data-drform="${esc(d.id)}"><input data-drin="${esc(d.id)}" maxlength="300" placeholder="댓글 달기" aria-label="댓글"><button type="submit">등록</button></form></div></article>`; }).join('')
     : '<p class="empty">아직 일기가 없어요. \'일기 쓰기\'로 첫 장을 써보세요.</p>';
+  el.querySelectorAll('input[data-drin]').forEach(i => { if (drafts[i.dataset.drin]) i.value = drafts[i.dataset.drin]; if (focused === i.dataset.drin) i.focus(); });
 }
 function openDiary() { if (isGuest()) { toast('일기장은 민성·도경만 볼 수 있어요'); return; } if (W3) W3.sit(true); openSheet('#diaryp'); showDForm(false); renderDiary(); $('#dclose').focus(); }
 function closeDiary() { closeSheet('#diaryp'); showDForm(false); if (W3) W3.sit(false); }
@@ -366,9 +372,19 @@ function showDForm(v) { $('#dform').hidden = !v; $('#dwrite').hidden = v; $('#dw
 $('#dwrite').addEventListener('click', () => showDForm(true));
 $('#dcancel').addEventListener('click', () => showDForm(false));
 $('#dclose').addEventListener('click', closeDiary);
-$('#dlist').addEventListener('click', async e => { const b = e.target.closest('[data-ddel]'); if (!b) return;
+$('#dlist').addEventListener('click', async e => {
+  const rd = e.target.closest('[data-drdel]');
+  if (rd) { if (rd.dataset.c !== '1') { rd.dataset.c = '1'; rd.textContent = '정말 지울까요?'; return; } try { await remove(ref(dbx, P.replies + '/' + rd.dataset.drdel)); } catch (err) { toast('지우지 못했어요.'); } return; }
+  const b = e.target.closest('[data-ddel]'); if (!b) return;
   if (b.dataset.c !== '1') { b.dataset.c = '1'; b.textContent = '정말 지울까요?'; return; }
-  try { await remove(ref(dbx, P.diary + '/' + b.dataset.ddel)); } catch (err) { toast('지우지 못했어요.'); } });
+  try { await remove(ref(dbx, P.diary + '/' + b.dataset.ddel)); remove(ref(dbx, P.replies + '/' + b.dataset.ddel)).catch(() => {}); } catch (err) { toast('지우지 못했어요.'); } });
+$('#dlist').addEventListener('submit', async e => {
+  const f = e.target.closest('[data-drform]'); if (!f) return; e.preventDefault();
+  const inp = f.querySelector('input'), text = inp.value.trim(); if (!text || !dbx || !me) return;
+  const pid = f.dataset.drform; inp.value = '';
+  try { await ready; await set(push(ref(dbx, P.replies + '/' + pid)), { text: text.slice(0, 300), by: me, at: serverTimestamp() }); }
+  catch (err) { const i2 = document.querySelector(`input[data-drin="${CSS.escape(pid)}"]`); if (i2 && !i2.value) i2.value = text; toast('댓글을 달지 못했어요. ' + ruleHint); }
+});
 $('#dform').addEventListener('submit', async e => { e.preventDefault(); const text = $('#dtext').value.trim(); if (!text || !dbx || !me) return;
   $('#dsub').disabled = true;
   try { await ready; await set(push(ref(dbx, P.diary)), { text: text.slice(0, 3000), by: me, at: serverTimestamp() }); $('#dtext').value = ''; showDForm(false); toast('일기를 저장했어요'); }
