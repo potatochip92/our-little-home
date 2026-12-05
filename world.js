@@ -96,10 +96,10 @@ window.makeWorld = function (o) {
       for (let x = 0; x < w; x += 12) { g.fillStyle = `rgba(170,130,80,${0.18 + 0.14 * Math.sin(x * 0.5)})`; g.fillRect(x, 0, 6, h); } const sh = g.createLinearGradient(0, 0, 0, h); sh.addColorStop(0, 'rgba(120,90,60,.25)'); sh.addColorStop(0.4, 'rgba(120,90,60,0)'); g.fillStyle = sh; g.fillRect(0, 0, w, h); });
     return new T.MeshStandardMaterial({ map: t, color: 0xf6ead2, emissive: 0xffd8a0, emissiveIntensity: 0.14, roughness: 0.3 }); })();
   function win(x, y, z, ry, w, h, grp, op) { op = op || {}; const g = new T.Group(); g.position.set(x, y, z); g.rotation.y = ry; grp.add(g);
-    const fw = 0.11; box(w + fw * 2, fw, 0.16, WFR, 0, h / 2 + fw / 2, 0.08, g); box(w + fw * 2, fw, 0.16, WFR, 0, -h / 2 - fw / 2, 0.08, g); [-1, 1].forEach(sd => box(fw, h, 0.16, WFR, sd * (w / 2 + fw / 2), 0, 0.08, g));
+    const fw = 0.11, FRM = op.fr || WFR; box(w + fw * 2, fw, 0.16, FRM, 0, h / 2 + fw / 2, 0.08, g); box(w + fw * 2, fw, 0.16, FRM, 0, -h / 2 - fw / 2, 0.08, g); [-1, 1].forEach(sd => box(fw, h, 0.16, FRM, sd * (w / 2 + fw / 2), 0, 0.08, g));
     add(new T.PlaneGeometry(w, h), op.glass || (op.warm ? WARMGL : GLASS), 0, 0, 0.05, g);
-    if (w > 1.5) box(0.06, h, 0.06, WFR, op.mid != null ? op.mid : 0, 0, 0.09, g); if (op.tr) box(w, 0.06, 0.06, WFR, 0, h / 2 - op.tr, 0.09, g);
-    box(w + 0.3, 0.05, 0.12, M(0x6a6c70), 0, -h / 2 - fw - 0.02, 0.14, g);
+    if (w > 1.5 && op.mid !== false) box(0.06, h, 0.06, FRM, op.mid != null ? op.mid : 0, 0, 0.09, g); (op.mids || []).forEach(mx => box(0.06, h, 0.06, FRM, mx, 0, 0.09, g)); if (op.tr) box(w, 0.06, 0.06, FRM, 0, h / 2 - op.tr, 0.09, g);
+    if (!op.nosill) box(w + 0.3, 0.05, 0.12, op.sill || M(0x6a6c70), 0, -h / 2 - fw - 0.02, 0.14, g);
     return g; }
   /* 상자처럼 튀어나온 창틀 (사진 속 왼쪽 위 창): 진회색 테두리 + 나무 천장 */
   function boxFrame(x, y, z, w, h, dp, grp) { const FM2 = M(0x3a3c40), t = 0.2;
@@ -190,7 +190,7 @@ window.makeWorld = function (o) {
     const dl = box(1.26, 2.52, 0.07, DR, -0.36, 1.26, 0.06, D); for (let k = 0; k < 5; k++) box(1.18, 0.012, 0.012, M(0x2a2c30), -0.36, 0.5 + k * 0.42, 0.1, D);
     box(0.04, 1.3, 0.05, STL, 0.12, 1.15, 0.14, D); [0.55, 1.75].forEach(y => box(0.04, 0.04, 0.08, STL, 0.12, y, 0.11, D));
     add(new T.PlaneGeometry(0.6, 2.5), WARMGL, 0.68, 1.26, 0.04, D);
-    [-1.85, 1.85].forEach(x => { const sl = new T.Group(); sl.position.set(x, 2.25, 0.02); D.add(sl); box(0.14, 0.36, 0.14, M(0x2a2c30), 0, 0, 0.07, sl);
+    [1.12].forEach(x => { const sl = new T.Group(); sl.position.set(x, 2.15, 0.02); D.add(sl); box(0.14, 0.36, 0.14, M(0x2a2c30), 0, 0, 0.07, sl);
       [1, -1].forEach(v => { const gl = add(new T.PlaneGeometry(0.7, 1.1), new T.MeshBasicMaterial({ map: GLOWT, transparent: true, opacity: 0.55, depthWrite: false }), 0, v * 0.62, 0.005, sl); gl.scale.y = v; }); });
     { const c = canTex(256, 96, (g, w, h) => { g.fillStyle = '#b8bcc2'; g.fillRect(0, 0, w, h); g.fillStyle = '#2a2c30'; g.font = 'bold 34px "Gowun Dodum", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('민성 ♥ 도경', w / 2, h / 2 + 2); });
       add(new T.PlaneGeometry(0.66, 0.24), new T.MeshStandardMaterial({ map: c, metalness: 0.5, roughness: 0.35 }), -1.95, 1.5, 0.03, D); }
@@ -203,38 +203,80 @@ window.makeWorld = function (o) {
   flat(add(new T.PlaneGeometry(1.8, 0.9), M(0x8a5a3c), 0, 0.05, HZ1 - 0.75, G.g1));
   const wreath = add(new T.TorusGeometry(0.3, 0.1, 8, 20), M(0x2f6b3a), -0.36, 1.95, HZ1 + 0.16, G.g1f);
   add(new T.TorusGeometry(0.08, 0.04, 6, 10), M(0xc0283a), -0.36, 1.68, HZ1 + 0.2, G.g1f);
-  win(-6, 1.7, HZ1, 0, 2.6, 1.5, G.g1f, { warm: true, mid: 0.4 });                 /* 거실 */
-  win(5.0, 1.45, HZ1, 0, 3.4, 2.3, G.g1f, { warm: true, mid: -0.6, tr: 0.0 });       /* 침실: 벽돌 벽의 큰 창 */
-  win(-6.3, 5.25, HZ1, 0, 3.4, 1.8, G.g2f, { warm: true }); boxFrame(-6.3, 5.25, HZ1, 3.4, 1.8, 0.7, G.g2f);   /* 음악·노래방: 튀어나온 상자 창 */
-  win(0, 5.0, HZ1, 0, 4.4, 2.3, G.g2f, { warm: true, mid: -1.1 }); box(0.06, 2.3, 0.06, WFR, 1.1, 5.0, HZ1 + 0.09, G.g2f);   /* 복도: 발코니 통창 */
-  win(6.5, 5.25, HZ1, 0, 2.6, 1.9, G.g2f, { warm: true, mid: -0.5 }); { const t = 0.32; [[0, 1.9 / 2 + t / 2, 2.6 + t * 2, t], [0, -1.9 / 2 - t / 2, 2.6 + t * 2, t], [-(2.6 / 2 + t / 2), 0, t, 1.9], [2.6 / 2 + t / 2, 0, t, 1.9]].forEach(([dx, dy, w, h]) => box(w, h, 0.32, WFR, 6.5 + dx, 5.25 + dy, HZ1 + 0.16, G.g2f)); }   /* 서재: 두꺼운 검은 테 창 */
-  /* 벽 마감 (모던): 밝은 스타코 + 회색 벽돌 포인트 + 현관 둘레 나무 루버 */
-  { const o = 0.012, sk = 2.4;
-    const fseg = (segs, y0, hh, grp) => segs.forEach(([x0, x1, key]) => clad(key, x1 - x0, hh, (x0 + x1) / 2, y0 + hh / 2, HZ1 + o, 0, grp, key === 'stucco' ? sk : key === 'slat' ? 0.9 : 1.6));
-    fseg([[HX0, -1.4, 'stucco'], [-1.4, 1.4, 'slat'], [1.4, 8.7, 'gbrick'], [8.7, HX1, 'stucco']], 0, H, G.g1f);
-    fseg([[HX0, -2.7, 'stucco'], [-2.7, 2.7, 'gbrick'], [2.7, HX1, 'stucco']], F[1], H, G.g2f);
-    [[0, HZ0 - o, Math.PI, HW], [HX0 - o, HCZ, -Math.PI / 2, HD], [HX1 + o, HCZ, Math.PI / 2, HD]].forEach(([x, z, ry, w]) => clad('stucco', w, F[2], x, F[2] / 2, z, ry, G.ext, sk));
-    /* 1·2층 사이 띠 (그림자 선) */
-    const BM = new T.MeshStandardMaterial({ map: xtex('stucco', 8, 0.2), color: 0xdedbd5, roughness: 0.9 });
-    box(HW + 0.36, 0.26, 0.2, BM, 0, F[1] - 0.05, HZ1 + 0.1, G.g1f); box(HW + 0.36, 0.26, 0.2, BM, 0, F[1] - 0.05, HZ0 - 0.1, G.ext);
-    [-1, 1].forEach(sd => box(0.2, 0.26, HD + 0.36, BM, sd * (HX1 + 0.1), F[1] - 0.05, HCZ, G.ext));
-    /* 얇은 진회색 홈통 */
-    [[HX0 - 0.1, HZ0 - 0.1], [HX1 + 0.1, HZ0 - 0.1]].forEach(([x, z]) => add(new T.CylinderGeometry(0.05, 0.05, F[2] - 0.2, 8), M(0x5a5d62), x, (F[2] - 0.2) / 2 + 0.1, z, G.ext)); }
-  /* 현관 캐노피: 벽에서 튀어나온 평평한 슬래브(아래는 나무 루버·다운라이트) + 가운데 유리 난간 발코니 — 데크 위에 서면 반투명 */
+  /* ───── 정면 (사진 참고) ─────
+     1층: 왼쪽 스타코 벽(2칸 창·벽등·우편함) / 가운데 나무로 감싼 현관 홈 / 오른쪽 회색 벽돌 벽(3칸 큰 커튼 창·벽등) / 맨 오른쪽 스타코 기둥
+     2층: 왼쪽 = 앞으로 튀어나오며 비스듬히 꺾인 키 큰 상자(안쪽은 나무 천장·벽돌 벽·통창·유리 난간 로지아)
+          가운데 = 한 칸 들어간 테라스(유리 난간·통창·얇은 차양) / 오른쪽 = 튀어나온 상자 + 두꺼운 검은 테 창
+     2층 전체가 1층보다 앞으로 나와 있어 현관 앞에 그늘진 처마가 생김. 현관 테라스에 서면 앞쪽 상자들이 반투명해짐 */
   const porchMats = [];
-  { const PG = new T.Group(); G.g1f.add(PG); const pm = m => { m.transparent = true; porchMats.push(m); return m; };
-    const CS = pm(new T.MeshStandardMaterial({ map: xtex('stucco', 9, 1), roughness: 0.9 })), CW = pm(new T.MeshStandardMaterial({ map: xtex('slat', 26, 3), roughness: 0.8 })), CE = pm(M(0x2a2c30)), DL = pm(M(0xfff6dc, 0xffe2a8, 1.2));
-    const CD = 2.5, CZ = HZ1 + CD / 2;
-    box(HW + 0.6, 0.3, CD, CS, 0, 3.3, CZ, PG); box(HW + 0.62, 0.05, 0.04, CE, 0, 3.47, HZ1 + CD, PG);
-    const so = add(new T.PlaneGeometry(HW + 0.5, CD - 0.05), CW, 0, 3.145, CZ, PG); so.rotation.x = Math.PI / 2;
-    [-7.5, -4.5, -1.6, 1.6, 4.5, 7.5].forEach(x => { const d = add(new T.CircleGeometry(0.09, 14), DL, x, 3.14, CZ + 0.3, PG); d.rotation.x = Math.PI / 2; });
-    const GLR = pm(new T.MeshStandardMaterial({ color: 0xcfe6f2, transparent: true, opacity: 0.35, roughness: 0.05, metalness: 0.3, side: T.DoubleSide, depthWrite: false })); GLR.userData.base = 0.35;
-    const BX = 3.3, gz = HZ1 + CD - 0.08;
-    add(new T.PlaneGeometry(BX * 2, 0.95), GLR, 0, 3.95, gz, PG); box(BX * 2 + 0.06, 0.05, 0.06, CE, 0, 4.44, gz, PG);
-    [-1, 1].forEach(sd => { const sp = add(new T.PlaneGeometry(CD - 0.1, 0.95), GLR, sd * BX, 3.95, HZ1 + CD / 2, PG); sp.rotation.y = Math.PI / 2; box(0.06, 0.05, CD - 0.1, CE, sd * BX, 4.44, HZ1 + CD / 2, PG); });
-    for (let k = 0; k <= 4; k++) box(0.04, 0.95, 0.04, CE, -BX + k * BX / 2, 3.95, gz + 0.03, PG);
-    flat(add(new T.PlaneGeometry(BX * 2 - 0.1, CD - 0.15), pm(new T.MeshStandardMaterial({ map: xtex('deck', 3, 1.2), roughness: 0.9 })), 0, 3.46, HZ1 + CD / 2, PG));
-    flat(add(new T.PlaneGeometry(22, 3.9), new T.MeshStandardMaterial({ map: xtex('paver', 22 / 2.4, 3.9 / 2.4), roughness: 0.95 }), 0, 0.153, -4.0, PG)); }
+  { const o = 0.012, sk = 2.4, PG = new T.Group(); G.g2f.add(PG);
+    const pm = m => { m.transparent = true; porchMats.push(m); return m; };
+    const stuc = (r) => { const t = xtex('stucco', r || 0.42, r || 0.42); return new T.MeshStandardMaterial({ map: t, roughness: 0.92 }); };
+    const SU = pm(stuc()), CAPM = pm(M(0x2a2c30)), WD = pm(new T.MeshStandardMaterial({ map: xtex('slat', 1.1, 1.1), roughness: 0.8 })), BR = pm(new T.MeshStandardMaterial({ map: xtex('gbrick', 4.8 / 1.6, 4.55 / 1.6), roughness: 0.9 }));
+    const FR2 = pm(M(0x26282c)), WG2 = pm(WARMGL.clone()), GLS = pm(new T.MeshStandardMaterial({ color: 0xcfe6f2, transparent: true, opacity: 0.32, roughness: 0.05, metalness: 0.3, side: T.DoubleSide, depthWrite: false })); GLS.userData.base = 0.32;
+    /* 평면 다각형을 위로 세운 덩어리 (점은 [x, z]) */
+    const prism = (pts, y0, y1, mat, grp) => { const sh = new T.Shape(pts.map(([x, z]) => new T.Vector2(x, -z))); const m = new T.Mesh(new T.ExtrudeGeometry(sh, { depth: y1 - y0, bevelEnabled: false }), mat); m.rotation.x = -Math.PI / 2; m.position.y = y0; (grp || PG).add(m); return m; };
+    const flatPoly = (pts, y, mat, down) => { const m = new T.Mesh(new T.ShapeGeometry(new T.Shape(pts.map(([x, z]) => new T.Vector2(x, -z)))), mat); m.rotation.x = down ? Math.PI / 2 : -Math.PI / 2; if (down) m.scale.y = -1; m.position.y = y; PG.add(m); return m; };
+    /* 유리 난간: 시작점→끝점, 높이 1.0, 검은 기둥·손잡이·바닥 채널 */
+    const glassRail = (x0, z0, x1, z1, y, grp) => { const L = Math.hypot(x1 - x0, z1 - z0), ry = Math.atan2(-(z1 - z0), x1 - x0), g = new T.Group(); g.position.set((x0 + x1) / 2, y, (z0 + z1) / 2); g.rotation.y = ry; (grp || PG).add(g);
+      add(new T.PlaneGeometry(L, 0.95), GLS, 0, 0.52, 0, g); box(L + 0.04, 0.05, 0.07, FR2, 0, 1.02, 0, g); box(L, 0.07, 0.1, FR2, 0, 0.035, 0, g);
+      const n = Math.max(2, Math.round(L / 1.25)); for (let k = 0; k <= n; k++) { const x = -L / 2 + k * L / n; box(0.05, 1.0, 0.05, FR2, x, 0.5, 0.05, g); [0.3, 0.75].forEach(yy => box(0.07, 0.07, 0.06, FR2, x, yy, 0.03, g)); } };
+    const Y1 = 3.2, Y2 = 3.85, ZF = HZ1 + 1.2;            /* 2층 슬래브 밑·위, 2층 앞면 */
+    /* ── 1층 벽 ── */
+    clad('stucco', 8.55, H, -5.725, H / 2, HZ1 + o, 0, G.g1f, sk); clad('slat', 2.9, Y1, 0, Y1 / 2, HZ1 + o, 0, G.g1f, 0.9); clad('gbrick', 7.95, Y1, 5.425, Y1 / 2, HZ1 + o, 0, G.g1f, 1.6);
+    /* 현관 홈: 양옆 벽(바깥 스타코·안쪽 나무) + 나무 천장 + 천장 등 */
+    [-1, 1].forEach(sd => { prism([[sd * 1.45 - 0.15, HZ1], [sd * 1.45 + 0.15, HZ1], [sd * 1.45 + 0.15, ZF], [sd * 1.45 - 0.15, ZF]], 0, Y1, SU);
+      const wp = add(new T.PlaneGeometry(1.2, Y1), WD, sd * 1.29, Y1 / 2, HZ1 + 0.6, PG); wp.rotation.y = -sd * Math.PI / 2; });
+    flatPoly([[-1.3, HZ1], [1.3, HZ1], [1.3, ZF], [-1.3, ZF]], Y1 - 0.005, WD, true);
+    add(new T.CylinderGeometry(0.1, 0.1, 0.03, 14), pm(M(0xfff6dc, 0xffe2a8, 1.2)), 0, Y1 - 0.02, HZ1 + 0.55, PG);
+    /* 오른쪽 끝 스타코 기둥 */
+    prism([[9.4, HZ1], [HX1, HZ1], [HX1, ZF], [9.4, ZF]], 0, Y1, SU);
+    /* 1층 창: 왼쪽 2칸 / 벽돌 벽 3칸 큰 커튼 창 */
+    win(-6.3, 1.55, HZ1, 0, 2.9, 1.35, G.g1f, { warm: true, mid: 0, sill: M(0xdedbd5) });
+    win(5.3, 1.4, HZ1, 0, 3.9, 2.1, G.g1f, { warm: true, mid: false, mids: [-0.75, 0.75], nosill: true });
+    /* 벽등 (위아래로 빛) */
+    [[-9.2, 2.65], [7.9, 2.75]].forEach(([x, y]) => { const sl = new T.Group(); sl.position.set(x, y, HZ1 + 0.02); G.g1f.add(sl); box(0.14, 0.32, 0.14, M(0x2a2c30), 0, 0, 0.07, sl);
+      [1, -1].forEach(v => { const gl = add(new T.PlaneGeometry(0.8, 1.2), new T.MeshBasicMaterial({ map: GLOWT, transparent: true, opacity: 0.55, depthWrite: false }), 0, v * 0.66, 0.005, sl); gl.scale.y = v; }); });
+    /* 우편함 */
+    { const mb = new T.Group(); mb.position.set(-2.55, 1.35, HZ1 + 0.02); G.g1f.add(mb); box(0.42, 0.48, 0.16, M(0xc9ccd0), 0, 0, 0.08, mb); box(0.3, 0.03, 0.01, M(0x2a2c30), 0, 0.12, 0.165, mb); box(0.1, 0.06, 0.02, M(0x2a2c30), 0, -0.08, 0.17, mb); }
+
+    /* ── 2층 왼쪽: 앞으로 튀어나오며 비스듬히 꺾인 상자 (왼쪽 끝이 더 많이 나옴) ── */
+    const LX0 = HX0, LX1 = -2.6, ZL0 = HZ1 + 2.4, ZL1 = HZ1 + 1.2, FL = x => ZL0 + (x - LX0) / (LX1 - LX0) * (ZL1 - ZL0), TOP = 10.2, OPT = 8.4, J0 = -7.8, J1 = -3.0;
+    const quad = (xa, xb, za, zbA, zbB) => [[xa, za], [xb, za], [xb, zbB], [xa, zbA]];
+    prism(quad(LX0, LX1, HZ1, FL(LX0), FL(LX1)), Y1, Y2, SU);                         /* 바닥 슬래브 */
+    prism(quad(LX0, J0, HZ1, FL(LX0), FL(J0)), Y2, OPT, SU);                           /* 왼쪽 두꺼운 벽 */
+    prism(quad(J1, LX1, HZ1, FL(J1), FL(LX1)), Y2, OPT, SU);                           /* 오른쪽 벽 */
+    prism(quad(LX0, LX1, HZ1, FL(LX0), FL(LX1)), OPT, TOP, SU);                        /* 윗부분 */
+    prism([[LX0, -8.6], [LX1, -8.6], [LX1, HZ1], [LX0, HZ1]], F[2] - 0.3, TOP, SU);    /* 옥상 위로 솟은 뒷부분 */
+    prism([[LX0 - 0.03, -8.63], [LX1 + 0.03, -8.63], [LX1 + 0.03, FL(LX1) + 0.03], [LX0 - 0.03, FL(LX0) + 0.03]], TOP, TOP + 0.06, CAPM);
+    /* 로지아 안쪽: 나무 천장 + 회색 벽돌 벽 + 통창 + 유리 난간 */
+    flatPoly(quad(J0, J1, HZ1, FL(J0), FL(J1)), OPT - 0.005, WD, true);
+    add(new T.PlaneGeometry(J1 - J0, OPT - Y2), BR, (J0 + J1) / 2, (Y2 + OPT) / 2, HZ1 + 0.02, PG);
+    win(-6.25, 5.4, HZ1 + 0.03, 0, 2.7, 2.95, PG, { glass: WG2, fr: FR2, mid: 0.85, nosill: true });
+    flatPoly(quad(J0, J1, HZ1, FL(J0), FL(J1)), Y2 + 0.005, pm(new T.MeshStandardMaterial({ map: xtex('deck', 2, 1), roughness: 0.9 })));
+    glassRail(J0, FL(J0) - 0.12, J1, FL(J1) - 0.12, Y2);
+    /* ── 2층 가운데: 들어간 테라스 ── */
+    prism([[LX1, HZ1], [2.6, HZ1], [2.6, ZF], [LX1, ZF]], Y1, Y2, SU);
+    flatPoly([[LX1, HZ1], [2.6, HZ1], [2.6, ZF], [LX1, ZF]], Y2 + 0.005, pm(new T.MeshStandardMaterial({ map: xtex('deck', 2.5, 0.6), roughness: 0.9 })));
+    glassRail(LX1, ZF - 0.1, 2.6, ZF - 0.1, Y2);
+    clad('stucco', 5.2, F[2] - Y1 + 0.42, 0, (Y1 + F[2] + 0.42) / 2, HZ1 + o, 0, G.g2f, sk);
+    win(0, 5.1, HZ1 + 0.02, 0, 3.8, 2.4, PG, { glass: WG2, fr: FR2, mid: false, mids: [-0.95, 0.95], nosill: true });
+    box(4.6, 0.08, 0.75, CAPM, 0, 6.6, HZ1 + 0.375, PG);   /* 얇은 차양 */
+    /* ── 2층 오른쪽: 튀어나온 상자 + 두꺼운 검은 테 창 ── */
+    prism([[2.6, HZ1], [HX1, HZ1], [HX1, ZF], [2.6, ZF]], Y1, 8.4, SU);
+    prism([[2.6, -8.6], [HX1, -8.6], [HX1, HZ1], [2.6, HZ1]], F[2] - 0.3, 8.4, SU);
+    prism([[2.57, -8.63], [HX1 + 0.03, -8.63], [HX1 + 0.03, ZF + 0.03], [2.57, ZF + 0.03]], 8.4, 8.46, CAPM);
+    { const cx = 6.6, cy = 5.75, w = 3.3, h = 2.05, t = 0.34; [[0, h / 2 + t / 2, w + t * 2, t], [0, -h / 2 - t / 2, w + t * 2, t], [-(w / 2 + t / 2), 0, t, h], [w / 2 + t / 2, 0, t, h]].forEach(([dx, dy, ww, hh]) => box(ww, hh, 0.3, FR2, cx + dx, cy + dy, ZF + 0.15, PG));
+      win(cx, cy, ZF, 0, w, h, PG, { glass: WG2, fr: FR2, mid: -0.55, nosill: true }); box(1.05, 0.07, 0.07, FR2, cx - 1.1, cy, ZF + 0.1, PG); }
+    /* 2층 슬래브 밑 (그늘진 처마 천장) */
+    flatPoly([[LX1, HZ1], [HX1, HZ1], [HX1, ZF], [LX1, ZF]], Y1 - 0.003, pm(M(0xd8d5cf)), true);
+    /* 옆·뒤 벽 마감 (스타코) + 옆·뒤 층 사이 띠 */
+    [[0, HZ0 - o, Math.PI, HW], [HX0 - o, HCZ, -Math.PI / 2, HD], [HX1 + o, HCZ, Math.PI / 2, HD]].forEach(([x, z, ry, w]) => clad('stucco', w, F[2], x, F[2] / 2, z, ry, G.ext, sk));
+    const BM = new T.MeshStandardMaterial({ map: xtex('stucco', 8, 0.2), color: 0xdedbd5, roughness: 0.9 });
+    box(HW + 0.36, 0.26, 0.2, BM, 0, F[1] - 0.05, HZ0 - 0.1, G.ext); [-1, 1].forEach(sd => box(0.2, 0.26, HD + 0.36, BM, sd * (HX1 + 0.1), F[1] - 0.05, HCZ - 0.8, G.ext));
+    [[HX0 - 0.1, HZ0 - 0.1], [HX1 + 0.1, HZ0 - 0.1]].forEach(([x, z]) => add(new T.CylinderGeometry(0.05, 0.05, F[2] - 0.2, 8), M(0x5a5d62), x, (F[2] - 0.2) / 2 + 0.1, z, G.ext));
+    /* 현관 앞 콘크리트 테라스 */
+    flat(add(new T.PlaneGeometry(22, 3.9), new T.MeshStandardMaterial({ map: xtex('paver', 22 / 2.4, 3.9 / 2.4), color: 0xc4c0b8, roughness: 0.95 }), 0, 0.153, -4.0, G.g1f)); }
   /* 방 창문 (노래방은 창문 없음) */
   roomWin('back', -1.5, 1.95, 2.2, 1.2, G.g1);          /* 부엌: 싱크대 위 */
   roomWin('left', -14.3, 2.1, 1.4, 0.9, G.g1);          /* 화장실: 욕조 위 */
@@ -252,10 +294,10 @@ window.makeWorld = function (o) {
   { const PS = new T.MeshStandardMaterial({ map: xtex('stucco', 9, 0.4), roughness: 0.9 }), CAP = M(0x2a2c30), RX = HX1 + 0.1, RZ0 = HZ0 - 0.1, RZ1 = HZ1 + 0.1;
     box(HW + 0.4, 0.3, HD + 0.4, PS, 0, F[2] - 0.15, HCZ, G.roof);
     flat(add(new T.PlaneGeometry(HW - 0.2, HD - 0.2), new T.MeshStandardMaterial({ map: xtex('deck', 9, 4.5), roughness: 0.9 }), 0, F[2] + 0.012, HCZ, G.roof));
-    [[0, RZ1, 2 * RX + 0.2, 0.2], [0, RZ0, 2 * RX + 0.2, 0.2], [-RX, HCZ, 0.2, RZ1 - RZ0], [RX, HCZ, 0.2, RZ1 - RZ0]].forEach(([x, z, w, d]) => { box(w, 0.42, d, PS, x, F[2] + 0.21, z, G.roof); box(w + 0.02, 0.05, d + 0.02, CAP, x, F[2] + 0.445, z, G.roof); });
+    const SZ = (RZ0 - 8.6) / 2, SL = -8.6 - RZ0; [[0, RZ1, 5.2, 0.2], [0, RZ0, 2 * RX + 0.2, 0.2], [-RX, SZ, 0.2, SL], [RX, SZ, 0.2, SL]].forEach(([x, z, w, d]) => { box(w, 0.42, d, PS, x, F[2] + 0.21, z, G.roof); box(w + 0.02, 0.05, d + 0.02, CAP, x, F[2] + 0.445, z, G.roof); });
     const GR = new T.MeshStandardMaterial({ color: 0xcfe6f2, transparent: true, opacity: 0.3, roughness: 0.05, metalness: 0.3, side: T.DoubleSide, depthWrite: false });
-    [[0, RZ1, 2 * RX, 0], [0, RZ0, 2 * RX, 0], [-RX, HCZ, RZ1 - RZ0, Math.PI / 2], [RX, HCZ, RZ1 - RZ0, Math.PI / 2]].forEach(([x, z, w, ry]) => { add(new T.PlaneGeometry(w, 0.55), GR, x, F[2] + 0.75, z, G.roof).rotation.y = ry; const tr = box(w, 0.04, 0.05, CAP, x, F[2] + 1.03, z, G.roof); tr.rotation.y = ry; });
-    [[-7.5, -7.0], [7.5, -7.0], [-7.5, -15.0], [8.5, -15.0]].forEach(([x, z]) => { box(1.2, 0.36, 0.45, M(0x3a3c40), x, F[2] + 0.18, z, G.roof); for (let k = 0; k < 6; k++) add(new T.SphereGeometry(0.11, 8, 6), FMc([0x4f8f55, 0x3f7f48, 0x5f9f60][k % 3]), x - 0.45 + k * 0.18, F[2] + 0.42, z, G.roof); }); }
+    [[0, RZ1, 5.2, 0], [0, RZ0, 2 * RX, 0], [-RX, SZ, SL, Math.PI / 2], [RX, SZ, SL, Math.PI / 2]].forEach(([x, z, w, ry]) => { add(new T.PlaneGeometry(w, 0.55), GR, x, F[2] + 0.75, z, G.roof).rotation.y = ry; const tr = box(w, 0.04, 0.05, CAP, x, F[2] + 1.03, z, G.roof); tr.rotation.y = ry; });
+    [[-7.5, -15.0], [8.5, -15.0], [-1.6, -7.0], [1.6, -7.0]].forEach(([x, z]) => { box(1.2, 0.36, 0.45, M(0x3a3c40), x, F[2] + 0.18, z, G.roof); for (let k = 0; k < 6; k++) add(new T.SphereGeometry(0.11, 8, 6), FMc([0x4f8f55, 0x3f7f48, 0x5f9f60][k % 3]), x - 0.45 + k * 0.18, F[2] + 0.42, z, G.roof); }); }
   /* 다락방 (지붕 위 작은 방) */
   const AX0 = -3, AX1 = 3, AZ0 = -15.7, AZ1 = -11.5, AH = 2.4;
   box(6, AH, 0.25, WALL, 0, F[2] + AH / 2, AZ0, G.gA);
@@ -717,16 +759,18 @@ window.makeWorld = function (o) {
   const bulbGeo = new T.SphereGeometry(0.1, 10, 8);
   const bulb = (x, y, z, i, grp) => { const m = add(bulbGeo, bulbMats[i % 5], x, y, z, grp); bulbs.push(m); };
   let bi = 0;
-  for (let x = HX0 - 0.6; x <= HX1 + 0.6; x += 0.45) { bulb(x, F[2] + 0.45 - Math.abs(Math.sin(x * 0.9)) * 0.12, HZ1 + 0.25, bi++, G.roof); bulb(x, 3.05 - Math.abs(Math.sin(x * 0.7)) * 0.22, HZ1 + 2.55, bi++, G.g1f); }
-  for (let z = HZ0; z <= HZ1; z += 0.45) { bulb(HX0 - 0.25, F[2] + 0.45, z, bi++, G.roof); bulb(HX1 + 0.25, F[2] + 0.45, z, bi++, G.roof); }
+  for (let x = -2.4; x <= 2.41; x += 0.45) bulb(x, F[2] + 0.45 - Math.abs(Math.sin(x * 0.9)) * 0.12, HZ1 + 0.25, bi++, G.roof);
+  for (let z = HZ0; z <= -8.8; z += 0.45) { bulb(HX0 - 0.25, F[2] + 0.45, z, bi++, G.roof); bulb(HX1 + 0.25, F[2] + 0.45, z, bi++, G.roof); }
   /* 늘어진 줄전구: 옥상 앞 모서리에서 마당 양쪽 나무 기둥까지 */
   { const PM2 = M(0x5a4030), WM = new T.LineBasicMaterial({ color: 0x2a2a2a });
     const strand = (a, b, sag, step) => { const n = Math.max(2, Math.round(a.distanceTo(b) / step)), pts = [];
       for (let i = 0; i <= n; i++) { const t = i / n, p = a.clone().lerp(b, t); p.y -= Math.sin(t * Math.PI) * sag; pts.push(p); if (i % 1 === 0 && i > 0 && i < n) { bulb(p.x, p.y - 0.14, p.z, bi++, sc); } }
       sc.add(new T.Line(new T.BufferGeometry().setFromPoints(pts), WM)); };
     [[-15.6, 7.5], [15.6, 7.5]].forEach(([x, z]) => { add(new T.CylinderGeometry(0.08, 0.11, 5.4, 8), PM2, x, 2.7, z); add(new T.SphereGeometry(0.1, 8, 6), PM2, x, 5.45, z); });
-    strand(new T.Vector3(-HX1 - 0.1, F[2] + 1.05, HZ1 + 0.1), new T.Vector3(-15.6, 5.2, 7.5), 1.4, 0.75);
-    strand(new T.Vector3(HX1 + 0.1, F[2] + 1.05, HZ1 + 0.1), new T.Vector3(15.6, 5.2, 7.5), 1.4, 0.75);
+    const FLc = HZ1 + 2.4, V = (x, y, z) => new T.Vector3(x, y, z);
+    strand(V(-15.6, 5.3, 7.5), V(-10.05, 10.3, FLc + 0.05), 0.9, 0.8); strand(V(-10.05, 10.3, FLc + 0.05), V(2.6, 4.9, HZ1 + 1.15), 1.1, 0.75);
+    strand(V(-15.6, 4.7, 7.5), V(-10.05, 4.15, FLc + 0.12), 0.5, 0.8); strand(V(-10.05, 4.15, FLc + 0.12), V(2.6, 3.95, HZ1 + 1.32), 0.28, 0.6);
+    strand(V(2.6, 3.95, HZ1 + 1.32), V(HX1 + 0.05, 3.95, HZ1 + 1.32), 0.32, 0.6); strand(V(HX1 + 0.05, 3.95, HZ1 + 1.32), V(15.6, 4.7, 7.5), 0.5, 0.8);
   }
   /* 다락 지붕 위 별 */
   const star = (x, y, z, s, grp) => { const sh = new T.Shape(); for (let i = 0; i < 10; i++) { const rr = i % 2 ? 0.42 : 1, a = Math.PI / 2 + i * Math.PI / 5; i ? sh.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : sh.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); }
@@ -738,7 +782,6 @@ window.makeWorld = function (o) {
       add(new T.PlaneGeometry(L, 0.8), GP, (x0 + x1) / 2, DY + 0.5, (z0 + z1) / 2).rotation.y = ry;
       box(L, 0.05, 0.06, RAIL, (x0 + x1) / 2, DY + 0.92, (z0 + z1) / 2).rotation.y = ry; box(L, 0.06, 0.12, M(0xb3b0aa), (x0 + x1) / 2, DY + 0.06, (z0 + z1) / 2).rotation.y = ry;
       [[x0, z0], [x1, z1]].forEach(([x, z]) => box(0.07, 0.86, 0.07, RAIL, x, DY + 0.5, z)); };
-    run(-10.4, -2.1, -1.4, -2.1); run(1.4, -2.1, 10.4, -2.1); run(-10.4, -5.9, -10.4, -2.1); run(10.4, -5.9, 10.4, -2.1);
     box(2.8, 0.08, 0.6, M(0xb3b0aa), 0, 0.04, -1.7);
     [-2.0, 2.0].forEach(x => { box(0.6, 0.5, 0.6, M(0x3a3c40), x, DY + 0.25, -2.6);
       add(new T.ConeGeometry(0.45, 0.9, 8), FM(0x2f6b3a), x, DY + 0.85, -2.6); add(new T.ConeGeometry(0.32, 0.65, 8), FM(0x2f6b3a), x, DY + 1.3, -2.6);
@@ -992,7 +1035,7 @@ window.makeWorld = function (o) {
       [-9.7, -8.3, -15.65, -12.95], [-7.9, -7.3, -15.7, -14.7], [-6.9, -5.6, -15.7, -15.1], [-5.6, -5.45, -13.1, -12.1],
       [7.25, 9.7, -15.75, -12.65], [6.25, 7.15, -15.7, -14.9], [3.25, 4.55, -15.75, -15.15], [-6.05, -5.85, -14.8, -14.4], [-5.95, -5.55, -10.6, -10.2],
       [-12.1, -6.9, 3.3, 5.6], [-12.4, -10.2, 8.5, 10.7], [11.45, 14.15, 0.05, 1.0], [14.25, 16.95, 7.8, 8.75],
-      [-10.55, -1.3, -2.25, -1.95], [1.3, 10.55, -2.25, -1.95], [-6.85, -5.95, 8.95, 9.85], [12.5, 13.9, 12.9, 14.3], [-14.75, -13.65, 0.75, 1.65], [14.25, 15.35, -4.25, -3.35], [-3.95, -2.85, 14.75, 15.65], [-10.3, -9.7, -2.72, -2.12], [-6.1, -5.5, -2.72, -2.12], [-2.35, -1.75, -2.72, -2.12], [1.75, 2.35, -2.72, -2.12], [5.5, 6.1, -2.72, -2.12], [9.7, 10.3, -2.72, -2.12], [-9.15, -2.85, -1.8, -1.0], [2.85, 9.15, -1.8, -1.0], [-1.95, -1.55, 16.3, 16.7], [1.55, 1.95, 16.3, 16.7], [2.45, 2.8, 15.4, 15.8], [-1.75, -1.45, 10.85, 11.15], [1.45, 1.75, 6.35, 6.65], [-1.75, -1.45, 2.05, 2.35], [-6.15, -4.25, 13.45, 14.15], [-10.6, -10.25, -6, -2], [10.25, 10.6, -6, -2], [-2.35, -1.65, -2.95, -2.25], [1.65, 2.35, -2.95, -2.25]],
+      [-6.85, -5.95, 8.95, 9.85], [12.5, 13.9, 12.9, 14.3], [-14.75, -13.65, 0.75, 1.65], [14.25, 15.35, -4.25, -3.35], [-3.95, -2.85, 14.75, 15.65], [-9.15, -2.85, -1.8, -1.0], [2.85, 9.15, -1.8, -1.0], [-1.95, -1.55, 16.3, 16.7], [1.55, 1.95, 16.3, 16.7], [2.45, 2.8, 15.4, 15.8], [-1.75, -1.45, 10.85, 11.15], [1.45, 1.75, 6.35, 6.65], [-1.75, -1.45, 2.05, 2.35], [-6.15, -4.25, 13.45, 14.15], [-2.35, -1.65, -2.95, -2.25], [1.65, 2.35, -2.95, -2.25], [-1.65, -1.25, -6, -4.75], [1.25, 1.65, -6, -4.75], [9.35, 10.05, -6, -4.75]],
     [...OBSI[1], [4.15, 9.0, -11.0, -9.55], [-2.1, -1.1, -15.7, -14.5],
       [-1.0, 1.1, -15.9, -14.85], [-0.5, 0.6, -14.7, -14.2], [3.45, 4.15, -10.75, -9.95],
       [-8.2, -2.8, -10.9, -10.2], [-6.3, -4.7, -9.1, -8.7],
