@@ -199,6 +199,7 @@ function start() {
 function renderPeers(all) {
   const ids = Object.keys(all).filter(k => PEOPLE[k] || (isGuestId(k) && all[k] && typeof all[k] === 'object'));
   ids.forEach(k => { if (isGuestId(k) && k !== me) guestNames[k] = cleanNick(all[k].n) || '손님'; });
+  partnerOn = PEOPLE[me] ? ids.includes(me === 'minseong' ? 'dokyung' : 'minseong') : false;
   const shown = ids.filter(k => !isGuestId(k) || k === me), ng = ids.length - shown.length;
   $('#here').innerHTML = ids.length ? '<span>지금 집에</span>' + shown.map(k => `<span class="chip"><i></i>${esc(nm(k))}${k === me ? ' (나)' : ''}</span>`).join('') + (ng ? `<span class="chip"><i></i>손님 ${ng}명</span>` : '') : '';
   ids.forEach(k => { if (PEOPLE[k] && k !== me && all[k] && all[k].r && typeof all[k].r === 'object') { const r = all[k].r, o2 = runRec(k); if ((r.dist || 0) >= (o2.dist || 0)) { saveRec(k, r); drawRunBoard(); } } });
@@ -208,7 +209,8 @@ function renderPeers(all) {
 /* 행동: 춤추기·인사하기·웃기·때리기 */
 $('#actT').addEventListener('click', () => { const l = $('#actList'), v = l.hidden; l.hidden = !v; $('#actT').setAttribute('aria-expanded', v); });
 $('#actList').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || !W3) return;
-  const a = b.dataset.a, to = W3.act(a);
+  const a = b.dataset.a; if (a === 'call') { openCall(); $('#actList').hidden = true; $('#actT').setAttribute('aria-expanded', 'false'); return; }
+  const to = W3.act(a);
   if (a === 'hit' && !to) toast('가까이 있는 사람이 없어서 허공을 쳤어요');
   if (a === 'throw' && to === false) toast('공은 마당에서만 던질 수 있어요');
   if (a === 'spin' && !to) toast('도경이가 바로 옆에 있어야 들어 올릴 수 있어요');
@@ -447,3 +449,29 @@ $('#shotdl').addEventListener('click', saveShot);
 $('#shotx').addEventListener('click', () => { $('#shot').hidden = true; });
 $('#shot').addEventListener('click', e => { if (e.target.id === 'shot') $('#shot').hidden = true; });
 drawRunBoard();
+
+
+/* ── 불러내기: 상대 폰으로 알림 보내기 (ntfy 무료 알림 앱) ──
+   알림 주소는 두 사람이 똑같이 넣은 '우리 암호'로 만든다 (코드에는 비밀이 없음). */
+let partnerOn = false, callLastT = 0;
+const CALL_MSGS = ['보고 싶어, 집으로 와! 💌', '같이 바닷가 산책 갈래? 🌊', '자기 전에 잠깐 들어와 🌙', '강아지가 기다리고 있어요 🐶'];
+const callSecret = () => { try { return localStorage.getItem('olh_call_secret') || ''; } catch (e) { return ''; } };
+async function callTopic(who) { const sec = callSecret(); if (!sec) return ''; const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('our-little-home|' + sec.trim() + '|' + who));
+  return 'olh-' + [...new Uint8Array(buf)].slice(0, 11).map(b => b.toString(16).padStart(2, '0')).join(''); }
+async function showCallGuide() { $('#callguide').hidden = false; $('#callmine').textContent = await callTopic(me); }
+function openCall() { if (!PEOPLE[me]) return; const other = me === 'minseong' ? 'dokyung' : 'minseong', has = !!callSecret();
+  $('#callmain').hidden = !has; $('#callsetup').hidden = has; $('#callguide').hidden = true; $('#callsec').value = callSecret();
+  $('#callsub').textContent = partnerOn ? `${nm(other)}이도 지금 집에 있어요. 그래도 폰으로 불러낼 수 있어요.` : `${nm(other)}이 폰으로 알림을 보내요. 하고 싶은 말을 골라요.`;
+  openSheet('#callp'); }
+$('#callclose').addEventListener('click', () => closeSheet('#callp'));
+$('#callhow').addEventListener('click', async () => { $('#callmain').hidden = true; $('#callsetup').hidden = false; await showCallGuide(); });
+$('#callsave').addEventListener('click', async () => { const v = $('#callsec').value.trim(); if (v.length < 4) { toast('암호는 4글자 이상으로 해 주세요'); return; }
+  try { localStorage.setItem('olh_call_secret', v); } catch (e) {} await showCallGuide(); toast('저장했어요. 아래 주소로 알림을 구독해 주세요'); });
+$('#callcopy').addEventListener('click', async () => { const t = $('#callmine').textContent; try { await navigator.clipboard.writeText(t); toast('복사했어요'); } catch (e) { toast(t); } });
+$('#callmsgs').addEventListener('click', async e => { const b = e.target.closest('[data-m]'); if (!b) return;
+  if (Date.now() - callLastT < 30000) { toast('조금만 기다렸다가 다시 불러 주세요'); return; }
+  const other = me === 'minseong' ? 'dokyung' : 'minseong', topic = await callTopic(other); if (!topic) { openCall(); return; }
+  const msg = CALL_MSGS[+b.dataset.m] || CALL_MSGS[0]; b.disabled = true;
+  try { const r = await fetch('https://ntfy.sh/', { method: 'POST', body: JSON.stringify({ topic, title: `${nm(me)}이가 불러요 📣`, message: msg, tags: ['house', 'heart'], priority: 4, click: location.origin + location.pathname }) });
+    if (!r.ok) throw new Error(r.status); callLastT = Date.now(); closeSheet('#callp'); toast(`${nm(other)}이에게 보냈어요 📣`); if (W3) W3.act('wave');
+  } catch (err) { toast('보내지 못했어요. 잠시 뒤 다시 해 주세요'); } finally { b.disabled = false; } });

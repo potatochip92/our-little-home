@@ -150,6 +150,9 @@ textarea{min-height:90px;resize:vertical}
 .shotin img{display:block;width:100%;border-radius:6px;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}.shothint{margin:8px 0 0;text-align:center;font-size:13px;color:#8a6a5a}.shotcap{font-family:"Gowun Dodum",sans-serif;color:#7a3b48;text-align:center;margin:10px 0 8px;font-size:17px}
 .shotin .row{display:flex;gap:8px;justify-content:center;margin-top:14px}.shothint{color:#fff!important}.shotin .btn{text-decoration:none}
 .shot[hidden]{display:none}
+.callnote{margin:14px 0 0;text-align:center}.linkbtn{background:none;border:0;color:#8a6a5a;text-decoration:underline;font:inherit;font-size:14px;cursor:pointer}
+.callh{font-size:16px;margin:16px 0 6px}.callsteps{margin:0 0 10px;padding-left:20px;line-height:1.7;font-size:14px}.callcode{display:flex;gap:8px;align-items:center;background:#f4ede4;border-radius:10px;padding:10px 12px}.callcode code{flex:1;font-size:15px;word-break:break-all}.small2{font-size:13px;margin-top:8px}
+#callsetup .btn{margin-top:10px;width:100%}
 .flash{position:fixed;inset:0;z-index:69;background:#fff;opacity:0;pointer-events:none;transition:opacity .45s}.flash.on{opacity:.95;transition:none}
 </style>
 </head>
@@ -168,7 +171,7 @@ textarea{min-height:90px;resize:vertical}
   <div class="runhud" id="runhud" hidden aria-live="off"><div class="rt" id="rtime">0:00.0</div><div class="rs"><span id="rlaps">0바퀴</span> · <span id="rdist">0m</span></div><div class="rs2" id="rlast"></div></div>
   <button class="pill runbtn" id="runbtn" type="button" hidden aria-pressed="false">🚶 걷기</button>
   <div class="actbar" id="actbar">
-    <div id="actList" hidden><button data-a="dance">춤추기</button><button data-a="wave">인사하기</button><button data-a="laugh">웃기</button><button data-a="cry">울기</button><button data-a="angry">짜증내기</button><button data-a="hit">때리기</button><button data-a="throw">공 던지기</button><button data-a="fly" data-only="minseong" hidden>날기</button><button data-a="spin" data-only="minseong" hidden>도경이 들어서 빙빙</button><button data-a="cat" data-only="dokyung" hidden>고양이 변신</button><button data-a="hug" data-only="dokyung" hidden>민성이한테 폭 안기기</button><button data-a="kiss" data-only="couple" hidden>뽀뽀하기</button></div>
+    <div id="actList" hidden><button data-a="dance">춤추기</button><button data-a="wave">인사하기</button><button data-a="laugh">웃기</button><button data-a="cry">울기</button><button data-a="angry">짜증내기</button><button data-a="hit">때리기</button><button data-a="throw">공 던지기</button><button data-a="fly" data-only="minseong" hidden>날기</button><button data-a="spin" data-only="minseong" hidden>도경이 들어서 빙빙</button><button data-a="cat" data-only="dokyung" hidden>고양이 변신</button><button data-a="hug" data-only="dokyung" hidden>민성이한테 폭 안기기</button><button data-a="kiss" data-only="couple" hidden>뽀뽀하기</button><button data-a="call" data-only="couple" hidden>📣 불러내기</button></div>
     <div class="actrow"><button class="pill" id="actT" aria-expanded="false" aria-controls="actList">행동</button><button class="pill" id="chatT" type="button" aria-controls="chatf">💬 말하기</button></div>
   </div>
   <form class="chatf" id="chatf" hidden><input id="chatin" maxlength="80" autocomplete="off" enterkeyhint="send" placeholder="할 말을 써요" aria-label="할 말"><button class="btn" type="submit">보내기</button><button class="ghostbtn" type="button" id="chatx">닫기</button></form>
@@ -241,6 +244,32 @@ textarea{min-height:90px;resize:vertical}
     <p class="err" id="picerr" role="alert"></p>
   </div>
 </div>
+<div class="sheet" id="callp" hidden role="dialog" aria-modal="true" aria-labelledby="clh">
+  <div class="sheetin small">
+    <div class="top"><h2 id="clh">불러내기</h2><button class="ghostbtn" id="callclose" type="button">닫기</button></div>
+    <div id="callmain" hidden>
+      <p class="sub" id="callsub"></p>
+      <div class="outs" id="callmsgs"><button type="button" data-m="0">💌 보고 싶어, 집으로 와!</button><button type="button" data-m="1">🌊 같이 바닷가 산책 갈래?</button><button type="button" data-m="2">🌙 자기 전에 잠깐 들어와</button><button type="button" data-m="3">🐶 강아지가 기다려요</button></div>
+      <p class="callnote"><button class="linkbtn" id="callhow" type="button">내 폰에서 알림 받는 법</button></p>
+    </div>
+    <div id="callsetup" hidden>
+      <p class="sub">둘만 아는 <b>우리 암호</b>를 정해서 두 사람 폰에 똑같이 넣어 주세요. 이 암호로 서로의 알림 주소가 만들어져요.</p>
+      <label class="f" for="callsec">우리 암호</label>
+      <input id="callsec" maxlength="40" autocomplete="off" placeholder="예: 처음 만난 날 + 좋아하는 말">
+      <button class="btn" id="callsave" type="button">저장</button>
+      <div id="callguide" hidden>
+        <h3 class="callh">내 폰에서 알림 받기 (한 번만)</h3>
+        <ol class="callsteps">
+          <li><b>ntfy</b> 앱을 설치해요 (앱스토어·플레이스토어, 무료)</li>
+          <li>앱에서 <b>＋</b> 를 누르고 아래 주소를 붙여넣어 구독해요</li>
+          <li>상대가 불러내면 폰으로 바로 알림이 와요</li>
+        </ol>
+        <div class="callcode"><code id="callmine"></code><button class="ghostbtn" id="callcopy" type="button">복사</button></div>
+        <p class="sub small2">상대도 같은 암호를 넣고, 자기 폰에서 같은 방법으로 구독하면 돼요.</p>
+      </div>
+    </div>
+  </div>
+</div>
 <div class="sheet" id="vendp" hidden role="dialog" aria-modal="true" aria-labelledby="vh">
   <div class="sheetin small">
     <div class="top"><h2 id="vh">시원한 음료 자판기</h2><button class="ghostbtn" id="vendclose" type="button">닫기</button></div>
@@ -275,6 +304,6 @@ textarea{min-height:90px;resize:vertical}
 <script src="beach.js?v=1796390457"></script>
 <script src="world.js?v=1796440161"></script>
 <script src="scope.js?v=1796361784"></script>
-<script type="module" src="app.js?v=1796393685"></script>
+<script type="module" src="app.js?v=1796441016"></script>
 </body>
 </html>
