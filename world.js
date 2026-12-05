@@ -858,13 +858,13 @@ window.makeWorld = function (o) {
     const il = new T.InstancedMesh(lg, LV2, LF.length); LF.forEach((p, i) => { m4.makeScale(1.3, 0.45, 0.8).setPosition(p[0], p[1], p[2]); il.setMatrixAt(i, m4); }); sc.add(il);
     for (let k = 0; k < 10; k++) add(new T.SphereGeometry(0.03, 6, 4), M(0xffffff), Math.cos(k) * 1.6, 2.7 + Math.abs(Math.sin(k)) * 0.7, 16.5 + (k % 2 ? 0.2 : -0.2)); }
   /* 불멍존 (마당 왼쪽 앞): 돌 화로 + 장작 + 일렁이는 불꽃·불씨 + 캠핑의자 2개 */
-  const FIRE = { flames: [], sparks: [], light: null, x: -10, z: 13.6 };
+  const FIRE = { flames: [], sparks: [], light: null, x: -10, z: 13.6, lit: false, litAt: 0, coal: null };
   { const FG = new T.Group(); FG.position.set(FIRE.x, 0, FIRE.z); sc.add(FG);
     flat(add(new T.CircleGeometry(1.5, 24), M(0x8a8278), 0, 0.02, 0, FG));
     for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2, st = add(new T.DodecahedronGeometry(0.22, 0), FMc([0x9d938a, 0x8a8278, 0x7d756c][k % 3]), Math.cos(a) * 0.78, 0.16, Math.sin(a) * 0.78, FG); st.scale.set(1.2, 0.8, 1); st.rotation.y = k; }
     flat(add(new T.CircleGeometry(0.62, 18), M(0x2a2420), 0, 0.04, 0, FG));
     [0, 1.1, 2.2].forEach((r, k) => { const lg = add(new T.CylinderGeometry(0.07, 0.08, 0.95, 8), M(0x6e4a30), 0, 0.16 + k * 0.05, 0, FG); lg.rotation.set(Math.PI / 2, r, 0.35); });
-    add(new T.SphereGeometry(0.3, 10, 6), M(0xff5a1a, 0xff4a10, 1.4), 0, 0.12, 0, FG).scale.y = 0.35;
+    FIRE.coal = add(new T.SphereGeometry(0.3, 10, 6), new T.MeshStandardMaterial({ color: 0x3a2a24, emissive: 0xff4a10, emissiveIntensity: 0 }), 0, 0.12, 0, FG); FIRE.coal.scale.y = 0.35;
     [[0, 0, 0.34, 1.0, 0xff7a1a], [0.12, 0.08, 0.22, 0.75, 0xffb03a], [-0.13, -0.06, 0.22, 0.7, 0xffb03a], [0.02, -0.12, 0.16, 0.55, 0xffe27a], [-0.05, 0.12, 0.15, 0.5, 0xffe27a]].forEach(([x, z, r, h, c]) => {
       const f = add(new T.ConeGeometry(r, h, 8), new T.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.85, depthWrite: false }), x, 0.25 + h / 2, z, FG); f.userData = { h, x, z, ph: Math.random() * 6 }; FIRE.flames.push(f); });
     for (let k = 0; k < 14; k++) { const sp = add(new T.SphereGeometry(0.025, 4, 3), new T.MeshBasicMaterial({ color: 0xffc060, transparent: true }), 0, 0.5, 0, FG); sp.userData.ph = Math.random(); FIRE.sparks.push(sp); }
@@ -875,6 +875,9 @@ window.makeWorld = function (o) {
       const seat = box(0.6, 0.04, 0.48, CL, 0, 0.45, 0, ch); seat.rotation.x = -0.08; const back = box(0.6, 0.55, 0.04, CL, 0, 0.75, 0.27, ch); back.rotation.x = 0.18;
       [-0.32, 0.32].forEach(xx => { box(0.06, 0.03, 0.5, MT, xx, 0.62, 0.02, ch); box(0.04, 0.18, 0.04, MT, xx, 0.53, -0.22, ch); });
       add(new T.CylinderGeometry(0.05, 0.045, 0.09, 10), M(0xfff6e8), 0.33, 0.68, -0.18, ch); }); }
+  /* 불은 꺼진 채로 시작 — 파이어스틱 미니게임으로 붙이면 1시간 동안 탐 */
+  function setFire(on) { FIRE.lit = on; if (on) FIRE.litAt = performance.now(); FIRE.flames.forEach(f => { f.visible = on; }); FIRE.sparks.forEach(p => { p.visible = on; }); FIRE.light.intensity = on ? 1 : 0; FIRE.coal.material.emissiveIntensity = on ? 1.4 : 0; }
+  setFire(false);
   /* 바닷가 해안도로 맵 (beach.js) — 집에서 x 로 600 떨어진 곳 */
   const BEACH = window.buildBeach ? window.buildBeach({ T, sc, add, box, rbox, M, FM, Mc, FMc, flat, canTex, BRASS, CHROME, TRIM, potPlant }) : null;
   const onBeachX = x => !!BEACH && x > BEACH.BX - 200;
@@ -1137,7 +1140,7 @@ window.makeWorld = function (o) {
     { k: 'feed', f: 0, x: BOWL.x + 0.5, z: BOWL.z + 0.9, r: 1.3, label: '강아지 밥 주기' },
     { k: 'snow', f: 0, x: 14.2, z: 4.3, r: 3.8, label: '눈덩이 던지기' }
   ];
-  const EXTRA = { standup: { k: 'standup', label: '일어나기' }, dog: { k: 'dog', label: '강아지 쓰다듬기' }, getup: { k: 'getup', label: '침대에서 일어나기' }, getout: { k: 'getout', label: '욕조에서 나오기' }, cuddle: { k: 'cuddle', label: '껴안기 ♥' } };
+  const EXTRA = { firelight: { k: 'firelight', label: '🔥 파이어스틱으로 불 붙이기' }, standup: { k: 'standup', label: '일어나기' }, dog: { k: 'dog', label: '강아지 쓰다듬기' }, getup: { k: 'getup', label: '침대에서 일어나기' }, getout: { k: 'getout', label: '욕조에서 나오기' }, cuddle: { k: 'cuddle', label: '껴안기 ♥' } };
   const GO = { up1: [1, 9.2, -8.9, -Math.PI / 2], down2: [0, 3.8, -10.3, -Math.PI / 2], up2: [2, -0.9, -13.6, -0.6], downA: [1, -1.6, -13.95, 0], exit: [0, 0, -4.3, 0], enter: [0, -0.3, -7.2, Math.PI] };
 
   /* 거실 D-day 액자 (화장실 문 옆 벽): 사귄 날 2025. 12. 19. 부터 매일 계산 */
@@ -1395,7 +1398,7 @@ window.makeWorld = function (o) {
   function chat(text) { text = String(text || '').trim().slice(0, 80); if (!text) return false; say(meA, text, 6, true); myAct = { k: 'say', t: Date.now(), to: text }; lastSent = ''; return true; }
   const DRINKS = { ion: { c: 0x3f9fd8, say: '캬~ 갈증 해소!' }, banana: { c: 0xffd36b, say: '바나나우유 달달해~' }, coffee: { c: 0x6e4a30, say: '카페인 충전 완료!' }, wine: { c: 0x7a1f2e, say: '말벡 한 잔 🍷 향 좋다~', prop: 'wine' }, latte: { c: 0xf4efe7, say: '갓 내린 커피 최고 ☕', prop: 'mug' } };
   const HOME_DRINK = { wine: 1, latte: 1 };
-  function play(a, k) { a.act = k; a.actT = performance.now() / 1000; say(a, k === 'drink' ? (DRINKS[a._arg] || DRINKS.ion).say : SAY[k], k === 'dance' || k === 'cry' ? 3 : k === 'drink' ? 2.6 : 2);
+  function play(a, k) { if (k === 'light') { setFire(true); a.act = 'laugh'; a.actT = performance.now() / 1000; say(a, '불 붙었다! 🔥', 2.4); return; } a.act = k; a.actT = performance.now() / 1000; say(a, k === 'drink' ? (DRINKS[a._arg] || DRINKS.ion).say : SAY[k], k === 'dance' || k === 'cry' ? 3 : k === 'drink' ? 2.6 : 2);
     if (a.canM) { a.arms[1].remove(a.canM); a.canM = null; }
     if (k === 'drink') { const D = DRINKS[a._arg] || DRINKS.ion; let cm;
       if (D.prop === 'wine') { cm = new T.Group(); cm.position.set(0, -0.5, 0.1); a.arms[1].add(cm); add(new T.CylinderGeometry(0.07, 0.035, 0.12, 12, 1, true), new T.MeshStandardMaterial({ color: 0xeef6fa, transparent: true, opacity: 0.45, side: T.DoubleSide }), 0, 0.08, 0, cm); add(new T.CylinderGeometry(0.06, 0.035, 0.07, 12), M(0x7a1f2e), 0, 0.05, 0, cm); add(new T.CylinderGeometry(0.01, 0.01, 0.12, 6), M(0xeef6fa), 0, -0.04, 0, cm); add(new T.CylinderGeometry(0.05, 0.05, 0.01, 12), M(0xeef6fa), 0, -0.1, 0, cm); }
@@ -1414,7 +1417,7 @@ window.makeWorld = function (o) {
     if (k === 'hit') { let best = 3.2; others.forEach((a, key) => { if (a.floor !== meA.floor) return; const d = a.pos.distanceTo(meA.pos); if (d < best) { best = d; to = key; } });
       if (to) { const a = others.get(to); meA.rot = Math.atan2(a.pos.x - meA.pos.x, a.pos.z - meA.pos.z); play(a, 'hurt'); kick = { a, t: now }; } }
     if (k === 'wave' || k === 'dance' || k === 'laugh') { let best = 6, near = null; others.forEach(a => { const d = a.pos.distanceTo(meA.pos); if (a.floor === meA.floor && d < best) { best = d; near = a; } }); if (near) meA.rot = Math.atan2(near.pos.x - meA.pos.x, near.pos.z - meA.pos.z); }
-    if (meA.kind === 'g' && !['dance', 'wave', 'laugh', 'cry', 'angry', 'hit', 'throw', 'snow', 'feed', 'pet', 'say', 'drink'].includes(k)) return false; // 손님은 기본 행동만
+    if (meA.kind === 'g' && !['dance', 'wave', 'laugh', 'cry', 'angry', 'hit', 'throw', 'snow', 'feed', 'pet', 'say', 'drink', 'light'].includes(k)) return false; // 손님은 기본 행동만
     if (k === 'kiss') { if (meA.kind !== 'm' && meA.kind !== 'f') return false; const want = meA.kind === 'm' ? 'f' : 'm'; let best = 3.5; others.forEach((a, key) => { if (a.floor !== meA.floor || a.kind !== want || a.lie || a.bath) return; const d = a.pos.distanceTo(meA.pos); if (d < best) { best = d; to = key; } });
       if (!to) return null; const a = others.get(to), dv = v3.copy(meA.pos).sub(a.pos); dv.y = 0; if (dv.length() < 0.01) dv.set(0, 0, 1); dv.normalize();
       meA.sit = false; meA.lie = false; meA.pos.copy(a.pos).addScaledVector(dv, 0.62); meA.tgt.copy(meA.pos); meA.hasTgt = false; meA.rot = Math.atan2(a.pos.x - meA.pos.x, a.pos.z - meA.pos.z); meA.hugTo = a; play(a, 'kissed'); a.rot = Math.atan2(meA.pos.x - a.pos.x, meA.pos.z - a.pos.z); }
@@ -1715,6 +1718,7 @@ window.makeWorld = function (o) {
     else if (meA.sit && meA.seat) nk = 'standup';
     else if (!meA.sit && !meA.scope) { let best = 1e9; ZONES.forEach(zn => { if (zn.f !== meA.floor) return; const d = Math.hypot(meA.pos.x - zn.x, meA.pos.z - zn.z); if (d < zn.r && d < best) { best = d; nk = zn.k; } });
       if (!nk && meA.floor === 0 && meA.pos.distanceTo(dog.pos) < (onBeachX(meA.pos.x) ? 1.3 : 2.2) && meA.act !== 'pet') nk = 'dog'; }
+    if (nk === 'fire' && !FIRE.lit) nk = 'firelight';
     if (nk !== nearK) { nearK = nk; o.near(nk ? (EXTRA[nk] || ZONES.find(z => z.k === nk)) : null); }
     /* 실내: 위층과 앞벽 숨기기 */
     const inside = meA.floor > 0 || insideHouse(meA.pos.x, meA.pos.z);
@@ -1789,7 +1793,8 @@ window.makeWorld = function (o) {
     tickSky(t); stars.position.copy(cam.position); if (t - ddT > 30) { ddT = t; drawDday(); }
     if (BREW.t >= 0) { const bt = performance.now() / 1000 - BREW.t; BREW.steam.forEach(p => { const q = (bt * 0.6 + p.userData.ph) % 1; p.position.set(Math.sin(q * 9 + p.userData.ph * 20) * 0.05, q * 0.5, 0.05); p.scale.setScalar(0.6 + q); p.material.opacity = 0.8 * (1 - q); });
       if (bt > 2.6) { BREW.t = -1; BREW.g.visible = false; act('drink', 'latte'); } }
-    if (Math.abs(meA.pos.x - FIRE.x) < 40) { FIRE.flames.forEach(f => { const u = f.userData, k = 0.8 + 0.25 * Math.sin(t * 9 + u.ph) + 0.12 * Math.sin(t * 23 + u.ph * 2); f.scale.set(1 + 0.08 * Math.sin(t * 13 + u.ph), k, 1 + 0.08 * Math.cos(t * 11 + u.ph)); f.position.y = 0.25 + u.h * k / 2; f.position.x = u.x + 0.03 * Math.sin(t * 7 + u.ph); });
+    if (FIRE.lit && performance.now() - FIRE.litAt > 60 * 60 * 1000) setFire(false);
+    if (FIRE.lit && Math.abs(meA.pos.x - FIRE.x) < 40) { FIRE.flames.forEach(f => { const u = f.userData, k = 0.8 + 0.25 * Math.sin(t * 9 + u.ph) + 0.12 * Math.sin(t * 23 + u.ph * 2); f.scale.set(1 + 0.08 * Math.sin(t * 13 + u.ph), k, 1 + 0.08 * Math.cos(t * 11 + u.ph)); f.position.y = 0.25 + u.h * k / 2; f.position.x = u.x + 0.03 * Math.sin(t * 7 + u.ph); });
       FIRE.sparks.forEach(sp => { const p = (t * 0.45 + sp.userData.ph) % 1; sp.position.set(Math.sin(sp.userData.ph * 40 + t) * 0.25 * p, 0.4 + p * 2.2, Math.cos(sp.userData.ph * 30 + t) * 0.25 * p); sp.material.opacity = 1 - p; });
       FIRE.light.intensity = (0.6 + 1.2 * (SKY.k ? SKY.k.night : 0)) * (0.85 + 0.15 * Math.sin(t * 17) * Math.sin(t * 5.3)); }
     bubbles.forEach(b => { b.position.y = b.userData.y0 + Math.sin(t * 2.4 + b.userData.ph) * 0.05; });
@@ -1827,7 +1832,7 @@ window.makeWorld = function (o) {
   callDog(meA);
 
   return {
-    peers, board, marks, menu(t) { drawMenu(t); }, brew, act, sit, seat, travel, setRun(v) { runOn = !!v; }, photoPose() { if (onBeachX(meA.pos.x) && Math.hypot(meA.pos.x - (BEACH.BX - 28), meA.pos.z + 36) < 4) { meA.rot = 0; meA.hasTgt = false; meA.tgt.copy(meA.pos); act('wave'); } }, photo() { const sp = cam.position.clone(), sq = cam.quaternion.clone(), sf = cam.fov; if (onBeachX(meA.pos.x) && BEACH && Math.hypot(meA.pos.x - (BEACH.BX - 28), meA.pos.z + 36) < 4) { cam.position.set(BEACH.BX - 28, 1.75, -32.0); cam.fov = 62; cam.updateProjectionMatrix(); cam.lookAt(BEACH.BX - 28, 1.55, -37); } r.render(sc, cam); const u = r.domElement.toDataURL('image/jpeg', 0.92); cam.position.copy(sp); cam.quaternion.copy(sq); cam.fov = sf; cam.updateProjectionMatrix(); return u; }, onBeach() { return onBeachX(meA.pos.x); }, go, setTree, lie, pet, scope, bath, cuddle, chat,
+    peers, board, marks, menu(t) { drawMenu(t); }, brew, fireLit: () => FIRE.lit, lightFire() { act('light'); }, fireSince(at) { const ago = Date.now() - at; if (ago >= 0 && ago < 60 * 60 * 1000) { if (!FIRE.lit) setFire(true); FIRE.litAt = performance.now() - ago; } }, act, sit, seat, travel, setRun(v) { runOn = !!v; }, photoPose() { if (onBeachX(meA.pos.x) && Math.hypot(meA.pos.x - (BEACH.BX - 28), meA.pos.z + 36) < 4) { meA.rot = 0; meA.hasTgt = false; meA.tgt.copy(meA.pos); act('wave'); } }, photo() { const sp = cam.position.clone(), sq = cam.quaternion.clone(), sf = cam.fov; if (onBeachX(meA.pos.x) && BEACH && Math.hypot(meA.pos.x - (BEACH.BX - 28), meA.pos.z + 36) < 4) { cam.position.set(BEACH.BX - 28, 1.75, -32.0); cam.fov = 62; cam.updateProjectionMatrix(); cam.lookAt(BEACH.BX - 28, 1.55, -37); } r.render(sc, cam); const u = r.domElement.toDataURL('image/jpeg', 0.92); cam.position.copy(sp); cam.quaternion.copy(sq); cam.fov = sf; cam.updateProjectionMatrix(); return u; }, onBeach() { return onBeachX(meA.pos.x); }, go, setTree, lie, pet, scope, bath, cuddle, chat,
     water() { waterT = performance.now() / 1000; },
     setPic,
     setKind(k) { k = k === 'f' ? 'f' : k === 'g' ? 'g' : 'm'; if (meA.kind === k) return; meA = swapKind(meA, k); meA.tag.classList.add('me'); lastSent = ''; },

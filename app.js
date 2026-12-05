@@ -70,6 +70,8 @@ $('#near').addEventListener('click', () => {
   else if (k === 'beach') { if (W3) { W3.travel('beach'); toast('바닷가 산책로에 왔어요 🌊'); } }
   else if (k === 'home') { if (W3) { W3.travel('home'); toast('집에 돌아왔어요 🏠'); } }
   else if (k === 'vend') openSheet('#vendp');
+  else if (k === 'firelight') { if (window.openFireGame) window.openFireGame(ms => { if (W3) W3.lightFire(); saveFire(); let best = 0; try { best = +localStorage.getItem('olh_fire_best') || 0; if (ms && (!best || ms < best)) localStorage.setItem('olh_fire_best', String(ms)); } catch (e) {}
+      toast(`불이 붙었어요! 🔥 ${(ms / 1000).toFixed(1)}초${!best || ms < best ? ' · 최고 기록!' : ` (최고 ${(best / 1000).toFixed(1)}초)`}`); }); }
   else if (k === 'coffee') { if (W3 && W3.brew()) toast('커피 내리는 중… ☕'); }
   else if (k === 'wine') { if (W3) W3.act('drink', 'wine'); }
   else if (k === 'menu') { if (isGuest()) { toast('메뉴판은 민성·도경만 고칠 수 있어요'); return; } $('#menutext').value = menuText; openSheet('#menup'); setTimeout(() => $('#menutext').focus(), 30); }
@@ -178,7 +180,7 @@ function start() {
   if (!isGuest()) subs.push(onValue(query(ref(dbx, 'board'), limitToLast(100)), s => {
     const v = s.val() || {}; posts = Object.keys(v).map(id => ({ id, ...v[id] })).sort((a, b) => (b.at || 0) - (a.at || 0)); note(''); renderBoard();
   }, () => note('게시판을 불러오지 못했어요. 보안 규칙과 사용자 이메일을 확인해 주세요.')));
-  if (!isGuest()) subs.push(onValue(ref(dbx, P.replies), s => { const v = s.val() || {}; replies = {}; Object.keys(v).forEach(k => { if (v[k] && typeof v[k] === 'object') replies[k] = Object.fromEntries(Object.entries(v[k]).filter(([, x]) => x && typeof x.text === 'string' && PEOPLE[x.by])); }); initSeen(); renderBoard(); if (!$('#diaryp').hidden) renderDiary(); updateMarks(); applyMenu(); }, () => {}));
+  if (!isGuest()) subs.push(onValue(ref(dbx, P.replies), s => { const v = s.val() || {}; replies = {}; Object.keys(v).forEach(k => { if (v[k] && typeof v[k] === 'object') replies[k] = Object.fromEntries(Object.entries(v[k]).filter(([, x]) => x && typeof x.text === 'string' && PEOPLE[x.by])); }); initSeen(); renderBoard(); if (!$('#diaryp').hidden) renderDiary(); updateMarks(); applyMenu(); applyFire(); }, () => {}));
   if (!isGuest()) subs.push(onValue(query(ref(dbx, P.diary), limitToLast(300)), s => { const v = s.val() || {}; diary = Object.keys(v).map(id => ({ id, ...v[id] })).filter(d => typeof d.text === 'string' && PEOPLE[d.by]).sort((a, b) => (b.at || 0) - (a.at || 0)); renderDiary(); updateMarks(); }, () => {}));
   subs.push(onValue(ref(dbx, P.pic), s => { const v = s.val(); if (v && typeof v.url === 'string' && v.url.startsWith('data:image/')) { picUrl = v.url; if (W3 && W3.setPic) W3.setPic(v.url); } }, () => {}));
   if (!isGuest()) subs.push(onValue(ref(dbx, P.react), s => { reacts = s.val() || {}; renderBoard(); renderDiary(); }, () => {}));
@@ -507,3 +509,10 @@ window.__nonoRecords = () => { const mine = {}, other = {}; let local = {}; try 
 window.__nonoSave = async (id, ms) => { try { const l = JSON.parse(localStorage.getItem('olh_nono_' + me) || '{}'); l[id] = ms; localStorage.setItem('olh_nono_' + me, JSON.stringify(l)); } catch (e) {}
   if (!PEOPLE[me] || !dbx) return; const old = Object.entries(replies[NONO_ID] || {}).filter(([, v]) => v.by === me && String(v.text).split(':')[0] === id).map(([rid]) => rid);
   try { await ready; await set(push(ref(dbx, P.replies + '/' + NONO_ID)), { text: `${id}:${ms}`, by: me, at: serverTimestamp() }); old.forEach(rid => remove(ref(dbx, P.replies + '/' + NONO_ID + '/' + rid)).catch(() => {})); } catch (e) {} };
+
+
+/* ── 불멍존 불: 붙인 시각을 리플 저장 위치 'zz_fire' 에 남겨서, 나중에 들어온 사람도 1시간 동안 불이 켜진 걸 봄 ── */
+const FIRE_ID = 'zz_fire';
+function applyFire() { const L = Object.values(replies[FIRE_ID] || {}).map(v => +v.at || 0).sort((x, y) => y - x); if (L[0] && W3 && W3.fireSince) W3.fireSince(L[0]); }
+async function saveFire() { if (!PEOPLE[me] || !dbx) return; const old = Object.entries(replies[FIRE_ID] || {}).filter(([, v]) => v.by === me).map(([rid]) => rid);
+  try { await ready; await set(push(ref(dbx, P.replies + '/' + FIRE_ID)), { text: 'lit', by: me, at: serverTimestamp() }); old.forEach(rid => remove(ref(dbx, P.replies + '/' + FIRE_ID + '/' + rid)).catch(() => {})); } catch (e) {} }
