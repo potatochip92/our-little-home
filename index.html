@@ -213,6 +213,8 @@ textarea{min-height:90px;resize:vertical}
     <p class="sub">보고 싶을 때 물을 주는 나무예요. 물을 줄수록 자라고 하트가 열려요. 누가 언제 줬는지 기록이 남아요.</p>
     <p class="tbig" id="tcount">물 0번</p>
     <div class="row"><button class="btn" id="twater" type="button">한 번 더 물 주기</button></div>
+    <p class="sub" id="tpouch" hidden style="margin-top:12px"></p>
+    <div class="row"><button class="btn" id="tharvest" type="button" hidden style="background:#e0a81a">✨ 익은 하트 따기</button></div>
     <h3 class="h3">물 준 기록</h3>
     <ol id="tlog" class="log"></ol>
   </div>
@@ -275,6 +277,19 @@ textarea{min-height:90px;resize:vertical}
     </div>
   </div>
 </div>
+<div class="sheet" id="shopp" hidden role="dialog" aria-modal="true" aria-labelledby="shh">
+  <div class="sheetin small">
+    <div class="top"><h2 id="shh">💗 하트 교환소</h2><button class="ghostbtn" id="shopclose" type="button">닫기</button></div>
+    <p class="sub">나무에서 딴 하트를 모아 선물로 바꾸는 곳이에요. 하트는 날마다 금빛으로 익어요.</p>
+    <p class="tbig" id="shopn">💗 0 / 500</p>
+    <div style="height:12px;border-radius:999px;background:#f1e7dc;overflow:hidden;margin:6px 0 14px"><i id="shopbar" style="display:block;height:100%;width:0;background:linear-gradient(90deg,#ff8fa6,#e2475a);border-radius:999px"></i></div>
+    <div style="display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px">
+      <div style="font-size:42px;line-height:1">🎁</div><div><b>비밀 선물</b><p class="sub" id="shopfrom" style="margin:4px 0 0"></p></div></div>
+    <button class="btn" id="shopbtn" type="button" style="margin-top:14px;width:100%">500개를 모으면 바꿀 수 있어요</button>
+    <div id="shopdone" hidden style="margin-top:14px;text-align:center;background:#fff6ee;border:2px dashed #e2475a;border-radius:14px;padding:14px"></div>
+    <p class="sub" id="shophist" style="margin-top:10px;text-align:center"></p>
+  </div>
+</div>
 <div class="sheet" id="deskp" hidden role="dialog" aria-modal="true" aria-labelledby="dkh">
   <div class="sheetin small">
     <div class="top"><h2 id="dkh">서재 책상</h2><button class="ghostbtn" id="deskclose" type="button">닫기</button></div>
@@ -321,10 +336,10 @@ textarea{min-height:90px;resize:vertical}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="sound.js?v=1796303464"></script>
 <script src="beach.js?v=1796475918"></script>
-<script src="world.js?v=1796476225"></script>
+<script src="world.js?v=1796477081"></script>
 <script src="firegame.js?v=1796470277"></script>
 <script src="nono.js?v=1796469710"></script>
 <script src="scope.js?v=1796466754"></script>
-<script type="module" src="app.js?v=1796475359"></script>
+<script type="module" src="app.js?v=1796477081"></script>
 </body>
 </html>

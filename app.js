@@ -61,6 +61,7 @@ $('#near').addEventListener('click', () => {
   const k = zone.k;
   if (k === 'board') openBoard(null);
   else if (k === 'tree') water();
+  else if (k === 'shop') { if (isGuest()) { toast('하트 교환소는 민성·도경만 쓸 수 있어요'); return; } openShop(); }
   else if (k === 'desk') { if (isGuest()) { if (window.openNono) window.openNono(); } else openSheet('#deskp'); }
   else if (k === 'bed') { if (W3) W3.lie(true); }
   else if (k === 'getup') { if (W3) W3.lie(false); }
@@ -180,7 +181,7 @@ function start() {
   if (!isGuest()) subs.push(onValue(query(ref(dbx, 'board'), limitToLast(100)), s => {
     const v = s.val() || {}; posts = Object.keys(v).map(id => ({ id, ...v[id] })).sort((a, b) => (b.at || 0) - (a.at || 0)); note(''); renderBoard();
   }, () => note('게시판을 불러오지 못했어요. 보안 규칙과 사용자 이메일을 확인해 주세요.')));
-  if (!isGuest()) subs.push(onValue(ref(dbx, P.replies), s => { const v = s.val() || {}; replies = {}; Object.keys(v).forEach(k => { if (v[k] && typeof v[k] === 'object') replies[k] = Object.fromEntries(Object.entries(v[k]).filter(([, x]) => x && typeof x.text === 'string' && PEOPLE[x.by])); }); initSeen(); renderBoard(); if (!$('#diaryp').hidden) renderDiary(); updateMarks(); applyMenu(); applyFire(); }, () => {}));
+  if (!isGuest()) subs.push(onValue(ref(dbx, P.replies), s => { const v = s.val() || {}; replies = {}; Object.keys(v).forEach(k => { if (v[k] && typeof v[k] === 'object') replies[k] = Object.fromEntries(Object.entries(v[k]).filter(([, x]) => x && typeof x.text === 'string' && PEOPLE[x.by])); }); initSeen(); renderBoard(); if (!$('#diaryp').hidden) renderDiary(); updateMarks(); applyMenu(); applyFire(); applyHearts(); }, () => {}));
   if (!isGuest()) subs.push(onValue(query(ref(dbx, P.diary), limitToLast(300)), s => { const v = s.val() || {}; diary = Object.keys(v).map(id => ({ id, ...v[id] })).filter(d => typeof d.text === 'string' && PEOPLE[d.by]).sort((a, b) => (b.at || 0) - (a.at || 0)); renderDiary(); updateMarks(); }, () => {}));
   subs.push(onValue(ref(dbx, P.pic), s => { const v = s.val(); if (v && typeof v.url === 'string' && v.url.startsWith('data:image/')) { picUrl = v.url; if (W3 && W3.setPic) W3.setPic(v.url); } }, () => {}));
   if (!isGuest()) subs.push(onValue(ref(dbx, P.react), s => { reacts = s.val() || {}; renderBoard(); renderDiary(); }, () => {}));
@@ -391,7 +392,7 @@ $('#dform').addEventListener('submit', async e => { e.preventDefault(); const te
 
 /* 우리 나무: 보고 싶을 때 물 주기 */
 function renderTree() {
-  if (W3) W3.setTree(waters.length); updateWaterBtn();
+  if (W3) W3.setTree(waters.length); updateWaterBtn(); applyHearts();
   const mine = waters.filter(w => w.by === me).length;
   $('#tcount').textContent = `물 ${waters.length}번` + (waters.length ? ` · 내가 ${mine}번` : '');
   $('#tlog').innerHTML = waters.length ? waters.slice(0, 50).map(w => `<li><b>${esc(nm(w.by))}</b> · ${esc(when(w.at))}</li>`).join('') : '<li class="meta">아직 아무도 물을 안 줬어요.</li>';
@@ -449,7 +450,7 @@ $('#shot').addEventListener('click', e => { if (e.target.id === 'shot') $('#shot
 
 /* ── 불러내기: 상대 폰으로 알림 보내기 (ntfy 무료 알림 앱) ──
    알림 주소는 두 사람이 똑같이 넣은 '우리 암호'로 만든다 (코드에는 비밀이 없음). */
-let partnerOn = false, callLastT = 0;
+var partnerOn = false, callLastT = 0;
 const CALL_MSGS = ['보고 싶어, 집으로 와! 💌', '같이 바닷가 산책 갈래? 🌊', '자기 전에 잠깐 들어와 🌙', '강아지가 기다리고 있어요 🐶'];
 const callSecret = () => { try { return localStorage.getItem('olh_call_secret') || ''; } catch (e) { return ''; } };
 async function callTopic(who) { const sec = callSecret(); if (!sec) return ''; const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('our-little-home|' + sec.trim() + '|' + who));
@@ -523,3 +524,48 @@ const FIRE_ID = 'zz_fire';
 function applyFire() { const L = Object.values(replies[FIRE_ID] || {}).map(v => +v.at || 0).sort((x, y) => y - x); if (L[0] && W3 && W3.fireSince) W3.fireSince(L[0]); }
 async function saveFire() { if (!PEOPLE[me] || !dbx) return; const old = Object.entries(replies[FIRE_ID] || {}).filter(([, v]) => v.by === me).map(([rid]) => rid);
   try { await ready; await set(push(ref(dbx, P.replies + '/' + FIRE_ID)), { text: 'lit', by: me, at: serverTimestamp() }); old.forEach(rid => remove(ref(dbx, P.replies + '/' + FIRE_ID + '/' + rid)).catch(() => {})); } catch (e) {} }
+
+
+/* ── 익은 하트 따기 + 하트 교환소 ──
+   하트 주머니는 리플 저장 위치 'zz_hp' 에 사람마다 최신 한 줄로 저장: {"n": 모은 개수, "d": 마지막으로 딴 날, "k": 그날 딴 개수}
+   선물 교환 기록은 'zz_gift'. 선물이 무엇인지는 사이트 어디에도 적지 않음 (비공개). */
+var HP_ID = 'zz_hp', GIFT_ID = 'zz_gift', GOAL = 500;
+function dayKey(d = new Date()) { return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; }
+function hpOf(who) { const L = Object.values(replies[HP_ID] || {}).filter(v => v.by === who).sort((x, y) => (+y.at || 0) - (+x.at || 0)); let o = { n: 0, d: '', k: 0 }; try { if (L[0]) o = { ...o, ...JSON.parse(L[0].text) }; } catch (e) {} return o; }
+function ripeToday() { const H = W3 && W3.heartCount ? W3.heartCount() : 0; if (!H) return 0; return Math.min(H, Math.max(3, Math.min(12, 3 + Math.floor(H / 8)))); }
+function ripeLeft() { if (!PEOPLE[me]) return 0; const s = hpOf(me); return Math.max(0, ripeToday() - (s.d === dayKey() ? s.k : 0)); }
+function ripeIdx(n) { const H = W3 && W3.heartCount ? W3.heartCount() : 0, idx = [...Array(H).keys()]; let r = 0; for (const ch of dayKey() + me) r = (r * 31 + ch.charCodeAt(0)) % 233280;
+  for (let i = idx.length - 1; i > 0; i--) { r = (r * 9301 + 49297) % 233280; const j = r % (i + 1); [idx[i], idx[j]] = [idx[j], idx[i]]; } return idx.slice(0, n); }
+var hpDay = dayKey();
+function applyHearts() { if (!W3 || !W3.setRipe || typeof HP_ID === 'undefined') return; const left = ripeLeft(); W3.setRipe(PEOPLE[me] ? ripeIdx(left) : []); if (W3.setPouch) W3.setPouch(PEOPLE[me] ? hpOf(me).n : 0);
+  const b = $('#tharvest'); if (b) { b.hidden = !PEOPLE[me]; b.disabled = !left; b.textContent = left ? `✨ 익은 하트 따기 (${left}개)` : '✨ 오늘 익은 하트는 다 땄어요 · 내일 또 익어요'; }
+  const p = $('#tpouch'); if (p) { p.hidden = !PEOPLE[me]; p.textContent = `내 하트 주머니 💗 ${hpOf(me).n} / ${GOAL}`; }
+  if (!$('#shopp').hidden) renderShop(); }
+setInterval(() => { if (dayKey() !== hpDay) { hpDay = dayKey(); applyHearts(); } }, 60000);
+async function saveHp(o) { const old = Object.entries(replies[HP_ID] || {}).filter(([, v]) => v.by === me).map(([rid]) => rid);
+  await ready; await set(push(ref(dbx, P.replies + '/' + HP_ID)), { text: JSON.stringify(o), by: me, at: serverTimestamp() }); old.forEach(rid => remove(ref(dbx, P.replies + '/' + HP_ID + '/' + rid)).catch(() => {})); }
+var harvesting = false;
+$('#tharvest').addEventListener('click', async () => { const left = ripeLeft(); if (!left || harvesting || !dbx) return; harvesting = true;
+  const s = hpOf(me), today = dayKey(), o = { n: s.n + left, d: today, k: (s.d === today ? s.k : 0) + left };
+  try { if (W3) W3.harvestFx(); closeSheet('#treep'); await saveHp(o); toast(`💗 익은 하트 ${left}개를 땄어요! (주머니 ${o.n} / ${GOAL})`); const S = SND(); if (S) S.sfx('whee'); }
+  catch (e) { toast('하트를 담지 못했어요. 잠시 뒤 다시 해 주세요'); } finally { harvesting = false; applyHearts(); } });
+/* 교환소 */
+function openShop() { renderShop(); openSheet('#shopp'); }
+function renderShop() { const n = hpOf(me).n, other = me === 'minseong' ? 'dokyung' : 'minseong', mine = Object.values(replies[GIFT_ID] || {}).filter(v => v.by === me).length;
+  $('#shopn').textContent = `💗 ${n} / ${GOAL}`; $('#shopbar').style.width = Math.min(100, n / GOAL * 100) + '%';
+  $('#shopbtn').disabled = n < GOAL; $('#shopbtn').textContent = n < GOAL ? `${GOAL - n}개 더 모으면 바꿀 수 있어요` : '🎁 하트 500개로 선물 바꾸기';
+  $('#shopfrom').textContent = `${nm(other)}이 준비하는 비밀 선물이에요. 무엇인지는 받는 날까지 비밀!`;
+  $('#shophist').textContent = mine ? `지금까지 선물 교환권 ${mine}장을 받았어요 🎁` : ''; }
+$('#shopclose').addEventListener('click', () => closeSheet('#shopp'));
+$('#shopbtn').addEventListener('click', async () => { const s = hpOf(me); if (s.n < GOAL || !dbx) return; const b = $('#shopbtn'); b.disabled = true;
+  const other = me === 'minseong' ? 'dokyung' : 'minseong';
+  try { await saveHp({ ...s, n: s.n - GOAL }); await set(push(ref(dbx, P.replies + '/' + GIFT_ID)), { text: 'voucher', by: me, at: serverTimestamp() });
+    $('#shopdone').hidden = false; $('#shopdone').innerHTML = `<b>🎁 비밀 선물 교환권</b><p>${esc(nm(other))}이 준비한 선물을 받을 수 있어요.<br>이 화면을 ${esc(nm(other))}에게 보여 주세요 💝</p><small>${esc(when(Date.now()))}</small>`;
+    const S = SND(); if (S) S.sfx('wish'); if (W3) W3.act('dance');
+    const topic = await callTopic(other); if (topic) fetch('https://ntfy.sh/', { method: 'POST', body: JSON.stringify({ topic, title: `${nm(me)}이가 하트 ${GOAL}개를 모았어요 🎁`, message: '비밀 선물 교환권을 받았어요! 선물을 준비해 주세요 💝', tags: ['gift', 'heart'], priority: 4, click: location.origin + location.pathname }) }).catch(() => {});
+  } catch (e) { toast('교환하지 못했어요. 잠시 뒤 다시 해 주세요'); } finally { renderShop(); } });
+/* 상대가 교환권을 받았으면 들어왔을 때 알려 줌 */
+var giftSeen = null;
+setInterval(() => { if (!PEOPLE[me]) return; const other = me === 'minseong' ? 'dokyung' : 'minseong', L = Object.values(replies[GIFT_ID] || {}).filter(v => v.by === other), c = L.length;
+  let seen = 0; try { seen = +localStorage.getItem('olh_giftseen_' + me) || 0; } catch (e) {}
+  if (giftSeen === null) giftSeen = seen; if (c > seen) { toast(`🎁 ${nm(other)}이가 하트 ${GOAL}개로 선물 교환권을 받았어요! 선물을 준비해 주세요`); try { localStorage.setItem('olh_giftseen_' + me, String(c)); } catch (e) {} } }, 5000);
