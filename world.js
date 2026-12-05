@@ -998,14 +998,14 @@ window.makeWorld = function (o) {
       if (d.photo) add(new T.PlaneGeometry(0.96, 1.04), new T.MeshBasicMaterial({ color: 0xffffff }), 0, -0.03, 0.005, card);
       const m = add(new T.PlaneGeometry(0.86, 0.86), new T.MeshBasicMaterial({ map: d.photo ? photoTex(d.photo) : noteTex(d.text) }), 0, 0, 0.01, card);
       m.userData.post = d.id; pins.push(m);
-      add(new T.SphereGeometry(d.newc ? 0.065 : 0.045, 8, 6), d.newc ? M(0xff2a3c, 0xff2a3c, 0.6) : M([0xe2475a, 0x3f7fd0, 0xf0b43c][i % 3]), 0, 0.44, 0.04, card);
-      if (d.newc) { const b = add(new T.PlaneGeometry(0.62, 0.5), new T.MeshBasicMaterial({ map: bubbleTex(d.newc), transparent: true, depthWrite: false }), 0.3, 0.78, 0.08, card); b.userData.y0 = 0.78; b.userData.ph = i; bubbles.push(b); }
+      add(new T.SphereGeometry(d.newc || d.newp ? 0.065 : 0.045, 8, 6), d.newc || d.newp ? M(0xff2a3c, 0xff2a3c, 0.6) : M([0xe2475a, 0x3f7fd0, 0xf0b43c][i % 3]), 0, 0.44, 0.04, card);
+      if (d.newc || d.newp) { const b = add(new T.PlaneGeometry(0.62, 0.5), new T.MeshBasicMaterial({ map: bubbleTex(d.newp ? 'NEW' : d.newc), transparent: true, depthWrite: false }), 0.3, 0.78, 0.08, card); b.userData.y0 = 0.78; b.userData.ph = i; bubbles.push(b); }
     });
   }
   const bubbles = [], bubbleTexC = {};
-  function bubbleTex(n) { n = Math.min(9, n); if (bubbleTexC[n]) return bubbleTexC[n]; return bubbleTexC[n] = canTex(128, 104, (g, w, h) => {
+  function bubbleTex(n) { if (n !== 'NEW') n = Math.min(9, n); if (bubbleTexC[n]) return bubbleTexC[n]; return bubbleTexC[n] = canTex(128, 104, (g, w, h) => {
     g.fillStyle = '#ffffff'; g.strokeStyle = '#e2475a'; g.lineWidth = 6; g.beginPath(); g.moveTo(22, 6); g.lineTo(106, 6); g.quadraticCurveTo(122, 6, 122, 22); g.lineTo(122, 62); g.quadraticCurveTo(122, 78, 106, 78); g.lineTo(52, 78); g.lineTo(30, 98); g.lineTo(34, 78); g.lineTo(22, 78); g.quadraticCurveTo(6, 78, 6, 62); g.lineTo(6, 22); g.quadraticCurveTo(6, 6, 22, 6); g.fill(); g.stroke();
-    g.fillStyle = '#e2475a'; g.font = 'bold 40px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('💬' + n, 64, 44); }); }
+    g.fillStyle = '#e2475a'; g.font = n === 'NEW' ? 'bold 36px sans-serif' : 'bold 40px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(n === 'NEW' ? 'NEW' : '💬' + n, 64, 44); }); }
   /* 서재 일기장: 새 댓글이 있으면 반짝이 + 꽂힌 쪽지 */
   const diaryFx = new T.Group(); diaryFx.position.set(-9.1, F[1] + 0.9, -13.15); diaryFx.visible = false; G.i2.add(diaryFx);
   { const nt = add(new T.PlaneGeometry(0.12, 0.16), new T.MeshBasicMaterial({ color: 0xffd36b, side: T.DoubleSide }), 0.04, 0.03, -0.12, diaryFx); nt.rotation.set(-0.3, 0.4, 0.2);

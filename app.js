@@ -259,7 +259,7 @@ function shrink(file, max = 1280, q = 0.78) {
 
 /* 게시판 + 리플 */
 function renderBoard() {
-  if (W3) W3.board(posts.map(p => ({ ...p, newc: newCount(p.id) })));
+  if (W3) W3.board(posts.map(p => ({ ...p, newc: newCount(p.id), newp: isNewPost(p, 'board') })));
   updateMarks();
   const el = $('#blist');
   const drafts = {}; el.querySelectorAll('input[data-rin]').forEach(i => { if (i.value) drafts[i.dataset.rin] = i.value; });
@@ -268,7 +268,7 @@ function renderBoard() {
   if (!posts.length) { el.innerHTML = '<p class="empty">아직 붙은 게 없어요. 위의 \'글 남기기\'로 첫 사진이나 메모를 남겨보세요.</p>'; return; }
   el.innerHTML = posts.map(b => {
     const rs = Object.entries(replies[b.id] || {}).map(([rid, v]) => ({ rid, ...v })).sort((x, y) => (x.at || 0) - (y.at || 0));
-    return `<article class="post${newCount(b.id) ? ' hasnew' : ''}" id="post-${esc(b.id)}">${cBadge(b.id)}${b.photo ? `<img alt="" data-photo="${esc(b.photo)}" data-z>` : ''}${b.text ? `<div class="in"><p>${esc(b.text)}</p></div>` : ''}
+    return `<article class="post${newCount(b.id) || isNewPost(b, 'board') ? ' hasnew' : ''}" id="post-${esc(b.id)}">${cBadge(b.id, isNewPost(b, 'board'))}${b.photo ? `<img alt="" data-photo="${esc(b.photo)}" data-z>` : ''}${b.text ? `<div class="in"><p>${esc(b.text)}</p></div>` : ''}
       <div class="in" style="padding-top:0"><span class="meta">${esc(nm(b.by))} · ${esc(when(b.at))}</span> ${b.by === me ? `<button class="link" data-bdel="${esc(b.id)}">떼기</button>` : ''}${reactBar('b_' + b.id)}</div>
       <div class="reps" style="margin-top:auto">${rs.map(x => `<div class="rep"><b>${esc(nm(x.by))}</b> ${esc(x.text)} <span class="meta">· ${esc(when(x.at))}</span>${x.by === me ? ` <button class="link" data-rdel="${esc(b.id)}/${esc(x.rid)}">지우기</button>` : ''}</div>`).join('')}
         <form class="rform" data-rform="${esc(b.id)}"><input data-rin="${esc(b.id)}" maxlength="300" placeholder="리플 달기" aria-label="리플"><button type="submit">등록</button></form></div></article>`;
@@ -293,7 +293,7 @@ function showForm(v) {
 $('#bwrite').addEventListener('click', () => showForm(true));
 $('#bcancel').addEventListener('click', () => { showForm(false); $('#bwrite').focus(); });
 function closeSheet(id) { $(id).hidden = true; if (lastFocus && lastFocus.focus) lastFocus.focus(); }
-const closeBoard = () => { closeSheet('#boardp'); showForm(false); markSeen(posts.map(p => p.id)); renderBoard(); };
+const closeBoard = () => { closeSheet('#boardp'); showForm(false); markSeen(posts.map(p => p.id), 'board', posts); renderBoard(); };
 $('#bclose').addEventListener('click', closeBoard);
 $('#zoom').addEventListener('click', () => { $('#zoom').hidden = true; });
 ['#boardp', '#diaryp', '#treep'].forEach(id => $(id).addEventListener('click', e => { if (e.target.id === id.slice(1)) closers[id](); }));
@@ -361,14 +361,14 @@ function renderDiary() {
   const el = $('#dlist'), drafts = {}; el.querySelectorAll('input[data-drin]').forEach(i => { if (i.value) drafts[i.dataset.drin] = i.value; });
   const focused = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.drin;
   el.innerHTML = diary.length ? diary.map(d => { const rs = Object.entries(replies[d.id] || {}).map(([rid, v]) => ({ rid, ...v })).sort((x, y) => (x.at || 0) - (y.at || 0));
-    return `<article class="entry${newCount(d.id) ? ' hasnew' : ''}">${cBadge(d.id)}<span class="meta">${esc(nm(d.by))} · ${esc(when(d.at))}</span>${d.by === me ? ` <button class="link" data-ddel="${esc(d.id)}">지우기</button>` : ''}<p>${esc(d.text)}</p>${reactBar('d_' + d.id)}
+    return `<article class="entry${newCount(d.id) || isNewPost(d, 'diary') ? ' hasnew' : ''}">${cBadge(d.id, isNewPost(d, 'diary'))}<span class="meta">${esc(nm(d.by))} · ${esc(when(d.at))}</span>${d.by === me ? ` <button class="link" data-ddel="${esc(d.id)}">지우기</button>` : ''}<p>${esc(d.text)}</p>${reactBar('d_' + d.id)}
       <div class="reps dreps">${rs.map(x => `<div class="rep"><b>${esc(nm(x.by))}</b> ${esc(x.text)} <span class="meta">· ${esc(when(x.at))}</span>${x.by === me ? ` <button class="link" data-drdel="${esc(d.id)}/${esc(x.rid)}">지우기</button>` : ''}</div>`).join('')}
         <form class="rform" data-drform="${esc(d.id)}"><input data-drin="${esc(d.id)}" maxlength="300" placeholder="댓글 달기" aria-label="댓글"><button type="submit">등록</button></form></div></article>`; }).join('')
     : '<p class="empty">아직 일기가 없어요. \'일기 쓰기\'로 첫 장을 써보세요.</p>';
   el.querySelectorAll('input[data-drin]').forEach(i => { if (drafts[i.dataset.drin]) i.value = drafts[i.dataset.drin]; if (focused === i.dataset.drin) i.focus(); });
 }
 function openDiary() { if (isGuest()) { toast('일기장은 민성·도경만 볼 수 있어요'); return; } if (W3) W3.sit(true); openSheet('#diaryp'); showDForm(false); renderDiary(); $('#dclose').focus(); }
-function closeDiary() { closeSheet('#diaryp'); showDForm(false); if (W3) W3.sit(false); markSeen(diary.map(d => d.id)); renderDiary(); updateMarks(); }
+function closeDiary() { closeSheet('#diaryp'); showDForm(false); if (W3) W3.sit(false); markSeen(diary.map(d => d.id), 'diary', diary); renderDiary(); updateMarks(); }
 function showDForm(v) { $('#dform').hidden = !v; $('#dwrite').hidden = v; $('#dwrite').setAttribute('aria-expanded', v); if (v) { $('#diaryp .sheetin').scrollTop = 0; setTimeout(() => $('#dtext').focus(), 30); } }
 $('#dwrite').addEventListener('click', () => showDForm(true));
 $('#dcancel').addEventListener('click', () => showDForm(false));
@@ -502,7 +502,11 @@ function saveSeen() { try { const o = { ...seenMap }; delete o._me; localStorage
 const lastAt = pid => Object.values(replies[pid] || {}).reduce((m, x) => Math.max(m, +x.at || 0), 0);
 function initSeen() { if (!PEOPLE[me] || loadSeen()) return; seenMap = { _me: me }; Object.keys(replies).forEach(pid => { seenMap[pid] = lastAt(pid); }); saveSeen(); }   /* 처음엔 예전 댓글을 모두 본 것으로 */
 function newCount(pid) { if (!PEOPLE[me]) return 0; const sm = loadSeen() || {}, s0 = sm[pid] || 0; return Object.values(replies[pid] || {}).filter(x => x.by !== me && (+x.at || 0) > s0).length; }
-function markSeen(ids) { if (!PEOPLE[me]) return; loadSeen(); if (!seenMap) seenMap = { _me: me }; ids.forEach(id => { const a = lastAt(id); if (a) seenMap[id] = Math.max(seenMap[id] || 0, a); }); saveSeen(); }
-function cBadge(pid) { const n = Object.keys(replies[pid] || {}).length; if (!n) return ''; const nw = newCount(pid);
-  return `<span class="cbadge${nw ? ' new' : ''}" aria-label="댓글 ${n}개${nw ? ', 새 댓글 ' + nw + '개' : ''}">💬 ${n}${nw ? '<i class="cdot"></i>' : ''}</span>`; }
-function updateMarks() { if (W3 && W3.marks) W3.marks({ diary: diary.some(d => newCount(d.id) > 0) }); }
+function markSeen(ids, cat, list) { if (!PEOPLE[me]) return; loadSeen(); if (!seenMap) seenMap = { _me: me }; ids.forEach(id => { const a = lastAt(id); if (a) seenMap[id] = Math.max(seenMap[id] || 0, a); });
+  if (cat) seenMap['__' + cat] = Math.max(seenMap['__' + cat] || 0, (list || []).reduce((m, x) => Math.max(m, +x.at || 0), 0), Date.now()); saveSeen(); }
+/* 새 글: 상대가 쓴 글 중 내가 그 목록을 마지막으로 닫은 뒤에 올라온 것 */
+function isNewPost(p, cat) { if (!PEOPLE[me] || !p || p.by === me) return false; const sm = loadSeen(); if (!sm) return false;
+  if (sm['__' + cat] == null) { sm['__' + cat] = Date.now(); saveSeen(); return false; } return (+p.at || 0) > sm['__' + cat]; }
+function cBadge(pid, np) { const n = Object.keys(replies[pid] || {}).length; if (!n && !np) return ''; const nw = newCount(pid);
+  return `<span class="cbadges">${np ? '<span class="cbadge new nb" aria-label="새 글">NEW</span>' : ''}${n ? `<span class="cbadge${nw ? ' new' : ''}" aria-label="댓글 ${n}개${nw ? ', 새 댓글 ' + nw + '개' : ''}">💬 ${n}${nw ? '<i class="cdot"></i>' : ''}</span>` : ''}</span>`; }
+function updateMarks() { if (W3 && W3.marks) W3.marks({ diary: diary.some(d => newCount(d.id) > 0 || isNewPost(d, 'diary')) }); }
