@@ -1638,6 +1638,8 @@ window.makeWorld = function (o) {
     const sw = a.moving && !reduce ? Math.sin(a.walk) * 0.55 : 0;
     let iy = a.moving && !reduce ? Math.abs(Math.sin(a.walk)) * 0.06 : 0, ry = 0, rx = 0, rz = 0;
     let l0 = sw, l1 = -sw, a0 = -sw * 0.8, a1 = sw * 0.8, a0z = 0, a1z = 0, hz = 0;
+    const dep = BEACH && !a.sit && !a.lie && onBeachX(a.pos.x) ? BEACH.depthAt(a.pos.x, a.pos.z) : 0; a.swim = dep;
+    if (dep > 0) { iy -= dep * 0.82; if (dep > 0.55) { const s = t * (a.moving ? 5 : 2.2); rx = 0.95 * dep; a0 = Math.sin(s) * 2.6 - 1.3; a1 = Math.sin(s + Math.PI) * 2.6 - 1.3; a0z = -0.25; a1z = 0.25; l0 = Math.sin(s * 2) * 0.4; l1 = -l0; hz = 0; } else { a0z = -0.5 * dep * 2; a1z = 0.5 * dep * 2; } }
     if (a.sit) { l0 = l1 = -1.45; iy = 0.08; a0 = a1 = -0.9; }
     if (a.bath) { l0 = l1 = -1.45; iy = -0.34; a0 = a1 = -0.25; a0z = -0.5; a1z = 0.5; }
     if (a.lie) { l0 = l1 = 0; a0 = a1 = 0; iy = 0; if (a.cuddle) { a0 = -1.4; a1 = -1.2; l0 = -0.3; l1 = -0.5; } }
@@ -1676,7 +1678,7 @@ window.makeWorld = function (o) {
     a.moving = !a.sit && !a.lie && !a.scope && !a.bath && !lifted && dist > 0.05 && !(a.act === 'dance' || a.act === 'wave' || a.act === 'pet' || a.act === 'spin' || a.act === 'feed' || a.act === 'cry' || a.act === 'hug' || a.act === 'hugged' || a.act === 'kiss' || a.act === 'kissed');
     if (a.moving) {
       const catOn = a.act === 'cat' && performance.now() / 1000 - a.actT < DUR.cat;
-      const sp = Math.min(dist, (isMe ? (catOn ? 8.4 : runOn && onBeachX(a.pos.x) ? 7.8 : 4.2) : 6) * dt * (isMe ? 1 : Math.max(1, dist)));
+      const sp = Math.min(dist, (isMe ? (catOn ? 8.4 : (a.swim || 0) > 0.3 ? 2.6 + (runOn ? 1.4 : 0) : runOn && onBeachX(a.pos.x) ? 7.8 : 4.2) : 6) * dt * (isMe ? 1 : Math.max(1, dist)));
       const before = a.pos.clone();
       a.pos.addScaledVector(d.normalize(), sp);
       if (isMe) { resolve(a.pos, a.floor, 0.35); if (a.pos.distanceTo(before) < sp * 0.2) { a.tgt.copy(a.pos); a.hasTgt = false; } a.rot = Math.atan2(d.x, d.z); }
@@ -1740,7 +1742,7 @@ window.makeWorld = function (o) {
     const onB = onBeachX(meA.pos.x);
     if (BEACH) BEACH.G.visible = onB;
     sc.fog.near = onB ? 130 : 60; sc.fog.far = onB ? 460 : 170;
-    if (onB) BEACH.update(t, dt, cam.position);
+    if (onB) { BEACH.update(t, dt, cam.position); const L = [[meA.pos.x, meA.pos.z, meA.swim || 0, meA.moving]]; others.forEach(a => { if (onBeachX(a.pos.x)) L.push([a.pos.x, a.pos.z, a.swim || 0, a.moving]); }); BEACH.swimFx(t, L); }
     if (onB !== wasOnB) { wasOnB = onB; if (o.beachUI) o.beachUI(onB); }
     /* 강아지 */
     dog.t += dt;
@@ -1756,7 +1758,7 @@ window.makeWorld = function (o) {
       else { const d = dog.pos.distanceTo(fa.pos); if (d > 1.2) dog.tgt.copy(fa.pos); else { ball.phase = 'ground'; const fw = v3.set(Math.sin(dog.rot), 0, Math.cos(dog.rot)); ball.mesh.position.set(dog.pos.x + fw.x * 0.6, 0.15, dog.pos.z + fw.z * 0.6); ball.hideAt = t + 4; dog.mode = 'happy'; dog.follow = fa; dog.t = 0; dog.tgt.copy(dog.pos); dogBark(); } } }
     else if (dog.mode === 'goeat') { dog.tgt.copy(EATAT); if (dog.pos.distanceTo(EATAT) < 0.25 || dog.t > 10) { dog.mode = 'eat'; dog.t = 0; dog.tgt.copy(dog.pos); } }
     else if (dog.mode === 'eat') { dog.rot = Math.atan2(BOWL.x - dog.pos.x, BOWL.z - dog.pos.z); if (Math.floor(dog.t * 2) !== Math.floor((dog.t - dt) * 2)) { dogBub.textContent = '냠냠'; dogBub.hidden = false; barkT = t; } food.scale.setScalar(Math.max(0.05, 1 - dog.t / 5)); if (dog.t > 5) { food.visible = false; dog.mode = 'happy'; dog.follow = null; dog.t = 0; dogBub.textContent = '꺼억 ♥'; barkT = t + 1; } }
-    else if (dog.mode === 'beach') { const fa = dog.follow || meA, d = dog.pos.distanceTo(fa.pos); if (d > 3.8) dog.tgt.set(fa.pos.x - Math.sin(fa.rot) * 2.9 + 0.8, 0, fa.pos.z - Math.cos(fa.rot) * 2.9); else if (dog.pos.distanceTo(dog.tgt) < 0.2) dog.tgt.copy(dog.pos); }
+    else if (dog.mode === 'beach') { const fa = dog.follow || meA, d = (fa.swim || 0) > 0.2 ? 0 : dog.pos.distanceTo(fa.pos); if (d > 3.8) dog.tgt.set(fa.pos.x - Math.sin(fa.rot) * 2.9 + 0.8, 0, fa.pos.z - Math.cos(fa.rot) * 2.9); else if (dog.pos.distanceTo(dog.tgt) < 0.2) dog.tgt.copy(dog.pos); }
     else if (dog.mode === 'pet') { if (dog.follow) dog.rot = Math.atan2(dog.follow.pos.x - dog.pos.x, dog.follow.pos.z - dog.pos.z); if (dog.t > 3.2) { dog.mode = 'wander'; dog.wait = 2; } }
     else if (dog.mode === 'happy') { if (dog.follow) dog.rot = Math.atan2(dog.follow.pos.x - dog.pos.x, dog.follow.pos.z - dog.pos.z); if (dog.t > 4) { dog.mode = 'wander'; dog.wait = 1; } }
     else if (dog.pos.distanceTo(dog.tgt) < 0.2) { dog.wait -= dt; if (dog.wait <= 0) { dog.tgt.copy(yardPoint()); dog.wait = 2 + Math.random() * 4; } }

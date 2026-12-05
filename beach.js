@@ -116,6 +116,7 @@ window.buildBeach = function (C) {
 
   /* ── 영일대 해상누각: 데크길에서 바다 위로 뻗은 다리 + 2층 누각 (팔작지붕·단청·청사초롱) + 현판 + 바다 보는 마루 의자 ── */
   const WALK = [];   /* 바다 위에서도 걸을 수 있는 곳 [x0, x1, z0, z1] */
+  let NAVBASE = [0, 0, 0, 0];
   { const NX = -8, NZ = -60, HS = 5, BZ0 = PZ - RW / 2 + 0.1, BZ1 = NZ + HS, BW = 3;
     const WOODR = M(0x8a3a2a), STONE = M(0xbdb7ad), DK = M(0x5a3c28), TILE = M(0x4a5058);
     const dancheong = canTex(256, 32, (g, w, h) => { g.fillStyle = '#2f7d6a'; g.fillRect(0, 0, w, h); for (let x = 0; x < w; x += 32) { g.fillStyle = '#d8344a'; g.fillRect(x + 2, 4, 12, 24); g.fillStyle = '#f2c43a'; g.beginPath(); g.arc(x + 23, 16, 7, 0, 7); g.fill(); g.fillStyle = '#3f6fc0'; g.beginPath(); g.arc(x + 23, 16, 3.5, 0, 7); g.fill(); } g.fillStyle = '#f4efe7'; g.fillRect(0, 0, w, 3); g.fillRect(0, h - 3, w, 3); }, 6, 1);
@@ -163,7 +164,7 @@ window.buildBeach = function (C) {
       OB.push([NX - 1.3, NX + 1.3, NZ - HS + 1.3, NZ - HS + 1.9]);
       SEATS.nu = { f: 0, slots: [[BX + NX - 0.5, NZ - HS + 1.6], [BX + NX + 0.5, NZ - HS + 1.6]], rot: Math.PI, stand: [BX + NX, NZ - HS + 2.7], cam: [BX + NX + 1.0, 1.75, NZ - HS + 4.4], look: [BX + NX - 0.2, 2.0, NZ - 60], fov: 60 };
       ZONES.push({ k: 'nu', f: 0, x: BX + NX, z: NZ - HS + 2.4, r: 1.6, label: '누각에 앉아 바다 보기' }); }
-    WALK.push([NX - HS + 0.25, NX + HS - 0.25, NZ - HS + 0.25, NZ + HS - 0.1]); }
+    WALK.push([NX - HS + 0.25, NX + HS - 0.25, NZ - HS + 0.25, NZ + HS - 0.1]); NAVBASE = [NX - HS - 0.6, NX + HS + 0.6, NZ - HS - 0.6, NZ + HS + 0.3]; }
 
   /* ── 쉼터 (북서쪽 해변): 나무 데크 + 바다 보는 벤치 2개 + 자판기 + 파라솔 ── */
   { const DK = new T.Group(); DK.position.set(-48, 0, -36.5); G.add(DK);
@@ -237,11 +238,13 @@ window.buildBeach = function (C) {
   function drawBoard() {}   /* 바닷가 기록판은 없앰 (기록은 화면 오른쪽 위에 표시) */
 
   /* ── 충돌 · 이동 범위 ── */
-  const BOUNDS = [-92, 92, -50, 60];
-  function resolve(p, rr) { const x = p.x - BX, z = p.z; let lx = Math.max(BOUNDS[0], Math.min(BOUNDS[1], x)), lz = Math.max(-75, Math.min(BOUNDS[3], z));
-    if (lz < shoreZ(lx) - 2.5) { const inW = WALK.find(([a, b, c, d]) => lx >= a && lx <= b && lz >= c && lz <= d);
-      if (!inW) { const row = WALK.filter(([a, b, c, d]) => lz >= c && lz <= d).sort((A, B) => Math.min(Math.abs(lx - A[0]), Math.abs(lx - A[1])) - Math.min(Math.abs(lx - B[0]), Math.abs(lx - B[1])))[0];
-        if (row) lx = Math.max(row[0], Math.min(row[1], lx)); else lz = shoreZ(lx) - 2.5; } }
+  const BOUNDS = [-92, 92, -50, 60], SWIM_MAX = -86;
+  const inWalk = (x, z) => WALK.some(([a, b, c, d]) => x >= a && x <= b && z >= c && z <= d);
+  /* 물 깊이 0(물가)~1(헤엄): 다리·누각 위는 0 */
+  function depthAt(x, z) { x -= BX; if (inWalk(x, z)) return 0; return Math.max(0, Math.min(1, ((shoreZ(x) + 0.6) - z) / 3.2)); }
+  function resolve(p, rr) { const x = p.x - BX, z = p.z; let lx = Math.max(BOUNDS[0], Math.min(BOUNDS[1], x)), lz = Math.max(SWIM_MAX, Math.min(BOUNDS[3], z));
+    /* 다리·누각 위에 있지 않으면 누각 돌 기단은 막힌 벽 (헤엄쳐서 들어가지 못함) */
+    if (!inWalk(lx, lz)) { const [a, b2, c, d] = NAVBASE; if (lx > a && lx < b2 && lz > c && lz < d) { const m = Math.min(lx - a, b2 - lx, lz - c, d - lz); if (m === lx - a) lx = a; else if (m === b2 - lx) lx = b2; else if (m === lz - c) lz = c; else lz = d; } }
     for (let it = 0; it < 2; it++) {
       for (const [x0, x1, z0, z1] of OB) { const cx = Math.max(x0, Math.min(x1, lx)), cz = Math.max(z0, Math.min(z1, lz)); const dx = lx - cx, dz = lz - cz, d = Math.hypot(dx, dz);
         if (d < rr) { if (d < 1e-4) { const a = lx - x0, b = x1 - lx, c = lz - z0, e = z1 - lz, m = Math.min(a, b, c, e); if (m === a) lx = x0 - rr; else if (m === b) lx = x1 + rr; else if (m === c) lz = z0 - rr; else lz = z1 + rr; } else { lx = cx + dx / d * rr; lz = cz + dz / d * rr; } } }
@@ -249,6 +252,10 @@ window.buildBeach = function (C) {
     p.x = lx + BX; p.z = lz; }
 
   /* ── 움직임: 파도·물거품·등대 빛·갈매기·배·게·분수 ── */
+  const ripples = []; for (let k = 0; k < 6; k++) { const r = add(new T.RingGeometry(0.35, 0.45, 24), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, side: T.DoubleSide }), 0, -0.02, 0, G); r.rotation.x = -Math.PI / 2; ripples.push(r); }
+  let rpI = 0, rpT = 0;
+  function swimFx(t, list) { if (t - rpT > 0.35) { rpT = t; list.forEach(([x, z, d, mv]) => { if (d < 0.25) return; const r = ripples[rpI++ % ripples.length]; r.position.set(x - BX, -0.03, z); r.userData.t0 = t; r.userData.mv = mv; }); }
+    ripples.forEach(r => { if (r.userData.t0 == null) return; const a = t - r.userData.t0; if (a > 1.6) { r.material.opacity = 0; return; } r.scale.setScalar(1 + a * (r.userData.mv ? 1.8 : 1.1)); r.material.opacity = 0.55 * (1 - a / 1.6); }); }
   function update(t, dt, cp) {
     if (cp && sunPath.material.opacity > 0.01) { const dx = cp.x - BX - SPV.position.x, dz = cp.z - SPV.position.z, d = Math.hypot(dx, dz); SPV.rotation.y = Math.atan2(dx, dz); sunPath.scale.set(5, d, 1); sunPath.position.z = d / 2; }
     waveTex.offset.set((t * 0.01) % 1, (t * 0.025) % 1);
@@ -267,5 +274,5 @@ window.buildBeach = function (C) {
     sunPath.material.opacity = k.day > 0.05 ? 0.55 * k.warm : 0.12 * k.night; sunPath.material.color.copy(k.day > 0.05 ? new T.Color(0xffb070) : new T.Color(0xdfe6ff)); }
   /* 도착 지점 (집에서 오면 출발선 남쪽에서 북쪽을 봄) */
   const ARRIVE = { x: BX - 1, z: PZ, rot: Math.PI };   /* 데크길 위에서 바다를 보며 도착 */
-  return { BX, L, G, cl, progress, setSky, resolve, update, SEATS, ZONES, ARRIVE, drawBoard, isOn: x => x > BX - 200 };
+  return { BX, L, G, cl, progress, setSky, depthAt, swimFx, resolve, update, SEATS, ZONES, ARRIVE, drawBoard, isOn: x => x > BX - 200 };
 };
