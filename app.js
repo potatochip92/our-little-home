@@ -80,7 +80,7 @@ $('#near').addEventListener('click', () => {
   else if (k === 'closet') openOutfit();
   else if (k === 'feed') { if (W3) { W3.act('feed'); toast('강아지 밥그릇에 밥을 담았어요'); } }
   else if (k === 'snow') { if (W3) W3.act('snow'); }
-  else if (k === 'scope') { if (W3) W3.scope(true); if (window.openScope) window.openScope(() => { if (W3) W3.scope(false); }); }
+  else if (k === 'scope') { if (W3) W3.scope(true); if (window.openScope) window.openScope(() => { if (W3) W3.scope(false); markSeen([], 'wish', wishes); updateMarks(); }); }
   else if (W3) W3.go(k);
 });
 
@@ -186,7 +186,7 @@ function start() {
   if (!isGuest()) subs.push(onValue(query(ref(dbx, P.diary), limitToLast(300)), s => { const v = s.val() || {}; diary = Object.keys(v).map(id => ({ id, ...v[id] })).filter(d => typeof d.text === 'string' && PEOPLE[d.by]).sort((a, b) => (b.at || 0) - (a.at || 0)); renderDiary(); updateMarks(); }, () => {}));
   subs.push(onValue(ref(dbx, P.pic), s => { const v = s.val(); if (v && typeof v.url === 'string' && v.url.startsWith('data:image/')) { picUrl = v.url; if (W3 && W3.setPic) W3.setPic(v.url); } }, () => {}));
   if (!isGuest()) subs.push(onValue(ref(dbx, P.react), s => { reacts = s.val() || {}; renderBoard(); renderDiary(); }, () => {}));
-  if (!isGuest()) subs.push(onValue(query(ref(dbx, P.wish), limitToLast(200)), s => { const v = s.val() || {}; wishes = Object.keys(v).map(id => ({ id, ...v[id] })).filter(w => typeof w.text === 'string' && PEOPLE[w.by]).sort((a, b) => (b.at || 0) - (a.at || 0)); }, () => {}));
+  if (!isGuest()) subs.push(onValue(query(ref(dbx, P.wish), limitToLast(200)), s => { const v = s.val() || {}; wishes = Object.keys(v).map(id => ({ id, ...v[id] })).filter(w => typeof w.text === 'string' && PEOPLE[w.by]).sort((a, b) => (b.at || 0) - (a.at || 0)); updateMarks(); }, () => {}));
   let firstW = true;
   subs.push(onValue(query(ref(dbx, P.water), limitToLast(1000)), s => {
     const v = s.val() || {}; const list = Object.keys(v).map(id => ({ id, ...v[id] })).filter(w => PEOPLE[w.by]).sort((a, b) => (b.at || 0) - (a.at || 0));
@@ -353,7 +353,7 @@ $('#mus').addEventListener('click', () => { const S = SND(); if (!S) return; con
 
 /* 별똥별 소원 */
 window.__saveWish = async text => { if (!dbx || !me) throw new Error('no'); await ready; await set(push(ref(dbx, P.wish)), { text: String(text).slice(0, 200), by: me, at: serverTimestamp() }); };
-window.__wishList = () => wishes.map(w => ({ text: w.text, by: nm(w.by), at: when(w.at) }));
+window.__wishList = () => wishes.map(w => ({ text: w.text, by: nm(w.by), at: when(w.at), isNew: isNewPost(w, 'wish') }));
 
 /* 서재 일기장 */
 function renderDiary() {
@@ -509,4 +509,4 @@ function isNewPost(p, cat) { if (!PEOPLE[me] || !p || p.by === me) return false;
   if (sm['__' + cat] == null) { sm['__' + cat] = Date.now(); saveSeen(); return false; } return (+p.at || 0) > sm['__' + cat]; }
 function cBadge(pid, np) { const n = Object.keys(replies[pid] || {}).length; if (!n && !np) return ''; const nw = newCount(pid);
   return `<span class="cbadges">${np ? '<span class="cbadge new nb" aria-label="새 글">NEW</span>' : ''}${n ? `<span class="cbadge${nw ? ' new' : ''}" aria-label="댓글 ${n}개${nw ? ', 새 댓글 ' + nw + '개' : ''}">💬 ${n}${nw ? '<i class="cdot"></i>' : ''}</span>` : ''}</span>`; }
-function updateMarks() { if (W3 && W3.marks) W3.marks({ diary: diary.some(d => newCount(d.id) > 0 || isNewPost(d, 'diary')) }); }
+function updateMarks() { if (W3 && W3.marks) W3.marks({ diary: diary.some(d => newCount(d.id) > 0 || isNewPost(d, 'diary')), wish: wishes.filter(w => isNewPost(w, 'wish')).length }); }

@@ -184,17 +184,7 @@ window.buildBeach = function (C) {
     const c = canTex(256, 80, (g, w, h) => { g.fillStyle = '#a8734a'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff6e4'; g.font = 'bold 34px "Gowun Dodum", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('🏠 우리 집 ←', w / 2, h / 2 + 2); });
     const pl = add(new T.PlaneGeometry(1.6, 0.5), new T.MeshBasicMaterial({ map: c, side: T.DoubleSide }), 0.5, 2.0, 0, sp); CI.push([9, 36.5, 0.3]);
     ZONES.push({ k: 'home', f: 0, x: BX + 9, z: 35.4, r: 2.0, label: '집으로 돌아가기' }); }
-  const boardCan = document.createElement('canvas'); boardCan.width = 512; boardCan.height = 320; const boardTex = new T.CanvasTexture(boardCan);
-  { const bd = new T.Group(); bd.position.set(-7, 0, 36.2); G.add(bd); [-1.5, 1.5].forEach(x => box(0.14, 3.2, 0.14, M(0x6e4a30), x, 1.6, 0, bd)); box(3.4, 2.15, 0.1, M(0x6e4a30), 0, 2.2, 0, bd);
-    add(new T.PlaneGeometry(3.2, 2.0), new T.MeshBasicMaterial({ map: boardTex }), 0, 2.2, -0.06, bd).rotation.y = Math.PI; OB.push([-8.7, -5.3, 35.9, 36.5]); }
-  function drawBoard(rec) { const g = boardCan.getContext('2d'), w = 512, h = 320; g.fillStyle = '#a8784e'; g.fillRect(0, 0, w, h); for (let k = 0; k < 10; k++) { g.fillStyle = k % 2 ? 'rgba(90,55,30,.12)' : 'rgba(255,230,190,.08)'; g.fillRect(0, k * 32, w, 32); } g.strokeStyle = '#6e4a30'; g.lineWidth = 8; g.strokeRect(6, 6, w - 12, h - 12);
-    g.fillStyle = '#fff6e4'; g.font = 'bold 36px "Gowun Dodum", sans-serif'; g.textAlign = 'center'; g.fillText('🌊 해안 산책로 기록', w / 2, 56);
-    const fmt = ms => ms ? `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}.${Math.floor(ms / 100) % 10}` : '-';
-    [['민성', 'minseong', '#1f4f7a'], ['도경', 'dokyung', '#a3324d']].forEach(([nm, id, col], k) => { const r = (rec && rec[id]) || {}; const y = 130 + k * 90;
-      g.textAlign = 'left'; g.fillStyle = col; g.font = 'bold 32px "Gowun Dodum", sans-serif'; g.fillText(nm, 40, y); g.fillStyle = '#3a2412'; g.font = '24px "Gowun Dodum", sans-serif';
-      g.fillText(`최고 기록 ${fmt(r.best)}`, 150, y - 6); g.fillText(`${r.laps || 0}바퀴 · 누적 ${((r.dist || 0) / 1000).toFixed(2)}km`, 150, y + 26); });
-    g.fillStyle = 'rgba(58,36,18,.7)'; g.font = '18px sans-serif'; g.textAlign = 'center'; g.fillText(`한 바퀴 약 ${Math.round(L * UNIT_M)}m`, w / 2, h - 22); boardTex.needsUpdate = true; }
-  drawBoard(null);
+  function drawBoard() {}   /* 바닷가 기록판은 없앰 (기록은 화면 오른쪽 위에 표시) */
 
   /* ── 충돌 · 이동 범위 ── */
   const BOUNDS = [-92, 92, -50, 60];
