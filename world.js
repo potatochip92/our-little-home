@@ -926,12 +926,14 @@ window.makeWorld = function (o) {
   add(new T.TorusGeometry(0.7, 0.06, 8, 28), M(0xc0703f), 0, 0.7, 0, lt).rotation.x = Math.PI / 2; add(new T.CylinderGeometry(0.64, 0.6, 0.12, 28, 1, true), M(0xf3e6c8), 0, 0.38, 0, lt).material.side = T.DoubleSide;
   add(new T.CylinderGeometry(0.72, 0.68, 0.07, 28), M(0xa85a34), 0, 0.035, 0, lt); for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; add(new T.SphereGeometry(0.035, 8, 6), M(0xd8344a), Math.cos(a) * 0.645, 0.38, Math.sin(a) * 0.645, lt); }
   const ltTree = new T.Group(); ltTree.position.y = 0.7; lt.add(ltTree); const LEAFM = new T.MeshStandardMaterial({ color: 0x57a05a, roughness: 0.9, flatShading: true, transparent: true, opacity: 1 });
-  const TRUNKM = new T.MeshStandardMaterial({ color: 0x6b4a33, roughness: 0.85, transparent: true, opacity: 1 }), HEARTM = new T.MeshBasicMaterial({ color: 0xff6f8a, side: T.DoubleSide, transparent: true, opacity: 1 });
+  const TRUNKM = new T.MeshStandardMaterial({ color: 0x6b4a33, roughness: 0.85, transparent: true, opacity: 1 }), HEARTM = new T.MeshStandardMaterial({ color: 0xff4f72, emissive: 0xd8344a, emissiveIntensity: 0.35, roughness: 0.28, metalness: 0.05, transparent: true, opacity: 1 });
   add(new T.CylinderGeometry(0.08, 0.12, 1.2, 6), TRUNKM, 0, 0.6, 0, ltTree);
   const ltLeaves = [[0, 1.45, 0, 0.6], [0.35, 1.2, 0.1, 0.42], [-0.32, 1.25, -0.05, 0.45], [0.05, 1.8, 0.1, 0.4]].map(([x, y, z, s]) => add(new T.IcosahedronGeometry(s, 1), LEAFM, x, y, z, ltTree));
   const hearts = [];
   const heartShape = new T.Shape(); heartShape.moveTo(0, -0.5); heartShape.bezierCurveTo(-0.9, 0.1, -0.5, 0.8, 0, 0.35); heartShape.bezierCurveTo(0.5, 0.8, 0.9, 0.1, 0, -0.5);
-  const heartGeo = new T.ShapeGeometry(heartShape);
+  /* 통통한 3D 하트 (두께 + 둥근 모서리), 가운데 정렬 */
+  const heartGeo = new T.ExtrudeGeometry(heartShape, { depth: 0.22, bevelEnabled: true, bevelThickness: 0.2, bevelSize: 0.16, bevelSegments: 8, curveSegments: 20 }); heartGeo.center();
+  const heartShine = new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55 });
   box(0.06, 0.9, 0.06, WOOD, 1.1, 0.45, 0.6, lt);
   const sign = box(0.9, 0.45, 0.05, M(0x8a5a3c), 1.1, 1.0, 0.62, lt);
   { const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d'); g.fillStyle = '#fff6e4'; g.fillRect(0, 0, 256, 128); g.strokeStyle = '#a8734a'; g.lineWidth = 8; g.strokeRect(4, 4, 248, 120); g.fillStyle = '#4f8f55'; g.font = 'bold 40px "Gowun Dodum", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('우리 나무', 128, 52); g.fillStyle = '#d8344a'; g.font = '30px sans-serif'; g.fillText('♥ 물 주세요 ♥', 128, 96);
@@ -947,7 +949,10 @@ window.makeWorld = function (o) {
     /* 하트: 물 3번마다 1개, 최대 75개 (물 225번). 잎 둘레에 골고루 매달림 */
     while (hearts.length < Math.min(75, Math.floor(treeCount / 3))) { const h = add(heartGeo, HEARTM, 0, 0, 0, ltTree);
       const k = hearts.length, a = k * 2.39996, yy = 0.85 - (k % 25) / 25 * 1.5, rr = Math.sqrt(Math.max(0, 1 - yy * yy)), R = 0.62 + Math.floor(k / 25) * 0.07;
-      h.position.set(Math.cos(a) * rr * R, 1.45 + yy * R * 0.85, Math.sin(a) * rr * R); h.scale.setScalar(k < 12 ? 0.18 : 0.13); hearts.push(h); }
+      h.position.set(Math.cos(a) * rr * R, 1.45 + yy * R * 0.85, Math.sin(a) * rr * R); h.scale.setScalar(k < 12 ? 0.15 : 0.11);
+      h.lookAt(h.position.x * 3, h.position.y, h.position.z * 3); h.rotateZ((Math.sin(k * 7.1)) * 0.35);   /* 바깥을 보며 살짝씩 기울어짐 */
+      const sh = add(new T.SphereGeometry(0.16, 8, 6), heartShine, -0.32, 0.22, 0.32, h); sh.scale.set(1, 0.6, 0.35);   /* 반짝 하이라이트 */
+      h.userData.ph = k * 0.7; hearts.push(h); }
     while (hearts.length > Math.min(75, Math.floor(treeCount / 3))) { const h = hearts.pop(); ltTree.remove(h); } }
   setTree(0);
 
@@ -1794,7 +1799,8 @@ window.makeWorld = function (o) {
     }
     snow.position.set(meA.pos.x, 0, meA.pos.z);
     if (G.i1.visible && t - tvLast > 1 / 15) { tvLast = t; drawTV(t); tvTex.needsUpdate = true; }
-    tickSky(t); stars.position.copy(cam.position); if (t - ddT > 30) { ddT = t; drawDday(); }
+    tickSky(t); stars.position.copy(cam.position);
+    if (!inside && hearts.length && Math.abs(meA.pos.x) < 200) hearts.forEach(h => { const s0 = h.userData.s0 || (h.userData.s0 = h.scale.x); h.scale.setScalar(s0 * (1 + 0.06 * Math.sin(t * 2.4 + h.userData.ph))); h.lookAt(cam.position); h.rotateZ(Math.sin(h.userData.ph * 10.1) * 0.3 + Math.sin(t * 1.3 + h.userData.ph) * 0.08); });   /* 하트가 늘 카메라 쪽을 보며 살랑 */ if (t - ddT > 30) { ddT = t; drawDday(); }
     if (BREW.t >= 0) { const bt = performance.now() / 1000 - BREW.t; BREW.steam.forEach(p => { const q = (bt * 0.6 + p.userData.ph) % 1; p.position.set(Math.sin(q * 9 + p.userData.ph * 20) * 0.05, q * 0.5, 0.05); p.scale.setScalar(0.6 + q); p.material.opacity = 0.8 * (1 - q); });
       if (bt > 2.6) { BREW.t = -1; BREW.g.visible = false; act('drink', 'latte'); } }
     if (FIRE.lit && performance.now() - FIRE.litAt > 60 * 60 * 1000) setFire(false);
@@ -1822,7 +1828,7 @@ window.makeWorld = function (o) {
     { const onP = !inside && f === 0 && meA.pos.z > -6.4 && meA.pos.z < -1.5 && Math.abs(meA.pos.x) < 11.5, po = onP ? 0.15 : 1; porchMats.forEach(m => { const bs = m.userData.base || 1, tg = po * bs; m.opacity += (tg - m.opacity) * Math.min(1, dt * 6); m.depthWrite = bs === 1 && m.opacity > 0.95; }); }
     { const ts = ltTree.scale.x, c = v3.set(lt.position.x, 0.7 + 1.2 * ts, lt.position.z), R = 0.95 * ts + 0.3, A = camPos, Bp = new T.Vector3(meA.pos.x, F[f] + 1, meA.pos.z);
       const ab = Bp.clone().sub(A), u = Math.max(0, Math.min(1, c.clone().sub(A).dot(ab) / Math.max(1e-6, ab.lengthSq()))), d = A.clone().addScaledVector(ab, u).distanceTo(c);
-      const want2 = !inside && d < R ? 0.1 : 1; LEAFM.opacity += (want2 - LEAFM.opacity) * Math.min(1, dt * 6); [LEAFM, TRUNKM, HEARTM].forEach(m => { m.opacity = LEAFM.opacity; m.depthWrite = LEAFM.opacity > 0.95; }); }
+      const want2 = !inside && d < R ? 0.1 : 1; LEAFM.opacity += (want2 - LEAFM.opacity) * Math.min(1, dt * 6); [LEAFM, TRUNKM, HEARTM].forEach(m => { m.opacity = LEAFM.opacity; m.depthWrite = LEAFM.opacity > 0.95; }); heartShine.opacity = 0.55 * LEAFM.opacity; }
     cam.position.copy(camPos); cam.lookAt(look);
     r.render(sc, cam);
     { const n = o.nm(o.getMe()); placeLabel(meA.tag, meA.pos.x, F[f] + 2.25, meA.pos.z, n === '나' ? '나' : n + ' (나)', true);
