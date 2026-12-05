@@ -41,7 +41,7 @@ window.makeWorld = function (o) {
     const st = add(new T.ExtrudeGeometry(sh, { depth: 0.04, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.03, bevelSegments: 1 }), M([0xb3a898, 0xa89c8a, 0xc0b6a6, 0x9e9282][(i + k) % 4]), (k ? 0.42 : -0.42) + (i % 2 ? 0.1 : -0.1), 0.02, 15.2 - i * 2.2 + (k ? 0.3 : -0.3)); st.rotation.set(-Math.PI / 2, 0, i * 0.7 + k); }
 
   /* ───── 집: 넓은 2층 평지붕 + 다락방 (가로 20 × 세로 10) ───── */
-  const WALL = M(0xf4efe7), WOOD = M(0xa8734a), DARKW = M(0x6e4a30), DARK = M(0x3a3a40), GLASS = new T.MeshStandardMaterial({ map: (() => { const c = document.createElement('canvas'); c.width = 128; c.height = 128; const g = c.getContext('2d'); const gr = g.createLinearGradient(0, 0, 0, 128); gr.addColorStop(0, '#cfe8f8'); gr.addColorStop(0.55, '#8fc3e6'); gr.addColorStop(1, '#6fa6cf'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); g.fillStyle = 'rgba(255,255,255,.45)'; g.beginPath(); g.moveTo(20, 0); g.lineTo(52, 0); g.lineTo(10, 128); g.lineTo(-22, 128); g.fill(); g.fillStyle = 'rgba(255,255,255,.25)'; g.beginPath(); g.moveTo(66, 0); g.lineTo(76, 0); g.lineTo(34, 128); g.lineTo(24, 128); g.fill(); g.fillStyle = 'rgba(243,217,210,.55)'; g.fillRect(0, 0, 14, 128); g.fillRect(114, 0, 14, 128); return new T.CanvasTexture(c); })(), emissive: 0x6a9cc0, emissiveIntensity: 0.18, roughness: 0.12, metalness: 0.15 });
+  const WALL = M(0xe6dccb), WOOD = M(0xa8734a), DARKW = M(0x6e4a30), DARK = M(0x3a3a40), GLASS = new T.MeshStandardMaterial({ map: (() => { const c = document.createElement('canvas'); c.width = 128; c.height = 128; const g = c.getContext('2d'); const gr = g.createLinearGradient(0, 0, 0, 128); gr.addColorStop(0, '#cfe8f8'); gr.addColorStop(0.55, '#8fc3e6'); gr.addColorStop(1, '#6fa6cf'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); g.fillStyle = 'rgba(255,255,255,.45)'; g.beginPath(); g.moveTo(20, 0); g.lineTo(52, 0); g.lineTo(10, 128); g.lineTo(-22, 128); g.fill(); g.fillStyle = 'rgba(255,255,255,.25)'; g.beginPath(); g.moveTo(66, 0); g.lineTo(76, 0); g.lineTo(34, 128); g.lineTo(24, 128); g.fill(); g.fillStyle = 'rgba(243,217,210,.55)'; g.fillRect(0, 0, 14, 128); g.fillRect(114, 0, 14, 128); return new T.CanvasTexture(c); })(), emissive: 0x6a9cc0, emissiveIntensity: 0.18, roughness: 0.12, metalness: 0.15 });
   const FLOORW = M(0xc89a6a), TILE = M(0xe9e4dc), MARBLE = M(0xf2f0ec), STEEL = M(0xb9c0c6);
   /* ───── 디테일 가구용 도구 ───── */
   const CHROME = new T.MeshStandardMaterial({ color: 0xdfe3e8, metalness: 0.75, roughness: 0.25 }), BRASS = new T.MeshStandardMaterial({ color: 0xc9a24a, metalness: 0.7, roughness: 0.35 });
@@ -145,8 +145,14 @@ window.makeWorld = function (o) {
   shell(0, G.g1, G.g1f, true);
   shell(F[1], G.g2, G.g2f, false);
   /* 1층 바닥 + 방마다 다른 바닥 */
-  flat(add(new T.PlaneGeometry(HW - 0.6, HD - 0.6), FLOORW, 0, 0.03, HCZ, G.g1));
-  [[-1.5, -13.6, 8.6, 4.2, 0xe9e4dc]].forEach(([x, z, w, d, c]) => flat(add(new T.PlaneGeometry(w, d), M(c), x, 0.04, z, G.g1)));
+  /* 원목 마루 (판재 이음·결) */
+  const plankTex = (tone, rx, ry) => canTex(512, 512, (g, w, h) => { let r = 11; const R = () => ((r = (r * 9301 + 49297) % 233280) / 233280); const PH = 64;
+    for (let row = 0; row < h / PH; row++) { let x = -R() * 200; while (x < w) { const len = 180 + R() * 220, c = tone[Math.floor(R() * tone.length)]; g.fillStyle = c; g.fillRect(x, row * PH, len, PH);
+        g.strokeStyle = 'rgba(70,40,20,.12)'; g.lineWidth = 1.5; for (let k = 0; k < 5; k++) { const y = row * PH + 8 + R() * (PH - 16); g.beginPath(); g.moveTo(x, y); for (let xx = x; xx < x + len; xx += 20) g.lineTo(xx, y + Math.sin(xx * 0.03 + k) * 2.5); g.stroke(); }
+        g.fillStyle = 'rgba(50,28,14,.45)'; g.fillRect(x + len - 2, row * PH, 2, PH); x += len; }
+      g.fillStyle = 'rgba(50,28,14,.4)'; g.fillRect(0, row * PH + PH - 2, w, 2); } }, rx, ry);
+  const WOODFLOOR = new T.MeshStandardMaterial({ map: plankTex(['#9c6b45', '#a5734b', '#93633f', '#ab7a52', '#8f5f3b'], (HW - 0.6) / 3, (HD - 0.6) / 3), roughness: 0.7 });
+  flat(add(new T.PlaneGeometry(HW - 0.6, HD - 0.6), WOODFLOOR, 0, 0.03, HCZ, G.g1));
   { const ar = new T.Shape(); ar.moveTo(-0.25, 0.3); ar.lineTo(0.25, 0.3); ar.lineTo(0.25, -0.02); ar.lineTo(0.48, -0.02); ar.lineTo(0, -0.48); ar.lineTo(-0.48, -0.02); ar.lineTo(-0.25, -0.02);
     exitArrow = flat(add(new T.ShapeGeometry(ar), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.7 }), 0, 0.06, HZ1 - 1.6, G.g1)); }
   /* 2층 바닥: 계단 자리(x 4.2~9.0, z -11~-9.6)는 뚫어 둠 */
@@ -304,7 +310,7 @@ window.makeWorld = function (o) {
   const atticL = new T.PointLight(0xffd8a0, 0.8, 6); atticL.position.set(0, F[2] + 1.8, -13.6); G.gA.add(atticL);
 
   /* ───── 1층: 왼쪽 뒤 화장실 / 가운데 뒤 부엌(큰 아일랜드) / 왼쪽 앞 거실(소파·TV) / 오른쪽 앞 계단 / 오른쪽 뒤 침실 ───── */
-  const l1 = new T.PointLight(0xffd8a8, 1.0, 26); l1.position.set(-1, 2.9, -11); G.g1.add(l1);
+  const l1 = new T.PointLight(0xffd8a8, 0.5, 26); l1.position.set(-1, 2.9, -11); G.g1.add(l1);
   /* 부엌: 뒷벽 하부장(문·서랍·손잡이) + 인덕션·오븐·후드 + 창 아래 싱크볼·구스넥 수전 + 작은 상부장·오픈 선반 + 타일 벽 + 양문형 냉장고 */
   { const K = new T.Group(); G.i1.add(K); const CAB = M(0x4d6b74), CABI = M(0x557a84), KICK = M(0x2a3438), ZB = -15.28;
     const tile = canTex(256, 128, (g, w, h) => { g.fillStyle = '#c9d6d8'; g.fillRect(0, 0, w, h); g.fillStyle = '#f4f6f4'; for (let r = 0; r < 4; r++) for (let c = -1; c < 5; c++) g.fillRect(c * 64 + (r % 2) * 32 + 2, r * 32 + 2, 60, 28); }, 6, 2);
@@ -448,10 +454,8 @@ window.makeWorld = function (o) {
   for (let i = 0; i < 12; i++) box(0.38, 0.29 * (i + 1), 1.4, WOOD, 4.6 + i * 0.38, 0.145 * (i + 1), -10.28, G.i1);
   for (let i = 0; i < 12; i += 2) box(0.05, 0.9, 0.05, DARKW, 4.6 + i * 0.38, 0.29 * (i + 1) + 0.45, -9.6, G.i1);
   { const hr = box(4.7, 0.07, 0.09, WOOD, 6.7, 2.25, -9.6, G.i1); hr.rotation.z = Math.atan2(3.48, 4.56); }
-  flat(add(new T.PlaneGeometry(5.0, 1.6), FLOORW, 6.7, 0.025, -10.3, sc));
-  flat(add(new T.PlaneGeometry(5.6, 4.6), M(0xd9c7a8), 7, 0.045, -8.5, G.i1));
+  flat(add(new T.PlaneGeometry(5.0, 1.6), WOODFLOOR, 6.7, 0.025, -10.3, sc));
   /* 화장실 (왼쪽 뒤, 부엌 왼쪽): 욕조·변기·세면대·거울·수건 */
-  flat(add(new T.PlaneGeometry(4.3, 4.3), M(0xd6e4ea), -7.75, 0.045, -13.75, G.i1));
   for (let x = -9.5; x < -5.6; x += 0.6) box(0.02, 0.01, 4.3, M(0xb8cad2), x, 0.05, -13.75, G.i1);
   let tubWater = null; const tubFoam = [];
   { const tb = new T.Group(); tb.position.set(-9.0, 0, -14.3); G.i1.add(tb); const WH = M(0xffffff), RIM = M(0xf4f1ec);
@@ -489,7 +493,6 @@ window.makeWorld = function (o) {
   flat(add(new T.PlaneGeometry(0.9, 1.3), M(0xfff1e8), -7.95, 0.06, -13.5, G.i1));
   flat(add(new T.PlaneGeometry(1.2, 0.7), M(0x6e4a30), -7.0, 0.065, -11.95, G.i1));     /* 화장실 문 표시 */
   /* 침실 (오른쪽 뒤): 오른쪽 벽에 붙인 침대 + 협탁 + 러그 + 그림 액자(뒷벽) */
-  flat(add(new T.PlaneGeometry(6.8, 4.6), M(0xcdb8e0), 6.5, 0.04, -13.5, G.i1));
   /* 침대: 원목 프레임·다리 + 매트리스 + 이불(접힌 끝단) + 베개 2개 + 버튼 헤드보드 + 발치 담요 */
   { const bd2 = new T.Group(); bd2.position.set(8.5, 0, -14.2); G.i1.add(bd2); const BW = M(0x8a6a50);
     box(2.42, 0.22, 3.0, BW, 0, 0.21, 0.02, bd2); [[-1.12, -1.42], [1.12, -1.42], [-1.12, 1.42], [1.12, 1.42]].forEach(([x, z]) => box(0.1, 0.12, 0.1, M(0x5a3c28), x, 0.06, z, bd2));
@@ -526,7 +529,7 @@ window.makeWorld = function (o) {
       const k = Math.max(512 / im.width, 400 / im.height), w = im.width * k, h = im.height * k; g.drawImage(im, (512 - w) / 2, (400 - h) / 2, w, h); picTex.needsUpdate = true; }; im.src = url; }
 
   /* ───── 2층: 왼쪽 앞 음악·노래방 / 왼쪽 뒤 게임방 / 오른쪽 앞 서재 / 오른쪽 뒤 드레스룸 ───── */
-  const l3 = new T.PointLight(0xffd8b0, 1.0, 26); l3.position.set(0, F[1] + 2.8, -11); G.g2.add(l3);
+  const l3 = new T.PointLight(0xffd8b0, 0.7, 26); l3.position.set(0, F[1] + 2.8, -11); G.g2.add(l3);
   { const ld = new T.Group(); ld.position.set(-1.6, F[1], -14.75); ld.rotation.x = -0.24; G.i2.add(ld);   /* 다락 사다리: 뒷벽에 기대 놓음 */
     for (let i = 0; i < 8; i++) box(0.72, 0.08, 0.12, WOOD, 0, 0.35 + i * 0.45, 0, ld);
     [-0.36, 0.36].forEach(x => box(0.08, 3.95, 0.1, WOOD, x, 1.97, 0, ld)); }
@@ -628,7 +631,7 @@ window.makeWorld = function (o) {
     [-1, 1].forEach(sd => { rbox(0.16, 0.42, 0.8, 0.07, AFD, sd * 0.47, 0.45, 0, ac); rbox(0.18, 0.5, 0.28, 0.08, AFD, sd * 0.42, 0.95, -0.28, ac); });
     [[-0.38, -0.32], [0.38, -0.32], [-0.38, 0.32], [0.38, 0.32]].forEach(([x, z]) => add(new T.CylinderGeometry(0.025, 0.02, 0.12, 8), M(0x4a3426), x, 0.06, z, ac));
     rbox(0.4, 0.36, 0.12, 0.06, M(0xf0b43c), 0, 0.62, -0.2, ac).rotation.x = -0.2; }
-  { const st = new T.Group(); st.position.set(-3.35, F[1], -13.0); G.i2.add(st); add(new T.CylinderGeometry(0.24, 0.24, 0.03, 20), M(0x6b4a33), 0, 0.58, 0, st); add(new T.CylinderGeometry(0.025, 0.025, 0.56, 8), M(0x4a3426), 0, 0.29, 0, st); add(new T.CylinderGeometry(0.16, 0.18, 0.02, 18), M(0x4a3426), 0, 0.01, 0, st);
+  { const st = new T.Group(); st.position.set(-3.35, F[1], -13.0); G.i2.add(st); add(new T.CylinderGeometry(0.24, 0.24, 0.03, 20), M(0x6b4a33), 0, 0.58, 0, st); add(new T.CylinderGeometry(0.025, 0.025, 0.56, 8), M(0x4a3426), 0, 0.29, 0, st); add(new T.CylinderGeometry(0.16, 0.18, 0.02, 18), M(0x4a3426), 0, 0.055, 0, st);
     add(new T.CylinderGeometry(0.045, 0.04, 0.09, 12), M(0x3f7fd0), 0.06, 0.64, 0.05, st); box(0.16, 0.04, 0.22, M(0xb3333c), -0.07, 0.615, -0.04, st).rotation.y = 0.5; }
   { const fl = new T.Group(); fl.position.set(-9.3, F[1], -14.7); G.i2.add(fl); add(new T.CylinderGeometry(0.16, 0.18, 0.03, 16), M(0x2a2a2e), 0, 0.015, 0, fl); add(new T.CylinderGeometry(0.015, 0.015, 1.55, 8), BRASS, 0, 0.8, 0, fl);
     add(new T.CylinderGeometry(0.16, 0.26, 0.3, 18, 1, true), M(0xfff0d0, 0xffd89a, 0.8), 0, 1.66, 0, fl).material.side = T.DoubleSide; add(new T.SphereGeometry(0.05, 8, 6), M(0xfff6d0, 0xffe0a0, 1), 0, 1.6, 0, fl); }
@@ -666,12 +669,12 @@ window.makeWorld = function (o) {
   shelf(-2.85, -11.85, -Math.PI / 2, 1.3, 1); shelf(-7.6, -15.45, 0, 1.3, 2); shelf(-4.4, -15.45, 0, 1.3, 3);
   /* 2층에서 계단 구멍으로 내려다보이는 1층: 계단·바닥·벽 (2층 실내에서만 그림) */
   for (let i = 0; i < 12; i++) box(0.38, 0.29 * (i + 1), 1.4, WOOD, 4.6 + i * 0.38, 0.145 * (i + 1), -10.28, G.i2);
-  flat(add(new T.PlaneGeometry(5.2, 1.8), FLOORW, 6.6, 0.03, -10.3, G.i2)); box(5.2, 3.45, 0.1, WALL, 6.6, 1.72, -10.98, G.i2); box(0.1, 3.45, 1.6, WALL, 4.15, 1.72, -10.3, G.i2);
+  flat(add(new T.PlaneGeometry(5.2, 1.8), WOODFLOOR, 6.6, 0.03, -10.3, G.i2)); box(5.2, 3.45, 0.1, WALL, 6.6, 1.72, -10.98, G.i2); box(0.1, 3.45, 1.6, WALL, 4.15, 1.72, -10.3, G.i2);
   /* 계단 올라오는 곳 (오른쪽 앞): 러그·화분 */
   flat(add(new T.PlaneGeometry(3.0, 2.0), M(0xd9c7a8), 7.0, F[1] + 0.04, -7.6, G.i2));
   potPlant(3.2, F[1], -6.7, G.i2, 1.9, 0xb5653c, 0x4f8f55); potPlant(9.3, F[1], -6.6, G.i2, 1.5, 0xf4efe7, 0x6aaa5a);
   /* 드레스룸 (오른쪽 뒤): 실제 워크인 클로젯처럼 — 뒷벽 붙박이 오픈 수납(위·아래 2단 걸이 / 긴 옷 걸이 / 개킨 옷 선반·신발장), 가운데 서랍 아일랜드, 전신 거울 */
-  flat(add(new T.PlaneGeometry(6.8, 4.4), M(0xe9dccb), 6.25, F[1] + 0.03, -13.5, G.i2));
+  flat(add(new T.PlaneGeometry(6.8, 4.4), new T.MeshStandardMaterial({ map: plankTex(['#7e5a3c', '#86603f', '#765436', '#8b6443'], 6.8 / 3, 4.4 / 3), roughness: 0.7 }), 6.25, F[1] + 0.03, -13.5, G.i2));
   { const CL = new T.Group(); CL.position.set(0, F[1], 0); G.i2.add(CL); const FR = M(0xf4efe7), ROD = M(0xc9a24a), Z = -15.3;
     box(6.6, 0.06, 0.72, FR, 6.25, 3.0, Z, CL); box(6.6, 0.06, 0.72, FR, 6.25, 2.45, Z, CL); box(6.6, 0.06, 0.72, FR, 6.25, 0.04, Z, CL);
     [2.95, 5.15, 7.35, 9.55].forEach(x => box(0.06, 3.0, 0.72, FR, x, 1.5, Z, CL));
