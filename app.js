@@ -61,15 +61,18 @@ $('#near').addEventListener('click', () => {
   const k = zone.k;
   if (k === 'board') openBoard(null);
   else if (k === 'tree') water();
-  else if (k === 'desk') openDiary();
+  else if (k === 'desk') { if (isGuest()) { if (window.openNono) window.openNono(); } else openSheet('#deskp'); }
   else if (k === 'bed') { if (W3) W3.lie(true); }
   else if (k === 'getup') { if (W3) W3.lie(false); }
   else if (k === 'sofa' || k === 'arm' || k === 'bench' || k === 'attic') { if (W3 && !W3.seat(k)) toast('자리가 꽉 찼어요'); }
   else if (k === 'standup') { if (W3) W3.seat(null); }
-  else if (k === 'sb1' || k === 'sb2') { if (W3 && !W3.seat(k)) toast('자리가 꽉 찼어요'); }
+  else if (k === 'sb1' || k === 'sb2' || k === 'nu' || k === 'fire') { if (W3 && !W3.seat(k)) toast('자리가 꽉 찼어요'); }
   else if (k === 'beach') { if (W3) { W3.travel('beach'); toast('바닷가 산책로에 왔어요 🌊'); } }
   else if (k === 'home') { if (W3) { W3.travel('home'); toast('집에 돌아왔어요 🏠'); } }
   else if (k === 'vend') openSheet('#vendp');
+  else if (k === 'coffee') { if (W3 && W3.brew()) toast('커피 내리는 중… ☕'); }
+  else if (k === 'wine') { if (W3) W3.act('drink', 'wine'); }
+  else if (k === 'menu') { if (isGuest()) { toast('메뉴판은 민성·도경만 고칠 수 있어요'); return; } $('#menutext').value = menuText; openSheet('#menup'); setTimeout(() => $('#menutext').focus(), 30); }
   else if (k === 'photo') takePhoto();
   else if (k === 'cuddle') { if (W3) W3.cuddle(); }
   else if (k === 'bath') { if (W3) W3.bath(true); }
@@ -175,7 +178,7 @@ function start() {
   if (!isGuest()) subs.push(onValue(query(ref(dbx, 'board'), limitToLast(100)), s => {
     const v = s.val() || {}; posts = Object.keys(v).map(id => ({ id, ...v[id] })).sort((a, b) => (b.at || 0) - (a.at || 0)); note(''); renderBoard();
   }, () => note('게시판을 불러오지 못했어요. 보안 규칙과 사용자 이메일을 확인해 주세요.')));
-  if (!isGuest()) subs.push(onValue(ref(dbx, P.replies), s => { const v = s.val() || {}; replies = {}; Object.keys(v).forEach(k => { if (v[k] && typeof v[k] === 'object') replies[k] = Object.fromEntries(Object.entries(v[k]).filter(([, x]) => x && typeof x.text === 'string' && PEOPLE[x.by])); }); initSeen(); renderBoard(); if (!$('#diaryp').hidden) renderDiary(); updateMarks(); }, () => {}));
+  if (!isGuest()) subs.push(onValue(ref(dbx, P.replies), s => { const v = s.val() || {}; replies = {}; Object.keys(v).forEach(k => { if (v[k] && typeof v[k] === 'object') replies[k] = Object.fromEntries(Object.entries(v[k]).filter(([, x]) => x && typeof x.text === 'string' && PEOPLE[x.by])); }); initSeen(); renderBoard(); if (!$('#diaryp').hidden) renderDiary(); updateMarks(); applyMenu(); }, () => {}));
   if (!isGuest()) subs.push(onValue(query(ref(dbx, P.diary), limitToLast(300)), s => { const v = s.val() || {}; diary = Object.keys(v).map(id => ({ id, ...v[id] })).filter(d => typeof d.text === 'string' && PEOPLE[d.by]).sort((a, b) => (b.at || 0) - (a.at || 0)); renderDiary(); updateMarks(); }, () => {}));
   subs.push(onValue(ref(dbx, P.pic), s => { const v = s.val(); if (v && typeof v.url === 'string' && v.url.startsWith('data:image/')) { picUrl = v.url; if (W3 && W3.setPic) W3.setPic(v.url); } }, () => {}));
   if (!isGuest()) subs.push(onValue(ref(dbx, P.react), s => { reacts = s.val() || {}; renderBoard(); renderDiary(); }, () => {}));
@@ -477,3 +480,30 @@ function isNewPost(p, cat) { if (!PEOPLE[me] || !p || p.by === me) return false;
 function cBadge(pid, np) { const n = Object.keys(replies[pid] || {}).length; if (!n && !np) return ''; const nw = newCount(pid);
   return `<span class="cbadges">${np ? '<span class="cbadge new nb" aria-label="새 글">NEW</span>' : ''}${n ? `<span class="cbadge${nw ? ' new' : ''}" aria-label="댓글 ${n}개${nw ? ', 새 댓글 ' + nw + '개' : ''}">💬 ${n}${nw ? '<i class="cdot"></i>' : ''}</span>` : ''}</span>`; }
 function updateMarks() { if (W3 && W3.marks) W3.marks({ diary: diary.some(d => newCount(d.id) > 0 || isNewPost(d, 'diary')), wish: wishes.filter(w => isNewPost(w, 'wish')).length }); }
+
+
+/* ── 부엌 메뉴 칠판: 리플 저장 위치의 'zz_menu' 에 가장 최근 것을 씀 (규칙 변경 없음) ── */
+const MENU_ID = 'zz_menu', MENU_DEF = '엽떡 (맵게)\n샤브샤브\n순대국밥\n김치찌개\n된장찌개';
+let menuText = MENU_DEF;
+function applyMenu() { const L = Object.entries(replies[MENU_ID] || {}).sort((x, y) => (+y[1].at || 0) - (+x[1].at || 0)); menuText = L.length ? L[0][1].text : MENU_DEF; if (W3 && W3.menu) W3.menu(menuText); }
+$('#menuclose').addEventListener('click', () => closeSheet('#menup'));
+$('#menusave').addEventListener('click', async () => { const t = $('#menutext').value.split('\n').map(x => x.trim()).filter(Boolean).slice(0, 6).join('\n'); if (!t || !dbx || !me) return;
+  const old = Object.entries(replies[MENU_ID] || {}).filter(([, v]) => v.by === me).map(([rid]) => rid);
+  try { await ready; await set(push(ref(dbx, P.replies + '/' + MENU_ID)), { text: t.slice(0, 300), by: me, at: serverTimestamp() });
+    old.forEach(rid => remove(ref(dbx, P.replies + '/' + MENU_ID + '/' + rid)).catch(() => {}));
+    closeSheet('#menup'); toast('메뉴판을 고쳤어요 📝'); } catch (e) { toast('저장하지 못했어요'); } });
+
+
+/* ── 서재 책상: 일기장 / 네모네모로직 고르기 ── */
+$('#deskclose').addEventListener('click', () => closeSheet('#deskp'));
+$('#deskdiary').addEventListener('click', () => { closeSheet('#deskp'); openDiary(); });
+$('#desknono').addEventListener('click', () => { closeSheet('#deskp'); if (W3) W3.sit(true); if (window.openNono) window.openNono(() => { if (W3) W3.sit(false); }); });
+/* 네모로직 기록: 내 기록은 이 기기 + 리플 저장 위치 'zz_nono' 에 남겨서 상대도 볼 수 있게 */
+const NONO_ID = 'zz_nono';
+window.__nonoRecords = () => { const mine = {}, other = {}; let local = {}; try { local = JSON.parse(localStorage.getItem('olh_nono_' + me) || '{}'); } catch (e) {}
+  Object.assign(mine, local); const oth = PEOPLE[me] ? (me === 'minseong' ? 'dokyung' : 'minseong') : null;
+  Object.values(replies[NONO_ID] || {}).forEach(v => { const [id, ms] = String(v.text).split(':'); const n = +ms; if (!id || !n) return; const tgt = v.by === me ? mine : v.by === oth ? other : null; if (tgt && (!tgt[id] || n < tgt[id])) tgt[id] = n; });
+  return { mine, other, otherName: oth ? nm(oth) : '' }; };
+window.__nonoSave = async (id, ms) => { try { const l = JSON.parse(localStorage.getItem('olh_nono_' + me) || '{}'); l[id] = ms; localStorage.setItem('olh_nono_' + me, JSON.stringify(l)); } catch (e) {}
+  if (!PEOPLE[me] || !dbx) return; const old = Object.entries(replies[NONO_ID] || {}).filter(([, v]) => v.by === me && String(v.text).split(':')[0] === id).map(([rid]) => rid);
+  try { await ready; await set(push(ref(dbx, P.replies + '/' + NONO_ID)), { text: `${id}:${ms}`, by: me, at: serverTimestamp() }); old.forEach(rid => remove(ref(dbx, P.replies + '/' + NONO_ID + '/' + rid)).catch(() => {})); } catch (e) {} };
