@@ -1378,8 +1378,8 @@ window.makeWorld = function (o) {
   function travel(dest) { if (meA.seat) seat(null); meA.sit = false; meA.lie = false; meA.bath = false; meA.scope = false; meA.floor = 0; meA.hasTgt = false;
     if (dest === 'beach' && BEACH) { meA.pos.set(BEACH.ARRIVE.x, 0, BEACH.ARRIVE.z); meA.rot = BEACH.ARRIVE.rot; }
     else { meA.pos.set(0, 0, 12.9); meA.rot = Math.PI; runOn = false; }
-    meA.tgt.copy(meA.pos); snapCam = true; lastSent = ''; run.lapT0 = null; run.acc = 0; run.lastS = null; return true; }
-  let runOn = false; const run = { lapT0: null, acc: 0, lastS: null, laps: 0, dist: 0, lastLap: 0, hudT: 0, was: false, px: 0, pz: 0 };
+    meA.tgt.copy(meA.pos); snapCam = true; lastSent = ''; return true; }
+  let runOn = false, wasOnB = false;
   function sit(v) {
     if (v) { meA.floor = 1; meA.pos.set(-8.25, 0, -12.8); meA.tgt.copy(meA.pos); meA.hasTgt = false; meA.rot = -Math.PI / 2; meA.sit = true; meA.seat = null; }
     else { meA.sit = false; meA.pos.set(-7.4, 0, -12.8); meA.tgt.copy(meA.pos); }
@@ -1630,14 +1630,8 @@ window.makeWorld = function (o) {
     const onB = onBeachX(meA.pos.x);
     if (BEACH) BEACH.G.visible = onB;
     sc.fog.near = onB ? 130 : 60; sc.fog.far = onB ? 460 : 170;
-    if (onB) { BEACH.update(t, dt); const pr = BEACH.progress(meA.pos.x - BEACH.BX, meA.pos.z), Lb = BEACH.L;
-      const mv = Math.hypot(meA.pos.x - run.px, meA.pos.z - run.pz); if (run.was && mv < 3) run.dist += mv; run.px = meA.pos.x; run.pz = meA.pos.z;
-      if (pr.d < 5.5) { if (run.lastS == null) run.lastS = pr.s; else { const raw = pr.s - run.lastS; let ds = raw; if (ds > Lb / 2) ds -= Lb; if (ds < -Lb / 2) ds += Lb;
-          if (Math.abs(ds) < 6) { run.acc += ds; if (Math.abs(raw) > Lb / 2) { if (run.lapT0 != null && Math.abs(run.acc) > Lb * 0.9) { const ms = Math.round((t - run.lapT0) * 1000); run.laps++; run.lastLap = ms; if (o.runLap) o.runLap(ms); } run.acc = 0; run.lapT0 = t; } }
-          run.lastS = pr.s; } }
-      if (t - run.hudT > 0.2) { run.hudT = t; if (o.runHud) o.runHud({ on: true, lapMs: run.lapT0 != null ? (t - run.lapT0) * 1000 : -1, laps: run.laps, dist: run.dist * BEACH.UNIT_M, lastLap: run.lastLap, run: runOn }); }
-      run.was = true; }
-    else if (run.was) { run.was = false; if (o.runHud) o.runHud({ on: false, dist: run.dist * BEACH.UNIT_M }); run.dist = 0; run.laps = 0; run.lapT0 = null; run.lastS = null; run.acc = 0; }
+    if (onB) BEACH.update(t, dt);
+    if (onB !== wasOnB) { wasOnB = onB; if (o.beachUI) o.beachUI(onB); }
     /* 강아지 */
     dog.t += dt;
     if (dogHost()) { let bf = onB ? meA : null; if (!bf) others.forEach(a => { if (!bf && onBeachX(a.pos.x)) bf = a; });
@@ -1723,7 +1717,7 @@ window.makeWorld = function (o) {
   callDog(meA);
 
   return {
-    peers, board, marks, act, sit, seat, travel, setRun(v) { runOn = !!v; }, runBoard(rec) { if (BEACH) BEACH.drawBoard(rec); }, photoPose() { if (onBeachX(meA.pos.x) && Math.hypot(meA.pos.x - (BEACH.BX - 28), meA.pos.z + 36) < 4) { meA.rot = 0; meA.hasTgt = false; meA.tgt.copy(meA.pos); act('wave'); } }, photo() { const sp = cam.position.clone(), sq = cam.quaternion.clone(), sf = cam.fov; if (onBeachX(meA.pos.x) && BEACH && Math.hypot(meA.pos.x - (BEACH.BX - 28), meA.pos.z + 36) < 4) { cam.position.set(BEACH.BX - 28, 1.75, -32.0); cam.fov = 62; cam.updateProjectionMatrix(); cam.lookAt(BEACH.BX - 28, 1.55, -37); } r.render(sc, cam); const u = r.domElement.toDataURL('image/jpeg', 0.92); cam.position.copy(sp); cam.quaternion.copy(sq); cam.fov = sf; cam.updateProjectionMatrix(); return u; }, onBeach() { return onBeachX(meA.pos.x); }, go, setTree, lie, pet, scope, bath, cuddle, chat,
+    peers, board, marks, act, sit, seat, travel, setRun(v) { runOn = !!v; }, photoPose() { if (onBeachX(meA.pos.x) && Math.hypot(meA.pos.x - (BEACH.BX - 28), meA.pos.z + 36) < 4) { meA.rot = 0; meA.hasTgt = false; meA.tgt.copy(meA.pos); act('wave'); } }, photo() { const sp = cam.position.clone(), sq = cam.quaternion.clone(), sf = cam.fov; if (onBeachX(meA.pos.x) && BEACH && Math.hypot(meA.pos.x - (BEACH.BX - 28), meA.pos.z + 36) < 4) { cam.position.set(BEACH.BX - 28, 1.75, -32.0); cam.fov = 62; cam.updateProjectionMatrix(); cam.lookAt(BEACH.BX - 28, 1.55, -37); } r.render(sc, cam); const u = r.domElement.toDataURL('image/jpeg', 0.92); cam.position.copy(sp); cam.quaternion.copy(sq); cam.fov = sf; cam.updateProjectionMatrix(); return u; }, onBeach() { return onBeachX(meA.pos.x); }, go, setTree, lie, pet, scope, bath, cuddle, chat,
     water() { waterT = performance.now() / 1000; },
     setPic,
     setKind(k) { k = k === 'f' ? 'f' : k === 'g' ? 'g' : 'm'; if (meA.kind === k) return; meA = swapKind(meA, k); meA.tag.classList.add('me'); lastSent = ''; },

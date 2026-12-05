@@ -43,7 +43,7 @@ const W3 = window.makeWorld ? window.makeWorld({
   near: z => { if (z && isGuest() && ['board', 'desk', 'pic'].includes(z.k)) z = null; zone = z; const b = $('#near'); b.hidden = !z; if (z) b.textContent = z.label; },
   board: id => openBoard(id),
   getMe: () => me, nm,
-  sendPos: (p, c, a, d) => { if (!presRef) return; const v = { p, c, t: serverTimestamp() }; if (isGuest()) v.n = guestNames[me] || '손님'; else if (PEOPLE[me]) v.r = runRec(me); if (a) v.a = a; if (d) v.d = d; set(presRef, v).catch(() => {}); },
+  sendPos: (p, c, a, d) => { if (!presRef) return; const v = { p, c, t: serverTimestamp() }; if (isGuest()) v.n = guestNames[me] || '손님'; if (a) v.a = a; if (d) v.d = d; set(presRef, v).catch(() => {}); },
   photo: id => loadPhoto(id),
   pic: () => pickPic(),
   hurt: id => toast(`${nm(id)}한테 맞았어요! 아야`),
@@ -51,8 +51,7 @@ const W3 = window.makeWorld ? window.makeWorld({
   sfx: k => { const S = SND(); if (S) S.sfx(k); },
   chat: (id, text) => logChat(id, text),
   music: m => { const S = SND(); if (S) S.mode(m); },
-  runHud: h => runHud(h),
-  runLap: ms => runLap(ms)
+  beachUI: on => beachUI(on)
 }) : null;
 if (!W3) { $('#hint').hidden = false; $('#hint').textContent = '3D 마당을 불러오지 못했어요.'; }
 
@@ -68,7 +67,7 @@ $('#near').addEventListener('click', () => {
   else if (k === 'sofa' || k === 'arm' || k === 'bench' || k === 'attic') { if (W3 && !W3.seat(k)) toast('자리가 꽉 찼어요'); }
   else if (k === 'standup') { if (W3) W3.seat(null); }
   else if (k === 'sb1' || k === 'sb2') { if (W3 && !W3.seat(k)) toast('자리가 꽉 찼어요'); }
-  else if (k === 'beach') { if (W3) { W3.travel('beach'); toast('바닷가 산책로에 왔어요 🌊 시작 표지판을 지나면 한 바퀴 기록이 재져요'); drawRunBoard(); } }
+  else if (k === 'beach') { if (W3) { W3.travel('beach'); toast('바닷가 산책로에 왔어요 🌊'); } }
   else if (k === 'home') { if (W3) { W3.travel('home'); toast('집에 돌아왔어요 🏠'); } }
   else if (k === 'vend') openSheet('#vendp');
   else if (k === 'photo') takePhoto();
@@ -173,12 +172,6 @@ function start() {
   ready = isGuest() ? Promise.resolve() : update(ref(dbx, 'events/bell'), { by: me, t: Date.now() }).catch(() => {});
   subs.push(onValue(ref(dbx, '.info/connected'), s => { if (s.val() === true) { onDisconnect(presRef).remove(); if (W3) W3.net(); } }));
   subs.push(onValue(ref(dbx, 'presence'), s => renderPeers(s.val() || {}), () => {}));
-  /* 러닝 기록: 서버에 저장 (이 기기에만 있던 기록이 더 많으면 서버로 올림) */
-  if (!isGuest()) subs.push(onValue(ref(dbx, 'run'), s => { const v = s.val() || {}; runSrvOk = true;
-    Object.keys(PEOPLE).forEach(id => { const sv = v[id], lc = runRec(id);
-      if (sv && typeof sv === 'object' && (+sv.dist || 0) >= lc.dist && (+sv.laps || 0) >= lc.laps) saveRec(id, sv, true);
-      else if (id === me && (lc.dist || lc.laps)) pushRec(); });
-    drawRunBoard(); }, () => { runSrvOk = false; }));
   if (!isGuest()) subs.push(onValue(query(ref(dbx, 'board'), limitToLast(100)), s => {
     const v = s.val() || {}; posts = Object.keys(v).map(id => ({ id, ...v[id] })).sort((a, b) => (b.at || 0) - (a.at || 0)); note(''); renderBoard();
   }, () => note('게시판을 불러오지 못했어요. 보안 규칙과 사용자 이메일을 확인해 주세요.')));
@@ -202,7 +195,6 @@ function renderPeers(all) {
   partnerOn = PEOPLE[me] ? ids.includes(me === 'minseong' ? 'dokyung' : 'minseong') : false;
   const shown = ids.filter(k => !isGuestId(k) || k === me), ng = ids.length - shown.length;
   $('#here').innerHTML = ids.length ? '<span>지금 집에</span>' + shown.map(k => `<span class="chip"><i></i>${esc(nm(k))}${k === me ? ' (나)' : ''}</span>`).join('') + (ng ? `<span class="chip"><i></i>손님 ${ng}명</span>` : '') : '';
-  ids.forEach(k => { if (PEOPLE[k] && k !== me && all[k] && all[k].r && typeof all[k].r === 'object') { const r = all[k].r, o2 = runRec(k); if ((r.dist || 0) >= (o2.dist || 0)) { saveRec(k, r); drawRunBoard(); } } });
   if (W3) W3.peers(ids.filter(k => k !== me).map(k => ({ peer: k, by: k, isMe: false, kind: 'viewer', presence: { p: all[k].p, c: kindOf(k), a: all[k].a, d: all[k].d } })));
 }
 
@@ -415,32 +407,8 @@ $('#tclose').addEventListener('click', () => closeSheet('#treep'));
 renderBoard(); renderDiary(); renderTree();
 
 
-/* ── 바닷가 러닝: 기록 (내 기록은 이 기기에, 상대 기록은 함께 접속했을 때 받아서 보관) ── */
-function runRec(id) { try { const r = JSON.parse(localStorage.getItem('olh_run_' + id) || '{}'); return { best: +r.best || 0, laps: +r.laps || 0, dist: +r.dist || 0 }; } catch (e) { return { best: 0, laps: 0, dist: 0 }; } }
-let runSrvOk = false, runPushT = 0, runPushQ = null;
-function saveRec(id, r, fromSrv) { try { localStorage.setItem('olh_run_' + id, JSON.stringify({ best: Math.max(0, Math.round(+r.best || 0)), laps: Math.max(0, Math.round(+r.laps || 0)), dist: Math.max(0, Math.round(+r.dist || 0)) })); } catch (e) {} if (!fromSrv && id === me) pushRec(); }
-function pushRec() { if (!PEOPLE[me] || !dbx) return; const go = () => { runPushQ = null; runPushT = Date.now(); set(ref(dbx, 'run/' + me), runRec(me)).catch(() => {}); };
-  if (Date.now() - runPushT > 4000) go(); else if (!runPushQ) runPushQ = setTimeout(go, 4000); }
-function drawRunBoard() { if (W3 && W3.runBoard) W3.runBoard({ minseong: runRec('minseong'), dokyung: runRec('dokyung') }); }
-const fmtLap = ms => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}.${Math.floor(ms / 100) % 10}`;
-let runLastDist = 0, runSaveT = 0;
-function runHud(h) {
-  const hud = $('#runhud'), rb = $('#runbtn');
-  if (!h.on) { hud.hidden = true; rb.hidden = true; addDist(h.dist); runLastDist = 0; if (W3) W3.setRun(false); rb.setAttribute('aria-pressed', 'false'); rb.textContent = '🚶 걷기'; return; }
-  hud.hidden = false; rb.hidden = false;
-  $('#rtime').textContent = h.lapMs >= 0 ? fmtLap(h.lapMs) : '시작점 지나면 기록';
-  $('#rlaps').textContent = h.laps + '바퀴'; $('#rdist').textContent = h.dist >= 1000 ? (h.dist / 1000).toFixed(2) + 'km' : Math.round(h.dist) + 'm';
-  $('#rlast').textContent = h.lastLap ? '방금 ' + fmtLap(h.lastLap) : '';
-  if (performance.now() - runSaveT > 5000) { runSaveT = performance.now(); addDist(h.dist); }
-}
-function addDist(total) { if (!PEOPLE[me]) return; const d = Math.max(0, (total || 0) - runLastDist); runLastDist = total || 0; if (d < 1) return; const r = runRec(me); r.dist += d; saveRec(me, r); drawRunBoard(); }
-function runLap(ms) {
-  const msg = ['한 바퀴 완주! 멋져요 👏', '숨 고르고 한 바퀴 더? 🏃', '바닷바람 최고~ 🌊'][Math.floor(Math.random() * 3)];
-  if (!PEOPLE[me]) { toast(`${fmtLap(ms)} · ${msg}`); return; }
-  const r = runRec(me), pb = !r.best || ms < r.best; r.laps++; if (pb) r.best = ms; saveRec(me, r); drawRunBoard();
-  toast(pb ? `🏆 신기록! ${fmtLap(ms)}` : `${fmtLap(ms)} · ${msg}`);
-  const S = SND(); if (S) S.sfx(pb ? 'whee' : 'dance');
-}
+/* ── 바닷가: 걷기/달리기 버튼 (바닷가에서만 보임) ── */
+function beachUI(on) { const rb = $('#runbtn'); rb.hidden = !on; if (!on) { if (W3) W3.setRun(false); rb.setAttribute('aria-pressed', 'false'); rb.textContent = '🚶 걷기'; } }
 $('#runbtn').addEventListener('click', () => { const b = $('#runbtn'), on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); b.textContent = on ? '🏃 달리기' : '🚶 걷기'; if (W3) W3.setRun(on); });
 /* 자판기 */
 $('#vendclose').addEventListener('click', () => closeSheet('#vendp'));
@@ -465,7 +433,6 @@ async function saveShot() { if (!shotUrl) return; const name = `우리의작은�
 $('#shotdl').addEventListener('click', saveShot);
 $('#shotx').addEventListener('click', () => { $('#shot').hidden = true; });
 $('#shot').addEventListener('click', e => { if (e.target.id === 'shot') $('#shot').hidden = true; });
-drawRunBoard();
 
 
 /* ── 불러내기: 상대 폰으로 알림 보내기 (ntfy 무료 알림 앱) ──

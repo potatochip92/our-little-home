@@ -8,13 +8,12 @@ window.buildBeach = function (C) {
   const shoreZ = x => -40 + 1.6 * Math.sin(x * 0.07) + 0.9 * Math.sin(x * 0.19 + 1);
   const sandS = x => -30.5 + 1.3 * Math.sin(x * 0.09 + 0.5) + 0.6 * Math.sin(x * 0.23);
   /* 산책로: 해안을 따라 나무 데크길, 소나무 숲 사이로 흙길. 자연스러운 곡선 순환 코스 */
-  const CP = [[0, 28], [20, 30.5], [40, 26], [57, 21], [69, 8], [67, -9], [57, -21], [40, -26.5], [20, -25.5], [0, -27.5], [-20, -25.8], [-40, -27], [-57, -21.5], [-69, -7], [-67, 10], [-55, 23], [-37, 29], [-18, 26.5]];
-  const curve = new T.CatmullRomCurve3(CP.map(([x, z]) => new T.Vector3(x, 0, z)), true, 'centripetal');
-  const NS = 720, SP = curve.getSpacedPoints(NS), CUM = [0];
+  /* 바다를 따라 곧게 뻗은 나무 데크 산책로 (z = PZ, 서쪽 끝 → 동쪽 끝) */
+  const PZ = -27, PX0 = -90, PX1 = 90;
+  const NS = 360, SP = Array.from({ length: NS + 1 }, (_, i) => new T.Vector3(PX0 + (PX1 - PX0) * i / NS, 0, PZ)), CUM = [0];
   for (let i = 1; i <= NS; i++) CUM.push(CUM[i - 1] + SP[i].distanceTo(SP[i - 1]));
   const L = CUM[NS];
-  const UNIT_M = 500 / L;                                 /* 한 바퀴 = 500m */
-  function cl(s) { s = ((s % L) + L) % L; let lo = 0, hi = NS; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (CUM[m] <= s) lo = m; else hi = m; }
+  function cl(s) { s = Math.max(0, Math.min(L, s)); let lo = 0, hi = NS; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (CUM[m] <= s) lo = m; else hi = m; }
     const a = SP[lo], b = SP[hi], f = (s - CUM[lo]) / Math.max(1e-6, CUM[hi] - CUM[lo]), dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz) || 1;
     return { x: a.x + dx * f, z: a.z + dz * f, tx: dx / d, tz: dz / d }; }
   function progress(x, z) { let bi = 0, bd = 1e9; for (let i = 0; i < NS; i++) { const d = (SP[i].x - x) ** 2 + (SP[i].z - z) ** 2; if (d < bd) { bd = d; bi = i; } } return { s: CUM[bi], d: Math.sqrt(bd) }; }
@@ -49,23 +48,16 @@ window.buildBeach = function (C) {
     [deckT, dirtT].forEach(t => { t.wrapT = T.RepeatWrapping; });
     const isDeck = z => z < -17;
     const P = { d: [[], [], []], e: [[], [], []] };   /* 위치, uv, 인덱스 */
-    for (let i = 0; i < NS; i++) { const a = cl(CUM[i]), b = cl(CUM[i + 1] - 1e-4), key = isDeck((a.z + b.z) / 2) ? 'd' : 'e', [pos, uv, idx] = P[key], n = pos.length / 3, hw = key === 'd' ? RW / 2 : RW / 2 - 0.3, y = key === 'd' ? 0.06 : 0.03;
+    for (let i = 0; i < NS; i++) { const a = cl(CUM[i]), b = cl(CUM[i + 1]), key = isDeck((a.z + b.z) / 2) ? 'd' : 'e', [pos, uv, idx] = P[key], n = pos.length / 3, hw = key === 'd' ? RW / 2 : RW / 2 - 0.3, y = key === 'd' ? 0.06 : 0.03;
       [[a, CUM[i]], [b, CUM[i + 1]]].forEach(([p, s]) => { const nx = -p.tz, nz = p.tx; pos.push(p.x + nx * hw, y, p.z + nz * hw, p.x - nx * hw, y, p.z - nz * hw); uv.push(0, s / 4, 1, s / 4); });
       idx.push(n, n + 1, n + 2, n + 1, n + 3, n + 2); }
     [['d', deckT, 0.8], ['e', dirtT, 1]].forEach(([k, tx, ro]) => { const [pos, uv, idx] = P[k]; const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); add(g, new T.MeshStandardMaterial({ map: tx, roughness: ro, side: T.DoubleSide }), 0, 0, 0, G); }); }
 
   const OB = [], CI = [];   /* 충돌: 상자 [x0,x1,z0,z1], 원 [x,z,r] (로컬 좌표) */
-  /* ── 시작점: 작은 나무 이정표 (여기를 지나면 한 바퀴 기록 시작) ── */
-  { const p = cl(0), g = new T.Group(); g.position.set(p.x - 0.5, 0, p.z + RW / 2 + 0.8); G.add(g); const WD = M(0x8a5a3c);
-    add(new T.CylinderGeometry(0.1, 0.12, 2.2, 8), WD, 0, 1.1, 0, g);
-    const c = canTex(256, 96, (gg, w, h) => { gg.fillStyle = '#a8734a'; gg.fillRect(0, 0, w, h); gg.strokeStyle = '#6e4a30'; gg.lineWidth = 6; gg.strokeRect(3, 3, w - 6, h - 6); gg.fillStyle = '#fff6e4'; gg.font = 'bold 30px "Gowun Dodum", sans-serif'; gg.textAlign = 'center'; gg.textBaseline = 'middle'; gg.fillText('해안 산책로 시작 ↺', w / 2, h / 2 + 2); });
-    [1, -1].forEach(sd => { const pl = add(new T.PlaneGeometry(1.5, 0.56), new T.MeshBasicMaterial({ map: c }), 0, 1.85, sd * 0.03, g); if (sd < 0) pl.rotation.y = Math.PI; });
-    add(new T.DodecahedronGeometry(0.4, 0), FMc(0x9d938a), 0.5, 0.15, 0.2, g).scale.y = 0.55; CI.push([p.x - 0.5, p.z + RW / 2 + 0.8, 0.25]); }
-
   /* ── 바다 쪽 밧줄 울타리 (군데군데) ── */
   { const PM = M(0x8a6a4a), RM = M(0xe8dcc0);
     [[-18, 12], [30, 52], [-66, -56]].forEach(([s0x, s1x]) => { const pts = []; for (let i = 0; i < NS; i++) { const p = SP[i]; if (p.z < -17 && p.x >= s0x && p.x <= s1x) pts.push(i); } pts.sort((a, b) => SP[a].x - SP[b].x);
-      let last = null; pts.forEach(i => { const p = cl(CUM[i]); const x = p.x - p.tz * (RW / 2 + 0.35), z = p.z + p.tx * (RW / 2 + 0.35); if (last && Math.hypot(x - last[0], z - last[1]) < 2.4) return;
+      let last = null; pts.forEach(i => { const p = cl(CUM[i]); const x = p.x + p.tz * (RW / 2 + 0.35), z = p.z - p.tx * (RW / 2 + 0.35);   /* 바다 쪽 가장자리 */ if (last && Math.hypot(x - last[0], z - last[1]) < 2.4) return;
         add(new T.CylinderGeometry(0.07, 0.09, 0.9, 7), PM, x, 0.45, z, G); add(new T.SphereGeometry(0.09, 7, 5), PM, x, 0.92, z, G);
         if (last) { const dx = x - last[0], dz = z - last[1], d = Math.hypot(dx, dz); [0.75, 0.45].forEach(h => { const r = add(new T.CylinderGeometry(0.025, 0.025, d, 5), RM, (x + last[0]) / 2, h - 0.04, (z + last[1]) / 2, G); r.rotation.z = Math.PI / 2; r.rotation.y = -Math.atan2(dz, dx); });
           OB.push([Math.min(x, last[0]), Math.max(x, last[0]), Math.min(z, last[1]) - 0.15, Math.max(z, last[1]) + 0.15]); }
@@ -73,7 +65,7 @@ window.buildBeach = function (C) {
 
   /* ── 옛날식 가로등 (바깥쪽, 듬성듬성) ── */
   { const LM = M(0x2f3a46), GL = M(0xfff1c8, 0xffd48a, 0.9);
-    for (let s = 14; s < L - 10; s += 46) { const p = cl(s);
+    for (let s = 12; s < L - 4; s += 30) { const p = cl(s);
       const ox = p.x + (-p.tz) * (RW / 2 + 1.0), oz = p.z + p.tx * (RW / 2 + 1.0);
       const lp = new T.Group(); lp.position.set(ox, 0, oz); G.add(lp);
       add(new T.CylinderGeometry(0.18, 0.24, 0.35, 10), LM, 0, 0.17, 0, lp); add(new T.CylinderGeometry(0.06, 0.09, 3.2, 8), LM, 0, 1.8, 0, lp);
@@ -180,10 +172,10 @@ window.buildBeach = function (C) {
   { const cm = new T.MeshBasicMaterial({ color: 0xffffff, fog: false }); [[-90, 40, -200, 1.4], [20, 48, -210, 1.8], [110, 36, -190, 1.3], [-150, 34, -120, 1.2], [160, 42, -60, 1.3]].forEach(([x, y, z, k]) => { const g = new T.Group(); g.position.set(x, y, z); g.scale.setScalar(k * 3); G.add(g); g.lookAt(BX, y, 0); [[0, 0, 1.6], [1.8, -0.3, 1.2], [-1.8, -0.3, 1.2], [0.8, 0.8, 1.1], [-0.9, 0.6, 1.0]].forEach(([a, b, r]) => { const m = add(new T.SphereGeometry(r, 14, 10), cm, a, b, 0, g); m.scale.z = 0.5; }); }); }
 
   /* ── 집으로 가는 길: 출발선 남쪽 안내판 + 기록판 ── */
-  { const sp = new T.Group(); sp.position.set(9, 0, 36.5); G.add(sp); box(0.14, 2.4, 0.14, M(0x8a5a3c), 0, 1.2, 0, sp);
+  { const sp = new T.Group(); sp.position.set(5.2, 0, PZ + RW / 2 + 1.2); sp.rotation.y = Math.PI; G.add(sp); box(0.14, 2.4, 0.14, M(0x8a5a3c), 0, 1.2, 0, sp);
     const c = canTex(256, 80, (g, w, h) => { g.fillStyle = '#a8734a'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff6e4'; g.font = 'bold 34px "Gowun Dodum", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('🏠 우리 집 ←', w / 2, h / 2 + 2); });
-    const pl = add(new T.PlaneGeometry(1.6, 0.5), new T.MeshBasicMaterial({ map: c, side: T.DoubleSide }), 0.5, 2.0, 0, sp); CI.push([9, 36.5, 0.3]);
-    ZONES.push({ k: 'home', f: 0, x: BX + 9, z: 35.4, r: 2.0, label: '집으로 돌아가기' }); }
+    const pl = add(new T.PlaneGeometry(1.6, 0.5), new T.MeshBasicMaterial({ map: c, side: T.DoubleSide }), 0.5, 2.0, 0, sp); CI.push([5.2, PZ + RW / 2 + 1.2, 0.3]);
+    ZONES.push({ k: 'home', f: 0, x: BX + 5.2, z: PZ + RW / 2 + 0.2, r: 2.0, label: '집으로 돌아가기' }); }
   function drawBoard() {}   /* 바닷가 기록판은 없앰 (기록은 화면 오른쪽 위에 표시) */
 
   /* ── 충돌 · 이동 범위 ── */
@@ -207,6 +199,6 @@ window.buildBeach = function (C) {
   }
 
   /* 도착 지점 (집에서 오면 출발선 남쪽에서 북쪽을 봄) */
-  const ARRIVE = { x: BX + 9, z: 34.2, rot: Math.PI };
-  return { BX, L, UNIT_M, G, cl, progress, resolve, update, SEATS, ZONES, ARRIVE, drawBoard, isOn: x => x > BX - 200 };
+  const ARRIVE = { x: BX - 1, z: PZ, rot: Math.PI };   /* 데크길 위에서 바다를 보며 도착 */
+  return { BX, L, G, cl, progress, resolve, update, SEATS, ZONES, ARRIVE, drawBoard, isOn: x => x > BX - 200 };
 };
