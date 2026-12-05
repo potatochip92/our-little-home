@@ -391,16 +391,23 @@ $('#dform').addEventListener('submit', async e => { e.preventDefault(); const te
 
 /* 우리 나무: 보고 싶을 때 물 주기 */
 function renderTree() {
-  if (W3) W3.setTree(waters.length);
+  if (W3) W3.setTree(waters.length); updateWaterBtn();
   const mine = waters.filter(w => w.by === me).length;
   $('#tcount').textContent = `물 ${waters.length}번` + (waters.length ? ` · 내가 ${mine}번` : '');
   $('#tlog').innerHTML = waters.length ? waters.slice(0, 50).map(w => `<li><b>${esc(nm(w.by))}</b> · ${esc(when(w.at))}</li>`).join('') : '<li class="meta">아직 아무도 물을 안 줬어요.</li>';
 }
 let lastWater = 0;
+/* 물 주기는 한 사람당 1시간에 한 번 */
+const WATER_GAP = 60 * 60 * 1000;
+function myLastWater() { let t = 0; waters.forEach(w => { if (w.by === me && +w.at > t) t = +w.at; }); try { t = Math.max(t, +localStorage.getItem('olh_water_' + me) || 0); } catch (e) {} return t; }
+function waterLeft() { return Math.max(0, myLastWater() + WATER_GAP - Date.now()); }
+function updateWaterBtn() { const b = $('#twater'); if (!b) return; const left = waterLeft(); b.disabled = left > 0; b.textContent = left > 0 ? `💧 ${Math.ceil(left / 60000)}분 뒤에 또 줄 수 있어요` : '💧 물 주기'; }
+setInterval(updateWaterBtn, 20000);
 async function water() {
-  openSheet('#treep');
+  openSheet('#treep'); updateWaterBtn();
+  const left = waterLeft(); if (left > 0) { toast(`나무가 아직 촉촉해요 💧 ${Math.ceil(left / 60000)}분 뒤에 또 줄 수 있어요`); return; }
   if (Date.now() - lastWater < 4000) return;
-  lastWater = Date.now(); if (W3) W3.water();
+  lastWater = Date.now(); try { localStorage.setItem('olh_water_' + me, String(Date.now())); } catch (er) {} updateWaterBtn(); if (W3) W3.water();
   if (!dbx || !me) return;
   if (isGuest()) { toast('나무에 물을 줬어요 (손님은 기록이 남지 않아요)'); return; }
   try { await ready; await set(push(ref(dbx, P.water)), { by: me, at: serverTimestamp() }); toast('우리 나무에 물을 줬어요. 기록에 남았어요'); }
@@ -462,7 +469,7 @@ $('#callmsgs').addEventListener('click', async e => { const b = e.target.closest
   const other = me === 'minseong' ? 'dokyung' : 'minseong', topic = await callTopic(other); if (!topic) { openCall(); return; }
   const msg = CALL_MSGS[+b.dataset.m] || CALL_MSGS[0]; b.disabled = true;
   try { const r = await fetch('https://ntfy.sh/', { method: 'POST', body: JSON.stringify({ topic, title: `${nm(me)}이가 불러요 📣`, message: msg, tags: ['house', 'heart'], priority: 4, click: location.origin + location.pathname }) });
-    if (!r.ok) throw new Error(r.status); callLastT = Date.now(); closeSheet('#callp'); toast(`${nm(other)}이에게 보냈어요 📣`); if (W3) W3.act('wave');
+    if (!r.ok) throw new Error(r.status); callLastT = Date.now(); closeSheet('#callp'); toast(`${nm(other)}이에게 보냈어요 📣`);
   } catch (err) { toast('보내지 못했어요. 잠시 뒤 다시 해 주세요'); } finally { b.disabled = false; } });
 
 

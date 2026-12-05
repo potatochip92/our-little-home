@@ -1693,12 +1693,14 @@ window.makeWorld = function (o) {
     else if (a.lie) { const roll = a.cuddle ? (a.kind === 'f' ? -1.15 : 1.15) : 0; a.g.rotation.order = 'XYZ'; a.g.position.set(a.pos.x + (a.cuddle ? (a.kind === 'f' ? -0.18 : 0.18) : 0), F[a.floor] + 0.97, a.pos.z); a.g.rotation.set(-Math.PI / 2, roll, 0); a.moving = false; }
     else { a.g.rotation.order = 'YXZ'; a.g.position.set(a.pos.x, F[a.floor], a.pos.z); a.g.rotation.set(0, a.rot, 0); }
   }
-  function placeLabel(div, x, y, z, text, show) {
+  function placeLabel(div, x, y, z, text, show, clamp) {
     if (!show) { div.style.display = 'none'; return; }
     v3.set(x, y, z).project(cam);
+    if (clamp && v3.z < 1) { v3.x = Math.max(-0.82, Math.min(0.82, v3.x)); v3.y = Math.max(-0.6, Math.min(0.74, v3.y)); }
     const vis = v3.z < 1 && Math.abs(v3.x) < 1.1 && Math.abs(v3.y) < 1.1;
     div.style.display = vis ? '' : 'none';
-    if (vis) { div.style.left = ((v3.x + 1) / 2 * W) + 'px'; div.style.top = ((1 - v3.y) / 2 * H2) + 'px'; if (text != null && div.textContent !== text) div.textContent = text; }
+    if (vis) { let lx = (v3.x + 1) / 2 * W; if (clamp) { const hw = (div.offsetWidth || 120) / 2 + 8; lx = Math.max(hw, Math.min(W - hw, lx)); }
+      div.style.left = lx + 'px'; div.style.top = ((1 - v3.y) / 2 * H2) + 'px'; if (text != null && div.textContent !== text) div.textContent = text; }
   }
   function frame(now) {
     requestAnimationFrame(frame);
@@ -1822,8 +1824,8 @@ window.makeWorld = function (o) {
     cam.position.copy(camPos); cam.lookAt(look);
     r.render(sc, cam);
     { const n = o.nm(o.getMe()); placeLabel(meA.tag, meA.pos.x, F[f] + 2.25, meA.pos.z, n === '나' ? '나' : n + ' (나)', true);
-      placeLabel(meA.bub, meA.pos.x, F[f] + 2.95, meA.pos.z, null, true); if (t > meA.bubT) meA.bub.hidden = true; }
-    others.forEach(a => { const vis = a.g.visible; placeLabel(a.tag, a.pos.x, F[a.floor] + 2.25, a.pos.z, o.nm(a.id), vis); placeLabel(a.bub, a.pos.x, F[a.floor] + 2.95, a.pos.z, null, vis); if (t > a.bubT) a.bub.hidden = true; });
+      placeLabel(meA.bub, meA.pos.x, F[f] + (meA.sit ? 2.15 : 2.95), meA.pos.z, null, true, !!meA.seat); if (t > meA.bubT) meA.bub.hidden = true; }
+    others.forEach(a => { const vis = a.g.visible; placeLabel(a.tag, a.pos.x, F[a.floor] + 2.25, a.pos.z, o.nm(a.id), vis); placeLabel(a.bub, a.pos.x, F[a.floor] + (a.sit ? 2.15 : 2.95), a.pos.z, null, vis, !!meA.seat); if (t > a.bubT) a.bub.hidden = true; });
     { const mb = meA.bub; if (!mb.hidden && mb.style.display !== 'none') others.forEach(a => { const b = a.bub; if (b.hidden || b.style.display === 'none') return;   /* 말풍선이 겹치면 상대 것을 위로 */
         const r1 = mb.getBoundingClientRect(), r2 = b.getBoundingClientRect(); if (r1.left < r2.right && r2.left < r1.right && r1.top < r2.bottom && r2.top < r1.bottom) b.style.top = (parseFloat(mb.style.top) - r1.height - 6) + 'px'; }); }
     placeLabel(dogBub, dog.pos.x, 1.7, dog.pos.z, null, true);
