@@ -991,16 +991,26 @@ window.makeWorld = function (o) {
     return (texCache[id] = t);
   }
   function board(list) {
-    pinsG.children.slice().forEach(c => pinsG.remove(c)); pins = [];
+    pinsG.children.slice().forEach(c => pinsG.remove(c)); pins = []; bubbles.length = 0;
     list.slice(0, 8).forEach((d, i) => {
       const x = -1.62 + (i % 4) * 1.08, y = 0.6 - Math.floor(i / 4) * 1.18, tilt = ((i * 37) % 9 - 4) * 0.02;
       const card = new T.Group(); card.position.set(x, y, 0); card.rotation.z = tilt; pinsG.add(card);
       if (d.photo) add(new T.PlaneGeometry(0.96, 1.04), new T.MeshBasicMaterial({ color: 0xffffff }), 0, -0.03, 0.005, card);
       const m = add(new T.PlaneGeometry(0.86, 0.86), new T.MeshBasicMaterial({ map: d.photo ? photoTex(d.photo) : noteTex(d.text) }), 0, 0, 0.01, card);
       m.userData.post = d.id; pins.push(m);
-      add(new T.SphereGeometry(0.045, 8, 6), M([0xe2475a, 0x3f7fd0, 0xf0b43c][i % 3]), 0, 0.44, 0.04, card);
+      add(new T.SphereGeometry(d.newc ? 0.065 : 0.045, 8, 6), d.newc ? M(0xff2a3c, 0xff2a3c, 0.6) : M([0xe2475a, 0x3f7fd0, 0xf0b43c][i % 3]), 0, 0.44, 0.04, card);
+      if (d.newc) { const b = add(new T.PlaneGeometry(0.62, 0.5), new T.MeshBasicMaterial({ map: bubbleTex(d.newc), transparent: true, depthWrite: false }), 0.3, 0.78, 0.08, card); b.userData.y0 = 0.78; b.userData.ph = i; bubbles.push(b); }
     });
   }
+  const bubbles = [], bubbleTexC = {};
+  function bubbleTex(n) { n = Math.min(9, n); if (bubbleTexC[n]) return bubbleTexC[n]; return bubbleTexC[n] = canTex(128, 104, (g, w, h) => {
+    g.fillStyle = '#ffffff'; g.strokeStyle = '#e2475a'; g.lineWidth = 6; g.beginPath(); g.moveTo(22, 6); g.lineTo(106, 6); g.quadraticCurveTo(122, 6, 122, 22); g.lineTo(122, 62); g.quadraticCurveTo(122, 78, 106, 78); g.lineTo(52, 78); g.lineTo(30, 98); g.lineTo(34, 78); g.lineTo(22, 78); g.quadraticCurveTo(6, 78, 6, 62); g.lineTo(6, 22); g.quadraticCurveTo(6, 6, 22, 6); g.fill(); g.stroke();
+    g.fillStyle = '#e2475a'; g.font = 'bold 40px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('💬' + n, 64, 44); }); }
+  /* 서재 일기장: 새 댓글이 있으면 반짝이 + 꽂힌 쪽지 */
+  const diaryFx = new T.Group(); diaryFx.position.set(-9.1, F[1] + 0.9, -13.15); diaryFx.visible = false; G.i2.add(diaryFx);
+  { const nt = add(new T.PlaneGeometry(0.12, 0.16), new T.MeshBasicMaterial({ color: 0xffd36b, side: T.DoubleSide }), 0.04, 0.03, -0.12, diaryFx); nt.rotation.set(-0.3, 0.4, 0.2);
+    for (let k = 0; k < 7; k++) { const sp = add(new T.OctahedronGeometry(0.055, 0), new T.MeshBasicMaterial({ color: k % 2 ? 0xffe27a : 0xff9fb8, transparent: true }), 0, 0, 0, diaryFx); sp.userData.k = k; } }
+  function marks(o) { diaryFx.visible = !!(o && o.diary); }
 
   /* 눈 */
   const SN = 700, snowGeo = new T.BufferGeometry(), sp = new Float32Array(SN * 3);
@@ -1673,6 +1683,9 @@ window.makeWorld = function (o) {
     }
     snow.position.set(meA.pos.x, 0, meA.pos.z);
     if (G.i1.visible && t - tvLast > 1 / 15) { tvLast = t; drawTV(t); tvTex.needsUpdate = true; }
+    bubbles.forEach(b => { b.position.y = b.userData.y0 + Math.sin(t * 2.4 + b.userData.ph) * 0.05; });
+    if (diaryFx.visible && G.i2.visible) diaryFx.children.forEach(c => { if (c.userData.k == null) return; const k = c.userData.k, a = t * 1.3 + k * 0.9, r = 0.22 + 0.06 * Math.sin(t * 2 + k);
+      c.position.set(Math.cos(a) * r, 0.12 + 0.1 * Math.sin(t * 1.7 + k * 1.3), Math.sin(a) * r); c.rotation.y = t * 3 + k; c.material.opacity = 0.5 + 0.5 * Math.sin(t * 5 + k * 2); });
     /* 물주기 효과 */
     const wt = t - waterT;
     can.rotation.z = wt < 2.2 ? -0.9 * Math.min(1, wt * 3) * (wt < 1.8 ? 1 : (2.2 - wt) / 0.4) : 0; can.position.set(wt < 2.2 ? -0.55 : -0.9, wt < 2.2 ? 0.9 : 0, 0.4);
@@ -1703,7 +1716,7 @@ window.makeWorld = function (o) {
   callDog(meA);
 
   return {
-    peers, board, act, sit, seat, travel, setRun(v) { runOn = !!v; }, runBoard(rec) { if (BEACH) BEACH.drawBoard(rec); }, photoPose() { if (onBeachX(meA.pos.x) && Math.hypot(meA.pos.x - (BEACH.BX - 28), meA.pos.z + 36) < 4) { meA.rot = 0; meA.hasTgt = false; meA.tgt.copy(meA.pos); act('wave'); } }, photo() { const sp = cam.position.clone(), sq = cam.quaternion.clone(), sf = cam.fov; if (onBeachX(meA.pos.x) && BEACH && Math.hypot(meA.pos.x - (BEACH.BX - 28), meA.pos.z + 36) < 4) { cam.position.set(BEACH.BX - 28, 1.75, -32.0); cam.fov = 62; cam.updateProjectionMatrix(); cam.lookAt(BEACH.BX - 28, 1.55, -37); } r.render(sc, cam); const u = r.domElement.toDataURL('image/jpeg', 0.92); cam.position.copy(sp); cam.quaternion.copy(sq); cam.fov = sf; cam.updateProjectionMatrix(); return u; }, onBeach() { return onBeachX(meA.pos.x); }, go, setTree, lie, pet, scope, bath, cuddle, chat,
+    peers, board, marks, act, sit, seat, travel, setRun(v) { runOn = !!v; }, runBoard(rec) { if (BEACH) BEACH.drawBoard(rec); }, photoPose() { if (onBeachX(meA.pos.x) && Math.hypot(meA.pos.x - (BEACH.BX - 28), meA.pos.z + 36) < 4) { meA.rot = 0; meA.hasTgt = false; meA.tgt.copy(meA.pos); act('wave'); } }, photo() { const sp = cam.position.clone(), sq = cam.quaternion.clone(), sf = cam.fov; if (onBeachX(meA.pos.x) && BEACH && Math.hypot(meA.pos.x - (BEACH.BX - 28), meA.pos.z + 36) < 4) { cam.position.set(BEACH.BX - 28, 1.75, -32.0); cam.fov = 62; cam.updateProjectionMatrix(); cam.lookAt(BEACH.BX - 28, 1.55, -37); } r.render(sc, cam); const u = r.domElement.toDataURL('image/jpeg', 0.92); cam.position.copy(sp); cam.quaternion.copy(sq); cam.fov = sf; cam.updateProjectionMatrix(); return u; }, onBeach() { return onBeachX(meA.pos.x); }, go, setTree, lie, pet, scope, bath, cuddle, chat,
     water() { waterT = performance.now() / 1000; },
     setPic,
     setKind(k) { k = k === 'f' ? 'f' : k === 'g' ? 'g' : 'm'; if (meA.kind === k) return; meA = swapKind(meA, k); meA.tag.classList.add('me'); lastSent = ''; },
