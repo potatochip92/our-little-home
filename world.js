@@ -1842,6 +1842,9 @@ window.makeWorld = function (o) {
     snow.position.set(meA.pos.x, 0, meA.pos.z);
     if (G.i1.visible && t - tvLast > 1 / 15) { tvLast = t; drawTV(t); tvTex.needsUpdate = true; }
     tickSky(t); stars.position.copy(cam.position);
+    if (window.Sound && Sound.amb && (t - (window.__ambT || 0) > 0.2)) { window.__ambT = t; const bx = onBeachX(meA.pos.x);
+      Sound.amb('sea', bx ? Math.max(0.35, Math.min(1, 1.15 - (meA.pos.z + 40) / 40)) : 0);
+      const fd = Math.hypot(meA.pos.x - FIRE.x, meA.pos.z - FIRE.z); Sound.amb('fire', FIRE.lit && !bx && meA.floor === 0 && !insideHouse(meA.pos.x, meA.pos.z) ? (meA.seat === 'fire' ? 1 : Math.max(0, 1 - fd / 8)) : 0); }
     BL.tgt = SKY.k && SKY.k.night > 0.5 ? 1 : 0; if (Math.abs(BL.tgt - BL.cur) > 0.001) { BL.cur += Math.sign(BL.tgt - BL.cur) * Math.min(Math.abs(BL.tgt - BL.cur), dt * 0.6); const v = Math.max(0.01, BL.cur); BLINDS.forEach(m => { m.scale.y = v; m.userData.bar.position.y = -0.02 - m.userData.h * v; }); }
     for (let i = flyH.length - 1; i >= 0; i--) { const f = flyH[i], u = Math.max(0, Math.min(1, (t - f.userData.t0) / 0.9)), to = v3.set(meA.pos.x, F[meA.floor] + 1.4, meA.pos.z);
       f.position.lerpVectors(f.userData.from, to, u); f.position.y += Math.sin(u * Math.PI) * 1.6; f.rotation.y = t * 8; f.scale.setScalar(0.35 * (1 - u * 0.6)); if (u >= 1) { sc.remove(f); flyH.splice(i, 1); } }

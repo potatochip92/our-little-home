@@ -32,7 +32,7 @@
       finally { b.disabled = false; } });
     el.querySelector('.wlistb').addEventListener('click', () => { const L = window.__wishList ? window.__wishList() : [];
       wl.querySelector('ul').innerHTML = L.length ? L.map(w => '<li><p></p><span></span></li>').join('') : '<li class="none">아직 적은 소원이 없어요. 별똥별을 잡아 보세요.</li>';
-      wl.querySelectorAll('li').forEach((li, i) => { if (!L[i]) return; li.querySelector('p').textContent = L[i].text; li.querySelector('span').textContent = L[i].by + ' · ' + L[i].at; if (L[i].isNew) { const b = document.createElement('b'); b.className = 'wnew'; b.textContent = 'NEW'; li.querySelector('p').prepend(b); } });
+      wl.querySelectorAll('li').forEach((li, i) => { if (!L[i]) return; li.querySelector('p').textContent = L[i].text; li.querySelector('span').textContent = L[i].by + ' · ' + L[i].at; if (L[i].who) li.classList.add('by-' + L[i].who); if (L[i].isNew) { const b = document.createElement('b'); b.className = 'wnew'; b.textContent = 'NEW'; li.querySelector('p').prepend(b); } });
       wl.hidden = false; });
     wl.querySelector('.wclose').addEventListener('click', () => { wl.hidden = true; });
     const down = (x, y) => { drag = { x, y, cx, cy, t: performance.now(), moved: 0 }; vx = vy = 0; };

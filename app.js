@@ -266,7 +266,7 @@ function renderBoard() {
   if (!posts.length) { el.innerHTML = '<p class="empty">아직 붙은 게 없어요. 위의 \'글 남기기\'로 첫 사진이나 메모를 남겨보세요.</p>'; return; }
   el.innerHTML = posts.map(b => {
     const rs = Object.entries(replies[b.id] || {}).map(([rid, v]) => ({ rid, ...v })).sort((x, y) => (x.at || 0) - (y.at || 0));
-    return `<article class="post${newCount(b.id) || isNewPost(b, 'board') ? ' hasnew' : ''}" id="post-${esc(b.id)}">${cBadge(b.id, isNewPost(b, 'board'))}${b.photo ? `<img alt="" data-photo="${esc(b.photo)}" data-z>` : ''}${b.text ? `<div class="in"><p>${esc(b.text)}</p></div>` : ''}
+    return `<article class="post by-${esc(b.by || '')}${newCount(b.id) || isNewPost(b, 'board') ? ' hasnew' : ''}" id="post-${esc(b.id)}">${cBadge(b.id, isNewPost(b, 'board'))}${b.photo ? `<img alt="" data-photo="${esc(b.photo)}" data-z>` : ''}${b.text ? `<div class="in"><p>${esc(b.text)}</p></div>` : ''}
       <div class="in" style="padding-top:0"><span class="meta">${esc(nm(b.by))} · ${esc(when(b.at))}</span> ${b.by === me ? `<button class="link" data-bdel="${esc(b.id)}">떼기</button>` : ''}${reactBar('b_' + b.id)}</div>
       <div class="reps" style="margin-top:auto">${rs.map(x => `<div class="rep"><b>${esc(nm(x.by))}</b> ${esc(x.text)} <span class="meta">· ${esc(when(x.at))}</span>${x.by === me ? ` <button class="link" data-rdel="${esc(b.id)}/${esc(x.rid)}">지우기</button>` : ''}</div>`).join('')}
         <form class="rform" data-rform="${esc(b.id)}"><input data-rin="${esc(b.id)}" maxlength="300" placeholder="리플 달기" aria-label="리플"><button type="submit">등록</button></form></div></article>`;
@@ -351,7 +351,7 @@ $('#mus').addEventListener('click', () => { const S = SND(); if (!S) return; con
 
 /* 별똥별 소원 */
 window.__saveWish = async text => { if (!dbx || !me) throw new Error('no'); await ready; await set(push(ref(dbx, P.wish)), { text: String(text).slice(0, 200), by: me, at: serverTimestamp() }); };
-window.__wishList = () => wishes.map(w => ({ text: w.text, by: nm(w.by), at: when(w.at), isNew: isNewPost(w, 'wish') }));
+window.__wishList = () => wishes.map(w => ({ text: w.text, who: w.by, by: nm(w.by), at: when(w.at), isNew: isNewPost(w, 'wish') }));
 
 /* 서재 일기장 */
 function renderDiary() {
@@ -359,7 +359,7 @@ function renderDiary() {
   const el = $('#dlist'), drafts = {}; el.querySelectorAll('input[data-drin]').forEach(i => { if (i.value) drafts[i.dataset.drin] = i.value; });
   const focused = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.drin;
   el.innerHTML = diary.length ? diary.map(d => { const rs = Object.entries(replies[d.id] || {}).map(([rid, v]) => ({ rid, ...v })).sort((x, y) => (x.at || 0) - (y.at || 0));
-    return `<article class="entry${newCount(d.id) || isNewPost(d, 'diary') ? ' hasnew' : ''}">${cBadge(d.id, isNewPost(d, 'diary'))}<span class="meta">${esc(nm(d.by))} · ${esc(when(d.at))}</span>${d.by === me ? ` <button class="link" data-ddel="${esc(d.id)}">지우기</button>` : ''}<p>${esc(d.text)}</p>${reactBar('d_' + d.id)}
+    return `<article class="entry by-${esc(d.by || '')}${newCount(d.id) || isNewPost(d, 'diary') ? ' hasnew' : ''}">${cBadge(d.id, isNewPost(d, 'diary'))}<span class="meta">${esc(nm(d.by))} · ${esc(when(d.at))}</span>${d.by === me ? ` <button class="link" data-ddel="${esc(d.id)}">지우기</button>` : ''}<p>${esc(d.text)}</p>${reactBar('d_' + d.id)}
       <div class="reps dreps">${rs.map(x => `<div class="rep"><b>${esc(nm(x.by))}</b> ${esc(x.text)} <span class="meta">· ${esc(when(x.at))}</span>${x.by === me ? ` <button class="link" data-drdel="${esc(d.id)}/${esc(x.rid)}">지우기</button>` : ''}</div>`).join('')}
         <form class="rform" data-drform="${esc(d.id)}"><input data-drin="${esc(d.id)}" maxlength="300" placeholder="댓글 달기" aria-label="댓글"><button type="submit">등록</button></form></div></article>`; }).join('')
     : '<p class="empty">아직 일기가 없어요. \'일기 쓰기\'로 첫 장을 써보세요.</p>';

@@ -89,6 +89,34 @@
     whee(t) { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(500, t); o.frequency.exponentialRampToValueAtTime(1400, t + 0.6); env(g, t, 0.02, 0.08, 0.7); o.connect(g); g.connect(sfxBus); o.start(t); o.stop(t + 0.8); }
   };
 
+  /* 환경음: 바다(파도), 모닥불(타닥타닥). 세기 0~1 을 매 프레임 받아서 부드럽게 따라감 */
+  const AMB = { sea: { lv: 0, set: -1, g: null, nextWave: 0 }, fire: { lv: 0, set: -1, g: null, nextPop: 0 } };
+  let ambTimer = 0, longNoise = null;
+  function lnoise() { if (longNoise) return longNoise; const n = ctx.sampleRate * 4; longNoise = ctx.createBuffer(1, n, ctx.sampleRate); const d = longNoise.getChannelData(0); let b = 0;
+    for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1; b = (b + 0.02 * w) / 1.02; d[i] = w * 0.6 + b * 3.0; } return longNoise; }
+  function loopSrc() { const s = ctx.createBufferSource(); s.buffer = lnoise(); s.loop = true; s.start(ctx.currentTime, Math.random() * 3); return s; }
+  function buildSea() { const A = AMB.sea; A.g = ctx.createGain(); A.g.gain.value = 0; A.g.connect(master);
+    const src = loopSrc(), lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 420; A.swell = ctx.createGain(); A.swell.gain.value = 0.25; src.connect(lp); lp.connect(A.swell); A.swell.connect(A.g);
+    const src2 = loopSrc(), bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2200; bp.Q.value = 0.6; A.wash = ctx.createGain(); A.wash.gain.value = 0.02; src2.connect(bp); bp.connect(A.wash); A.wash.connect(A.g); }
+  function buildFire() { const A = AMB.fire; A.g = ctx.createGain(); A.g.gain.value = 0; A.g.connect(master);
+    const src = loopSrc(), lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 220; const rg = ctx.createGain(); rg.gain.value = 0.55; src.connect(lp); lp.connect(rg); rg.connect(A.g);
+    const src2 = loopSrc(), bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1400; bp.Q.value = 0.8; A.hiss = ctx.createGain(); A.hiss.gain.value = 0.05; src2.connect(bp); bp.connect(A.hiss); A.hiss.connect(A.g); }
+  function crack(t, A) { const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = noise(); f.type = 'bandpass'; f.frequency.value = 1500 + Math.random() * 4500; f.Q.value = 1.5;
+    const big = Math.random() < 0.15, len = big ? 0.05 : 0.008 + Math.random() * 0.02; env(g, t, 0.001, (big ? 0.9 : 0.35) * (0.5 + Math.random() * 0.5), len); s.connect(f); f.connect(g); g.connect(A.g); s.start(t, Math.random() * 0.8); s.stop(t + len + 0.05); }
+  function ambTick() { if (!ctx) return; const now = ctx.currentTime;
+    const S = AMB.sea, F = AMB.fire;
+    if (S.g && S.lv > 0.01 && now > S.nextWave) { const up = 1.6 + Math.random() * 1.2, down = 2.4 + Math.random() * 1.8, pk = 0.7 + Math.random() * 0.3;
+      S.swell.gain.cancelScheduledValues(now); S.swell.gain.setValueAtTime(S.swell.gain.value, now); S.swell.gain.linearRampToValueAtTime(pk, now + up); S.swell.gain.linearRampToValueAtTime(0.22, now + up + down);
+      S.wash.gain.cancelScheduledValues(now); S.wash.gain.setValueAtTime(0.02, now + up * 0.6); S.wash.gain.linearRampToValueAtTime(0.16 * pk, now + up + 0.3); S.wash.gain.linearRampToValueAtTime(0.015, now + up + down);
+      S.nextWave = now + up + down * 0.8 + Math.random() * 1.5; }
+    if (F.g && F.lv > 0.01) { while (F.nextPop < now + 0.3) { F.nextPop = Math.max(F.nextPop, now) + (Math.random() < 0.3 ? 0.03 + Math.random() * 0.06 : 0.12 + Math.random() * 0.4); crack(F.nextPop, F); }
+      F.hiss.gain.setTargetAtTime(0.03 + Math.random() * 0.05, now, 0.15); } }
+  function amb(k, lv) { const A = AMB[k]; if (!A) return; lv = Math.max(0, Math.min(1, lv || 0)); A.lv = lv;
+    if (!ctx) { if (lv <= 0) return; if (!ensure()) return; }
+    if (!A.g) { if (lv <= 0) return; k === 'sea' ? buildSea() : buildFire(); }
+    if (!ambTimer) ambTimer = setInterval(ambTick, 150);
+    if (Math.abs(lv - A.set) > 0.02) { A.set = lv; A.g.gain.setTargetAtTime(lv * (k === 'sea' ? 0.55 : 0.6), ctx.currentTime, 0.6); } }
+
   window.Sound = {
     unlock() { if (!ensure()) return; if (ctx.state === 'suspended') ctx.resume(); if (started) startLoop(); },
     start() { started = true; if (!ensure()) return; if (ctx.state === 'suspended') ctx.resume(); startLoop(); },
@@ -97,6 +125,7 @@
     toggle() { enabled = !enabled; try { localStorage.setItem('ourhome.bgm', enabled ? 'on' : 'off'); } catch (e) { }
       if (ensure()) { bgmBus.gain.setTargetAtTime(enabled ? 0.32 : 0, ctx.currentTime, 0.1); if (enabled) { curMode = null; if (ctx.state === 'suspended') ctx.resume(); startLoop(); } }
       return enabled; },
+    amb(k, lv) { try { amb(k, lv); } catch (e) { } },
     sfx(k) { if (!ensure() || !SFX[k]) return; if (ctx.state === 'suspended') ctx.resume(); SFX[k](ctx.currentTime + 0.02); }
   };
   ['pointerdown', 'touchend', 'keydown'].forEach(n => addEventListener(n, () => window.Sound.unlock(), { passive: true }));
