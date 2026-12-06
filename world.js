@@ -1069,7 +1069,18 @@ window.makeWorld = function (o) {
       t.needsUpdate = true; }; im.src = url; }).catch(() => {});
     return (texCache[id] = t);
   }
+  /* '새 게시물'·'새 일기'·'새 댓글' 알림 표지: 게시판·일기장 위에 둥실 */
+  const tagTexC = {};
+  function tagTex(text) { if (tagTexC[text]) return tagTexC[text]; return tagTexC[text] = canTex(320, 112, (g, w, h) => {
+    g.fillStyle = '#e2475a'; g.beginPath(); g.moveTo(40, 8); g.lineTo(280, 8); g.quadraticCurveTo(312, 8, 312, 40); g.lineTo(312, 64); g.quadraticCurveTo(312, 88, 280, 88); g.lineTo(178, 88); g.lineTo(160, 106); g.lineTo(142, 88); g.lineTo(40, 88); g.quadraticCurveTo(8, 88, 8, 64); g.lineTo(8, 40); g.quadraticCurveTo(8, 8, 40, 8); g.fill();
+    g.strokeStyle = '#ffffff'; g.lineWidth = 5; g.stroke(); g.fillStyle = '#ffffff'; g.font = 'bold 46px "Gowun Dodum", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 160, 50); }); }
+  function makeTags(grp, x, y, z, sc0) { const T2 = []; ['a', 'b'].forEach(() => { const sp = new T.Sprite(new T.SpriteMaterial({ map: tagTex('새 댓글'), transparent: true, depthTest: false })); sp.scale.set(1.6 * sc0, 0.56 * sc0, 1); sp.visible = false; sp.renderOrder = 10; grp.add(sp); T2.push(sp); });
+    return { set(texts) { T2.forEach((sp, i) => { const tx = texts[i]; sp.visible = !!tx; if (tx) { sp.material.map = tagTex(tx); sp.material.needsUpdate = true; } }); const n = texts.length; T2.forEach((sp, i) => { sp.userData.base = [x, y + (n - 1 - i) * 0.64 * sc0, z]; }); },
+      tick(t) { T2.forEach((sp, i) => { if (!sp.visible) return; const b = sp.userData.base; sp.position.set(b[0], b[1] + Math.sin(t * 2.4 + i * 1.3) * 0.08 * sc0, b[2]); }); } }; }
+  const boardTags = makeTags(sc, BOARD.x + 0.25, 4.85, BOARD.z + 0.6, 1.0);
+  const diaryTags = makeTags(G.i2, -9.1, F[1] + 1.75, -13.15, 0.55);
   function board(list) {
+    boardTags.set([list.some(d => d.newp) && '새 게시물', list.some(d => d.newc > 0) && '새 댓글'].filter(Boolean));
     pinsG.children.slice().forEach(c => pinsG.remove(c)); pins = []; bubbles.length = 0;
     list.slice(0, 8).forEach((d, i) => {
       const x = -1.62 + (i % 4) * 1.08, y = 0.6 - Math.floor(i / 4) * 1.18, tilt = ((i * 37) % 9 - 4) * 0.02;
@@ -1094,7 +1105,7 @@ window.makeWorld = function (o) {
   { const bb = add(new T.PlaneGeometry(0.7, 0.56), new T.MeshBasicMaterial({ map: bubbleTex('NEW'), transparent: true, depthWrite: false, side: T.DoubleSide }), 0, 0.75, 0, wishFx); bb.userData.y0 = 0.75; wishFx.userData.bb = bb;
     const ss = new T.Shape(); for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2 - Math.PI / 2, r = k % 2 ? 0.035 : 0.08; k ? ss.lineTo(Math.cos(a) * r, Math.sin(a) * r) : ss.moveTo(Math.cos(a) * r, Math.sin(a) * r); }
     const sg = new T.ShapeGeometry(ss); for (let k = 0; k < 9; k++) { const st = add(sg, new T.MeshBasicMaterial({ color: k % 3 ? 0xffe27a : 0xbfe6ff, transparent: true, side: T.DoubleSide, depthWrite: false }), 0, 0, 0, wishFx); st.userData.k = k; } }
-  function marks(o) { diaryFx.visible = !!(o && o.diary); wishFx.visible = !!(o && o.wish); }
+  function marks(o) { diaryFx.visible = !!(o && o.diary); diaryTags.set([o && o.dpost && '새 일기', o && o.dcmt && '새 댓글'].filter(Boolean)); wishFx.visible = !!(o && o.wish); }
 
   /* 눈 */
   const SN = 700, snowGeo = new T.BufferGeometry(), sp = new Float32Array(SN * 3);
@@ -1856,6 +1867,7 @@ window.makeWorld = function (o) {
       FIRE.sparks.forEach(sp => { const p = (t * 0.45 + sp.userData.ph) % 1; sp.position.set(Math.sin(sp.userData.ph * 40 + t) * 0.25 * p, 0.4 + p * 2.2, Math.cos(sp.userData.ph * 30 + t) * 0.25 * p); sp.material.opacity = 1 - p; });
       FIRE.light.intensity = (0.6 + 1.2 * (SKY.k ? SKY.k.night : 0)) * (0.85 + 0.15 * Math.sin(t * 17) * Math.sin(t * 5.3)); }
     bubbles.forEach(b => { b.position.y = b.userData.y0 + Math.sin(t * 2.4 + b.userData.ph) * 0.05; });
+    boardTags.tick(t); diaryTags.tick(t);
     if (wishFx.visible && G.iA.visible) { const bb = wishFx.userData.bb; bb.position.y = bb.userData.y0 + Math.sin(t * 2.2) * 0.06; bb.lookAt(cam.position);
       wishFx.children.forEach(c => { if (c.userData.k == null) return; const k = c.userData.k, a = t * 0.9 + k * 0.7, r = 0.45 + 0.08 * Math.sin(t * 1.5 + k); c.position.set(Math.cos(a) * r, -0.2 + 0.5 * Math.sin(t * 0.8 + k * 0.9), Math.sin(a) * r); c.lookAt(cam.position); c.material.opacity = 0.4 + 0.6 * Math.abs(Math.sin(t * 3 + k)); }); }
     if (diaryFx.visible && G.i2.visible) diaryFx.children.forEach(c => { if (c.userData.k == null) return; const k = c.userData.k, a = t * 1.3 + k * 0.9, r = 0.22 + 0.06 * Math.sin(t * 2 + k);

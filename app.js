@@ -489,7 +489,7 @@ function isNewPost(p, cat) { if (!PEOPLE[me] || !p || p.by === me) return false;
   if (sm['__' + cat] == null) { sm['__' + cat] = Date.now(); saveSeen(); return false; } return (+p.at || 0) > sm['__' + cat]; }
 function cBadge(pid, np) { const n = Object.keys(replies[pid] || {}).length; if (!n && !np) return ''; const nw = newCount(pid);
   return `<span class="cbadges">${np ? '<span class="cbadge new nb" aria-label="새 글">NEW</span>' : ''}${n ? `<span class="cbadge${nw ? ' new' : ''}" aria-label="댓글 ${n}개${nw ? ', 새 댓글 ' + nw + '개' : ''}">💬 ${n}${nw ? '<i class="cdot"></i>' : ''}</span>` : ''}</span>`; }
-function updateMarks() { if (W3 && W3.marks) W3.marks({ diary: diary.some(d => newCount(d.id) > 0 || isNewPost(d, 'diary')), wish: wishes.filter(w => isNewPost(w, 'wish')).length }); }
+function updateMarks() { if (W3 && W3.marks) W3.marks({ diary: diary.some(d => newCount(d.id) > 0 || isNewPost(d, 'diary')), dpost: diary.some(d => isNewPost(d, 'diary')), dcmt: diary.some(d => newCount(d.id) > 0), wish: wishes.filter(w => isNewPost(w, 'wish')).length }); }
 
 
 /* ── 부엌 메뉴 칠판: 리플 저장 위치의 'zz_menu' 에 가장 최근 것을 씀 (규칙 변경 없음) ── */
