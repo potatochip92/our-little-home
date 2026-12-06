@@ -11,10 +11,21 @@
     { id: 'whale', t: '고래', m: '같이 바다 보러 가자 🐋', c: '#2f6fa8', g: ['......#.#.', '.......#..', '...######.', '..########', '.###.#####', '##########', '#########.', '.#######..', '#.#####...', '##........'] },
     { id: 'house', t: '우리 집', m: '우리의 작은 집 🏠', c: '#8a5a3c', g: ['....##....', '...####...', '..######..', '.########.', '##########', '.#......#.', '.#.##...#.', '.#.##.###.', '.#.##.###.', '.########.'] },
     { id: 'star', t: '별', m: '영천에 별 보러 가자 ⭐', c: '#e0a81a', g: ['....##....', '....##....', '...####...', '##########', '.########.', '..######..', '..######..', '.###..###.', '.##....##.', '#........#'] },
-    { id: 'mountain', t: '산', m: '갓바위 가는 길 ⛰️', c: '#3f7f48', g: ['......#...', '.....###..', '....#####.', '..#.######', '.###.#####', '#####.####', '######.###', '##########', '##########', '..........'] }
+    { id: 'mountain', t: '산', m: '갓바위 가는 길 ⛰️', c: '#3f7f48', g: ['......#...', '.....###..', '....#####.', '..#.######', '.###.#####', '#####.####', '######.###', '##########', '##########', '..........'] },
+    /* 20×20 */
+    { id: 'x20_pavilion', t: '영일대 해상누각', m: '우리가 시작된 곳, 영일대 🌊', c: '#c9455f', g: ['.........##.........', '........####........', '......########......', '....############....', '..################..', '.##################.', '....############....', '.....#..####..#.....', '.....##########.....', '.....#.#.##.#.#.....', '.....#.#.##.#.#.....', '.....##########.....', '...##############...', '....#..#....#..#....', '....#..#....#..#....', '.##.#..#.##.#..#.##.', '#..##..##..##..##..#', '....................', '..###...####...###..', '####################'] },
+    { id: 'x20_fire', t: '모닥불', m: '불멍하면서 이야기하자 🔥', c: '#e0622a', g: ['.........#..........', '........##..........', '........###....#....', '.......####...##....', '..#....#####..##....', '..##..######.###....', '..###.###.##.###....', '...######.#######...', '...#####..##.####...', '...####....#.####...', '....###......###....', '....####....####....', '.....##########.....', '......########......', '.##..............##.', '.####..........####.', '...#####....#####...', '.....##########.....', '...#####....#####...', '.####..........####.'] },
+    { id: 'x20_rose', t: '장미', m: '장미 아치 아래에서 🌹', c: '#d23a55', g: ['.......######.......', '.....###....###.....', '....##..####..##....', '...##.##....##.##...', '...#.##..##..##.#...', '...#.#..#..#..#.#...', '...#.##..##..##.#...', '...##.##....##.##...', '....##..####..##....', '.....###....###.....', '.......######.......', '.........##.........', '...###...##.....#...', '..#####..##...###...', '..######.##..#####..', '...#######..######..', '.....######.####....', '.........##.........', '.........##.........', '.........##.........'] },
+    { id: 'x20_sunrise', t: '일출', m: '같이 해 뜨는 거 보러 가자 🌅', c: '#ef8a2a', g: ['.........##.........', '.........##.........', '....................', '.......######.......', '.....##########.....', '....############....', '...##############...', '...##############...', '##.##############.##', '...##############...', '####################', '....................', '..######....######..', '....................', '.....##########.....', '....................', '...####......####...', '....................', '.......#######......', '....................'] },
+    { id: 'x20_bread', t: '식빵', m: '명덕빵앗간에서 처음 만난 날 🍞', c: '#c98a4a', g: ['....................', '.....##########.....', '...##############...', '..######....######..', '.####..........####.', '.###............###.', '.###............###.', '..##............##..', '..##...##..##...##..', '..##...##..##...##..', '..##............##..', '..##..##....##..##..', '..##...######...##..', '..##............##..', '..##............##..', '..##............##..', '..##............##..', '..################..', '..################..', '....................'] },
+    { id: 'x20_summit', t: '산 정상', m: '다음 등산은 어디로 갈까 ⛰️', c: '#3f7f48', g: ['.............#......', '.............###....', '.............#####..', '.............#......', '............###.....', '...........#####....', '..........#######...', '.........###.#####..', '....#...####..#####.', '...###.####....#####', '..#########.....####', '.###########.....###', '############......##', '#############......#', '##############......', '###############.....', '################....', '#################...', '##################..', '####################'] },
+    { id: 'x20_car', t: '드라이브', m: '드라이브 가자 🚗', c: '#3f7fd0', g: ['....................', '....................', '....................', '.......#########....', '......##...#...##...', '.....##....#....##..', '....##.....#.....##.', '..##################', '.###################', '####################', '####.###########.###', '####################', '.####...#####...####', '..#.###.......###...', '...#####.....#####..', '...#####.....#####..', '....###.......###...', '....................', '####################', '....................'] },
+    { id: 'x20_letter', t: '편지', m: '편지 써 줄게 💌', c: '#d65a7a', g: ['....................', '####################', '##................##', '###..............###', '####............####', '######........######', '#######......#######', '########....########', '####################', '####################', '#......##.##.......#', '#.....#######......#', '#.....#######......#', '#......#####.......#', '#.......###........#', '#........#.........#', '####################', '....................', '....................', '....................'] },
+    { id: 'x20_tree', t: '크리스마스 트리', m: '우리의 첫 크리스마스 🎄', c: '#2f8a4a', g: ['.........##.........', '........####........', '.........##.........', '.........##.........', '........####........', '.......######.......', '......###..###......', '.....##########.....', '.......######.......', '......########......', '.....###.##.###.....', '....############....', '......########......', '.....##########.....', '....###.####.###....', '...##############...', '..################..', '.........##.........', '.........##.........', '.......######.......'] },
+    { id: 'x20_snowman', t: '눈사람', m: '눈 오면 같이 만들자 ⛄', c: '#5a8fc0', g: ['.......######.......', '.......######.......', '.....##########.....', '.......######.......', '......#.#..#.#......', '......########......', '......###..###......', '.......######.......', '.....##########.....', '....###.####.###....', '....#####..#####....', '...######..######...', '...##############...', '..#######..#######..', '..################..', '..#######..#######..', '..################..', '...##############...', '....############....', '......########......'] }
   ];
-  const N = 10, runs = s => { const r = []; let n = 0; for (const ch of s) { if (ch === '#') n++; else if (n) { r.push(n); n = 0; } } if (n) r.push(n); return r.length ? r : [0]; };
-  PZ.forEach(p => { p.rows = p.g.map(runs); p.cols = [...Array(N)].map((_, x) => runs(p.g.map(r => r[x]).join(''))); });
+  let N = 10; const runs = s => { const r = []; let n = 0; for (const ch of s) { if (ch === '#') n++; else if (n) { r.push(n); n = 0; } } if (n) r.push(n); return r.length ? r : [0]; };
+  PZ.forEach(p => { p.n = p.g.length; p.rows = p.g.map(runs); p.cols = [...Array(p.n)].map((_, x) => runs(p.g.map(r => r[x]).join(''))); });
   const fmt = ms => ms ? `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}` : '-';
   const css = `
   .nono{position:fixed;inset:0;z-index:80;background:#fff8ef;color:#3a2a22;display:flex;flex-direction:column;font-family:"Gowun Dodum",system-ui,sans-serif;padding:calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 12px)}
@@ -23,10 +34,13 @@
   .nono .nb.on{background:#c9455f;border-color:#c9455f;color:#fff}.nono .tm{font-variant-numeric:tabular-nums;font-size:15px;color:#8a6a5a;min-width:44px;text-align:right}
   .nono .nl{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;overflow:auto;padding-bottom:20px}
   .nono .card{background:#fff;border:1px solid #eadccd;border-radius:14px;padding:10px;text-align:left;color:#3a2a22}
-  .nono .card .mini{display:grid;grid-template-columns:repeat(10,1fr);gap:1px;width:100%;aspect-ratio:1;background:#f1e7dc;border-radius:6px;overflow:hidden;margin-bottom:8px}
+  .nono .nl h3{grid-column:1/-1;margin:8px 2px 0;font-size:16px;color:#8a5a4a}
+  .nono .card .mini{display:grid;gap:1px;width:100%;aspect-ratio:1;background:#f1e7dc;border-radius:6px;overflow:hidden;margin-bottom:8px}
   .nono .card .mini i{background:#fff}.nono .card .q{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:1;background:#f4ede4;border-radius:6px;margin-bottom:8px;font-size:40px;color:#c9b8a8}
   .nono .card b{display:block;font-size:15px}.nono .card small{display:block;color:#8a6a5a;font-size:12.5px;margin-top:3px}
-  .nono .bw{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:auto}
+  .nono .bw{flex:1;display:flex;flex-direction:column;align-items:flex-start;overflow:auto}.nono .bw>*{margin-left:auto;margin-right:auto}.nono .bw>.grid{margin-top:auto}.nono .bw>.win{margin-bottom:auto}
+  .nono .g20 .cl{font-size:10px;line-height:1.1}.nono .g20 .cl.nrow{gap:3px;padding-right:3px}
+  .nono .grid.pan{touch-action:auto}.nono .g20.zm .cl{font-size:13px}
   .nono .grid{display:grid;touch-action:none;user-select:none;-webkit-user-select:none}
   .nono .cl{display:flex;align-items:flex-end;justify-content:center;font-size:12px;color:#5a4a42;line-height:1.15;font-weight:700}
   .nono .cl.ncol{flex-direction:column;padding-bottom:3px}.nono .cl.nrow{justify-content:flex-end;gap:5px;padding-right:5px;align-items:center}
@@ -37,7 +51,7 @@
   .nono .cell.hl{box-shadow:inset 0 0 0 999px rgba(201,69,95,.07)}
   .nono .tools{display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap}
   .nono .win{text-align:center;margin-top:14px}.nono .win b{display:block;font-size:20px;color:#c9455f}.nono .win p{margin:6px 0 0;color:#6a5a52}`;
-  let el, cur = null, state = null, mode = 'f', t0 = 0, timer = 0, done = false, onClose = null, drag = null;
+  let el, cur = null, state = null, mode = 'f', t0 = 0, el0 = 0, zoom = false, timer = 0, done = false, onClose = null, drag = null;
   function build() {
     const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
     el = document.createElement('div'); el.className = 'nono'; el.hidden = true; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', '네모네모로직');
@@ -49,37 +63,48 @@
   }
   const recs = () => (window.__nonoRecords ? window.__nonoRecords() : { mine: {}, other: {}, otherName: '' });
   function list() {
-    cur = null; clearInterval(timer); el.querySelector('[data-back]').hidden = true; el.querySelector('h2').textContent = '🧩 네모네모로직'; el.querySelector('.tm').textContent = '';
+    saveProg(); cur = null; clearInterval(timer); el.querySelector('[data-back]').hidden = true; el.querySelector('h2').textContent = '🧩 네모네모로직'; el.querySelector('.tm').textContent = '';
     const R = recs(), body = el.querySelector('.body'); body.className = 'body nl';
-    body.innerHTML = PZ.map((p, i) => { const mine = R.mine[p.id], oth = R.other[p.id], solved = mine || oth;
-      return `<button class="card" type="button" data-i="${i}">${solved ? `<span class="mini">${p.g.join('').split('').map(ch => `<i style="${ch === '#' ? 'background:' + p.c : ''}"></i>`).join('')}</span>` : '<span class="q">?</span>'}
-        <b>${solved ? p.t : (i + 1) + '번 퍼즐'}</b><small>나 ${fmt(mine)}${R.otherName ? ` · ${R.otherName} ${fmt(oth)}` : ''}</small></button>`; }).join('');
+    let lastN = 0, no = 0;
+    body.innerHTML = PZ.map((p, i) => { const mine = R.mine[p.id], oth = R.other[p.id], solved = mine || oth; let hd = ''; if (p.n !== lastN) { lastN = p.n; no = 0; hd = `<h3>${p.n}×${p.n}</h3>`; } no++; p.no = no;
+      return hd + `<button class="card" type="button" data-i="${i}">${solved ? `<span class="mini" style="grid-template-columns:repeat(${p.n},1fr)">${p.g.join('').split('').map(ch => `<i style="${ch === '#' ? 'background:' + p.c : ''}"></i>`).join('')}</span>` : '<span class="q">?</span>'}
+        <b>${solved ? p.t : no + '번 퍼즐'}</b>${prog(p) && !solved ? '<small>✏️ 풀던 중</small>' : ''}<small>나 ${fmt(mine)}${R.otherName ? ` · ${R.otherName} ${fmt(oth)}` : ''}</small></button>`; }).join('');
     body.querySelectorAll('[data-i]').forEach(b => b.addEventListener('click', () => play(+b.dataset.i)));
   }
   function play(i) {
-    cur = PZ[i]; state = [...Array(N * N)].fill(0); done = false; t0 = 0; mode = 'f'; clearInterval(timer);
-    el.querySelector('[data-back]').hidden = false; el.querySelector('h2').textContent = `${i + 1}번 퍼즐`; el.querySelector('.tm').textContent = '0:00';
-    const body = el.querySelector('.body'); body.className = 'body bw';
-    const vw = Math.min(innerWidth, 560) - 24, cs = Math.max(22, Math.min(40, Math.floor(vw / 13))), LW = cs * 3, TH = Math.max(cs * 3, 66);
-    let h = `<div class="grid" style="grid-template-columns:${LW}px repeat(${N},${cs}px);grid-template-rows:${TH}px repeat(${N},${cs}px)"><div></div>`;
+    cur = PZ[i]; N = cur.n; state = [...Array(N * N)].fill(0); done = false; t0 = 0; el0 = 0; mode = 'f'; clearInterval(timer);
+    const sv = prog(cur); if (sv && sv.s && sv.s.length === N * N) { state = sv.s; el0 = sv.t || 0; }
+    el.querySelector('[data-back]').hidden = false; el.querySelector('h2').textContent = `${N}×${N} · ${cur.no || i + 1}번 퍼즐`; el.querySelector('.tm').textContent = fmt(el0) === '-' ? '0:00' : fmt(el0);
+    draw(); }
+  function draw() {
+    const body0 = el.querySelector('.body'); body0.className = 'body bw';
+    const vw = Math.min(innerWidth, 760) - 24, R = Math.max(...cur.rows.map(r => r.length)), C = Math.max(...cur.cols.map(c => c.length));
+    let cs, LW, TH; if (N <= 10) { cs = Math.max(22, Math.min(40, Math.floor(vw / 13))); LW = cs * 3; TH = Math.max(cs * 3, 66); }
+    else { const fz = zoom ? 15 : 11.5; LW = Math.max(40, Math.ceil(R * fz * 1.05 + 8)); TH = Math.max(40, Math.ceil(C * fz * 1.12 + 6)); cs = zoom ? 28 : Math.max(13, Math.min(30, Math.floor((vw - LW) / N))); }
+    const body = el.querySelector('.body');
+    let h = `<div class="grid${N > 10 ? ' g20' : ''}${mode === 'p' ? ' pan' : ''}${zoom ? ' zm' : ''}" style="grid-template-columns:${LW}px repeat(${N},${cs}px);grid-template-rows:${TH}px repeat(${N},${cs}px)"><div></div>`;
     for (let x = 0; x < N; x++) h += `<div class="cl ncol" data-c="${x}">${cur.cols[x].map(n => `<span>${n}</span>`).join('')}</div>`;
     for (let y = 0; y < N; y++) { h += `<div class="cl nrow" data-r="${y}">${cur.rows[y].map(n => `<span>${n}</span>`).join('')}</div>`;
       for (let x = 0; x < N; x++) h += `<div class="cell${x % 5 === 4 ? ' b5' : ''}${y % 5 === 4 ? ' r5' : ''}${x === 0 ? ' nlf' : ''}${y === 0 ? ' ntp' : ''}" data-x="${x}" data-y="${y}"></div>`; }
-    h += `</div><div class="tools"><button class="nb on" data-m="f" type="button">■ 칠하기</button><button class="nb" data-m="x" type="button">✕ 표시</button><button class="nb" data-reset type="button">처음부터</button></div><div class="win" hidden></div>`;
+    h += `</div><div class="tools"><button class="nb${mode === 'f' ? ' on' : ''}" data-m="f" type="button">■ 칠하기</button><button class="nb${mode === 'x' ? ' on' : ''}" data-m="x" type="button">✕ 표시</button>${N > 10 ? `<button class="nb${mode === 'p' ? ' on' : ''}" data-m="p" type="button">✋ 이동</button><button class="nb" data-zoom type="button">${zoom ? '🔍 작게' : '🔍 크게'}</button>` : ''}<button class="nb" data-reset type="button">처음부터</button></div><div class="win" hidden></div>`;
     body.innerHTML = h;
-    body.querySelectorAll('[data-m]').forEach(b => b.addEventListener('click', () => { mode = b.dataset.m; body.querySelectorAll('[data-m]').forEach(z => z.classList.toggle('on', z === b)); }));
-    body.querySelector('[data-reset]').addEventListener('click', () => { if (done) return; state.fill(0); paint(); });
+    body.querySelectorAll('[data-m]').forEach(b => b.addEventListener('click', () => { mode = b.dataset.m; body.querySelectorAll('[data-m]').forEach(z => z.classList.toggle('on', z === b)); body.querySelector('.grid').classList.toggle('pan', mode === 'p'); }));
+    const zb = body.querySelector('[data-zoom]'); if (zb) zb.addEventListener('click', () => { zoom = !zoom; draw(); });
+    body.querySelector('[data-reset]').addEventListener('click', () => { if (done) return; state.fill(0); el0 = 0; if (t0) t0 = performance.now(); saveProg(); paint(); });
     const grid = body.querySelector('.grid');
     const cellAt = (cx, cy) => { const t = document.elementFromPoint(cx, cy); return t && t.classList && t.classList.contains('cell') ? t : null; };
-    grid.addEventListener('pointerdown', e => { const c = e.target.closest('.cell'); if (!c || done) return; e.preventDefault(); grid.setPointerCapture(e.pointerId);
-      if (!t0) { t0 = performance.now(); timer = setInterval(() => { el.querySelector('.tm').textContent = fmt(performance.now() - t0); }, 500); }
+    grid.addEventListener('pointerdown', e => { const c = e.target.closest('.cell'); if (!c || done || mode === 'p') return; e.preventDefault(); try { grid.setPointerCapture(e.pointerId); } catch (er) { }
+      if (!t0) { t0 = performance.now() - el0; timer = setInterval(() => { el.querySelector('.tm').textContent = fmt(performance.now() - t0); }, 500); }
       const k = +c.dataset.y * N + +c.dataset.x, want = mode === 'f' ? 1 : 2; drag = { v: state[k] === want ? 0 : want, axis: null, x: +c.dataset.x, y: +c.dataset.y }; set(k, drag.v); });
     grid.addEventListener('pointermove', e => { if (!drag) return; const c = cellAt(e.clientX, e.clientY); if (!c) return; const x = +c.dataset.x, y = +c.dataset.y;
       if (!drag.axis && (x !== drag.x || y !== drag.y)) drag.axis = x !== drag.x ? 'x' : 'y'; const k = (drag.axis === 'x' ? drag.y : y) * N + (drag.axis === 'y' ? drag.x : x); set(k, drag.v); });
     const end = () => { drag = null; }; grid.addEventListener('pointerup', end); grid.addEventListener('pointercancel', end);
     paint();
   }
-  function set(k, v) { if (state[k] === v) return; if (v === 2 && state[k] === 1) return; state[k] = v; paint(); check(); }
+  const PK = p => 'olh_nono_prog_' + p.id;
+  function prog(p) { try { return JSON.parse(localStorage.getItem(PK(p)) || 'null'); } catch (e) { return null; } }
+  function saveProg() { if (!cur) return; try { if (done || !state.some(v => v)) localStorage.removeItem(PK(cur)); else localStorage.setItem(PK(cur), JSON.stringify({ s: state, t: t0 ? Math.round(performance.now() - t0) : el0 })); } catch (e) { } }
+  function set(k, v) { if (state[k] === v) return; if (v === 2 && state[k] === 1) return; state[k] = v; paint(); check(); saveProg(); }
   const lineRuns = arr => runs(arr.map(v => v === 1 ? '#' : '.').join(''));
   function paint() { el.querySelectorAll('.cell').forEach(c => { const k = +c.dataset.y * N + +c.dataset.x; c.classList.toggle('nf', state[k] === 1); c.classList.toggle('nx', state[k] === 2); });
     for (let y = 0; y < N; y++) el.querySelector(`[data-r="${y}"]`).classList.toggle('ok', lineRuns(state.slice(y * N, y * N + N)).join() === cur.rows[y].join());
@@ -87,13 +112,13 @@
   function check() {
     for (let y = 0; y < N; y++) if (lineRuns(state.slice(y * N, y * N + N)).join() !== cur.rows[y].join()) return;
     for (let x = 0; x < N; x++) if (lineRuns([...Array(N)].map((_, y) => state[y * N + x])).join() !== cur.cols[x].join()) return;
-    done = true; clearInterval(timer); const ms = Math.round(performance.now() - t0);
+    done = true; clearInterval(timer); const ms = Math.round(performance.now() - t0); saveProg();
     el.querySelectorAll('.cell').forEach(c => { const k = +c.dataset.y * N + +c.dataset.x; c.classList.remove('nx'); if (state[k] === 1) { c.classList.remove('nf'); c.style.background = cur.c; } });
     const prev = recs().mine[cur.id], pb = !prev || ms < prev; if (pb && window.__nonoSave) window.__nonoSave(cur.id, ms);
     const w = el.querySelector('.win'); w.hidden = false; w.innerHTML = `<b>${cur.t}</b><p>${cur.m}</p><p>${fmt(ms)}${pb ? ' · 🏆 내 최고 기록!' : ` · 내 최고 ${fmt(prev)}`}</p>`;
     el.querySelector('h2').textContent = cur.t; if (window.Sound) window.Sound.sfx('wish');
   }
   function open(cb) { if (!el) build(); onClose = cb || null; el.hidden = false; list(); }
-  function close() { clearInterval(timer); el.hidden = true; if (onClose) onClose(); }
+  function close() { saveProg(); clearInterval(timer); el.hidden = true; if (onClose) onClose(); }
   window.openNono = open;
 })();
