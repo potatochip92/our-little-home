@@ -532,27 +532,35 @@ async function saveFire() { if (!PEOPLE[me] || !dbx) return; const old = Object.
 var HP_ID = 'zz_hp', GIFT_ID = 'zz_gift', GOAL = 500;
 function dayKey(d = new Date()) { return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; }
 function hpOf(who) { const L = Object.values(replies[HP_ID] || {}).filter(v => v.by === who).sort((x, y) => (+y.at || 0) - (+x.at || 0)); let o = { n: 0, d: '', k: 0 }; try { if (L[0]) o = { ...o, ...JSON.parse(L[0].text) }; } catch (e) {} return o; }
-/* 황금하트: 하루 4번 딸 수 있고, 한 번에 1~5개 (날짜·사람·몇 번째인지로 정해져서 새로고침해도 같음) */
+/* 황금하트: 하루 4번, 9시~22시 사이 사람마다 랜덤한 시각에 하나씩 열림 (사이 간격 최소 1시간).
+   새 황금하트가 열리면 이전에 안 딴 것은 사라짐 → 몰아서 딸 수 없음. 개수는 1~5개 랜덤.
+   저장: {"n": 모은 개수, "d": 날짜, "k": 마지막으로 딴 차례(1~4), "v": 3} */
 var PICKS = 4;
-function picksDone() { const s = hpOf(me); return s.d === dayKey() && s.v === 2 ? s.k : 0; }
+function hhash(str) { let h = 2166136261; for (const ch of str) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13; h = Math.imul(h, 3266489909); h ^= h >>> 16; return h >>> 0; }
+function goldTimes() { const base = [0, 1, 2, 3].map(i => hhash(dayKey() + '|' + me + '|t' + i) % (13 * 60 - 3 * 60)).sort((a, b) => a - b); return base.map((m, i) => 9 * 60 + m + i * 60); }
+function nowMin() { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); }
+function goldSlot() { const t = goldTimes(), n = nowMin(); let j = 0; t.forEach((m, i) => { if (n >= m) j = i + 1; }); return j; }   /* 지금 열려 있는 차례 (0 = 아직 없음) */
+function picksDone() { const s = hpOf(me); return s.d === dayKey() && s.v === 3 ? s.k : 0; }
 function picksLeft() { return PEOPLE[me] ? Math.max(0, PICKS - picksDone()) : 0; }
-function goldNow() { if (!picksLeft()) return 0; let h = 2166136261; for (const ch of dayKey() + '|' + me + '|' + picksDone() + '|gold') { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
-  h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13; h = Math.imul(h, 3266489909); h ^= h >>> 16; return 1 + ((h >>> 0) % 5); }
+function goldNow() { if (!PEOPLE[me]) return 0; const j = goldSlot(); if (!j || j <= picksDone()) return 0; return 1 + (hhash(dayKey() + '|' + me + '|' + j + '|gold') % 5); }
 function ripeLeft() { const H = W3 && W3.heartCount ? W3.heartCount() : 0; return H ? Math.min(H, goldNow()) : 0; }
-function ripeIdx(n) { const H = W3 && W3.heartCount ? W3.heartCount() : 0, idx = [...Array(H).keys()]; let r = 0; for (const ch of dayKey() + me + picksDone()) r = (r * 31 + ch.charCodeAt(0)) % 233280;
+function ripeIdx(n) { const H = W3 && W3.heartCount ? W3.heartCount() : 0, idx = [...Array(H).keys()]; let r = 0; for (const ch of dayKey() + me + goldSlot()) r = (r * 31 + ch.charCodeAt(0)) % 233280;
   for (let i = idx.length - 1; i > 0; i--) { r = (r * 9301 + 49297) % 233280; const j = r % (i + 1); [idx[i], idx[j]] = [idx[j], idx[i]]; } return idx.slice(0, n); }
 var hpDay = dayKey();
 function applyHearts() { if (!W3 || !W3.setRipe || typeof HP_ID === 'undefined') return; const left = ripeLeft(); W3.setRipe(PEOPLE[me] ? ripeIdx(left) : []); if (W3.setPouch) W3.setPouch(PEOPLE[me] ? hpOf(me).n : 0);
-  const b = $('#tharvest'); if (b) { b.hidden = !PEOPLE[me]; b.disabled = !left; b.textContent = left ? `✨ 황금하트 ${left}개 따기 (오늘 ${picksLeft()}번 남음)` : picksLeft() ? '✨ 아직 나무에 하트가 없어요 · 물을 주면 열려요' : '✨ 오늘 황금하트는 4번 다 땄어요 · 내일 또 익어요'; }
+  const b = $('#tharvest'); if (b) { b.hidden = !PEOPLE[me]; b.disabled = !left; const H0 = W3 && W3.heartCount ? W3.heartCount() : 0, js = goldSlot();
+    b.textContent = left ? `✨ 황금하트 ${left}개 따기 (오늘 ${js}번째)` : !H0 ? '✨ 아직 나무에 하트가 없어요 · 물을 주면 열려요' : js >= PICKS || nowMin() >= 22 * 60 ? '✨ 오늘 황금하트는 끝났어요 · 내일 9시부터 또 열려요' : nowMin() < 9 * 60 ? '✨ 황금하트는 9시부터 열려요' : `✨ 다음 황금하트를 기다리는 중 (오늘 ${js}/${PICKS})`; }
   const p = $('#tpouch'); if (p) { p.hidden = !PEOPLE[me]; p.textContent = `내 하트 주머니 💗 ${hpOf(me).n} / ${GOAL}`; }
   if (!$('#shopp').hidden) renderShop(); }
-setInterval(() => { if (dayKey() !== hpDay) { hpDay = dayKey(); applyHearts(); } }, 60000);
+var goldSeen = -1;
+setInterval(() => { if (dayKey() !== hpDay) { hpDay = dayKey(); goldSeen = -1; } const j = goldSlot(), had = goldSeen; goldSeen = j; applyHearts();
+  if (had >= 0 && j > had && ripeLeft()) toast('💛 나무에 황금하트가 열렸어요! 다음 황금하트가 열리기 전에 따 주세요'); }, 30000);
 async function saveHp(o) { const old = Object.entries(replies[HP_ID] || {}).filter(([, v]) => v.by === me).map(([rid]) => rid);
   await ready; await set(push(ref(dbx, P.replies + '/' + HP_ID)), { text: JSON.stringify(o), by: me, at: serverTimestamp() }); old.forEach(rid => remove(ref(dbx, P.replies + '/' + HP_ID + '/' + rid)).catch(() => {})); }
 var harvesting = false;
 $('#tharvest').addEventListener('click', async () => { const left = ripeLeft(); if (!left || harvesting || !dbx) return; harvesting = true;
-  const s = hpOf(me), today = dayKey(), o = { n: s.n + left, d: today, k: picksDone() + 1, v: 2 };
-  try { if (W3) W3.harvestFx(); closeSheet('#treep'); await saveHp(o); toast(`💛 황금하트 ${left}개를 땄어요! (주머니 ${o.n} / ${GOAL}) · ${PICKS - o.k ? `오늘 ${PICKS - o.k}번 더 딸 수 있어요` : '오늘은 다 땄어요, 내일 또 익어요'}`); const S = SND(); if (S) S.sfx('whee'); }
+  const s = hpOf(me), today = dayKey(), o = { n: s.n + left, d: today, k: goldSlot(), v: 3 };
+  try { if (W3) W3.harvestFx(); closeSheet('#treep'); await saveHp(o); toast(`💛 황금하트 ${left}개를 땄어요! (주머니 ${o.n} / ${GOAL}) · ${o.k < PICKS ? '다음 황금하트는 언제 열릴지 몰라요' : '오늘 황금하트는 끝! 내일 또 열려요'}`); const S = SND(); if (S) S.sfx('whee'); }
   catch (e) { toast('하트를 담지 못했어요. 잠시 뒤 다시 해 주세요'); } finally { harvesting = false; applyHearts(); } });
 /* 교환소 */
 function openShop() { renderShop(); openSheet('#shopp'); }
