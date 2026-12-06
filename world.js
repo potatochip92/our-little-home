@@ -1175,6 +1175,7 @@ window.makeWorld = function (o) {
     { k: 'tree', f: 0, x: LT.x, z: LT.z + 1.2, r: 2.6, label: '우리 나무 (물 주기·하트 따기)' },
     { k: 'shop', f: 0, x: 13.3, z: -15.75, r: 1.2, label: '💗 하트 교환소' },
     { k: 'desk', f: 1, x: -7.4, z: -12.8, r: 0.8, label: '책상 앞에 앉기 (일기·네모로직)' },
+    { k: 'rhythm', f: 1, x: -5.5, z: -9.85, r: 0.75, label: '🎤 노래방 리듬게임 하기' },
     { k: 'sofa', f: 0, x: -6.2, z: -8.6, r: 1.5, label: '소파에 앉아 TV 보기' },
     { k: 'arm', f: 1, x: -4.2, z: -12.2, r: 1.3, label: '서재 소파에 앉기' },
     { k: 'bench', f: 0, x: -5.2, z: 13.6, r: 1.5, label: '벤치에 앉기' },
@@ -1765,7 +1766,7 @@ window.makeWorld = function (o) {
   function frame(now) {
     requestAnimationFrame(frame);
     const dt = Math.min(0.05, (now - prev) / 1000); prev = now;
-    if (!on || !W) return;
+    if (!on || !W || window.__fullUI) return;   /* 리듬게임처럼 화면 전체를 덮는 동안엔 3D 그리기를 쉼 */
     const t = now / 1000;
     let kx = (keys.r ? 1 : 0) - (keys.l ? 1 : 0), kz = (keys.d ? 1 : 0) - (keys.u ? 1 : 0);
     if (jv && Math.hypot(jv.x, jv.z) > 0.18) { kx = jv.x; kz = jv.z; }

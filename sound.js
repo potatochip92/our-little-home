@@ -126,6 +126,7 @@
       if (ensure()) { bgmBus.gain.setTargetAtTime(enabled ? 0.32 : 0, ctx.currentTime, 0.1); if (enabled) { curMode = null; if (ctx.state === 'suspended') ctx.resume(); startLoop(); } }
       return enabled; },
     amb(k, lv) { try { amb(k, lv); } catch (e) { } },
+    duck(on) { if (!ctx || !bgmBus) return; bgmBus.gain.setTargetAtTime(on || !enabled ? 0 : 0.32, ctx.currentTime, 0.2); AMB.sea.g && AMB.sea.g.gain.setTargetAtTime(on ? 0 : AMB.sea.set * 0.55, ctx.currentTime, 0.2); AMB.fire.g && AMB.fire.g.gain.setTargetAtTime(on ? 0 : AMB.fire.set * 0.6, ctx.currentTime, 0.2); },
     sfx(k) { if (!ensure() || !SFX[k]) return; if (ctx.state === 'suspended') ctx.resume(); SFX[k](ctx.currentTime + 0.02); }
   };
   ['pointerdown', 'touchend', 'keydown'].forEach(n => addEventListener(n, () => window.Sound.unlock(), { passive: true }));

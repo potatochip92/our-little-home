@@ -62,6 +62,7 @@ $('#near').addEventListener('click', () => {
   if (k === 'board') openBoard(null);
   else if (k === 'tree') water();
   else if (k === 'shop') { if (isGuest()) { toast('하트 교환소는 민성·도경만 쓸 수 있어요'); return; } openShop(); }
+  else if (k === 'rhythm') { if (window.openRhythm) window.openRhythm(); }
   else if (k === 'desk') { if (isGuest()) { if (window.openNono) window.openNono(); } else openSheet('#deskp'); }
   else if (k === 'bed') { if (W3) W3.lie(true); }
   else if (k === 'getup') { if (W3) W3.lie(false); }
@@ -514,6 +515,15 @@ window.__nonoRecords = () => { const mine = {}, other = {}; let local = {}; try 
   Object.assign(mine, local); const oth = PEOPLE[me] ? (me === 'minseong' ? 'dokyung' : 'minseong') : null;
   Object.values(replies[NONO_ID] || {}).forEach(v => { const [id, ms] = String(v.text).split(':'); const n = +ms; if (!id || !n) return; const tgt = v.by === me ? mine : v.by === oth ? other : null; if (tgt && (!tgt[id] || n < tgt[id])) tgt[id] = n; });
   return { mine, other, otherName: oth ? nm(oth) : '' }; };
+/* 리듬게임 기록: 곡마다 최고 점수, 리플 저장 위치 'zz_rhythm' */
+const RHY_ID = 'zz_rhythm';
+window.__rhythmRecords = () => { const mine = {}, other = {}; let local = {}; try { local = JSON.parse(localStorage.getItem('olh_rhy_' + me) || '{}'); } catch (e) {}
+  const oth = me === 'minseong' ? 'dokyung' : me === 'dokyung' ? 'minseong' : null; Object.assign(mine, local);
+  Object.values(replies[RHY_ID] || {}).forEach(v => { const [id, sc] = String(v.text).split(':'); const n = +sc; if (!id || !n) return; const tgt = v.by === me ? mine : v.by === oth ? other : null; if (tgt && (!tgt[id] || n > tgt[id])) tgt[id] = n; });
+  return { mine, other, otherName: oth ? nm(oth) : '' }; };
+window.__rhythmSave = async (id, sc) => { try { const l = JSON.parse(localStorage.getItem('olh_rhy_' + me) || '{}'); l[id] = Math.max(l[id] || 0, sc); localStorage.setItem('olh_rhy_' + me, JSON.stringify(l)); } catch (e) {}
+  if (!PEOPLE[me] || !dbx) return; const old = Object.entries(replies[RHY_ID] || {}).filter(([, v]) => v.by === me && String(v.text).split(':')[0] === id).map(([rid]) => rid);
+  try { await ready; await set(push(ref(dbx, P.replies + '/' + RHY_ID)), { text: `${id}:${sc}`, by: me, at: serverTimestamp() }); old.forEach(rid => remove(ref(dbx, P.replies + '/' + RHY_ID + '/' + rid)).catch(() => {})); } catch (e) {} };
 window.__nonoSave = async (id, ms) => { try { const l = JSON.parse(localStorage.getItem('olh_nono_' + me) || '{}'); l[id] = ms; localStorage.setItem('olh_nono_' + me, JSON.stringify(l)); } catch (e) {}
   if (!PEOPLE[me] || !dbx) return; const old = Object.entries(replies[NONO_ID] || {}).filter(([, v]) => v.by === me && String(v.text).split(':')[0] === id).map(([rid]) => rid);
   try { await ready; await set(push(ref(dbx, P.replies + '/' + NONO_ID)), { text: `${id}:${ms}`, by: me, at: serverTimestamp() }); old.forEach(rid => remove(ref(dbx, P.replies + '/' + NONO_ID + '/' + rid)).catch(() => {})); } catch (e) {} };
