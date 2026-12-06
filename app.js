@@ -532,19 +532,19 @@ async function saveFire() { if (!PEOPLE[me] || !dbx) return; const old = Object.
 var HP_ID = 'zz_hp', GIFT_ID = 'zz_gift', GOAL = 500;
 function dayKey(d = new Date()) { return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; }
 function hpOf(who) { const L = Object.values(replies[HP_ID] || {}).filter(v => v.by === who).sort((x, y) => (+y.at || 0) - (+x.at || 0)); let o = { n: 0, d: '', k: 0 }; try { if (L[0]) o = { ...o, ...JSON.parse(L[0].text) }; } catch (e) {} return o; }
-/* 황금하트: 하루 4번, 9시~22시 사이 사람마다 랜덤한 시각에 하나씩 열림 (사이 간격 최소 1시간).
+/* 황금하트: 하루 4번, 9시~22시 사이 랜덤한 시각에 (두 사람 같은 시각·같은 개수) 하나씩 열림 (사이 간격 최소 1시간).
    새 황금하트가 열리면 이전에 안 딴 것은 사라짐 → 몰아서 딸 수 없음. 개수는 1~5개 랜덤.
    저장: {"n": 모은 개수, "d": 날짜, "k": 마지막으로 딴 차례(1~4), "v": 3} */
 var PICKS = 4;
 function hhash(str) { let h = 2166136261; for (const ch of str) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13; h = Math.imul(h, 3266489909); h ^= h >>> 16; return h >>> 0; }
-function goldTimes() { const base = [0, 1, 2, 3].map(i => hhash(dayKey() + '|' + me + '|t' + i) % (13 * 60 - 3 * 60)).sort((a, b) => a - b); return base.map((m, i) => 9 * 60 + m + i * 60); }
+function goldTimes() { const base = [0, 1, 2, 3].map(i => hhash(dayKey() + '|t' + i) % (13 * 60 - 3 * 60)).sort((a, b) => a - b); return base.map((m, i) => 9 * 60 + m + i * 60); }
 function nowMin() { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); }
 function goldSlot() { const t = goldTimes(), n = nowMin(); let j = 0; t.forEach((m, i) => { if (n >= m) j = i + 1; }); return j; }   /* 지금 열려 있는 차례 (0 = 아직 없음) */
 function picksDone() { const s = hpOf(me); return s.d === dayKey() && s.v === 3 ? s.k : 0; }
 function picksLeft() { return PEOPLE[me] ? Math.max(0, PICKS - picksDone()) : 0; }
-function goldNow() { if (!PEOPLE[me]) return 0; const j = goldSlot(); if (!j || j <= picksDone()) return 0; return 1 + (hhash(dayKey() + '|' + me + '|' + j + '|gold') % 5); }
+function goldNow() { if (!PEOPLE[me]) return 0; const j = goldSlot(); if (!j || j <= picksDone()) return 0; return 1 + (hhash(dayKey() + '|' + j + '|gold') % 5); }
 function ripeLeft() { const H = W3 && W3.heartCount ? W3.heartCount() : 0; return H ? Math.min(H, goldNow()) : 0; }
-function ripeIdx(n) { const H = W3 && W3.heartCount ? W3.heartCount() : 0, idx = [...Array(H).keys()]; let r = 0; for (const ch of dayKey() + me + goldSlot()) r = (r * 31 + ch.charCodeAt(0)) % 233280;
+function ripeIdx(n) { const H = W3 && W3.heartCount ? W3.heartCount() : 0, idx = [...Array(H).keys()]; let r = 0; for (const ch of dayKey() + goldSlot()) r = (r * 31 + ch.charCodeAt(0)) % 233280;
   for (let i = idx.length - 1; i > 0; i--) { r = (r * 9301 + 49297) % 233280; const j = r % (i + 1); [idx[i], idx[j]] = [idx[j], idx[i]]; } return idx.slice(0, n); }
 var hpDay = dayKey();
 function applyHearts() { if (!W3 || !W3.setRipe || typeof HP_ID === 'undefined') return; const left = ripeLeft(); W3.setRipe(PEOPLE[me] ? ripeIdx(left) : []); if (W3.setPouch) W3.setPouch(PEOPLE[me] ? hpOf(me).n : 0);
