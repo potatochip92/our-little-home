@@ -40,7 +40,7 @@
   .nono .card b{display:block;font-size:15px}.nono .card small{display:block;color:#8a6a5a;font-size:12.5px;margin-top:3px}
   .nono .bw{flex:1;display:flex;flex-direction:column;align-items:flex-start;overflow:auto}.nono .bw>*{margin-left:auto;margin-right:auto}.nono .bw>.grid{margin-top:auto}.nono .bw>.win{margin-bottom:auto}
   .nono .g20 .cl{font-size:10px;line-height:1.1}.nono .g20 .cl.nrow{gap:3px;padding-right:3px}
-  .nono .grid.pan{touch-action:auto}.nono .g20.zm .cl{font-size:13px}
+  .nono .grid.pan{touch-action:auto}.nono .g20 .cl.ncol{position:sticky;top:0;z-index:2;background:#fff8ef}.nono .g20 .cl.nrow{position:sticky;left:0;z-index:2;background:#fff8ef}.nono .g20>.corner{position:sticky;top:0;left:0;z-index:3;background:#fff8ef}.nono .g20.zm .cl{font-size:13px}
   .nono .grid{display:grid;touch-action:none;user-select:none;-webkit-user-select:none}
   .nono .cl{display:flex;align-items:flex-end;justify-content:center;font-size:12px;color:#5a4a42;line-height:1.15;font-weight:700}
   .nono .cl.ncol{flex-direction:column;padding-bottom:3px}.nono .cl.nrow{justify-content:flex-end;gap:5px;padding-right:5px;align-items:center}
@@ -49,13 +49,14 @@
   .nono .cell.nf{background:#3a2a22}.nono .cell.nx::after{content:"";position:absolute;inset:22%;background:linear-gradient(45deg,transparent 45%,#c9a8a0 45%,#c9a8a0 55%,transparent 55%),linear-gradient(-45deg,transparent 45%,#c9a8a0 45%,#c9a8a0 55%,transparent 55%)}
   .nono .cell.b5{border-right:2px solid #8a6a5a}.nono .cell.r5{border-bottom:2px solid #8a6a5a}.nono .cell.nlf{border-left:2px solid #8a6a5a}.nono .cell.ntp{border-top:2px solid #8a6a5a}
   .nono .cell.hl{box-shadow:inset 0 0 0 999px rgba(201,69,95,.07)}
-  .nono .tools{display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+  .nono .tools{display:flex;gap:8px;justify-content:center;padding-top:10px;flex-wrap:wrap;flex:none;border-top:1px solid #efe2d4;background:#fff8ef}.nono .tools[hidden]{display:none}
+  .nono .body{min-height:0}.nono .bw{-webkit-overflow-scrolling:touch}
   .nono .win{text-align:center;margin-top:14px}.nono .win b{display:block;font-size:20px;color:#c9455f}.nono .win p{margin:6px 0 0;color:#6a5a52}`;
   let el, cur = null, state = null, mode = 'f', t0 = 0, el0 = 0, zoom = false, timer = 0, done = false, onClose = null, drag = null;
   function build() {
     const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
     el = document.createElement('div'); el.className = 'nono'; el.hidden = true; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', '네모네모로직');
-    el.innerHTML = `<div class="nh"><button class="nb" data-back type="button" hidden>← 목록</button><h2>🧩 네모네모로직</h2><span class="tm" aria-live="off"></span><button class="nb" data-close type="button">닫기</button></div><div class="body"></div>`;
+    el.innerHTML = `<div class="nh"><button class="nb" data-back type="button" hidden>← 목록</button><h2>🧩 네모네모로직</h2><span class="tm" aria-live="off"></span><button class="nb" data-close type="button">닫기</button></div><div class="body"></div><div class="tools" hidden></div>`;
     document.body.appendChild(el);
     el.querySelector('[data-close]').addEventListener('click', close);
     el.querySelector('[data-back]').addEventListener('click', list);
@@ -63,7 +64,7 @@
   }
   const recs = () => (window.__nonoRecords ? window.__nonoRecords() : { mine: {}, other: {}, otherName: '' });
   function list() {
-    saveProg(); cur = null; clearInterval(timer); el.querySelector('[data-back]').hidden = true; el.querySelector('h2').textContent = '🧩 네모네모로직'; el.querySelector('.tm').textContent = '';
+    saveProg(); cur = null; clearInterval(timer); el.querySelector('.tools').hidden = true; el.querySelector('[data-back]').hidden = true; el.querySelector('h2').textContent = '🧩 네모네모로직'; el.querySelector('.tm').textContent = '';
     const R = recs(), body = el.querySelector('.body'); body.className = 'body nl';
     let lastN = 0, no = 0;
     body.innerHTML = PZ.map((p, i) => { const mine = R.mine[p.id], oth = R.other[p.id], solved = mine || oth; let hd = ''; if (p.n !== lastN) { lastN = p.n; no = 0; hd = `<h3>${p.n}×${p.n}</h3>`; } no++; p.no = no;
@@ -72,7 +73,7 @@
     body.querySelectorAll('[data-i]').forEach(b => b.addEventListener('click', () => play(+b.dataset.i)));
   }
   function play(i) {
-    cur = PZ[i]; N = cur.n; state = [...Array(N * N)].fill(0); done = false; t0 = 0; el0 = 0; mode = 'f'; clearInterval(timer);
+    cur = PZ[i]; N = cur.n; state = [...Array(N * N)].fill(0); done = false; t0 = 0; el0 = 0; mode = 'f'; zoom = false; clearInterval(timer);
     const sv = prog(cur); if (sv && sv.s && sv.s.length === N * N) { state = sv.s; el0 = sv.t || 0; }
     el.querySelector('[data-back]').hidden = false; el.querySelector('h2').textContent = `${N}×${N} · ${cur.no || i + 1}번 퍼즐`; el.querySelector('.tm').textContent = fmt(el0) === '-' ? '0:00' : fmt(el0);
     draw(); }
@@ -82,15 +83,16 @@
     let cs, LW, TH; if (N <= 10) { cs = Math.max(22, Math.min(40, Math.floor(vw / 13))); LW = cs * 3; TH = Math.max(cs * 3, 66); }
     else { const fz = zoom ? 15 : 11.5; LW = Math.max(40, Math.ceil(R * fz * 1.05 + 8)); TH = Math.max(40, Math.ceil(C * fz * 1.12 + 6)); cs = zoom ? 28 : Math.max(13, Math.min(30, Math.floor((vw - LW) / N))); }
     const body = el.querySelector('.body');
-    let h = `<div class="grid${N > 10 ? ' g20' : ''}${mode === 'p' ? ' pan' : ''}${zoom ? ' zm' : ''}" style="grid-template-columns:${LW}px repeat(${N},${cs}px);grid-template-rows:${TH}px repeat(${N},${cs}px)"><div></div>`;
+    let h = `<div class="grid${N > 10 ? ' g20' : ''}${mode === 'p' ? ' pan' : ''}${zoom ? ' zm' : ''}" style="grid-template-columns:${LW}px repeat(${N},${cs}px);grid-template-rows:${TH}px repeat(${N},${cs}px)"><div class="corner"></div>`;
     for (let x = 0; x < N; x++) h += `<div class="cl ncol" data-c="${x}">${cur.cols[x].map(n => `<span>${n}</span>`).join('')}</div>`;
     for (let y = 0; y < N; y++) { h += `<div class="cl nrow" data-r="${y}">${cur.rows[y].map(n => `<span>${n}</span>`).join('')}</div>`;
       for (let x = 0; x < N; x++) h += `<div class="cell${x % 5 === 4 ? ' b5' : ''}${y % 5 === 4 ? ' r5' : ''}${x === 0 ? ' nlf' : ''}${y === 0 ? ' ntp' : ''}" data-x="${x}" data-y="${y}"></div>`; }
-    h += `</div><div class="tools"><button class="nb${mode === 'f' ? ' on' : ''}" data-m="f" type="button">■ 칠하기</button><button class="nb${mode === 'x' ? ' on' : ''}" data-m="x" type="button">✕ 표시</button>${N > 10 ? `<button class="nb${mode === 'p' ? ' on' : ''}" data-m="p" type="button">✋ 이동</button><button class="nb" data-zoom type="button">${zoom ? '🔍 작게' : '🔍 크게'}</button>` : ''}<button class="nb" data-reset type="button">처음부터</button></div><div class="win" hidden></div>`;
+    h += `</div><div class="win" hidden></div>`;
+    const tb = el.querySelector('.tools'); tb.hidden = false; tb.innerHTML = `<button class="nb${mode === 'f' ? ' on' : ''}" data-m="f" type="button">■ 칠하기</button><button class="nb${mode === 'x' ? ' on' : ''}" data-m="x" type="button">✕ 표시</button>${N > 10 ? `<button class="nb${mode === 'p' ? ' on' : ''}" data-m="p" type="button">✋ 이동</button><button class="nb" data-zoom type="button">${zoom ? '🔍 작게' : '🔍 크게'}</button>` : ''}<button class="nb" data-reset type="button">처음부터</button>`;
     body.innerHTML = h;
-    body.querySelectorAll('[data-m]').forEach(b => b.addEventListener('click', () => { mode = b.dataset.m; body.querySelectorAll('[data-m]').forEach(z => z.classList.toggle('on', z === b)); body.querySelector('.grid').classList.toggle('pan', mode === 'p'); }));
-    const zb = body.querySelector('[data-zoom]'); if (zb) zb.addEventListener('click', () => { zoom = !zoom; draw(); });
-    body.querySelector('[data-reset]').addEventListener('click', () => { if (done) return; state.fill(0); el0 = 0; if (t0) t0 = performance.now(); saveProg(); paint(); });
+    tb.querySelectorAll('[data-m]').forEach(b => b.addEventListener('click', () => { mode = b.dataset.m; tb.querySelectorAll('[data-m]').forEach(z => z.classList.toggle('on', z === b)); body.querySelector('.grid').classList.toggle('pan', mode === 'p'); }));
+    const zb = tb.querySelector('[data-zoom]'); if (zb) zb.addEventListener('click', () => { zoom = !zoom; if (zoom) mode = 'p'; else if (mode === 'p') mode = 'f'; draw(); });
+    tb.querySelector('[data-reset]').addEventListener('click', () => { if (done) return; state.fill(0); el0 = 0; if (t0) t0 = performance.now(); saveProg(); paint(); });
     const grid = body.querySelector('.grid');
     const cellAt = (cx, cy) => { const t = document.elementFromPoint(cx, cy); return t && t.classList && t.classList.contains('cell') ? t : null; };
     grid.addEventListener('pointerdown', e => { const c = e.target.closest('.cell'); if (!c || done || mode === 'p') return; e.preventDefault(); try { grid.setPointerCapture(e.pointerId); } catch (er) { }
