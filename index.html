@@ -129,7 +129,7 @@ textarea{min-height:90px;resize:vertical}
 .sheetin.small{width:min(520px,100%)}
 .tbig{font-family:"Gowun Batang",serif;font-size:30px;margin:12px 0 0}
 .h3{font-size:17px;margin:20px 0 6px}
-.log{list-style:none;padding:0;margin:0}.log li{padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.log{list-style:none;padding:0;margin:0}.log.gold li{word-break:keep-all}.log.gold li.mine b{color:#c08a10}.log.gold li.now{color:#a8730a;font-weight:600}.log.gold .meta{font-size:13px}.log li{padding:8px 0;border-top:1px solid var(--line);font-size:15px}
 .diary{display:flex;flex-direction:column;gap:14px;margin-top:18px}
 .entry{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
 .post.by-minseong,.entry.by-minseong{background:#e4f2fd}.post.by-dokyung,.entry.by-dokyung{background:#fde6ee}
@@ -216,7 +216,12 @@ textarea{min-height:90px;resize:vertical}
     <p class="tbig" id="tcount">물 0번</p>
     <div class="row"><button class="btn" id="twater" type="button">한 번 더 물 주기</button></div>
     <p class="sub" id="tpouch" hidden style="margin-top:12px"></p>
-    <div class="row"><button class="btn" id="tharvest" type="button" hidden style="background:#e0a81a">✨ 황금하트 따기</button></div>
+    <div class="row"><button class="btn" id="tharvest" type="button" hidden style="background:#e0a81a;word-break:keep-all">✨ 황금하트 따기</button></div>
+    <div id="tgold" hidden>
+      <h3 class="h3">오늘의 황금하트</h3>
+      <p class="sub" id="tgoldsum" style="margin:0 0 6px"></p>
+      <ol id="tgoldlog" class="log gold"></ol>
+    </div>
     <h3 class="h3">물 준 기록</h3>
     <ol id="tlog" class="log"></ol>
   </div>
