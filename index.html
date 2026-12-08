@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#3f8fe0">
+<meta name="color-scheme" content="light dark">
+<meta name="darkreader-lock">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -108,6 +110,7 @@ textarea{min-height:90px;resize:vertical}
 .zoom[hidden]{display:none}.zoom img{max-width:100%;max-height:100%;border-radius:8px}
 .gate{position:fixed;inset:0;z-index:50;overflow:hidden;background:linear-gradient(#8fd0ff,#cdeeff 55%);color:#3a2a22}
 .gate[hidden]{display:none}
+html:has(#gate:not([hidden])),html:has(#gate:not([hidden])) body{background:#8fd47a}
 .gsky .gcl{position:absolute;background:#fff;border-radius:40px;opacity:.95;animation:gcl 40s linear infinite}
 .gsky .c1{top:17vh;left:10%;width:84px;height:28px}.gsky .c2{top:20vh;left:68%;width:66px;height:22px;animation-duration:55s}.gsky .c3{top:5vh;left:78%;width:50px;height:16px;opacity:.6;animation-duration:70s}
 @keyframes gcl{from{transform:translateX(-30vw)}to{transform:translateX(30vw)}}
