@@ -1016,40 +1016,10 @@ window.makeWorld = function (o) {
 
   /* 거대 고양이 모형 (회색 브리티시 숏헤어, 엎드린 자세) + 둘레의 작은 크리스마스 트리들 */
   const CAT = new T.Vector3(12.6, 0, 4.4);
-  const catTail = new T.Group(), catEyes = [];
+  let catM = null;
   { const cg = new T.Group(); cg.position.copy(CAT); cg.rotation.y = -0.35; OUTL.add(cg);
-    const furTex = canTex(256, 256, (g, w, h) => { g.fillStyle = '#868892'; g.fillRect(0, 0, w, h);
-      for (let i = 0; i < 2200; i++) { const x = Math.random() * w, y = Math.random() * h, l = 3 + Math.random() * 6; g.strokeStyle = Math.random() < 0.5 ? 'rgba(255,255,255,.12)' : 'rgba(60,60,70,.12)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x, y); g.lineTo(x + l * 0.3, y + l); g.stroke(); }
-    }, 3, 3);
-    const FUR = new T.MeshStandardMaterial({ map: furTex, roughness: 1 }), FURL = new T.MeshStandardMaterial({ map: furTex, color: 0xd4d6dc, roughness: 1 }), PINK = M(0xd89a9a), INK = M(0x1c1c22);
-    const ell = (rx, ry, rz, mat, x, y, z, p = cg) => { const m = add(new T.SphereGeometry(1, 28, 20), mat, x, y, z, p); m.scale.set(rx, ry, rz); return m; };
-    ell(1.9, 1.35, 3.1, FUR, 0, 1.3, 0);                 /* 몸통 */
-    ell(1.55, 1.25, 1.6, FUR, 0.55, 1.15, -2.0);          /* 엉덩이 쪽 */
-    ell(0.75, 0.6, 1.3, FUR, 1.45, 0.6, -2.1);            /* 뒷다리 */
-    ell(1.05, 0.55, 0.75, FUR, 1.4, 0.4, -0.9);           /* 뒷발 */
-    ell(1.45, 1.2, 1.1, FUR, 0, 1.75, 2.35);              /* 가슴 */
-    [-0.75, 0.75].forEach(x => { ell(0.48, 0.4, 1.35, FUR, x, 0.42, 3.4); ell(0.5, 0.38, 0.55, FUR, x, 0.38, 4.55);
-      [-0.22, 0, 0.22].forEach(dx => add(new T.SphereGeometry(0.05, 6, 4), M(0x7a7c84), x + dx, 0.5, 5.02, cg)); });
-    const hd = new T.Group(); hd.position.set(-0.15, 3.0, 3.05); hd.rotation.set(0.05, 0.3, 0.06); cg.add(hd);
-    ell(1.42, 1.2, 1.15, FUR, 0, 0, 0, hd); ell(1.5, 0.8, 1.02, FUR, 0, -0.3, 0.02, hd);   /* 둥근 얼굴, 볼살 */
-    [-1, 1].forEach(sd => { const e = add(new T.ConeGeometry(0.42, 0.8, 4), FUR, sd * 0.78, 1.0, -0.1, hd); e.rotation.set(-0.15, Math.PI / 4, sd * -0.35);
-      const ei = add(new T.ConeGeometry(0.26, 0.5, 4), PINK, sd * 0.76, 0.98, 0.06, hd); ei.rotation.set(-0.15, Math.PI / 4, sd * -0.35);
-      const eye = new T.Group(); eye.position.set(sd * 0.48, 0.12, 1.0); hd.add(eye); catEyes.push(eye);
-      add(new T.SphereGeometry(0.27, 20, 14), new T.MeshStandardMaterial({ color: 0x3f7fb8, roughness: 0.15, metalness: 0.1 }), 0, 0, 0, eye).scale.set(1, 1.05, 0.6);
-      add(new T.SphereGeometry(0.15, 14, 10), INK, 0, 0, 0.12, eye).scale.set(1, 1.15, 0.6);
-      add(new T.SphereGeometry(0.06, 8, 6), M(0xffffff), 0.07, 0.08, 0.2, eye);
-      for (let k = 0; k < 3; k++) { const wk = add(new T.CylinderGeometry(0.012, 0.012, 1.2, 4), M(0xf4f4f4), sd * 0.95, -0.42 + k * 0.08, 0.95, hd); wk.rotation.z = Math.PI / 2 + sd * (0.12 - k * 0.1); } });
-    ell(0.3, 0.22, 0.2, FURL, -0.17, -0.42, 1.04, hd); ell(0.3, 0.22, 0.2, FURL, 0.17, -0.42, 1.04, hd); ell(0.22, 0.14, 0.16, FURL, 0, -0.62, 0.98, hd);   /* 입 주변 */
-    const ns = add(new T.ConeGeometry(0.11, 0.1, 3), M(0x8a5a5e), 0, -0.24, 1.2, hd); ns.rotation.x = -Math.PI / 2; ns.rotation.y = Math.PI;
-    /* 목걸이 + 금색 이름표 */
-    const col = add(new T.TorusGeometry(1.08, 0.07, 8, 32), M(0x5a3a2a), 0, 2.15, 2.65, cg); col.rotation.x = Math.PI / 2 - 0.5; col.scale.set(1.15, 1, 1);
-    { const tc = canTex(128, 128, (g, w, h) => { const gr = g.createRadialGradient(50, 46, 6, 64, 64, 64); gr.addColorStop(0, '#fff2b0'); gr.addColorStop(1, '#c9982a'); g.fillStyle = gr; g.beginPath(); g.arc(64, 64, 62, 0, 7); g.fill();
-        g.strokeStyle = '#9a7418'; g.lineWidth = 5; g.beginPath(); g.arc(64, 64, 52, 0, 7); g.stroke(); g.fillStyle = '#9a7418'; g.font = 'bold 54px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('♥', 64, 68); });
-      const tg = add(new T.CylinderGeometry(0.32, 0.32, 0.05, 28), [M(0xc9982a), new T.MeshStandardMaterial({ map: tc, metalness: 0.5, roughness: 0.35 }), M(0xc9982a)], 0, 1.3, 3.72, cg); tg.rotation.x = Math.PI / 2 - 0.25; }
-    /* 꼬리 (살랑살랑) */
-    catTail.position.set(-1.0, 0.45, -3.0); cg.add(catTail);
-    { const pts = [new T.Vector3(0, 0, 0), new T.Vector3(-0.9, -0.1, 0.4), new T.Vector3(-1.5, -0.15, 1.4), new T.Vector3(-1.6, -0.1, 2.6)];
-      add(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 24, 0.33, 12), FUR, 0, 0, 0, catTail); add(new T.SphereGeometry(0.33, 12, 10), FUR, -1.6, -0.1, 2.6, catTail); }
+    /* 고양이 만들기는 조금 무거워서 화면이 뜬 뒤에 만듦 */
+    setTimeout(() => { try { catM = window.buildGiantCat ? window.buildGiantCat(T) : null; if (catM) cg.add(catM.group); } catch (e) { console.warn('cat', e); } }, 1200);
     /* 바닥 레드 카펫 */
     flat(add(new T.CircleGeometry(4.4, 40), M(0xb8303a), 0, 0.03, 0.4, cg)).scale.set(0.95, 1.4, 1);
     flat(add(new T.RingGeometry(4.25, 4.4, 40), M(0xf2d38a), 0, 0.035, 0.4, cg)).scale.set(0.95, 1.4, 1);
@@ -1891,7 +1861,7 @@ window.makeWorld = function (o) {
     if (!reduce) {
       bulbMats.forEach((m, i) => { const v = 0.9 + 0.1 * Math.sin(t * 1.6 + i * 1.3); m.color.setHex(BC[i]).multiplyScalar(v); });
       orn.forEach((m, i) => { m.material.emissiveIntensity = 0.3 + 0.5 * Math.max(0, Math.sin(t * 1.8 + i)); });
-      catBulbs.forEach((m, i) => { m.emissiveIntensity = 0.35 + 0.9 * Math.max(0, Math.sin(t * 2.2 + i * 1.7)); }); catTail.rotation.y = Math.sin(t * 1.1) * 0.22; { const bl = (t % 4.2) < 0.14 ? 0.12 : 1; catEyes.forEach(e => e.scale.y = bl); }
+      catBulbs.forEach((m, i) => { m.emissiveIntensity = 0.35 + 0.9 * Math.max(0, Math.sin(t * 2.2 + i * 1.7)); }); if (catM) catM.tick(t);
       const pa = snowGeo.attributes.position.array; for (let i = 0; i < SN; i++) { pa[i * 3 + 1] -= dt * (0.6 + (i % 5) * 0.12); pa[i * 3] += Math.sin(t + i) * dt * 0.2; if (pa[i * 3 + 1] < 0) pa[i * 3 + 1] = 20 + Math.random() * 2; }
       snowGeo.attributes.position.needsUpdate = true;
       hearts.forEach((h, i) => { h.rotation.y = t * 1.5 + i; });
