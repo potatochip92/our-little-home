@@ -933,7 +933,7 @@ window.makeWorld = function (o) {
     [[-11.0, -14.5, 0.6], [-11.0, -10.0, 0.55], [11.0, -12.5, 0.6], [11.0, -7.8, 0.5], [-6.5, -16.9, 0.55], [0.5, -16.9, 0.6], [6.5, -16.9, 0.55], [-16.6, 15.4, 0.7], [16.6, 15.4, 0.7]].forEach(([x, z, r]) => bush(x, z, r));
     { const tp = []; let rr = 11; const R = () => ((rr = (rr * 9301 + 49297) % 233280) / 233280); while (tp.length < 260) { const x = -17 + R() * 34, z = -18 + R() * 34; if (x > -10.6 && x < 10.6 && z > -16.6 && z < -1.6) continue; if (Math.abs(x) < 1.3 && z > -2) continue; if (x > 11.3 && z > -1.2 && z < 9.8) continue; tp.push([x, z, R()]); }
       const tf = new T.InstancedMesh(new T.ConeGeometry(0.06, 0.18, 4), FMc(0x6aa55a), tp.length), d3 = new T.Object3D(); tp.forEach(([x, z, v], i) => { d3.position.set(x, 0.08, z); d3.rotation.set((v - 0.5) * 0.5, v * 6, (v - 0.5) * 0.4); d3.scale.set(0.8 + v * 0.6, 0.6 + v * 0.6, 0.8 + v * 0.6); d3.updateMatrix(); tf.setMatrixAt(i, d3.matrix); }); sc.add(tf); }
-    [[9, 3.5, 2.6], [4.6, 13.2, 1.2]].forEach(([cx, cz, rr2]) => { for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2 + 0.3; add(FLOWER, Mc([0xff6f8a, 0xffffff, 0xffd36b][k % 3]), cx + Math.cos(a) * (rr2 + 0.35), 0.1, cz + Math.sin(a) * (rr2 + 0.35)).scale.setScalar(1.4); } }); }
+    [[4.6, 13.2, 1.2]].forEach(([cx, cz, rr2]) => { for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2 + 0.3; add(FLOWER, Mc([0xff6f8a, 0xffffff, 0xffd36b][k % 3]), cx + Math.cos(a) * (rr2 + 0.35), 0.1, cz + Math.sin(a) * (rr2 + 0.35)).scale.setScalar(1.4); } }); }
   /* 큰 크리스마스 트리 */
   const XT = new T.Vector3(9, 0, 3.5);
   const xt = new T.Group(); xt.position.copy(XT); OUTL.add(xt);
@@ -946,7 +946,7 @@ window.makeWorld = function (o) {
   for (let i = 0; i < 46; i++) { const y = 1.3 + Math.random() * 5.2, rr = 2.5 * (1 - (y - 1) / 6.4) + 0.05, a = Math.random() * Math.PI * 2;
     const m = add(new T.SphereGeometry(0.13, 10, 8), new T.MeshStandardMaterial({ color: BC[i % 5], emissive: BC[i % 5], emissiveIntensity: 0.6, roughness: 0.3, metalness: 0.4 }), Math.cos(a) * rr, y, Math.sin(a) * rr, xt); orn.push(m); }
   star(0, 7.25, -0.1, 0.55, xt);
-  const xtL = new T.PointLight(0xffd08a, 0.35, 10); xtL.position.set(0, 4, 2); xt.add(xtL);
+  const xtL = new T.PointLight(0xffd08a, 0.35, 10); xtL.position.set(0, 4, 2); xt.add(xtL); OUTL.remove(xt);   /* 큰 트리는 치움 (자리에 거대 고양이) */
   [[1.6, 0.9, 0xc0283a, 0xffd36b], [-1.5, 1.2, 0x2f6fb5, 0xffffff], [0.4, 1.9, 0x3a8a4a, 0xc0283a], [-0.6, -1.9, 0xffd36b, 0xc0283a]].forEach(([x, z, c, rb]) => { const s = 0.5 + Math.random() * 0.3;
     rbox(s, s, s, 0.03, M(c), x, s / 2, z, xt).rotation.y = x; const rbm = M(rb); box(s + 0.02, s + 0.02, 0.08, rbm, x, s / 2, z, xt).rotation.y = x; box(0.08, s + 0.02, s + 0.02, rbm, x, s / 2, z, xt).rotation.y = x;
     [-1, 1].forEach(sd => { const lp = add(new T.TorusGeometry(0.09, 0.03, 6, 12), rbm, x + sd * 0.08, s + 0.07, z, xt); lp.rotation.set(0, x + Math.PI / 2, sd * 0.5); }); });
@@ -1014,21 +1014,64 @@ window.makeWorld = function (o) {
     { const bn = new T.Group(); bn.position.set(-0.6, 0.05, 1.2); bn.rotation.y = 0.4; dh.add(bn); add(new T.CylinderGeometry(0.035, 0.035, 0.3, 8), M(0xf6efe0), 0, 0, 0, bn).rotation.z = Math.PI / 2; [-1, 1].forEach(sd => [-1, 1].forEach(sz => add(new T.SphereGeometry(0.045, 8, 6), M(0xf6efe0), sd * 0.16, 0, sz * 0.035, bn))); }
     rbox(1.1, 0.03, 0.7, 0.015, M(0x5aa9d8), 0, 0.015, 1.25, dh); add(new T.SphereGeometry(0.1, 12, 10), M(0xff5a6a), 0.95, 0.1, 0.9, dh); }
 
-  /* 눈싸움 존 (마당 오른쪽): 눈밭·눈 요새 2개·눈덩이 더미·표지판 */
-  { const SW = M(0xf4f8fb), SB = M(0xe6eef5);
-    flat(add(new T.PlaneGeometry(5.4, 10.4), SW, 14.3, 0.035, 4.3));
-    const fort = (cx, cz, ry) => { const fg = new T.Group(); fg.position.set(cx, 0, cz); fg.rotation.y = ry; sc.add(fg);
-      for (let i = 0; i < 7; i++) { const th = -0.9 + i * 0.3; const b = box(0.5, 0.42, 0.4, i % 2 ? SW : SB, Math.sin(th) * 1.4, 0.21, Math.cos(th) * 1.4 - 1.1, fg); b.rotation.y = th; }
-      for (let i = 0; i < 6; i++) { const th = -0.75 + i * 0.3; const b = box(0.5, 0.36, 0.38, i % 2 ? SB : SW, Math.sin(th) * 1.4, 0.6, Math.cos(th) * 1.4 - 1.1, fg); b.rotation.y = th; } };
-    fort(12.8, 0.5, 0); fort(15.6, 8.3, Math.PI);
-    [[0, 0, 0], [0.3, 0, 0.1], [-0.3, 0, 0.05], [0.12, 0, -0.28], [-0.15, 0, 0.32], [0.1, 0.24, 0.05], [-0.12, 0.24, 0.0], [0, 0.46, 0.02]].forEach(([x, y, z]) => add(new T.SphereGeometry(0.16, 10, 8), SW, 16.3 + x, 0.16 + y, 4.3 + z));
-    add(new T.CylinderGeometry(0.06, 0.06, 1.4, 6), M(0x6b4a33), 11.9, 0.7, 9.0);
-    { const c = document.createElement('canvas'); c.width = 256; c.height = 110; const g = c.getContext('2d'); g.fillStyle = '#fff6e4'; g.fillRect(0, 0, 256, 110); g.strokeStyle = '#6e4a30'; g.lineWidth = 8; g.strokeRect(4, 4, 248, 102);
-      g.fillStyle = '#3f6b8a'; g.font = 'bold 44px "Gowun Dodum", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('눈싸움 존', 128, 58);
-      add(new T.PlaneGeometry(1.4, 0.6), new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), side: T.DoubleSide }), 11.9, 1.45, 9.04); } }
+  /* 거대 고양이 모형 (회색 브리티시 숏헤어, 엎드린 자세) + 둘레의 작은 크리스마스 트리들 */
+  const CAT = new T.Vector3(12.6, 0, 4.4);
+  const catTail = new T.Group(), catEyes = [];
+  { const cg = new T.Group(); cg.position.copy(CAT); cg.rotation.y = -0.35; OUTL.add(cg);
+    const furTex = canTex(256, 256, (g, w, h) => { g.fillStyle = '#868892'; g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 2200; i++) { const x = Math.random() * w, y = Math.random() * h, l = 3 + Math.random() * 6; g.strokeStyle = Math.random() < 0.5 ? 'rgba(255,255,255,.12)' : 'rgba(60,60,70,.12)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x, y); g.lineTo(x + l * 0.3, y + l); g.stroke(); }
+    }, 3, 3);
+    const FUR = new T.MeshStandardMaterial({ map: furTex, roughness: 1 }), FURL = new T.MeshStandardMaterial({ map: furTex, color: 0xd4d6dc, roughness: 1 }), PINK = M(0xd89a9a), INK = M(0x1c1c22);
+    const ell = (rx, ry, rz, mat, x, y, z, p = cg) => { const m = add(new T.SphereGeometry(1, 28, 20), mat, x, y, z, p); m.scale.set(rx, ry, rz); return m; };
+    ell(1.9, 1.35, 3.1, FUR, 0, 1.3, 0);                 /* 몸통 */
+    ell(1.55, 1.25, 1.6, FUR, 0.55, 1.15, -2.0);          /* 엉덩이 쪽 */
+    ell(0.75, 0.6, 1.3, FUR, 1.45, 0.6, -2.1);            /* 뒷다리 */
+    ell(1.05, 0.55, 0.75, FUR, 1.4, 0.4, -0.9);           /* 뒷발 */
+    ell(1.45, 1.2, 1.1, FUR, 0, 1.75, 2.35);              /* 가슴 */
+    [-0.75, 0.75].forEach(x => { ell(0.48, 0.4, 1.35, FUR, x, 0.42, 3.4); ell(0.5, 0.38, 0.55, FUR, x, 0.38, 4.55);
+      [-0.22, 0, 0.22].forEach(dx => add(new T.SphereGeometry(0.05, 6, 4), M(0x7a7c84), x + dx, 0.5, 5.02, cg)); });
+    const hd = new T.Group(); hd.position.set(-0.15, 3.0, 3.05); hd.rotation.set(0.05, 0.3, 0.06); cg.add(hd);
+    ell(1.42, 1.2, 1.15, FUR, 0, 0, 0, hd); ell(1.5, 0.8, 1.02, FUR, 0, -0.3, 0.02, hd);   /* 둥근 얼굴, 볼살 */
+    [-1, 1].forEach(sd => { const e = add(new T.ConeGeometry(0.42, 0.8, 4), FUR, sd * 0.78, 1.0, -0.1, hd); e.rotation.set(-0.15, Math.PI / 4, sd * -0.35);
+      const ei = add(new T.ConeGeometry(0.26, 0.5, 4), PINK, sd * 0.76, 0.98, 0.06, hd); ei.rotation.set(-0.15, Math.PI / 4, sd * -0.35);
+      const eye = new T.Group(); eye.position.set(sd * 0.48, 0.12, 1.0); hd.add(eye); catEyes.push(eye);
+      add(new T.SphereGeometry(0.27, 20, 14), new T.MeshStandardMaterial({ color: 0x3f7fb8, roughness: 0.15, metalness: 0.1 }), 0, 0, 0, eye).scale.set(1, 1.05, 0.6);
+      add(new T.SphereGeometry(0.15, 14, 10), INK, 0, 0, 0.12, eye).scale.set(1, 1.15, 0.6);
+      add(new T.SphereGeometry(0.06, 8, 6), M(0xffffff), 0.07, 0.08, 0.2, eye);
+      for (let k = 0; k < 3; k++) { const wk = add(new T.CylinderGeometry(0.012, 0.012, 1.2, 4), M(0xf4f4f4), sd * 0.95, -0.42 + k * 0.08, 0.95, hd); wk.rotation.z = Math.PI / 2 + sd * (0.12 - k * 0.1); } });
+    ell(0.3, 0.22, 0.2, FURL, -0.17, -0.42, 1.04, hd); ell(0.3, 0.22, 0.2, FURL, 0.17, -0.42, 1.04, hd); ell(0.22, 0.14, 0.16, FURL, 0, -0.62, 0.98, hd);   /* 입 주변 */
+    const ns = add(new T.ConeGeometry(0.11, 0.1, 3), M(0x8a5a5e), 0, -0.24, 1.2, hd); ns.rotation.x = -Math.PI / 2; ns.rotation.y = Math.PI;
+    /* 목걸이 + 금색 이름표 */
+    const col = add(new T.TorusGeometry(1.08, 0.07, 8, 32), M(0x5a3a2a), 0, 2.15, 2.65, cg); col.rotation.x = Math.PI / 2 - 0.5; col.scale.set(1.15, 1, 1);
+    { const tc = canTex(128, 128, (g, w, h) => { const gr = g.createRadialGradient(50, 46, 6, 64, 64, 64); gr.addColorStop(0, '#fff2b0'); gr.addColorStop(1, '#c9982a'); g.fillStyle = gr; g.beginPath(); g.arc(64, 64, 62, 0, 7); g.fill();
+        g.strokeStyle = '#9a7418'; g.lineWidth = 5; g.beginPath(); g.arc(64, 64, 52, 0, 7); g.stroke(); g.fillStyle = '#9a7418'; g.font = 'bold 54px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('♥', 64, 68); });
+      const tg = add(new T.CylinderGeometry(0.32, 0.32, 0.05, 28), [M(0xc9982a), new T.MeshStandardMaterial({ map: tc, metalness: 0.5, roughness: 0.35 }), M(0xc9982a)], 0, 1.3, 3.72, cg); tg.rotation.x = Math.PI / 2 - 0.25; }
+    /* 꼬리 (살랑살랑) */
+    catTail.position.set(-1.0, 0.45, -3.0); cg.add(catTail);
+    { const pts = [new T.Vector3(0, 0, 0), new T.Vector3(-0.9, -0.1, 0.4), new T.Vector3(-1.5, -0.15, 1.4), new T.Vector3(-1.6, -0.1, 2.6)];
+      add(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 24, 0.33, 12), FUR, 0, 0, 0, catTail); add(new T.SphereGeometry(0.33, 12, 10), FUR, -1.6, -0.1, 2.6, catTail); }
+    /* 바닥 레드 카펫 */
+    flat(add(new T.CircleGeometry(4.4, 40), M(0xb8303a), 0, 0.03, 0.4, cg)).scale.set(0.95, 1.4, 1);
+    flat(add(new T.RingGeometry(4.25, 4.4, 40), M(0xf2d38a), 0, 0.035, 0.4, cg)).scale.set(0.95, 1.4, 1);
+  }
+  /* 고양이를 둘러싼 작은 트리들 (알록달록 전구) */
+  const catBulbs = [];
+  { const TG = [FM(0x1f5a35), FM(0x2a6a40), FM(0x2f7a4a)], BCs = [0xff5a6a, 0xffd36b, 0x6bb8ff, 0xc98aff, 0x8fe0a0, 0xfff1c8];
+    const tree = (x, z, s) => { const tg = new T.Group(); tg.position.set(x, 0, z); tg.scale.setScalar(s); OUTL.add(tg);
+      add(new T.CylinderGeometry(0.1, 0.13, 0.35, 6), M(0x6b4a33), 0, 0.17, 0, tg);
+      [[0.62, 0.75, 0.7], [0.48, 0.65, 1.15], [0.32, 0.55, 1.55]].forEach(([r, h, y], i) => add(new T.ConeGeometry(r, h, 8), TG[i % 3], 0, y, 0, tg));
+      for (let k = 0; k < 9; k++) { const y = 0.5 + Math.random() * 1.2, rr = 0.6 * (1 - (y - 0.4) / 1.5) + 0.04, a = Math.random() * 7, c = BCs[(k + Math.floor(x * 3)) % BCs.length];
+        const bm = new T.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.8 }); catBulbs.push(bm); add(new T.SphereGeometry(0.05, 6, 4), bm, Math.cos(a) * rr, y, Math.sin(a) * rr, tg); }
+      star(0, 1.92, 0, 0.16, tg); };
+    const ring = [[-4.3, -3.6], [-4.8, -0.8], [-4.9, 2.0], [-4.2, 4.9], [4.4, -3.4], [4.9, -0.4], [4.8, 2.6], [4.0, 5.4], [-1.8, -5.6], [1.2, -5.8], [-2.6, 6.6], [2.4, 6.9]];
+    const cr = -0.35, cs = Math.cos(cr), sn = Math.sin(cr);
+    ring.forEach(([x, z], i) => tree(CAT.x + x * cs + z * sn, CAT.z - x * sn + z * cs, 0.9 + (i % 3) * 0.25));
+    /* 선물 상자 몇 개 */
+    [[-3.2, 5.6, 0xc0283a, 0xffd36b], [3.4, 6.0, 0x2f6fb5, 0xffffff], [3.9, -4.6, 0x3a8a4a, 0xc0283a], [-3.6, -4.9, 0xc0283a, 0xffffff]].forEach(([x, z, c, rb]) => { const s = 0.5 + Math.random() * 0.25, wx = CAT.x + x * cs + z * sn, wz = CAT.z - x * sn + z * cs;
+      rbox(s, s, s, 0.03, M(c), wx, s / 2, wz, OUTL).rotation.y = x; const rbm = M(rb); box(s + 0.02, s + 0.02, 0.08, rbm, wx, s / 2, wz, OUTL).rotation.y = x; box(0.08, s + 0.02, s + 0.02, rbm, wx, s / 2, wz, OUTL).rotation.y = x; }); }
 
   /* 눈사람 */
-  { const sm = new T.Group(); sm.position.set(7.4, 0, 8.8); sm.rotation.y = -0.3; sc.add(sm); const SN2 = M(0xfbfdff), BK = M(0x221a16);
+  { const sm = new T.Group(); sm.position.set(6.2, 0, 10.4); sm.rotation.y = -0.3; sc.add(sm); const SN2 = M(0xfbfdff), BK = M(0x221a16);
     add(new T.SphereGeometry(0.72, 20, 14), SN2, 0, 0.66, 0, sm); add(new T.SphereGeometry(0.52, 20, 14), SN2, 0, 1.62, 0, sm); add(new T.SphereGeometry(0.38, 20, 14), SN2, 0, 2.34, 0, sm);
     [-0.13, 0.13].forEach(x => add(new T.SphereGeometry(0.045, 8, 6), BK, x, 2.42, 0.34, sm));
     const nose = add(new T.ConeGeometry(0.07, 0.36, 10), M(0xff8a2a), 0, 2.32, 0.5, sm); nose.rotation.x = Math.PI / 2;
@@ -1154,7 +1197,7 @@ window.makeWorld = function (o) {
       [-9.35, -8.65, -10.05, -9.35], [-3.7, -3.1, -7.5, -6.9], [-3.6, -3.1, -13.25, -12.75], [9.0, 9.6, -6.9, -6.3]],
     [[0.2, 2.2, -15.6, -14.75], [1.85, 2.4, -12.6, -12.0], [-2.25, -0.95, -15.6, -14.55], [-0.55, 0.15, -15.15, -14.65], [-2.35, -1.45, -12.85, -11.95], [-2.8, -2.3, -14.85, -13.55]]
   ];
-  const CIRC = [[[XT.x, XT.z, 2.6], [LT.x, LT.z, 0.9], [7.4, 8.8, 0.8], [16.3, 4.3, 0.5], [11.9, 9.0, 0.2], [15, 12, 0.6], [-15, 13, 0.6], [-14, -12, 0.6]], [], []];
+  const CIRC = [[[CAT.x - 0.5, CAT.z + 2.4, 2.0], [CAT.x, CAT.z, 2.2], [CAT.x + 0.8, CAT.z - 2.2, 2.0], [LT.x, LT.z, 0.9], [6.2, 10.4, 0.8], [15, 12, 0.6], [-15, 13, 0.6], [-14, -12, 0.6]], [], []];
   CIRC[0].push([-15.6, 7.5, 0.25], [15.6, 7.5, 0.25], [-10, 13.6, 1.0]);
   OBS[0].push([SHOP.x - 1.45, SHOP.x + 1.45, SHOP.z - 0.35, SHOP.z + 0.75]);   /* 하트 교환소 */   /* 줄전구 기둥, 화로 */
   function resolve(p, f, rr) {
@@ -1197,7 +1240,7 @@ window.makeWorld = function (o) {
     { k: 'bath', f: 0, x: -7.85, z: -13.7, r: 0.75, label: '욕조에 들어가기' },
     { k: 'closet', f: 1, x: 6.25, z: -14.2, r: 0.9, label: '옷 갈아입기' },
     { k: 'feed', f: 0, x: BOWL.x + 0.5, z: BOWL.z + 0.9, r: 1.3, label: '강아지 밥 주기' },
-    { k: 'snow', f: 0, x: 14.2, z: 4.3, r: 3.8, label: '눈덩이 던지기' }
+    { k: 'cat', f: 0, x: CAT.x - 2.6, z: CAT.z + 4.6, r: 1.6, label: '거대 고양이 쓰다듬기 🐱' }
   ];
   const EXTRA = { firelight: { k: 'firelight', label: '🔥 파이어스틱으로 불 붙이기' }, standup: { k: 'standup', label: '일어나기' }, dog: { k: 'dog', label: '강아지 쓰다듬기' }, getup: { k: 'getup', label: '침대에서 일어나기' }, getout: { k: 'getout', label: '욕조에서 나오기' }, cuddle: { k: 'cuddle', label: '껴안기 ♥' } };
   const GO = { up1: [1, 9.2, -8.9, -Math.PI / 2], down2: [0, 4.5, -10.3, -Math.PI / 2], up2: [2, -0.9, -13.6, -0.6], downA: [1, -1.6, -13.95, 0], exit: [0, 0, -4.3, 0], enter: [0, -0.3, -7.2, Math.PI] };
@@ -1452,7 +1495,7 @@ window.makeWorld = function (o) {
   const others = new Map();
 
   /* 말풍선·동작 */
-  const SAY = { dance: '♪ ♬', wave: '안녕!', laugh: 'ㅋㅋㅋㅋ', hit: '퍽!', hurt: '아야!', sit: '', pet: '착하다~', cry: '엉엉 ㅠㅠ', angry: '흥! 💢', fly: '슝~ 날아간다!', spin: '빙글빙글~', lifted: '꺄아~!', throw: '물어와!', snow: '받아라!', feed: '밥 먹자~', snowhit: '앗 차가워!', cat: '야옹~ 🐱', hug: '강민성~♥', hugged: '♥', kiss: '쪽♥', kissed: '♥///♥', bath: '따뜻해~' };
+  const SAY = { catpet: '골골골~ 😻', dance: '♪ ♬', wave: '안녕!', laugh: 'ㅋㅋㅋㅋ', hit: '퍽!', hurt: '아야!', sit: '', pet: '착하다~', cry: '엉엉 ㅠㅠ', angry: '흥! 💢', fly: '슝~ 날아간다!', spin: '빙글빙글~', lifted: '꺄아~!', throw: '물어와!', snow: '받아라!', feed: '밥 먹자~', snowhit: '앗 차가워!', cat: '야옹~ 🐱', hug: '강민성~♥', hugged: '♥', kiss: '쪽♥', kissed: '♥///♥', bath: '따뜻해~' };
   function say(a, text, sec, chat) { if (!text) return; a.bub.textContent = text; a.bub.classList.toggle('chat', !!chat); a.bub.hidden = false; a.bubT = performance.now() / 1000 + (sec || 2.2); }
   function chat(text) { text = String(text || '').trim().slice(0, 80); if (!text) return false; say(meA, text, 6, true); myAct = { k: 'say', t: Date.now(), to: text }; lastSent = ''; return true; }
   const DRINKS = { ion: { c: 0x3f9fd8, say: '캬~ 갈증 해소!' }, banana: { c: 0xffd36b, say: '바나나우유 달달해~' }, coffee: { c: 0x6e4a30, say: '카페인 충전 완료!' }, wine: { c: 0x7a1f2e, say: '말벡 한 잔 🍷 향 좋다~', prop: 'wine' }, latte: { c: 0xf4efe7, say: '갓 내린 커피 최고 ☕', prop: 'mug' } };
@@ -1467,16 +1510,17 @@ window.makeWorld = function (o) {
     if (o.sfx && (a === meA || a.floor === meA.floor)) { if (k === 'dance') o.sfx('dance'); else if (k === 'fly' || k === 'spin') o.sfx('whee'); else if (k === 'snowhit' && a === meA) o.sfx('splat'); else if (k === 'cat') o.sfx('meow'); }
     if (k === 'hug' || k === 'hugged' || k === 'kiss' || k === 'kissed') hearts3(a);
     if (k === 'cat' && a.floor === 0 && !insideHouse(a.pos.x, a.pos.z)) { dogBark(); dogBub.textContent = '멍멍! 고양이다!'; } }
-  const DUR = { dance: 3.2, wave: 2.2, laugh: 2.2, hit: 0.7, hurt: 1.0, pet: 3.0, cry: 3.2, angry: 2.6, fly: 6, spin: 3.6, lifted: 3.6, throw: 0.8, snow: 0.7, feed: 2.2, snowhit: 1.0, cat: 5, hug: 3, hugged: 3, kiss: 2.6, kissed: 2.6, drink: 2.6 };
+  const DUR = { catpet: 3.4, dance: 3.2, wave: 2.2, laugh: 2.2, hit: 0.7, hurt: 1.0, pet: 3.0, cry: 3.2, angry: 2.6, fly: 6, spin: 3.6, lifted: 3.6, throw: 0.8, snow: 0.7, feed: 2.2, snowhit: 1.0, cat: 5, hug: 3, hugged: 3, kiss: 2.6, kissed: 2.6, drink: 2.6 };
   let myAct = null;
   function act(k, arg) {
     const now = performance.now() / 1000;
+    if (k === 'catpet') { if (meA.floor !== 0) return false; meA.rot = Math.atan2(CAT.x - meA.pos.x, CAT.z + 3 - meA.pos.z); }
     if (k === 'drink') { if (!onBeachX(meA.pos.x) && !HOME_DRINK[arg]) return false; meA._arg = DRINKS[arg] ? arg : 'ion'; }
     let to = null;
     if (k === 'hit') { let best = 3.2; others.forEach((a, key) => { if (a.floor !== meA.floor) return; const d = a.pos.distanceTo(meA.pos); if (d < best) { best = d; to = key; } });
       if (to) { const a = others.get(to); meA.rot = Math.atan2(a.pos.x - meA.pos.x, a.pos.z - meA.pos.z); play(a, 'hurt'); kick = { a, t: now }; } }
     if (k === 'wave' || k === 'dance' || k === 'laugh') { let best = 6, near = null; others.forEach(a => { const d = a.pos.distanceTo(meA.pos); if (a.floor === meA.floor && d < best) { best = d; near = a; } }); if (near) meA.rot = Math.atan2(near.pos.x - meA.pos.x, near.pos.z - meA.pos.z); }
-    if (meA.kind === 'g' && !['dance', 'wave', 'laugh', 'cry', 'angry', 'hit', 'throw', 'snow', 'feed', 'pet', 'say', 'drink', 'light'].includes(k)) return false; // 손님은 기본 행동만
+    if (meA.kind === 'g' && !['dance', 'wave', 'laugh', 'cry', 'angry', 'hit', 'throw', 'snow', 'feed', 'pet', 'say', 'drink', 'light', 'catpet'].includes(k)) return false; // 손님은 기본 행동만
     if (k === 'kiss') { if (meA.kind !== 'm' && meA.kind !== 'f') return false; const want = meA.kind === 'm' ? 'f' : 'm'; let best = 3.5; others.forEach((a, key) => { if (a.floor !== meA.floor || a.kind !== want || a.lie || a.bath) return; const d = a.pos.distanceTo(meA.pos); if (d < best) { best = d; to = key; } });
       if (!to) return null; const a = others.get(to), dv = v3.copy(meA.pos).sub(a.pos); dv.y = 0; if (dv.length() < 0.01) dv.set(0, 0, 1); dv.normalize();
       meA.sit = false; meA.lie = false; meA.pos.copy(a.pos).addScaledVector(dv, 0.62); meA.tgt.copy(meA.pos); meA.hasTgt = false; meA.rot = Math.atan2(a.pos.x - meA.pos.x, a.pos.z - meA.pos.z); meA.hugTo = a; play(a, 'kissed'); a.rot = Math.atan2(meA.pos.x - a.pos.x, meA.pos.z - a.pos.z); }
@@ -1703,7 +1747,7 @@ window.makeWorld = function (o) {
     if (a.bath) { l0 = l1 = -1.45; iy = -0.34; a0 = a1 = -0.25; a0z = -0.5; a1z = 0.5; }
     if (a.lie) { l0 = l1 = 0; a0 = a1 = 0; iy = 0; if (a.cuddle) { a0 = -1.4; a1 = -1.2; l0 = -0.3; l1 = -0.5; } }
     if (a.scope) { rx = 0.32; a0 = a1 = -1.25; a0z = 0.35; a1z = -0.35; hz = 0; }
-    if (k === 'pet') { iy = -0.22; rx = 0.35; a1 = -1.1 + Math.sin(at * 8) * 0.25; a0 = -0.4; l0 = l1 = -0.5; }
+    if (k === 'pet' || k === 'catpet') { iy = -0.22; rx = 0.35; a1 = -1.1 + Math.sin(at * 8) * 0.25; a0 = -0.4; l0 = l1 = -0.5; }
     if (k === 'dance') { iy = Math.abs(Math.sin(at * 9)) * 0.22; ry = Math.sin(at * 4) * 0.9; a0z = -2.4 + Math.sin(at * 12) * 0.4; a1z = 2.4 - Math.sin(at * 12) * 0.4; l0 = Math.sin(at * 9) * 0.5; l1 = -l0; }
     if (k === 'wave') { a1z = 2.6; a1 = Math.sin(at * 14) * 0.5; hz = Math.sin(at * 5) * 0.12; }
     if (k === 'drink') { a1 = -2.5 + Math.sin(at * 6) * 0.08; a1z = 0.35; hz = -0.08; }
@@ -1847,6 +1891,7 @@ window.makeWorld = function (o) {
     if (!reduce) {
       bulbMats.forEach((m, i) => { const v = 0.9 + 0.1 * Math.sin(t * 1.6 + i * 1.3); m.color.setHex(BC[i]).multiplyScalar(v); });
       orn.forEach((m, i) => { m.material.emissiveIntensity = 0.3 + 0.5 * Math.max(0, Math.sin(t * 1.8 + i)); });
+      catBulbs.forEach((m, i) => { m.emissiveIntensity = 0.35 + 0.9 * Math.max(0, Math.sin(t * 2.2 + i * 1.7)); }); catTail.rotation.y = Math.sin(t * 1.1) * 0.22; { const bl = (t % 4.2) < 0.14 ? 0.12 : 1; catEyes.forEach(e => e.scale.y = bl); }
       const pa = snowGeo.attributes.position.array; for (let i = 0; i < SN; i++) { pa[i * 3 + 1] -= dt * (0.6 + (i % 5) * 0.12); pa[i * 3] += Math.sin(t + i) * dt * 0.2; if (pa[i * 3 + 1] < 0) pa[i * 3 + 1] = 20 + Math.random() * 2; }
       snowGeo.attributes.position.needsUpdate = true;
       hearts.forEach((h, i) => { h.rotation.y = t * 1.5 + i; });

@@ -85,7 +85,7 @@ $('#near').addEventListener('click', () => {
   else if (k === 'pic') pickPic();
   else if (k === 'closet') openOutfit();
   else if (k === 'feed') { if (W3) { W3.act('feed'); toast('강아지 밥그릇에 밥을 담았어요'); } }
-  else if (k === 'snow') { if (W3) W3.act('snow'); }
+  else if (k === 'cat') { if (W3 && W3.act('catpet') !== false) { toast('거대 고양이가 골골송을 불러요 😻'); const S = SND(); if (S) S.sfx('wish'); } }
   else if (k === 'scope') { if (W3) W3.scope(true); if (window.openScope) window.openScope(() => { if (W3) W3.scope(false); markSeen([], 'wish', wishes); updateMarks(); }); }
   else if (W3) W3.go(k);
 });
@@ -98,13 +98,15 @@ else { const app = initializeApp(config); auth = getAuth(app); dbx = getDatabase
 
 /* 입장 화면 */
 let chosen = null;
+{ const t = new Date(), d0 = new Date(2025, 11, 19), n = Math.floor((new Date(t.getFullYear(), t.getMonth(), t.getDate()) - d0) / 864e5) + 1; const el = document.getElementById('gdd'); if (el) el.textContent = `D+${n} · 오늘도 마당에서 기다렸어`; }
 /* Firebase는 비밀번호가 6자 이상이어야 해서, 짧은 비밀번호(예: 숫자 4자리)는 뒤에 고정 글자를 붙여 저장해요 */
 const PW_PAD = '#ourhome';
 const realPw = s => (s.length < 6 ? s + PW_PAD : s);
 document.querySelectorAll('.pick button').forEach(b => b.addEventListener('click', () => {
   chosen = b.dataset.who;
   document.querySelectorAll('.pick button').forEach(x => x.setAttribute('aria-pressed', x === b));
-  const g = chosen === 'guest'; $('#pwbox').hidden = g; $('#nickbox').hidden = !g; $('#gpw').required = !g; $('#gsub').textContent = g ? '손님으로 입장하기' : '입장하기'; $('#gerr').textContent = '';
+  const g = chosen === 'guest'; $('#pwbox').hidden = g; $('#nickbox').hidden = !g; $('#gpw').required = !g; $('#gsub').textContent = '들어가기'; $('#gerr').textContent = '';
+  const bub = $('#gbub'); if (bub) bub.textContent = g ? '멍! 손님이다! 반가워 🐾' : `멍멍! ${b.textContent.trim()}이다! 💛`;
   $('#gsub').disabled = !configured; (g ? $('#gnick') : $('#gpw')).focus();
 }));
 $('#gform').addEventListener('submit', async e => {
