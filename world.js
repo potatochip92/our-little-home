@@ -1005,7 +1005,7 @@ window.makeWorld = function (o) {
     const tri = new T.Shape(); tri.moveTo(-0.85, 0); tri.lineTo(0.85, 0); tri.lineTo(0, 0.62); tri.lineTo(-0.85, 0);
     [0.8, -0.85].forEach(z => add(new T.ShapeGeometry(tri), M(0xc0503a), 0, 1.1, z, dh).material.side = T.DoubleSide);
     add(new T.CircleGeometry(0.38, 20, 0, Math.PI), M(0x1a1210), 0, 0.42, 0.81, dh); box(0.76, 0.42, 0.01, M(0x1a1210), 0, 0.21, 0.81, dh);
-    { const c = document.createElement('canvas'); c.width = 192; c.height = 64; const g = c.getContext('2d'); g.fillStyle = '#fff6e4'; g.fillRect(0, 0, 192, 64); g.fillStyle = '#6e4a30'; g.font = 'bold 30px "Gowun Dodum", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('멍멍이 집', 96, 34);
+    { const c = document.createElement('canvas'); c.width = 192; c.height = 64; const g = c.getContext('2d'); g.fillStyle = '#fff6e4'; g.fillRect(0, 0, 192, 64); g.fillStyle = '#6e4a30'; g.font = 'bold 30px "Gowun Dodum", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('크리스피 집', 96, 34);
       add(new T.PlaneGeometry(0.7, 0.23), new T.MeshBasicMaterial({ map: new T.CanvasTexture(c) }), 0, 1.0, 0.82, dh); }
     add(new T.TorusGeometry(0.4, 0.06, 6, 16), M(0x2f6b3a), 0, 1.0, 0.85, dh).scale.set(1.25, 0.5, 1);
     add(new T.CylinderGeometry(0.22, 0.18, 0.1, 14), M(0x5aa9ff), 0.6, 0.05, 1.25, dh);
@@ -1217,10 +1217,10 @@ window.makeWorld = function (o) {
     { k: 'downA', f: 2, x: -1.6, z: -14.1, r: 1.0, label: '2층으로 내려가기' },
     { k: 'bath', f: 0, x: -7.85, z: -13.7, r: 0.75, label: '욕조에 들어가기' },
     { k: 'closet', f: 1, x: 6.25, z: -14.2, r: 0.9, label: '옷 갈아입기' },
-    { k: 'feed', f: 0, x: BOWL.x + 0.5, z: BOWL.z + 0.9, r: 1.3, label: '강아지 밥 주기' },
+    { k: 'feed', f: 0, x: BOWL.x + 0.5, z: BOWL.z + 0.9, r: 1.3, label: '크리스피 밥 주기 🦴' },
     { k: 'catshot', f: 0, x: CATSPOT.x, z: CATSPOT.z, r: 2.2, label: '거대 고양이와 기념샷 찍기 📸' }
   ];
-  const EXTRA = { firelight: { k: 'firelight', label: '🔥 파이어스틱으로 불 붙이기' }, standup: { k: 'standup', label: '일어나기' }, dog: { k: 'dog', label: '강아지 쓰다듬기' }, getup: { k: 'getup', label: '침대에서 일어나기' }, getout: { k: 'getout', label: '욕조에서 나오기' }, cuddle: { k: 'cuddle', label: '껴안기 ♥' } };
+  const EXTRA = { firelight: { k: 'firelight', label: '🔥 파이어스틱으로 불 붙이기' }, standup: { k: 'standup', label: '일어나기' }, dog: { k: 'dog', label: '크리스피 쓰다듬기 🐶' }, getup: { k: 'getup', label: '침대에서 일어나기' }, getout: { k: 'getout', label: '욕조에서 나오기' }, cuddle: { k: 'cuddle', label: '껴안기 ♥' } };
   const GO = { up1: [1, 9.2, -8.9, -Math.PI / 2], down2: [0, 4.5, -10.3, -Math.PI / 2], up2: [2, -0.9, -13.6, -0.6], downA: [1, -1.6, -13.95, 0], exit: [0, 0, -4.3, 0], enter: [0, -0.3, -7.2, Math.PI] };
 
   /* 거실 D-day 액자 (화장실 문 옆 벽): 사귄 날 2025. 12. 19. 부터 매일 계산 */
@@ -1566,7 +1566,7 @@ window.makeWorld = function (o) {
   const others = new Map();
 
   /* 말풍선·동작 */
-  const SAY = { catpet: '골골골~ 😻', dance: '♪ ♬', wave: '안녕!', laugh: 'ㅋㅋㅋㅋ', hit: '퍽!', hurt: '아야!', sit: '', pet: '착하다~', cry: '엉엉 ㅠㅠ', angry: '흥! 💢', fly: '슝~ 날아간다!', spin: '빙글빙글~', lifted: '꺄아~!', throw: '물어와!', snow: '받아라!', feed: '밥 먹자~', snowhit: '앗 차가워!', cat: '야옹~ 🐱', hug: '강민성~♥', hugged: '♥', kiss: '쪽♥', kissed: '♥///♥', bath: '따뜻해~' };
+  const SAY = { catpet: '골골골~ 😻', dance: '♪ ♬', wave: '안녕!', laugh: 'ㅋㅋㅋㅋ', hit: '퍽!', hurt: '아야!', sit: '', pet: '크리스피 착하다~', cry: '엉엉 ㅠㅠ', angry: '흥! 💢', fly: '슝~ 날아간다!', spin: '빙글빙글~', lifted: '꺄아~!', throw: '크리스피, 물어와!', snow: '받아라!', feed: '크리스피 밥 먹자~', snowhit: '앗 차가워!', cat: '야옹~ 🐱', hug: '강민성~♥', hugged: '♥', kiss: '쪽♥', kissed: '♥///♥', bath: '따뜻해~' };
   function say(a, text, sec, chat) { if (!text) return; a.bub.textContent = text; a.bub.classList.toggle('chat', !!chat); a.bub.hidden = false; a.bubT = performance.now() / 1000 + (sec || 2.2); }
   function chat(text) { text = String(text || '').trim().slice(0, 80); if (!text) return false; say(meA, text, 6, true); myAct = { k: 'say', t: Date.now(), to: text }; lastSent = ''; return true; }
   const DRINKS = { ion: { c: 0x3f9fd8, say: '캬~ 갈증 해소!' }, banana: { c: 0xffd36b, say: '바나나우유 달달해~' }, coffee: { c: 0x6e4a30, say: '카페인 충전 완료!' }, wine: { c: 0x7a1f2e, say: '말벡 한 잔 🍷 향 좋다~', prop: 'wine' }, latte: { c: 0xf4efe7, say: '갓 내린 커피 최고 ☕', prop: 'mug' } };
@@ -1713,6 +1713,7 @@ window.makeWorld = function (o) {
   let barkT = -9;
   function dogBark() { barkT = performance.now() / 1000; dogBub.textContent = '멍!'; dogBub.hidden = false; }
   const dogBub = document.createElement('div'); dogBub.className = 'bubble dogb'; dogBub.hidden = true; labels.appendChild(dogBub);
+  const dogTag = document.createElement('div'); dogTag.className = 'tag dogtag'; dogTag.textContent = '크리스피'; labels.appendChild(dogTag);   /* 강아지 이름표 */
 
   /* ───── 실시간 동기화 ───── */
   let lastSent = '', lastK0 = '', lastT = 0;
@@ -2014,6 +2015,7 @@ window.makeWorld = function (o) {
     { const mb = meA.bub; if (!mb.hidden && mb.style.display !== 'none') others.forEach(a => { const b = a.bub; if (b.hidden || b.style.display === 'none') return;   /* 말풍선이 겹치면 상대 것을 위로 */
         const r1 = mb.getBoundingClientRect(), r2 = b.getBoundingClientRect(); if (r1.left < r2.right && r2.left < r1.right && r1.top < r2.bottom && r2.top < r1.bottom) b.style.top = (parseFloat(mb.style.top) - r1.height - 6) + 'px'; }); }
     placeLabel(dogBub, dog.pos.x, 1.7, dog.pos.z, null, true);
+    placeLabel(dogTag, dog.pos.x, 1.15, dog.pos.z, null, dogBub.hidden && dog.g.visible !== false && meA.floor === 0 && !insideHouse(meA.pos.x, meA.pos.z) && Math.hypot(dog.pos.x - meA.pos.x, dog.pos.z - meA.pos.z) < 9);
   }
   requestAnimationFrame(frame);
   callDog(meA);

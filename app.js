@@ -84,7 +84,7 @@ $('#near').addEventListener('click', () => {
   else if (k === 'dog') { if (W3) W3.pet(); }
   else if (k === 'pic') pickPic();
   else if (k === 'closet') openOutfit();
-  else if (k === 'feed') { if (W3) { W3.act('feed'); toast('강아지 밥그릇에 밥을 담았어요'); } }
+  else if (k === 'feed') { if (W3) { W3.act('feed'); toast('크리스피 밥그릇에 밥을 담았어요 🦴'); } }
   else if (k === 'catshot') takePhoto('cat');
   else if (k === 'scope') { if (W3) W3.scope(true); if (window.openScope) window.openScope(() => { if (W3) W3.scope(false); markSeen([], 'wish', wishes); updateMarks(); }); }
   else if (W3) W3.go(k);
@@ -106,7 +106,7 @@ document.querySelectorAll('.pick button').forEach(b => b.addEventListener('click
   chosen = b.dataset.who;
   document.querySelectorAll('.pick button').forEach(x => x.setAttribute('aria-pressed', x === b));
   const g = chosen === 'guest'; $('#pwbox').hidden = g; $('#nickbox').hidden = !g; $('#gpw').required = !g; $('#gsub').textContent = '들어가기'; $('#gerr').textContent = '';
-  const bub = $('#gbub'); if (bub) bub.textContent = g ? '멍! 손님이다! 반가워 🐾' : `멍멍! ${b.textContent.trim()}이다! 💛`;
+  const bub = $('#gbub'); if (bub) bub.textContent = g ? '멍! 손님이다! 반가워 🐾 - 크리스피' : `멍멍! ${b.textContent.trim()}이다! 💛 - 크리스피`;
   $('#gsub').disabled = !configured; (g ? $('#gnick') : $('#gpw')).focus();
 }));
 $('#gform').addEventListener('submit', async e => {
@@ -454,7 +454,7 @@ $('#shot').addEventListener('click', e => { if (e.target.id === 'shot') $('#shot
 /* ── 불러내기: 상대 폰으로 알림 보내기 (ntfy 무료 알림 앱) ──
    알림 주소는 두 사람이 똑같이 넣은 '우리 암호'로 만든다 (코드에는 비밀이 없음). */
 var partnerOn = false, callLastT = 0;
-const CALL_MSGS = ['보고 싶어, 집으로 와! 💌', '같이 바닷가 산책 갈래? 🌊', '자기 전에 잠깐 들어와 🌙', '강아지가 기다리고 있어요 🐶'];
+const CALL_MSGS = ['보고 싶어, 집으로 와! 💌', '같이 바닷가 산책 갈래? 🌊', '자기 전에 잠깐 들어와 🌙', '크리스피가 기다리고 있어요 🐶'];
 const callSecret = () => { try { return localStorage.getItem('olh_call_secret') || ''; } catch (e) { return ''; } };
 async function callTopic(who) { const sec = callSecret(); if (!sec) return ''; const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('our-little-home|' + sec.trim() + '|' + who));
   return 'olh-' + [...new Uint8Array(buf)].slice(0, 11).map(b => b.toString(16).padStart(2, '0')).join(''); }
