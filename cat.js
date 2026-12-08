@@ -128,18 +128,18 @@
     const H = (x, y, z) => headPt(x, y, z), toW = p => new T.Vector3(...p);
     const along = (hx, hy, hz) => { const c = H(0, 3.0, 3.0), p = H(hx, hy, hz); const d = [c[0] - p[0], c[1] - p[1], c[2] - p[2]], l = Math.hypot(...d); return onSurf(p, d.map(q => q / l)); };
     /* 눈: 홍채 텍스처 + 반짝이는 각막 */
-    const iris = canvasTex(T, 256, 256, (g, w, h) => { const cx = 128, cy = 128; const gr = g.createRadialGradient(cx, cy, 20, cx, cy, 128); gr.addColorStop(0, '#9ad0e8'); gr.addColorStop(0.45, '#3f8fc0'); gr.addColorStop(0.85, '#245f8a'); gr.addColorStop(1, '#16344a'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
-      for (let i = 0; i < 160; i++) { const a = Math.random() * 7, r0 = 40 + Math.random() * 20, r1 = 90 + Math.random() * 36; g.strokeStyle = `rgba(${200 + Math.random() * 55},${230},${255},${0.12 + Math.random() * 0.15})`; g.lineWidth = 1.5; g.beginPath(); g.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0); g.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1); g.stroke(); }
-      g.fillStyle = '#0a0c10'; g.beginPath(); g.ellipse(cx, cy, 46, 52, 0, 0, 7); g.fill(); g.strokeStyle = 'rgba(10,20,30,.8)'; g.lineWidth = 10; g.beginPath(); g.arc(cx, cy, 122, 0, 7); g.stroke(); });
+    /* 부드러운 눈: 큰 동그란 동공 + 은은한 하늘색 홍채 (결무늬·진한 테두리 없음) */
+    const iris = canvasTex(T, 256, 256, (g, w, h) => { const cx = 128, cy = 128; const gr = g.createRadialGradient(cx, cy - 10, 30, cx, cy, 128); gr.addColorStop(0, '#bfe4f4'); gr.addColorStop(0.6, '#7cb8dc'); gr.addColorStop(1, '#5a96c0'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+      g.fillStyle = '#1a1c24'; g.beginPath(); g.arc(cx, cy + 6, 82, 0, 7); g.fill(); });
     const eyes = [];
     [-1, 1].forEach(sd => {
-      const p = along(sd * 0.5, 3.22, 4.0), n = grad(...p), eg = new T.Group(); eg.position.set(p[0] + n[0] * 0.015, p[1] + n[1] * 0.015, p[2] + n[2] * 0.015); eg.lookAt(p[0] + n[0] + (sd * 0.15), p[1] + n[1] * 0.6 + 0.1, p[2] + n[2] + 0.6); group.add(eg);
-      const socket = new T.Mesh(new T.CircleGeometry(0.34, 40), new T.MeshBasicMaterial({ color: 0x1c1c22 })); socket.position.z = 0.0; eg.add(socket);
-      const irisM = new T.Mesh(new T.CircleGeometry(0.32, 48), new T.MeshStandardMaterial({ map: iris, roughness: 0.4 })); irisM.position.z = 0.012; eg.add(irisM);
-      const cor = new T.Mesh(new T.SphereGeometry(0.33, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.5), new T.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.16, roughness: 0.03, metalness: 0.3, depthWrite: false })); cor.rotation.x = Math.PI / 2; cor.scale.set(1, 1, 0.35); eg.add(cor);
-      [[0.11, 0.12, 0.12, 0.065], [-0.09, -0.1, 0.11, 0.032]].forEach(([x, y, z, r]) => { const hl = new T.Mesh(new T.SphereGeometry(r, 10, 8), new T.MeshBasicMaterial({ color: 0xffffff })); hl.position.set(x * sd, y, z); hl.scale.z = 0.4; eg.add(hl); });
-      const rim = new T.Mesh(new T.TorusGeometry(0.335, 0.018, 8, 40), new T.MeshStandardMaterial({ color: 0x2a2a30, roughness: 0.6 })); rim.position.z = 0.02; eg.add(rim);
-      const lid = new T.Mesh(new T.CircleGeometry(0.39, 32), new T.MeshStandardMaterial({ color: 0x8a8c94, roughness: 1, map: strand })); lid.position.z = 0.13; lid.visible = false; eg.add(lid);
+      const p = along(sd * 0.46, 3.16, 4.0), n = grad(...p), eg = new T.Group(); eg.position.set(p[0] + n[0] * 0.015, p[1] + n[1] * 0.015, p[2] + n[2] * 0.015); eg.lookAt(p[0] + n[0] + (sd * 0.15), p[1] + n[1] * 0.6 + 0.1, p[2] + n[2] + 0.6); group.add(eg);
+      const irisM = new T.Mesh(new T.CircleGeometry(0.27, 48), new T.MeshStandardMaterial({ map: iris, roughness: 0.5 })); irisM.position.z = 0.012; eg.add(irisM);
+      const cor = new T.Mesh(new T.SphereGeometry(0.275, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.5), new T.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.1, roughness: 0.05, depthWrite: false })); cor.rotation.x = Math.PI / 2; cor.scale.set(1, 1, 0.3); eg.add(cor);
+      /* 큼직한 반짝이 두 개 → 순한 눈빛 */
+      [[0.08, 0.09, 0.09, 0.085], [-0.07, -0.08, 0.09, 0.045]].forEach(([x, y, z, r]) => { const hl = new T.Mesh(new T.SphereGeometry(r, 12, 10), new T.MeshBasicMaterial({ color: 0xffffff })); hl.position.set(x * sd, y, z); hl.scale.z = 0.35; eg.add(hl); });
+      const lidM = new T.MeshStandardMaterial({ color: 0x8e9098, roughness: 1, map: strand });
+      const lid = new T.Mesh(new T.CircleGeometry(0.31, 32), lidM); lid.position.z = 0.1; lid.visible = false; eg.add(lid);
       eyes.push({ eg, lid });
     });
     /* 코: 삼각 코 + 콧구멍 */
