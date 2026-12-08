@@ -15,7 +15,15 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M2 8 8 2l6 6v6H2z%22 fill=%22%23c9455f%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Gowun+Dodum&display=swap" rel="stylesheet">
-<script>(function(){var d=document.documentElement;if(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1))d.classList.add("ios");function f(){var v=window.visualViewport,h=v?v.height:window.innerHeight;d.style.setProperty("--app-h",Math.round(h)+"px");d.style.setProperty("--app-top",Math.round(v?v.offsetTop:0)+"px");if(window.scrollY||window.scrollX)window.scrollTo(0,0)}f();addEventListener("resize",f);addEventListener("orientationchange",function(){setTimeout(f,350)});if(window.visualViewport){visualViewport.addEventListener("resize",f);visualViewport.addEventListener("scroll",f)}})();</script>
+<script>(function(){var d=document.documentElement;if(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1))d.classList.add("ios");function f(){var v=window.visualViewport,h=v?v.height:window.innerHeight;d.style.setProperty("--app-h",Math.round(h)+"px");d.style.setProperty("--app-top",Math.round(v?v.offsetTop:0)+"px");if(window.scrollY||window.scrollX)window.scrollTo(0,0)}f();addEventListener("resize",f);addEventListener("orientationchange",function(){setTimeout(f,350)});if(window.visualViewport){visualViewport.addEventListener("resize",f);visualViewport.addEventListener("scroll",f)}
+function isT(a){return a&&(a.tagName==="TEXTAREA"||(a.tagName==="INPUT"&&!/^(file|button|submit|checkbox|radio|range|color)$/.test(a.type)))}
+function reveal(){var a=document.activeElement;if(!isT(a))return;var c=a.closest(".sheetin");if(!c)return;var r=a.getBoundingClientRect(),q=c.getBoundingClientRect(),m=16;if(r.bottom>q.bottom-m)c.scrollTop+=r.bottom-q.bottom+m;else if(r.top<q.top+m)c.scrollTop-=q.top+m-r.top}
+var rt;function later(){clearTimeout(rt);rt=setTimeout(reveal,320)}
+document.addEventListener("focusin",function(e){if(isT(e.target)){d.classList.add("kb");later()}});
+document.addEventListener("focusout",function(){setTimeout(function(){if(!isT(document.activeElement))d.classList.remove("kb")},60)});
+if(window.visualViewport)visualViewport.addEventListener("resize",later);
+document.addEventListener("input",function(e){if(e.target.tagName==="TEXTAREA")reveal()});
+})();</script>
 <style>
 /* VOICE: 둘만 아는 다정하고 조용한 저녁
    IDEA: 노을 지는 전원주택 잔디 마당 — 둘이 걸어 다니며 게시판에 사진과 쪽지를 꽂는다
@@ -75,6 +83,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .ios header{padding-top:calc(env(safe-area-inset-top) + 40px)}
 .ios .sheet{padding-top:calc(env(safe-area-inset-top) + 64px);align-items:end}
 .ios .sheetin{max-height:100%}
+html .sheet,html .gate{top:var(--app-top,0px);bottom:auto;height:var(--app-h,100dvh)}
+.ios.kb .sheet{padding-top:calc(env(safe-area-inset-top) + 8px);padding-bottom:68px}
+.ios.kb .gatein{bottom:68px}
+.ios.kb .chatf{bottom:68px}
 .acts{display:flex;gap:8px}
 form[hidden]{display:none}
 .sub{color:var(--mute);margin:4px 0 0}
