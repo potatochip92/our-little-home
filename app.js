@@ -106,7 +106,7 @@ document.querySelectorAll('.pick button').forEach(b => b.addEventListener('click
   chosen = b.dataset.who;
   document.querySelectorAll('.pick button').forEach(x => x.setAttribute('aria-pressed', x === b));
   const g = chosen === 'guest'; $('#pwbox').hidden = g; $('#nickbox').hidden = !g; $('#gpw').required = !g; $('#gsub').textContent = '들어가기'; $('#gerr').textContent = '';
-  const bub = $('#gbub'); if (bub) bub.textContent = g ? '멍! 손님이다! 반가워 🐾 - 크리스피' : `멍멍! ${b.textContent.trim()}이다! 💛 - 크리스피`;
+  const bub = $('#gbub'); if (bub) bub.textContent = g ? '멍! 손님이다! 반가워 🐾' : `멍멍! ${b.textContent.trim()}이다! 💛`;
   $('#gsub').disabled = !configured; (g ? $('#gnick') : $('#gpw')).focus();
 }));
 $('#gform').addEventListener('submit', async e => {

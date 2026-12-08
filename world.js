@@ -1713,7 +1713,6 @@ window.makeWorld = function (o) {
   let barkT = -9;
   function dogBark() { barkT = performance.now() / 1000; dogBub.textContent = '멍!'; dogBub.hidden = false; }
   const dogBub = document.createElement('div'); dogBub.className = 'bubble dogb'; dogBub.hidden = true; labels.appendChild(dogBub);
-  const dogTag = document.createElement('div'); dogTag.className = 'tag dogtag'; dogTag.textContent = '크리스피'; labels.appendChild(dogTag);   /* 강아지 이름표 */
 
   /* ───── 실시간 동기화 ───── */
   let lastSent = '', lastK0 = '', lastT = 0;
@@ -2015,7 +2014,6 @@ window.makeWorld = function (o) {
     { const mb = meA.bub; if (!mb.hidden && mb.style.display !== 'none') others.forEach(a => { const b = a.bub; if (b.hidden || b.style.display === 'none') return;   /* 말풍선이 겹치면 상대 것을 위로 */
         const r1 = mb.getBoundingClientRect(), r2 = b.getBoundingClientRect(); if (r1.left < r2.right && r2.left < r1.right && r1.top < r2.bottom && r2.top < r1.bottom) b.style.top = (parseFloat(mb.style.top) - r1.height - 6) + 'px'; }); }
     placeLabel(dogBub, dog.pos.x, 1.7, dog.pos.z, null, true);
-    placeLabel(dogTag, dog.pos.x, 1.15, dog.pos.z, null, dogBub.hidden && dog.g.visible !== false && meA.floor === 0 && !insideHouse(meA.pos.x, meA.pos.z) && Math.hypot(dog.pos.x - meA.pos.x, dog.pos.z - meA.pos.z) < 9);
   }
   requestAnimationFrame(frame);
   callDog(meA);
