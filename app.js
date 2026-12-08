@@ -398,7 +398,7 @@ function renderTree() {
   if (W3) W3.setTree(waters.length); updateWaterBtn(); applyHearts();
   const mine = waters.filter(w => w.by === me).length;
   $('#tcount').textContent = `물 ${waters.length}번` + (waters.length ? ` · 내가 ${mine}번` : '');
-  $('#tlog').innerHTML = waters.length ? waters.slice(0, 50).map(w => `<li><b>${esc(nm(w.by))}</b> · ${esc(when(w.at))}</li>`).join('') : '<li class="meta">아직 아무도 물을 안 줬어요.</li>';
+  $('#tlog').innerHTML = waters.length ? waters.slice(0, 50).map(w => `<li class="by-${esc(w.by)}"><b>${esc(nm(w.by))}${w.by === me ? ' (나)' : ''}</b> · ${esc(when(w.at))}</li>`).join('') : '<li class="meta">아직 아무도 물을 안 줬어요.</li>';
 }
 let lastWater = 0;
 /* 물 주기는 한 사람당 1시간에 한 번 */
@@ -415,7 +415,7 @@ async function water() {
   if (!dbx || !me) return;
   if (isGuest()) { toast('나무에 물을 줬어요 (손님은 기록이 남지 않아요)'); return; }
   try { await ready; await set(push(ref(dbx, P.water)), { by: me, at: serverTimestamp() }); toast('우리 나무에 물을 줬어요. 기록에 남았어요'); }
-  catch (err) { toast('기록하지 못했어요. ' + ruleHint); }
+  catch (err) { try { localStorage.removeItem('olh_water_' + me); } catch (er) {} updateWaterBtn(); toast('물 준 기록을 저장하지 못했어요 (' + (err && err.code || '오류') + '). 다시 눌러 주세요'); }
 }
 $('#twater').addEventListener('click', water);
 $('#tclose').addEventListener('click', () => closeSheet('#treep'));
