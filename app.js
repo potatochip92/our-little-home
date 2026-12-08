@@ -85,7 +85,7 @@ $('#near').addEventListener('click', () => {
   else if (k === 'pic') pickPic();
   else if (k === 'closet') openOutfit();
   else if (k === 'feed') { if (W3) { W3.act('feed'); toast('강아지 밥그릇에 밥을 담았어요'); } }
-  else if (k === 'cat') { if (W3 && W3.act('catpet') !== false) { toast('거대 고양이가 골골송을 불러요 😻'); const S = SND(); if (S) S.sfx('wish'); } }
+  else if (k === 'catshot') takePhoto('cat');
   else if (k === 'scope') { if (W3) W3.scope(true); if (window.openScope) window.openScope(() => { if (W3) W3.scope(false); markSeen([], 'wish', wishes); updateMarks(); }); }
   else if (W3) W3.go(k);
 });
@@ -430,17 +430,17 @@ $('#runbtn').addEventListener('click', () => { const b = $('#runbtn'), on = b.ge
 $('#vendclose').addEventListener('click', () => closeSheet('#vendp'));
 $('#vends').addEventListener('click', e => { const b = e.target.closest('[data-dr]'); if (!b) return; closeSheet('#vendp'); if (W3) W3.act('drink', b.dataset.dr); });
 /* 포토존 */
-function takePhoto() { if (!W3 || !W3.photo) return; W3.photoPose(); toast('하나, 둘, 셋~ 📸');
-  setTimeout(() => { const f = $('#flash'); const S = SND(); if (S) S.sfx('throw'); let url = ''; try { url = W3.photo(); } catch (e) {} f.classList.add('on'); setTimeout(() => f.classList.remove('on'), 80); if (!url) { toast('사진을 찍지 못했어요'); return; }
-    const d = new Date(); const cap = `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()} 바닷가에서 ♥`; $('#shotcap').textContent = cap; $('#shothint').hidden = true;
+function takePhoto(where) { if (!W3 || !W3.photo) return; shotWhere = where || 'beach'; W3.photoPose(where); toast(where === 'cat' ? '고양이도 같이~ 하나, 둘, 셋! 📸' : '하나, 둘, 셋~ 📸');
+  setTimeout(() => { const f = $('#flash'); const S = SND(); if (S) S.sfx('throw'); let url = ''; try { url = W3.photo(where); } catch (e) {} f.classList.add('on'); setTimeout(() => f.classList.remove('on'), 80); if (!url) { toast('사진을 찍지 못했어요'); return; }
+    const d = new Date(); const cap = `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()} ${where === 'cat' ? '거대 고양이랑 🐱' : '바닷가에서'} ♥`; $('#shotcap').textContent = cap; $('#shothint').hidden = true;
     polaroid(url, cap).then(p => { shotUrl = p; $('#shotimg').src = p; }).catch(() => { shotUrl = url; $('#shotimg').src = url; }); $('#shot').hidden = false; }, 900); }
-let shotUrl = '';
+let shotUrl = '', shotWhere = 'beach';
 /* 저장용: 폴라로이드 테두리 + 날짜를 넣은 한 장짜리 사진 */
 function polaroid(url, cap) { return new Promise((ok, no) => { const im = new Image(); im.onload = () => { const W = Math.min(1080, im.width), H = Math.round(im.height * W / im.width), m = Math.round(W * 0.05), cv = document.createElement('canvas');
   cv.width = W + m * 2; cv.height = H + m + Math.round(W * 0.16); const g = cv.getContext('2d'); g.fillStyle = '#fff8ef'; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(im, m, m, W, H);
   g.fillStyle = '#7a3b48'; g.font = `${Math.round(W * 0.045)}px "Gowun Dodum", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(cap, cv.width / 2, H + m + (cv.height - H - m) / 2);
   ok(cv.toDataURL('image/jpeg', 0.92)); }; im.onerror = no; im.src = url; }); }
-async function saveShot() { if (!shotUrl) return; const name = `우리의작은집_바닷가_${Date.now()}.jpg`;
+async function saveShot() { if (!shotUrl) return; const name = `우리의작은집_${shotWhere === 'cat' ? '거대고양이' : '바닷가'}_${Date.now()}.jpg`;
   try { const blob = await (await fetch(shotUrl)).blob(), file = new File([blob], name, { type: 'image/jpeg' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file] }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
     const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);

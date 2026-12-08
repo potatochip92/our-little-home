@@ -1017,6 +1017,10 @@ window.makeWorld = function (o) {
   /* 거대 고양이 모형 (회색 브리티시 숏헤어, 엎드린 자세) + 둘레의 작은 크리스마스 트리들 */
   const CAT = new T.Vector3(12.6, 0, 4.4);
   let catM = null;
+  /* 기념샷: 고양이 얼굴 옆 자리에 서고, 정면에서 찍음 */
+  const CATDIR = new T.Vector3(Math.sin(-0.35), 0, Math.cos(-0.35)), CATSIDE = new T.Vector3(Math.cos(-0.35), 0, -Math.sin(-0.35));
+  const CATSPOT = CAT.clone().addScaledVector(CATDIR, 5.8).addScaledVector(CATSIDE, 2.1);
+  const CATCAM = CAT.clone().addScaledVector(CATDIR, 12.0).addScaledVector(CATSIDE, 1.7).setY(2.3), CATLOOK = CAT.clone().addScaledVector(CATDIR, 3.2).addScaledVector(CATSIDE, 1.6).setY(2.0);
   { const cg = new T.Group(); cg.position.copy(CAT); cg.rotation.y = -0.35; OUTL.add(cg);
     /* 고양이 만들기는 조금 무거워서 화면이 뜬 뒤에 만듦 */
     setTimeout(() => { try { catM = window.buildGiantCat ? window.buildGiantCat(T) : null; if (catM) cg.add(catM.group); } catch (e) { console.warn('cat', e); } }, 1200);
@@ -1033,11 +1037,11 @@ window.makeWorld = function (o) {
       for (let k = 0; k < 9; k++) { const y = 0.5 + Math.random() * 1.2, rr = 0.6 * (1 - (y - 0.4) / 1.5) + 0.04, a = Math.random() * 7, c = BCs[(k + Math.floor(x * 3)) % BCs.length];
         const bm = new T.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.8 }); catBulbs.push(bm); add(new T.SphereGeometry(0.05, 6, 4), bm, Math.cos(a) * rr, y, Math.sin(a) * rr, tg); }
       star(0, 1.92, 0, 0.16, tg); };
-    const ring = [[-4.3, -3.6], [-4.8, -0.8], [-4.9, 2.0], [-4.2, 4.9], [4.4, -3.4], [4.9, -0.4], [4.8, 2.6], [4.0, 5.4], [-1.8, -5.6], [1.2, -5.8], [-2.6, 6.6], [2.4, 6.9]];
+    const ring = [[-4.3, -3.6], [-4.8, -0.8], [-4.9, 2.0], [-4.2, 4.9], [4.4, -3.4], [4.9, -0.4], [4.8, 2.6], [4.0, 5.4], [-1.8, -5.6], [1.2, -5.8], [-5.4, 6.8], [5.6, 7.4]];
     const cr = -0.35, cs = Math.cos(cr), sn = Math.sin(cr);
     ring.forEach(([x, z], i) => tree(CAT.x + x * cs + z * sn, CAT.z - x * sn + z * cs, 0.9 + (i % 3) * 0.25));
     /* 선물 상자 몇 개 */
-    [[-3.2, 5.6, 0xc0283a, 0xffd36b], [3.4, 6.0, 0x2f6fb5, 0xffffff], [3.9, -4.6, 0x3a8a4a, 0xc0283a], [-3.6, -4.9, 0xc0283a, 0xffffff]].forEach(([x, z, c, rb]) => { const s = 0.5 + Math.random() * 0.25, wx = CAT.x + x * cs + z * sn, wz = CAT.z - x * sn + z * cs;
+    [[-4.4, 6.4, 0xc0283a, 0xffd36b], [4.7, 6.6, 0x2f6fb5, 0xffffff], [3.9, -4.6, 0x3a8a4a, 0xc0283a], [-3.6, -4.9, 0xc0283a, 0xffffff]].forEach(([x, z, c, rb]) => { const s = 0.5 + Math.random() * 0.25, wx = CAT.x + x * cs + z * sn, wz = CAT.z - x * sn + z * cs;
       rbox(s, s, s, 0.03, M(c), wx, s / 2, wz, OUTL).rotation.y = x; const rbm = M(rb); box(s + 0.02, s + 0.02, 0.08, rbm, wx, s / 2, wz, OUTL).rotation.y = x; box(0.08, s + 0.02, s + 0.02, rbm, wx, s / 2, wz, OUTL).rotation.y = x; }); }
 
   /* 눈사람 */
@@ -1210,7 +1214,7 @@ window.makeWorld = function (o) {
     { k: 'bath', f: 0, x: -7.85, z: -13.7, r: 0.75, label: '욕조에 들어가기' },
     { k: 'closet', f: 1, x: 6.25, z: -14.2, r: 0.9, label: '옷 갈아입기' },
     { k: 'feed', f: 0, x: BOWL.x + 0.5, z: BOWL.z + 0.9, r: 1.3, label: '강아지 밥 주기' },
-    { k: 'cat', f: 0, x: CAT.x - 2.6, z: CAT.z + 4.6, r: 1.6, label: '거대 고양이 쓰다듬기 🐱' }
+    { k: 'catshot', f: 0, x: CATSPOT.x, z: CATSPOT.z, r: 2.2, label: '거대 고양이와 기념샷 찍기 📸' }
   ];
   const EXTRA = { firelight: { k: 'firelight', label: '🔥 파이어스틱으로 불 붙이기' }, standup: { k: 'standup', label: '일어나기' }, dog: { k: 'dog', label: '강아지 쓰다듬기' }, getup: { k: 'getup', label: '침대에서 일어나기' }, getout: { k: 'getout', label: '욕조에서 나오기' }, cuddle: { k: 'cuddle', label: '껴안기 ♥' } };
   const GO = { up1: [1, 9.2, -8.9, -Math.PI / 2], down2: [0, 4.5, -10.3, -Math.PI / 2], up2: [2, -0.9, -13.6, -0.6], downA: [1, -1.6, -13.95, 0], exit: [0, 0, -4.3, 0], enter: [0, -0.3, -7.2, Math.PI] };
@@ -1918,7 +1922,7 @@ window.makeWorld = function (o) {
   callDog(meA);
 
   return {
-    peers, board, marks, setRipe, harvestFx, setPouch, heartCount: () => hearts.length, menu(t) { drawMenu(t); }, brew, fireLit: () => FIRE.lit, lightFire() { act('light'); }, fireSince(at) { const ago = Date.now() - at; if (ago >= 0 && ago < 60 * 60 * 1000) { if (!FIRE.lit) setFire(true); FIRE.litAt = performance.now() - ago; } }, act, sit, seat, travel, setRun(v) { runOn = !!v; }, photoPose() { if (onBeachX(meA.pos.x) && Math.hypot(meA.pos.x - (BEACH.BX - 28), meA.pos.z + 36) < 4) { meA.rot = 0; meA.hasTgt = false; meA.tgt.copy(meA.pos); act('wave'); } }, photo() { const sp = cam.position.clone(), sq = cam.quaternion.clone(), sf = cam.fov; if (onBeachX(meA.pos.x) && BEACH && Math.hypot(meA.pos.x - (BEACH.BX - 28), meA.pos.z + 36) < 4) { cam.position.set(BEACH.BX - 28, 1.75, -32.0); cam.fov = 62; cam.updateProjectionMatrix(); cam.lookAt(BEACH.BX - 28, 1.55, -37); } r.render(sc, cam); const u = r.domElement.toDataURL('image/jpeg', 0.92); cam.position.copy(sp); cam.quaternion.copy(sq); cam.fov = sf; cam.updateProjectionMatrix(); return u; }, onBeach() { return onBeachX(meA.pos.x); }, go, setTree, lie, pet, scope, bath, cuddle, chat,
+    peers, board, marks, setRipe, harvestFx, setPouch, heartCount: () => hearts.length, menu(t) { drawMenu(t); }, brew, fireLit: () => FIRE.lit, lightFire() { act('light'); }, fireSince(at) { const ago = Date.now() - at; if (ago >= 0 && ago < 60 * 60 * 1000) { if (!FIRE.lit) setFire(true); FIRE.litAt = performance.now() - ago; } }, act, sit, seat, travel, setRun(v) { runOn = !!v; }, photoPose(where) { if (where === 'cat') { meA.pos.set(CATSPOT.x, 0, CATSPOT.z); meA.hasTgt = false; meA.tgt.copy(meA.pos); meA.rot = Math.atan2(CATCAM.x - CATSPOT.x, CATCAM.z - CATSPOT.z); act('wave'); return; } if (onBeachX(meA.pos.x) && Math.hypot(meA.pos.x - (BEACH.BX - 28), meA.pos.z + 36) < 4) { meA.rot = 0; meA.hasTgt = false; meA.tgt.copy(meA.pos); act('wave'); } }, photo(where) { const sp = cam.position.clone(), sq = cam.quaternion.clone(), sf = cam.fov; if (where === 'cat') { cam.position.copy(CATCAM); cam.fov = 54; cam.updateProjectionMatrix(); cam.lookAt(CATLOOK); } else if (onBeachX(meA.pos.x) && BEACH && Math.hypot(meA.pos.x - (BEACH.BX - 28), meA.pos.z + 36) < 4) { cam.position.set(BEACH.BX - 28, 1.75, -32.0); cam.fov = 62; cam.updateProjectionMatrix(); cam.lookAt(BEACH.BX - 28, 1.55, -37); } r.render(sc, cam); const u = r.domElement.toDataURL('image/jpeg', 0.92); cam.position.copy(sp); cam.quaternion.copy(sq); cam.fov = sf; cam.updateProjectionMatrix(); return u; }, onBeach() { return onBeachX(meA.pos.x); }, go, setTree, lie, pet, scope, bath, cuddle, chat,
     water() { waterT = performance.now() / 1000; },
     setPic,
     setKind(k) { k = k === 'f' ? 'f' : k === 'g' ? 'g' : 'm'; if (meA.kind === k) return; meA = swapKind(meA, k); meA.tag.classList.add('me'); lastSent = ''; },
