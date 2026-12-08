@@ -1360,7 +1360,7 @@ window.makeWorld = function (o) {
     return c;
   }
   /* 옷: 잠옷(기본)·캐주얼·붉은 드레스·신랑 턱시도·신부 웨딩드레스 */
-  const OUTS = ['pj', 'casual', 'reddress', 'tux', 'wedding', 'santa', 'hanbok', 'padding', 'hiking', 'beach'];
+  const OUTS = ['pj', 'casual', 'reddress', 'tux', 'wedding', 'santa', 'hanbok', 'running', 'hiking', 'beach'];
   /* 옷 무늬 텍스처 (한 번만 만듦) */
   const OTEX = {};
   const otex = k => OTEX[k] || (OTEX[k] = ({
@@ -1387,7 +1387,7 @@ window.makeWorld = function (o) {
       wedding: { top: TM(0xfffaf2), sl: TM(0xfff4ec), leg: skin, shoe: 0xffffff },
       santa: { top: TM(0xd0202e), sl: TM(0xd0202e), leg: kind === 'm' ? TM(0xd0202e) : TM(0x2a1a22), shoe: 0x1c1a1e },
       hanbok: kind === 'm' ? { top: TM(0x86c9b4), sl: TM(0x86c9b4), leg: TM(0x2e3f6e), shoe: 0xf6f6f2 } : { top: TM(0xffe27a), sl: TM(0xffffff, otex('saekdong')), leg: skin, shoe: 0xfff6f6 },
-      padding: kind === 'm' ? { top: TM(0x2b2f3a), sl: TM(0x2b2f3a), leg: TM(0x3a3a44), shoe: 0x6b4a33, sc: 0xffffff, scm: otex('check'), hat: 0x8a6a4a } : { top: TM(0xf3efe6), sl: TM(0xf3efe6), leg: TM(0x6a5a62), shoe: 0xd8b48a, sc: 0xff9fb8, scm: otex('knit'), sct: 0xffb3c6, hat: 0xffb3c6 },
+      running: kind === 'm' ? { top: TM(0x2f6fd0), sl: skin, leg: skin, shoe: 0xff6b3d, acc: 0xd6ff3f, pant: 0x1c1f28 } : { top: TM(0xff8fb0), sl: skin, leg: TM(0x2a2a36), shoe: 0x8fd3ff, acc: 0xffffff, pant: 0x2a2a36 },
       hiking: kind === 'm' ? { top: TM(0xe8643c), sl: TM(0xe8643c), leg: TM(0x45503f), shoe: 0x6b4a33, yoke: 0x2c3440, pack: 0x2f6f4a } : { top: TM(0x3fa7b0), sl: TM(0x3fa7b0), leg: TM(0x3a3f4f), shoe: 0x7a5a3a, yoke: 0xfff1e0, pack: 0xd0566e },
       beach: kind === 'm' ? { top: TM(0xffffff, otex('hawaii')), sl: skin, leg: skin, shoe: 0x9a6a3a } : { top: TM(0xffffff, otex('sundress')), sl: skin, leg: skin, shoe: 0xc89a6a }
     }[outfit];
@@ -1462,14 +1462,16 @@ window.makeWorld = function (o) {
       add(new T.SphereGeometry(0.025, 8, 6), GR, 0, 0, 0.01, ko);
       [[-0.02, 0.06], [0.04, -0.06]].forEach(([dx, rz]) => { const t2 = box(0.05, kind === 'f' ? 0.46 : 0.28, 0.012, GR, dx, kind === 'f' ? -0.23 : -0.14, 0.01, ko); t2.rotation.z = rz; });
     }
-    if (outfit === 'padding') {   /* 롱패딩: 칸칸이 누빔, 무릎까지, 털 후드, 지퍼, 목도리, 비니, 벙어리장갑 */
-      const P = OF.top, SC = TM(OF.sc, OF.scm), DK = TM(kind === 'm' ? 0x1c1f28 : 0xd8d0c2);
-      for (let y = 0.48; y <= 0.9; y += 0.085) ring(0.3 - Math.max(0, y - 0.8) * 0.6, 0.045, P, y);
-      skirt([[0, 0.12], [0.36, 0.12], [0.34, 0.3], [0.31, 0.45]], P, true); [0.16, 0.26, 0.36].forEach(y => ring(0.355 - (y - 0.16) * 0.25, 0.04, P, y));
-      box(0.015, 0.8, 0.02, TM(0xc8c8d0), 0, 0.53, 0.35, inner); add(new T.BoxGeometry(0.03, 0.05, 0.015), TM(0xc8c8d0), 0, 0.88, 0.33, inner);
-      const hood = add(new T.SphereGeometry(0.27, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), P, 0, 0.95, -0.2, inner); hood.rotation.x = -1.15; hood.scale.set(1, 0.55, 0.85); outline(hood, 1.04);
-      for (let i = 0; i < 18; i++) { const a = -1.6 + i / 17 * 3.2; add(new T.SphereGeometry(0.045, 6, 5), TM(0xd8c2a0), Math.sin(a) * 0.24, 1.0 + Math.cos(a) * 0.05, -0.2 - Math.cos(a) * 0.1, inner); }
-      ring(0.2, 0.065, SC, 0.96); const tail = box(0.1, 0.32, 0.04, SC, 0.1, 0.78, 0.3, inner); tail.rotation.z = 0.15; [0, 1, 2, 3].forEach(i => box(0.012, 0.05, 0.012, SC, 0.07 + i * 0.022, 0.6, 0.31, inner));
+    if (outfit === 'running') {   /* 러닝복: 기능성 티(옆 메쉬 패널·반사 띠), 배번호, 러닝 반바지(남)/레깅스(여), 러닝화(두꺼운 흰 밑창), 스포츠 시계·이어폰 */
+      const ACC = TM(OF.acc), DK = TM(OF.pant), MESH = TM(kind === 'm' ? 0x24589f : 0xe8789a);
+      [-1, 1].forEach(sd => { const p = box(0.04, 0.4, 0.2, MESH, sd * 0.285, 0.66, 0, inner); p.rotation.z = sd * 0.08; box(0.012, 0.42, 0.012, ACC, sd * 0.29, 0.66, 0.11, inner); });
+      ring(0.215, 0.022, ACC, 0.935);   /* 목 둘레 */
+      { const bib = box(0.26, 0.17, 0.012, TM(0xffffff, canTex(128, 84, (g, w, h) => { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.fillStyle = '#e0384a'; g.fillRect(0, 0, w, 14); g.fillStyle = '#222'; g.font = 'bold 44px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('1219', w / 2, 52); g.fillStyle = '#e0384a'; g.font = 'bold 10px sans-serif'; g.fillText('OUR LITTLE RUN', w / 2, 8); })), 0, 0.68, 0.305, inner); bib.rotation.x = -0.04;
+        [[-1, 1], [1, 1], [-1, -1], [1, -1]].forEach(([a, b2]) => add(new T.SphereGeometry(0.01, 6, 4), TM(0xc8c8d0), a * 0.115, 0.68 + b2 * 0.07, 0.313, inner)); }
+      if (kind === 'm') { legs.forEach(lg => { outline(add(new T.CylinderGeometry(0.135, 0.125, 0.17, 14), DK, 0, -0.065, 0, lg), 1.05); box(0.012, 0.15, 0.012, ACC, 0.12 * Math.sign(lg.position.x), -0.07, 0.04, lg); }); box(0.44, 0.08, 0.3, DK, 0, 0.45, 0, inner); }
+      else { legs.forEach(lg => box(0.012, 0.34, 0.012, TM(0xff8fb0), 0.11 * Math.sign(lg.position.x), -0.19, 0.03, lg)); ring(0.3, 0.035, DK, 0.45); }
+      legs.forEach(lg => { const sole = rbox(0.24, 0.06, 0.36, 0.025, TM(0xffffff), 0, -0.45, 0.05, lg); outline(sole, 1.04); box(0.16, 0.02, 0.012, TM(0xffffff), 0, -0.39, 0.155, lg);
+        const sw = add(new T.TorusGeometry(0.08, 0.012, 4, 12, Math.PI * 0.8), ACC, Math.sign(lg.position.x) * 0.125, -0.4, 0.03, lg); sw.rotation.set(0, Math.PI / 2, 0.4); });
     }
     if (outfit === 'hiking') {   /* 등산복: 투톤 바람막이, 가슴 로고, 배낭(어깨끈·가슴끈·물병), 등산화 */
       const Y = TM(OF.yoke), PK = TM(OF.pack), STR = TM(0x2a2a30);
@@ -1499,7 +1501,8 @@ window.makeWorld = function (o) {
       if (outfit === 'casual') add(new T.TorusGeometry(0.08, 0.02, 6, 14), TM(OF.dk), 0, -0.31, 0, ag).rotation.x = Math.PI / 2;
       if (outfit === 'santa') add(new T.TorusGeometry(0.085, 0.035, 6, 14), TM(0xfffdf8), 0, -0.31, 0, ag).rotation.x = Math.PI / 2;
       if (outfit === 'hanbok') { add(new T.TorusGeometry(0.085, 0.02, 6, 14), TM(kind === 'm' ? 0x6a9a8a : 0xffffff), 0, -0.31, 0, ag).rotation.x = Math.PI / 2; if (kind === 'm') { const sv = add(new T.CylinderGeometry(0.09, 0.13, 0.3, 12), clothS, 0, -0.17, 0, ag); } }
-      if (outfit === 'padding') { [-0.08, -0.18, -0.27].forEach(y => add(new T.TorusGeometry(0.083, 0.022, 6, 14), clothS, 0, y, 0, ag).rotation.x = Math.PI / 2); outline(add(new T.SphereGeometry(0.09, 12, 10), TM(OF.sct || 0xc8303a), 0, -0.37, 0.01, ag), 1.08); add(new T.SphereGeometry(0.045, 8, 6), TM(OF.sct || 0xc8303a), sd * -0.06, -0.33, 0.04, ag); }
+      if (outfit === 'running') { outline(add(new T.CylinderGeometry(0.09, 0.095, 0.13, 12), OF.top, 0, -0.06, 0, ag), 1.06); add(new T.TorusGeometry(0.083, 0.01, 4, 14), TM(OF.acc), 0, -0.125, 0, ag).rotation.x = Math.PI / 2;
+        if (sd < 0) { const wb = add(new T.TorusGeometry(0.078, 0.022, 6, 16), TM(0x1c1f28), 0, -0.29, 0, ag); wb.rotation.x = Math.PI / 2; box(0.07, 0.025, 0.06, TM(0x1c1f28), 0, -0.29, 0.07, ag); box(0.05, 0.01, 0.045, TM(0x8fffd0, null, { emissive: 0x2a6a50 }), 0, -0.275, 0.072, ag); } }
       if (outfit === 'hiking') { add(new T.TorusGeometry(0.083, 0.02, 6, 14), TM(OF.yoke), 0, -0.3, 0, ag).rotation.x = Math.PI / 2; if (sd > 0) { const pole = add(new T.CylinderGeometry(0.014, 0.012, 1.0, 6), TM(0x9aa0aa), 0.0, -0.75, 0.06, ag); pole.rotation.z = -sd * 0.18; add(new T.CylinderGeometry(0.03, 0.03, 0.1, 8), TM(0x2a2a30), 0, -0.36, 0.06, ag); } }
       if (outfit === 'beach') { add(new T.CylinderGeometry(0.095, 0.1, 0.13, 12), kind === 'm' ? OF.top : skin, 0, -0.06, 0, ag); if (kind === 'f' && sd < 0) { const bag = add(new T.CylinderGeometry(0.11, 0.11, 0.08, 16), TM(0xe8c98a), 0, -0.48, 0.08, ag); bag.rotation.x = Math.PI / 2; add(new T.TorusGeometry(0.08, 0.01, 4, 12, Math.PI), TM(0xc8a060), 0, -0.4, 0.08, ag); } }
       if (outfit === 'reddress' && sd < 0) { add(new T.BoxGeometry(0.2, 0.1, 0.07), TM(0xd9dde6, null, { emissive: 0x30333a }), 0.02, -0.42, 0.12, ag); [-1, 1].forEach(s2 => add(new T.ConeGeometry(0.025, 0.05, 4), TM(0xff9fb0), 0.02 + s2 * 0.025, -0.35, 0.12, ag).rotation.z = s2 * 1.2); }
@@ -1530,8 +1533,8 @@ window.makeWorld = function (o) {
       { const pa = cone.geometry.attributes.position; for (let i = 0; i < pa.count; i++) { const y = pa.getY(i) + 0.31, t2 = y / 0.62; pa.setX(i, pa.getX(i) + t2 * t2 * 0.32); pa.setY(i, pa.getY(i) - t2 * t2 * 0.12); } cone.geometry.computeVertexNormals(); }
       add(new T.SphereGeometry(0.09, 12, 10), TM(0xfffdf8), 0.32, 0.47, 0, hg); }
     if (outfit === 'hanbok' && kind === 'f') { add(new T.CylinderGeometry(0.012, 0.012, 0.36, 6), TM(0xd8b04a), 0.02, -0.18, -0.4, head).rotation.z = Math.PI / 2; [-1, 1].forEach(sd => add(new T.SphereGeometry(0.035, 8, 6), TM(sd > 0 ? 0xd0304a : 0x3fa34d), sd * 0.2, -0.18, -0.4, head)); }
-    if (outfit === 'padding') { const bn = add(new T.SphereGeometry(0.46, 28, 14, 0, Math.PI * 2, 0, Math.PI * 0.42), TM(OF.hat, otex('knit')), 0, 0.03, 0, head); outline(bn, 1.02);
-      add(new T.TorusGeometry(0.43, 0.06, 8, 32), TM(OF.hat), 0, 0.16, 0, head).rotation.x = Math.PI / 2; add(new T.SphereGeometry(0.11, 12, 10), TM(0xfffaf2), 0, 0.5, 0, head); }
+    if (outfit === 'running') { const hb = add(new T.TorusGeometry(0.435, 0.045, 8, 36), TM(OF.acc === 0xffffff ? 0xff5a8a : 0xd6ff3f), 0, 0.2, -0.02, head); hb.rotation.x = Math.PI / 2 - 0.25; hb.scale.set(1, 1, 0.7);
+      [-1, 1].forEach(sd => { add(new T.SphereGeometry(0.035, 10, 8), TM(0xffffff), sd * 0.43, -0.03, 0.03, head); add(new T.CylinderGeometry(0.01, 0.01, 0.08, 6), TM(0xffffff), sd * 0.43, -0.09, 0.04, head); }); }
     if (outfit === 'hiking') { const cp = add(new T.SphereGeometry(0.455, 24, 12, 0, Math.PI * 2, 0, Math.PI * 0.36), TM(OF.yoke === 0xfff1e0 ? 0xfff1e0 : 0x2c3440), 0, 0.03, 0, head); outline(cp, 1.02);
       const br = add(new T.CylinderGeometry(0.26, 0.28, 0.025, 20, 1, false, -Math.PI / 2, Math.PI), TM(OF.yoke === 0xfff1e0 ? 0x3fa7b0 : 0xe8643c), 0, 0.2, 0.3, head); br.rotation.x = 0.15; br.scale.set(1, 1, 0.8); }
     if (outfit === 'beach') {
