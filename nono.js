@@ -49,6 +49,16 @@
   .nono .cell.nf{background:#3a2a22}.nono .cell.nx::after{content:"";position:absolute;inset:22%;background:linear-gradient(45deg,transparent 45%,#c9a8a0 45%,#c9a8a0 55%,transparent 55%),linear-gradient(-45deg,transparent 45%,#c9a8a0 45%,#c9a8a0 55%,transparent 55%)}
   .nono .cell.b5{border-right:2px solid #8a6a5a}.nono .cell.r5{border-bottom:2px solid #8a6a5a}.nono .cell.nlf{border-left:2px solid #8a6a5a}.nono .cell.ntp{border-top:2px solid #8a6a5a}
   .nono .cell.hl{box-shadow:inset 0 0 0 999px rgba(201,69,95,.07)}
+  .nono .cell.cur{outline:3px solid #e0384a;outline-offset:-3px;z-index:1}.nono .cell.anc{outline:3px solid #2f6fd0;outline-offset:-3px;z-index:1}.nono .cell.rng{box-shadow:inset 0 0 0 999px rgba(47,111,208,.18)}
+  .nono .npad{display:flex;gap:18px;justify-content:center;align-items:center;width:100%;padding:8px 0 2px}
+  .nono .nact{display:grid;grid-template-columns:repeat(2,54px);gap:8px}
+  .nono .nact button{width:54px;height:50px;border-radius:12px;background:#fff;border:3px solid;font:inherit;font-size:22px;font-weight:700;color:#3a2a22;display:grid;place-items:center;line-height:1;padding:0}
+  .nono .nact .r{border-color:#e0384a}.nono .nact .b{border-color:#2f6fd0}.nono .nact .b.arm{background:#dbe8ff}
+  .nono .nact small{display:block;font-size:9.5px;font-weight:400;color:#6a5a52;margin-top:1px}
+  .nono .dpad{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(3,48px);gap:4px}
+  .nono .dpad button{border-radius:12px;border:1px solid #e0cdb8;background:#fff;font-size:20px;color:#5a4a42;touch-action:none;user-select:none;-webkit-user-select:none}
+  .nono .dpad button:active{background:#f3e7da}.nono .dpad [data-d=u]{grid-column:2;grid-row:1}.nono .dpad [data-d=l]{grid-column:1;grid-row:2}.nono .dpad [data-d=r]{grid-column:3;grid-row:2}.nono .dpad [data-d=d]{grid-column:2;grid-row:3}
+  .nono .nmsg{width:100%;text-align:center;font-size:12.5px;color:#2f6fd0;min-height:1.2em;margin-top:2px}
   .nono .tools{display:flex;gap:8px;justify-content:center;padding-top:10px;flex-wrap:wrap;flex:none;border-top:1px solid #efe2d4;background:#fff8ef}.nono .tools[hidden]{display:none}
   .nono .body{min-height:0}.nono .bw{-webkit-overflow-scrolling:touch}
   .nono .win{text-align:center;margin-top:14px}.nono .win b{display:block;font-size:20px;color:#c9455f}.nono .win p{margin:6px 0 0;color:#6a5a52}`;
@@ -60,7 +70,9 @@
     document.body.appendChild(el);
     el.querySelector('[data-close]').addEventListener('click', close);
     el.querySelector('[data-back]').addEventListener('click', list);
-    addEventListener('keydown', e => { if (e.key === 'Escape' && !el.hidden) close(); });
+    addEventListener('keydown', e => { if (el.hidden) return; if (e.key === 'Escape') { close(); return; } if (!cur || done) return;
+      const d = { ArrowUp: 'u', ArrowDown: 'd', ArrowLeft: 'l', ArrowRight: 'r' }[e.key]; if (d) { e.preventDefault(); moveCur(d); return; }
+      const p = { z: 'f1', x: 'x1', a: 'fl', s: 'xl' }[e.key.toLowerCase()]; if (p) { e.preventDefault(); padAct(p); } });
   }
   const recs = () => (window.__nonoRecords ? window.__nonoRecords() : { mine: {}, other: {}, otherName: '' });
   function list() {
@@ -88,21 +100,46 @@
     for (let y = 0; y < N; y++) { h += `<div class="cl nrow" data-r="${y}">${cur.rows[y].map(n => `<span>${n}</span>`).join('')}</div>`;
       for (let x = 0; x < N; x++) h += `<div class="cell${x % 5 === 4 ? ' b5' : ''}${y % 5 === 4 ? ' r5' : ''}${x === 0 ? ' nlf' : ''}${y === 0 ? ' ntp' : ''}" data-x="${x}" data-y="${y}"></div>`; }
     h += `</div><div class="win" hidden></div>`;
-    const tb = el.querySelector('.tools'); tb.hidden = false; tb.innerHTML = `<button class="nb${mode === 'f' ? ' on' : ''}" data-m="f" type="button">■ 칠하기</button><button class="nb${mode === 'x' ? ' on' : ''}" data-m="x" type="button">✕ 표시</button>${N > 10 ? `<button class="nb${mode === 'p' ? ' on' : ''}" data-m="p" type="button">✋ 이동</button><button class="nb" data-zoom type="button">${zoom ? '🔍 작게' : '🔍 크게'}</button>` : ''}<button class="nb" data-reset type="button">처음부터</button>`;
+    const tb = el.querySelector('.tools'); tb.hidden = false; tb.innerHTML = `<button class="nb${mode === 'f' ? ' on' : ''}" data-m="f" type="button">■ 칠하기</button><button class="nb${mode === 'x' ? ' on' : ''}" data-m="x" type="button">✕ 표시</button>${N > 10 ? `<button class="nb${mode === 'p' ? ' on' : ''}" data-m="p" type="button">✋ 이동</button><button class="nb" data-zoom type="button">${zoom ? '🔍 작게' : '🔍 크게'}</button>` : ''}<button class="nb" data-reset type="button">처음부터</button>
+      <div class="npad"><div class="nact"><button class="r" data-p="f1" type="button" aria-label="한 칸 칠하기">■<small>한 칸</small></button><button class="b" data-p="fl" type="button" aria-label="끝 칸 찍어 한 줄 칠하기">■<small>줄 칠</small></button><button class="r" data-p="x1" type="button" aria-label="한 칸 엑스">✕<small>한 칸</small></button><button class="b" data-p="xl" type="button" aria-label="끝 칸 찍어 한 줄 엑스">✕<small>줄 엑스</small></button></div>
+      <div class="dpad"><button data-d="u" type="button" aria-label="위">▲</button><button data-d="l" type="button" aria-label="왼쪽">◀</button><button data-d="r" type="button" aria-label="오른쪽">▶</button><button data-d="d" type="button" aria-label="아래">▼</button></div></div><p class="nmsg" aria-live="polite"></p>`;
     body.innerHTML = h;
     tb.querySelectorAll('[data-m]').forEach(b => b.addEventListener('click', () => { mode = b.dataset.m; tb.querySelectorAll('[data-m]').forEach(z => z.classList.toggle('on', z === b)); body.querySelector('.grid').classList.toggle('pan', mode === 'p'); }));
     const zb = tb.querySelector('[data-zoom]'); if (zb) zb.addEventListener('click', () => { zoom = !zoom; if (zoom) mode = 'p'; else if (mode === 'p') mode = 'f'; draw(); });
     tb.querySelector('[data-reset]').addEventListener('click', () => { if (done) return; state.fill(0); el0 = 0; if (t0) t0 = performance.now(); saveProg(); paint(); });
+    /* 방향키 + 네 가지 버튼 */
+    tb.querySelectorAll('[data-d]').forEach(b => { let rt = 0, iv = 0; const go = () => moveCur(b.dataset.d);
+      b.addEventListener('pointerdown', e => { e.preventDefault(); go(); rt = setTimeout(() => { iv = setInterval(go, 90); }, 320); });
+      const stop = () => { clearTimeout(rt); clearInterval(iv); }; ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, stop)); });
+    tb.querySelectorAll('[data-p]').forEach(b => b.addEventListener('click', () => padAct(b.dataset.p)));
     const grid = body.querySelector('.grid');
     const cellAt = (cx, cy) => { const t = document.elementFromPoint(cx, cy); return t && t.classList && t.classList.contains('cell') ? t : null; };
     grid.addEventListener('pointerdown', e => { const c = e.target.closest('.cell'); if (!c || done || mode === 'p') return; e.preventDefault(); try { grid.setPointerCapture(e.pointerId); } catch (er) { }
-      if (!t0) { t0 = performance.now() - el0; timer = setInterval(() => { el.querySelector('.tm').textContent = fmt(performance.now() - t0); }, 500); }
+      startT();
+      cur2 = { x: +c.dataset.x, y: +c.dataset.y }; anchor = null; showCur();
       const k = +c.dataset.y * N + +c.dataset.x, want = mode === 'f' ? 1 : 2; drag = { v: state[k] === want ? 0 : want, axis: null, x: +c.dataset.x, y: +c.dataset.y }; set(k, drag.v); });
     grid.addEventListener('pointermove', e => { if (!drag) return; const c = cellAt(e.clientX, e.clientY); if (!c) return; const x = +c.dataset.x, y = +c.dataset.y;
       if (!drag.axis && (x !== drag.x || y !== drag.y)) drag.axis = x !== drag.x ? 'x' : 'y'; const k = (drag.axis === 'x' ? drag.y : y) * N + (drag.axis === 'y' ? drag.x : x); set(k, drag.v); });
     const end = () => { drag = null; }; grid.addEventListener('pointerup', end); grid.addEventListener('pointercancel', end);
-    paint();
+    if (!cur2 || cur2.x >= N || cur2.y >= N) cur2 = { x: 0, y: 0 }; anchor = null; paint(); showCur();
   }
+  /* 커서(빨간 테두리)와 줄 시작점(파란 테두리) */
+  let cur2 = null, anchor = null;
+  function startT() { if (!t0) { t0 = performance.now() - el0; timer = setInterval(() => { el.querySelector('.tm').textContent = fmt(performance.now() - t0); }, 500); } }
+  function lineCells(a, b) { if (a.x !== b.x && a.y !== b.y) return null; const out = []; for (let y = Math.min(a.y, b.y); y <= Math.max(a.y, b.y); y++) for (let x = Math.min(a.x, b.x); x <= Math.max(a.x, b.x); x++) out.push(y * N + x); return out; }
+  function showCur() { const msg = el.querySelector('.nmsg'), rng = anchor ? lineCells(anchor, cur2) : null;
+    el.querySelectorAll('.cell').forEach(c => { const x = +c.dataset.x, y = +c.dataset.y, k = y * N + x; c.classList.toggle('cur', !!cur2 && x === cur2.x && y === cur2.y); c.classList.toggle('anc', !!anchor && x === anchor.x && y === anchor.y); c.classList.toggle('rng', !!rng && rng.includes(k)); });
+    el.querySelectorAll('[data-p=fl],[data-p=xl]').forEach(b => b.classList.toggle('arm', !!anchor && b.dataset.p === anchor.p));
+    if (msg) msg.textContent = anchor ? (rng ? '끝 칸으로 옮긴 뒤 같은 버튼을 한 번 더 누르세요' : '같은 가로줄이나 세로줄로 옮겨 주세요') : '';
+    const cc = cur2 && el.querySelector(`.cell[data-x="${cur2.x}"][data-y="${cur2.y}"]`); if (cc && cc.scrollIntoView) cc.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
+  function moveCur(d) { if (!cur || done) return; const dx = d === 'l' ? -1 : d === 'r' ? 1 : 0, dy = d === 'u' ? -1 : d === 'd' ? 1 : 0; cur2 = { x: Math.max(0, Math.min(N - 1, cur2.x + dx)), y: Math.max(0, Math.min(N - 1, cur2.y + dy)) }; showCur(); }
+  function padAct(p) { if (!cur || done) return; startT(); const k = cur2.y * N + cur2.x;
+    if (p === 'f1') { anchor = null; set(k, state[k] === 1 ? 0 : 1); }
+    else if (p === 'x1') { anchor = null; set(k, state[k] === 2 ? 0 : 2); }
+    else { const v = p === 'fl' ? 1 : 2;
+      if (!anchor || anchor.p !== p) anchor = { x: cur2.x, y: cur2.y, p };
+      else { const cells = lineCells(anchor, cur2); if (!cells) { showCur(); return; } anchor = null; cells.forEach(i => { if (v === 2 && state[i] === 1) return; state[i] = v; }); paint(); check(); saveProg(); } }
+    showCur(); }
   const PK = p => 'olh_nono_prog_' + p.id;
   function prog(p) { try { return JSON.parse(localStorage.getItem(PK(p)) || 'null'); } catch (e) { return null; } }
   function saveProg() { if (!cur) return; try { if (done || !state.some(v => v)) localStorage.removeItem(PK(cur)); else localStorage.setItem(PK(cur), JSON.stringify({ s: state, t: t0 ? Math.round(performance.now() - t0) : el0 })); } catch (e) { } }

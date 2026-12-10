@@ -162,7 +162,7 @@ window.buildBeach = function (C) {
     /* 1층 마루 의자: 바다(북쪽)를 봄 */
     { const bn = new T.Group(); bn.position.set(0, 0.05, -HS + 1.6); NG.add(bn); box(2.6, 0.1, 0.55, M(0xa8734a), 0, 0.46, 0, bn); [-1.1, 1.1].forEach(x => [-0.2, 0.2].forEach(z => box(0.08, 0.42, 0.08, DK, x, 0.21, z, bn)));
       OB.push([NX - 1.3, NX + 1.3, NZ - HS + 1.3, NZ - HS + 1.9]);
-      SEATS.nu = { f: 0, slots: [[BX + NX - 0.5, NZ - HS + 1.6], [BX + NX + 0.5, NZ - HS + 1.6]], rot: Math.PI, stand: [BX + NX, NZ - HS + 2.7], cam: [BX + NX + 1.0, 1.75, NZ - HS + 4.4], look: [BX + NX - 0.2, 2.0, NZ - 60], fov: 60 };
+      SEATS.nu = { f: 0, slots: [[BX + NX - 0.5, NZ - HS + 1.6], [BX + NX + 0.5, NZ - HS + 1.6]], rot: Math.PI, stand: [BX + NX, NZ - HS + 2.7], cam: [BX + NX, 2.9, NZ - HS + 7.2], look: [BX + NX, 1.0, NZ - HS - 9], fov: 52 };
       ZONES.push({ k: 'nu', f: 0, x: BX + NX, z: NZ - HS + 2.4, r: 1.6, label: '누각에 앉아 바다 보기' }); }
     WALK.push([NX - HS + 0.25, NX + HS - 0.25, NZ - HS + 0.25, NZ + HS - 0.1]); NAVBASE = [NX - HS - 0.6, NX + HS + 0.6, NZ - HS - 0.6, NZ + HS + 0.3]; }
 
