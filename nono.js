@@ -95,17 +95,16 @@
     let cs, LW, TH; if (N <= 10) { cs = Math.max(22, Math.min(40, Math.floor(vw / 13))); LW = cs * 3; TH = Math.max(cs * 3, 66); }
     else { const fz = zoom ? 15 : 11.5; LW = Math.max(40, Math.ceil(R * fz * 1.05 + 8)); TH = Math.max(40, Math.ceil(C * fz * 1.12 + 6)); cs = zoom ? 28 : Math.max(13, Math.min(30, Math.floor((vw - LW) / N))); }
     const body = el.querySelector('.body');
-    let h = `<div class="grid${N > 10 ? ' g20' : ''}${mode === 'p' ? ' pan' : ''}${zoom ? ' zm' : ''}" style="grid-template-columns:${LW}px repeat(${N},${cs}px);grid-template-rows:${TH}px repeat(${N},${cs}px)"><div class="corner"></div>`;
+    let h = `<div class="grid${N > 10 ? ' g20' : ''} pan${zoom ? ' zm' : ''}" style="grid-template-columns:${LW}px repeat(${N},${cs}px);grid-template-rows:${TH}px repeat(${N},${cs}px)"><div class="corner"></div>`;
     for (let x = 0; x < N; x++) h += `<div class="cl ncol" data-c="${x}">${cur.cols[x].map(n => `<span>${n}</span>`).join('')}</div>`;
     for (let y = 0; y < N; y++) { h += `<div class="cl nrow" data-r="${y}">${cur.rows[y].map(n => `<span>${n}</span>`).join('')}</div>`;
       for (let x = 0; x < N; x++) h += `<div class="cell${x % 5 === 4 ? ' b5' : ''}${y % 5 === 4 ? ' r5' : ''}${x === 0 ? ' nlf' : ''}${y === 0 ? ' ntp' : ''}" data-x="${x}" data-y="${y}"></div>`; }
     h += `</div><div class="win" hidden></div>`;
-    const tb = el.querySelector('.tools'); tb.hidden = false; tb.innerHTML = `<button class="nb${mode === 'f' ? ' on' : ''}" data-m="f" type="button">■ 칠하기</button><button class="nb${mode === 'x' ? ' on' : ''}" data-m="x" type="button">✕ 표시</button>${N > 10 ? `<button class="nb${mode === 'p' ? ' on' : ''}" data-m="p" type="button">✋ 이동</button><button class="nb" data-zoom type="button">${zoom ? '🔍 작게' : '🔍 크게'}</button>` : ''}<button class="nb" data-reset type="button">처음부터</button>
+    const tb = el.querySelector('.tools'); tb.hidden = false; tb.innerHTML = `${N > 10 ? `<button class="nb" data-zoom type="button">${zoom ? '🔍 작게' : '🔍 크게'}</button>` : ''}<button class="nb" data-reset type="button">처음부터</button>
       <div class="npad"><div class="nact"><button class="r" data-p="f1" type="button" aria-label="한 칸 칠하기">■<small>한 칸</small></button><button class="b" data-p="fl" type="button" aria-label="끝 칸 찍어 한 줄 칠하기">■<small>줄 칠</small></button><button class="r" data-p="x1" type="button" aria-label="한 칸 엑스">✕<small>한 칸</small></button><button class="b" data-p="xl" type="button" aria-label="끝 칸 찍어 한 줄 엑스">✕<small>줄 엑스</small></button></div>
       <div class="dpad"><button data-d="u" type="button" aria-label="위">▲</button><button data-d="l" type="button" aria-label="왼쪽">◀</button><button data-d="r" type="button" aria-label="오른쪽">▶</button><button data-d="d" type="button" aria-label="아래">▼</button></div></div><p class="nmsg" aria-live="polite"></p>`;
     body.innerHTML = h;
-    tb.querySelectorAll('[data-m]').forEach(b => b.addEventListener('click', () => { mode = b.dataset.m; tb.querySelectorAll('[data-m]').forEach(z => z.classList.toggle('on', z === b)); body.querySelector('.grid').classList.toggle('pan', mode === 'p'); }));
-    const zb = tb.querySelector('[data-zoom]'); if (zb) zb.addEventListener('click', () => { zoom = !zoom; if (zoom) mode = 'p'; else if (mode === 'p') mode = 'f'; draw(); });
+    const zb = tb.querySelector('[data-zoom]'); if (zb) zb.addEventListener('click', () => { zoom = !zoom; draw(); });
     tb.querySelector('[data-reset]').addEventListener('click', () => { if (done) return; state.fill(0); el0 = 0; if (t0) t0 = performance.now(); saveProg(); paint(); });
     /* 방향키 + 네 가지 버튼 */
     tb.querySelectorAll('[data-d]').forEach(b => { let rt = 0, iv = 0; const go = () => moveCur(b.dataset.d);
@@ -114,13 +113,8 @@
     tb.querySelectorAll('[data-p]').forEach(b => b.addEventListener('click', () => padAct(b.dataset.p)));
     const grid = body.querySelector('.grid');
     const cellAt = (cx, cy) => { const t = document.elementFromPoint(cx, cy); return t && t.classList && t.classList.contains('cell') ? t : null; };
-    grid.addEventListener('pointerdown', e => { const c = e.target.closest('.cell'); if (!c || done || mode === 'p') return; e.preventDefault(); try { grid.setPointerCapture(e.pointerId); } catch (er) { }
-      startT();
-      cur2 = { x: +c.dataset.x, y: +c.dataset.y }; anchor = null; showCur();
-      const k = +c.dataset.y * N + +c.dataset.x, want = mode === 'f' ? 1 : 2; drag = { v: state[k] === want ? 0 : want, axis: null, x: +c.dataset.x, y: +c.dataset.y }; set(k, drag.v); });
-    grid.addEventListener('pointermove', e => { if (!drag) return; const c = cellAt(e.clientX, e.clientY); if (!c) return; const x = +c.dataset.x, y = +c.dataset.y;
-      if (!drag.axis && (x !== drag.x || y !== drag.y)) drag.axis = x !== drag.x ? 'x' : 'y'; const k = (drag.axis === 'x' ? drag.y : y) * N + (drag.axis === 'y' ? drag.x : x); set(k, drag.v); });
-    const end = () => { drag = null; }; grid.addEventListener('pointerup', end); grid.addEventListener('pointercancel', end);
+    /* 칸을 누르면 그 칸으로 커서만 옮김 (칠하기는 아래 버튼으로) */
+    grid.addEventListener('click', e => { const c = e.target.closest('.cell'); if (!c || done) return; cur2 = { x: +c.dataset.x, y: +c.dataset.y }; showCur(); });
     if (!cur2 || cur2.x >= N || cur2.y >= N) cur2 = { x: 0, y: 0 }; anchor = null; paint(); showCur();
   }
   /* 커서(빨간 테두리)와 줄 시작점(파란 테두리) */
