@@ -1420,7 +1420,7 @@ window.makeWorld = function (o) {
     return c;
   }
   /* 옷: 잠옷(기본)·캐주얼·붉은 드레스·신랑 턱시도·신부 웨딩드레스 */
-  const OUTS = ['pj', 'casual', 'reddress', 'tux', 'wedding', 'santa', 'hanbok', 'running', 'hiking', 'beach'];
+  const OUTS = ['pj', 'casual', 'reddress', 'tux', 'wedding', 'santa', 'hanbok', 'running', 'hiking', 'beach', 'bare'];   /* bare: 욕조 안 (옷 벗은 상태, 고르는 목록엔 없음) */
   /* 옷 무늬 텍스처 (한 번만 만듦) */
   const OTEX = {};
   const otex = k => OTEX[k] || (OTEX[k] = ({
@@ -1445,6 +1445,7 @@ window.makeWorld = function (o) {
       reddress: { top: TM(0xc0283a), sl: skin, leg: skin, shoe: 0xc0283a },
       tux: { top: TM(0x1e1e26), sl: TM(0x1e1e26), leg: TM(0x1e1e26), shoe: 0x111114 },
       wedding: { top: TM(0xfffaf2), sl: TM(0xfff4ec), leg: skin, shoe: 0xffffff },
+      bare: { top: skin, sl: skin, leg: skin, shoe: SKIN },
       santa: { top: TM(0xd0202e), sl: TM(0xd0202e), leg: kind === 'm' ? TM(0xd0202e) : TM(0x2a1a22), shoe: 0x1c1a1e },
       hanbok: kind === 'm' ? { top: TM(0x86c9b4), sl: TM(0x86c9b4), leg: TM(0x2e3f6e), shoe: 0xf6f6f2 } : { top: TM(0xffe27a), sl: TM(0xffffff, otex('saekdong')), leg: skin, shoe: 0xfff6f6 },
       running: kind === 'm' ? { top: TM(0x2f6fd0), sl: skin, leg: skin, shoe: 0xff6b3d, acc: 0xd6ff3f, pant: 0x1c1f28 } : { top: TM(0xff8fb0), sl: skin, leg: TM(0x2a2a36), shoe: 0x8fd3ff, acc: 0xffffff, pant: 0x2a2a36 },
@@ -1616,7 +1617,7 @@ window.makeWorld = function (o) {
       pos: new T.Vector3(), tgt: new T.Vector3(), rot: 0, walk: 0, moving: false, floor: 0, sit: false, act: null, actT: 0, bubT: 0, hasTgt: false };
   }
   function swapKind(a, kind, outfit) { const b = avatar(kind, outfit === undefined ? a.outfit : outfit); sc.remove(a.g); a.tag.remove(); a.bub.remove();
-    ['pos', 'tgt'].forEach(k => b[k].copy(a[k])); ['rot', 'rotT', 'id', 'floor', 'sit', 'lie', 'cuddle', 'scope', 'bath', 'hasTgt', 'act', 'actT', 'liftBy', 'hugTo'].forEach(k => { b[k] = a[k]; }); return b; }
+    ['pos', 'tgt'].forEach(k => b[k].copy(a[k])); ['rot', 'rotT', 'id', 'floor', 'sit', 'lie', 'cuddle', 'scope', 'bath', 'hasTgt', 'act', 'actT', 'liftBy', 'hugTo', 'preOut', 'faint', 'seat'].forEach(k => { b[k] = a[k]; }); return b; }
   let meA = avatar(o.kind || 'm'); meA.tag.classList.add('me');
   meA.pos.set((Math.random() - 0.5) * 3, 0, 11); meA.tgt.copy(meA.pos); meA.rot = Math.PI;
   const others = new Map();
@@ -1692,7 +1693,26 @@ window.makeWorld = function (o) {
   const BATH_BACK = [-9.0, -14.95, 0], BATH_FRONT = [-9.0, -13.65, Math.PI];   /* 먼저 들어간 사람은 안쪽(화면을 봄), 두 번째는 앞쪽(마주 봄) */
   const bathSlot = () => ([...others.values()].some(a => a.bath && a.pos.z < -14.3) ? BATH_FRONT : BATH_BACK);
   function cuddle() { if (!meA.lie || ![...others.values()].some(a => a.lie)) return false; meA.cuddle = true; hearts3(meA); say(meA, '꼬옥 ♥', 2); lastSent = ''; return true; }
+  /* 욕조 옆에 널브러진 옷: 벗기 전 옷 색으로 상의·하의·양말/신발을 아무렇게나 */
+  const PILE = { pj: k => [LOOK[k].cloth, LOOK[k].cloth, k === 'f' ? 0xfff0f3 : 0xf3eee6], casual: k => [k === 'm' ? 0x7d8fcf : 0xf2b8c6, 0x34507a, 0xf4f4f4], reddress: () => [0xc0283a, null, 0xc0283a], tux: () => [0x1e1e26, 0x1e1e26, 0x111114],
+    wedding: () => [0xfffaf2, null, 0xffffff], santa: () => [0xd0202e, 0xd0202e, 0x1c1a1e], hanbok: k => [k === 'm' ? 0x86c9b4 : 0xffe27a, k === 'm' ? 0x2e3f6e : 0xe8506a, 0xf6f6f2], running: k => [k === 'm' ? 0x2f6fd0 : 0xff8fb0, k === 'm' ? 0x1c1f28 : 0x2a2a36, k === 'm' ? 0xff6b3d : 0x8fd3ff],
+    hiking: k => [k === 'm' ? 0xe8643c : 0x3fa7b0, k === 'm' ? 0x45503f : 0x3a3f4f, 0x6b4a33], beach: k => [k === 'm' ? 0x2f7fc8 : 0xfffaf0, k === 'm' ? 0xe8d2a8 : null, 0x9a6a3a] };
+  const piles = new Map();
+  function clothesPile(kind, outfit, x, z, flip) { const g = new T.Group(); g.position.set(x, 0, z); g.rotation.y = flip ? 2.2 : -0.6; sc.add(g); const k = kind === 'f' ? 'f' : 'm';
+    const [tc, lc, sc2] = (PILE[outfit] || PILE.pj)(k), mat = c => (c && c.isTexture) ? TM(0xffffff, c) : TM(c);
+    const top = add(new T.SphereGeometry(0.3, 14, 10), mat(tc), 0, 0.07, 0, g); top.scale.set(1.25, 0.22, 0.95); top.rotation.y = 0.4;   /* 구겨진 상의 */
+    [-1, 1].forEach(sd => { const sl = add(new T.CylinderGeometry(0.07, 0.08, 0.42, 8), mat(tc), sd * 0.3, 0.05, sd * 0.12, g); sl.rotation.set(Math.PI / 2, 0, sd * 0.9 + 0.3); sl.scale.z = 0.6; });
+    if (lc != null) [-1, 1].forEach(sd => { const lg = add(new T.CylinderGeometry(0.09, 0.08, 0.6, 8), mat(lc), 0.35 + sd * 0.1, 0.05, 0.38 + sd * 0.12, g); lg.rotation.set(Math.PI / 2, 0, 1.1 + sd * 0.25); lg.scale.z = 0.55; });
+    else { const dr = add(new T.CylinderGeometry(0.12, 0.36, 0.5, 12), mat(tc), 0.3, 0.06, 0.4, g); dr.rotation.set(Math.PI / 2, 0, 1.3); dr.scale.z = 0.35; }
+    [[-0.42, 0.45, 0.4], [-0.25, 0.62, -0.7]].forEach(([x2, z2, r]) => { const sh = add(new T.SphereGeometry(0.1, 10, 8), TM(sc2), x2, 0.05, z2, g); sh.scale.set(0.9, 0.55, 1.6); sh.rotation.y = r; });
+    return g; }
+  function pileTick() { const all = [meA, ...others.values()]; all.forEach(a => { let p = piles.get(a); const want = a.bath && a.outfit === 'bare' && a.preOut;
+      if (want && (!p || p.userData.k !== a.preOut + a.kind)) { if (p) sc.remove(p); const front = a.pos.z > -14.3; p = clothesPile(a.kind, a.preOut, -6.95, front ? -12.9 : -14.9, front); p.userData.k = a.preOut + a.kind; piles.set(a, p); }
+      if (p) p.visible = !!want; });
+    piles.forEach((p, a) => { if (!all.includes(a)) { sc.remove(p); piles.delete(a); } }); }
   function bath(v) {
+    if (v && meA.outfit !== 'bare') { const pre = meA.outfit; meA = swapKind(meA, meA.kind, 'bare'); meA.tag.classList.add('me'); meA.preOut = pre; }
+    if (!v && meA.outfit === 'bare') { const pre = meA.preOut || 'pj'; meA = swapKind(meA, meA.kind, pre); meA.tag.classList.add('me'); }
     if (v) { const bs = bathSlot(meA.kind); meA.floor = 0; meA.pos.set(bs[0], 0, bs[1]); meA.tgt.copy(meA.pos); meA.hasTgt = false; meA.rot = bs[2]; meA.sit = false; meA.lie = false; meA.bath = true; say(meA, SAY.bath, 2); }
     else { meA.bath = false; meA.pos.set(-7.9, 0, -13.4); meA.tgt.copy(meA.pos); }
     lastSent = '';
@@ -1797,7 +1817,7 @@ window.makeWorld = function (o) {
       const kd = pe.presence.c === 'f' ? 'f' : pe.presence.c === 'g' ? 'g' : 'm', fl = [0, 1, 2].includes(p[3]) ? p[3] : 0, ot = OUTS[p[5]] || 'pj';
       const fresh = !a;
       if (!a) { a = avatar(kd, ot); a.pos.set(p[0], 0, p[1]); a.tgt.copy(a.pos); a.floor = fl; others.set(pe.peer, a); }
-      else if (a.kind !== kd || a.outfit !== ot) { a = swapKind(a, kd, ot); others.set(pe.peer, a); }
+      else if (a.kind !== kd || a.outfit !== ot) { const pre = a.outfit !== 'bare' ? a.outfit : a.preOut; a = swapKind(a, kd, ot); a.preOut = pre; others.set(pe.peer, a); }
       if (p[4] === 2 || p[4] === 5) { const b = bedSlot(kd); p = [b.x, b.z, 0, 0, p[4], p[5]]; }
       if (p[4] === 4) { const b = p[1] > -14.3 ? BATH_FRONT : BATH_BACK; p = [b[0], b[1], b[2], 0, 4, p[5]]; }
       if (a.floor !== fl) { a.floor = fl; a.pos.set(p[0], 0, p[1]); }
@@ -2067,6 +2087,7 @@ window.makeWorld = function (o) {
       const ab = Bp.clone().sub(A), u = Math.max(0, Math.min(1, c.clone().sub(A).dot(ab) / Math.max(1e-6, ab.lengthSq()))), d = A.clone().addScaledVector(ab, u).distanceTo(c);
       const want2 = !inside && d < R ? 0.1 : 1; LEAFM.opacity += (want2 - LEAFM.opacity) * Math.min(1, dt * 6); [LEAFM, TRUNKM, HEARTM, GOLDM].forEach(m => { m.opacity = LEAFM.opacity; m.depthWrite = LEAFM.opacity > 0.95; }); heartShine.opacity = 0.55 * LEAFM.opacity; }
     cam.position.copy(camPos); cam.lookAt(look);
+    pileTick();
     { const sh = tyTick(t, dt); dizzyTick(t); if (sh > 0) { const k = sh * 0.12; cam.position.x += (Math.random() - 0.5) * k; cam.position.y += (Math.random() - 0.5) * k; } }
     r.render(sc, cam);
     { const n = o.nm(o.getMe()); placeLabel(meA.tag, meA.pos.x, F[f] + 2.25, meA.pos.z, n === '나' ? '나' : n + ' (나)', true);
