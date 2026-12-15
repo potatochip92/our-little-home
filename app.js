@@ -230,7 +230,16 @@ const showChat = v => { $('#chatf').hidden = !v; $('#scene').classList.toggle('c
 $('#chatT').addEventListener('click', () => { $('#actList').hidden = true; showChat(true); });
 $('#chatx').addEventListener('click', () => showChat(false));
 $('#chatf').addEventListener('submit', e => { e.preventDefault(); const v = $('#chatin').value; if (W3 && W3.chat(v)) { $('#chatin').value = ''; } $('#chatin').focus(); });
-$('#chatin').addEventListener('keydown', e => { if (e.key === 'Escape') showChat(false); });
+$('#chatin').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') { showChat(false); return; }
+  if (e.key !== 'Enter' || e.isComposing || e.keyCode === 229) return;   /* 한글 입력 중 엔터는 글자 확정만 (마지막 글자 두 번 가는 것 방지) */
+  e.preventDefault(); const v = $('#chatin').value.trim(); if (!v) { showChat(false); return; }   /* 빈 칸에서 엔터 → 대화창 닫기 */
+  if (W3 && W3.chat(v)) $('#chatin').value = ''; });
+/* PC: 마당에서 엔터 → 대화창 열기 */
+addEventListener('keydown', e => { if (e.key !== 'Enter' || e.isComposing || e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
+  const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return;
+  if (!$('#gate').hidden && getComputedStyle($('#gate')).display !== 'none') return; if (!me || window.__fullUI || !$('#chatf').hidden) return;
+  if (document.querySelector('#boardp:not([hidden]),#diaryp:not([hidden]),#treep:not([hidden]),#pwp:not([hidden]),#outp:not([hidden]),#picp:not([hidden]),#callp:not([hidden]),#shopp:not([hidden]),#deskp:not([hidden]),#menup:not([hidden]),#vendp:not([hidden]),#shot:not([hidden]),#zoom:not([hidden]),#nickbox:not([hidden]),.nono:not([hidden]),.rg:not([hidden])')) return;
+  e.preventDefault(); if (a && a !== document.body) a.blur(); $('#actList').hidden = true; showChat(true); });
 
 /* 사진 */
 function loadPhoto(id) {
