@@ -187,7 +187,7 @@ function start() {
   if (!isGuest()) subs.push(onValue(query(ref(dbx, 'board'), limitToLast(100)), s => {
     const v = s.val() || {}; posts = Object.keys(v).map(id => ({ id, ...v[id] })).sort((a, b) => (b.at || 0) - (a.at || 0)); note(''); renderBoard();
   }, () => note('게시판을 불러오지 못했어요. 보안 규칙과 사용자 이메일을 확인해 주세요.')));
-  if (!isGuest()) subs.push(onValue(ref(dbx, P.replies), s => { const v = s.val() || {}; replies = {}; Object.keys(v).forEach(k => { if (v[k] && typeof v[k] === 'object') replies[k] = Object.fromEntries(Object.entries(v[k]).filter(([, x]) => x && typeof x.text === 'string' && PEOPLE[x.by])); }); initSeen(); renderBoard(); if (!$('#diaryp').hidden) renderDiary(); updateMarks(); applyMenu(); applyFire(); applyHearts(); applyStorm(); }, () => {}));
+  if (!isGuest()) subs.push(onValue(ref(dbx, P.replies), s => { const v = s.val() || {}; repliesReady = true; replies = {}; Object.keys(v).forEach(k => { if (v[k] && typeof v[k] === 'object') replies[k] = Object.fromEntries(Object.entries(v[k]).filter(([, x]) => x && typeof x.text === 'string' && PEOPLE[x.by])); }); initSeen(); renderBoard(); if (!$('#diaryp').hidden) renderDiary(); updateMarks(); applyMenu(); applyFire(); applyHearts(); applyStorm(); }, () => {}));
   if (!isGuest()) subs.push(onValue(query(ref(dbx, P.diary), limitToLast(300)), s => { const v = s.val() || {}; diary = Object.keys(v).map(id => ({ id, ...v[id] })).filter(d => typeof d.text === 'string' && PEOPLE[d.by]).sort((a, b) => (b.at || 0) - (a.at || 0)); renderDiary(); updateMarks(); }, () => {}));
   subs.push(onValue(ref(dbx, P.pic), s => { const v = s.val(); if (v && typeof v.url === 'string' && v.url.startsWith('data:image/')) { picUrl = v.url; if (W3 && W3.setPic) W3.setPic(v.url); } }, () => {}));
   if (!isGuest()) subs.push(onValue(ref(dbx, P.react), s => { reacts = s.val() || {}; renderBoard(); renderDiary(); }, () => {}));
@@ -584,7 +584,8 @@ function brokenSpots() { const now = Date.now(), fixes = Object.values(replies[S
 function faintOf(who) { let f = null, heal = 0; Object.values(replies[FAINT_ID] || {}).forEach(v => { let o; try { o = JSON.parse(v.text); } catch (e) { return; } if (!o || o.w !== who) return; const at = +v.at || 0; if (o.h) heal = Math.max(heal, at); else if (!f || at > f.at) f = { at, u: +o.u || 0 }; });
   return f && f.u > Date.now() && heal < f.at ? f.u : 0; }
 var stormSeen = '', faintWas = null;
-function applyStorm() { if (!W3 || !W3.setDamage) return; W3.setDamage(brokenSpots());
+var repliesReady = false;
+function applyStorm() { if (!W3 || !W3.setDamage || !repliesReady) return;   /* 고친 기록을 받기 전엔 망가진 곳을 그리지 않음 (들어올 때 깜빡임 방지) */ W3.setDamage(brokenSpots());
   if (PEOPLE[me]) { const fm = !!faintOf(me); if (faintWas === true && !fm) toast(Object.values(replies[FAINT_ID] || {}).some(v => v.by === otherP() && Date.now() - (+v.at || 0) < 60000) ? `💊 ${nm(otherP())}이 치료해 줘서 깨어났어요!` : '😮‍💨 정신이 들었어요!'); faintWas = fm; W3.setFaint('__me', fm); W3.setFaint(otherP(), !!faintOf(otherP())); }
   const now = Date.now(), cur = stormList().find(st => now >= st.start - 5000 && now <= st.start + STORM_DUR) || stormList().find(st => st.start > now);
   W3.typhoon(cur ? cur.start : 0, STORM_DUR / 1000);
