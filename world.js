@@ -3,9 +3,17 @@ window.makeWorld = function (o) {
   const T = window.THREE;
   if (!T) return null;
   const el = o.el, cv = el.querySelector('#cv'), labels = el.querySelector('#labels');
+  /* 화질 단계 (느린 PC 자동 대응): 0 기본 · 1 해상도 조금 낮춤 · 2 해상도 1배 + 가벼운 재질·계단현상 보정 끔 · 3 해상도 더 낮춤
+     느리면 그리면서 단계를 올리고 저장 → 다음에 들어올 땐 처음부터 그 단계로 시작 */
+  const QK = 'olh_q'; let qLv = 0; try { qLv = Math.max(0, Math.min(3, +localStorage.getItem(QK) || 0)); } catch (e) {}
+  if (/[?&]hq\b/.test(location.search)) { qLv = 0; try { localStorage.removeItem(QK); } catch (e) {} }   /* 주소 뒤에 ?hq 붙이면 원래 화질로 초기화 */
+  if (qLv >= 2 && !T.__lam) { const L = T.MeshLambertMaterial; T.__lam = 1;
+    T.MeshStandardMaterial = class extends L { constructor(p) { p = Object.assign({}, p || {}); ['roughness', 'metalness', 'roughnessMap', 'metalnessMap', 'envMapIntensity', 'normalMap', 'normalScale', 'bumpMap', 'bumpScale', 'displacementMap', 'flatShading'].forEach(k => delete p[k]); super(p); } }; }
   let r;
-  try { r = new T.WebGLRenderer({ canvas: cv, antialias: true }); } catch (e) { return null; }
-  r.setPixelRatio(Math.min(window.devicePixelRatio || 1, matchMedia('(pointer: coarse)').matches ? 1.5 : 2));
+  try { r = new T.WebGLRenderer({ canvas: cv, antialias: qLv < 2, powerPreference: 'high-performance' }); } catch (e) { return null; }
+  const basePR = Math.min(window.devicePixelRatio || 1, matchMedia('(pointer: coarse)').matches ? 1.5 : 2);
+  const qPR = () => [basePR, Math.min(basePR, 1.25), Math.min(basePR, 1), Math.min(basePR, 0.75)][qLv];
+  r.setPixelRatio(qPR());
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const sc = new T.Scene();
   const bgc = document.createElement('canvas'); bgc.width = 2; bgc.height = 256;
@@ -1876,6 +1884,7 @@ window.makeWorld = function (o) {
   function dogEat() { if (ball.phase === 'carried') { ball.phase = 'ground'; ball.mesh.position.set(dog.pos.x, 0.15, dog.pos.z); ball.hideAt = performance.now() / 1000 + 4; } food.visible = true; food.scale.setScalar(1); dog.mode = 'goeat'; dog.t = 0; dog.follow = null; dogBub.textContent = '멍! 밥이다!'; dogBub.hidden = false; barkT = performance.now() / 1000 + 1; if (o.sfx) o.sfx('eat'); }
 
   /* ───── 루프 ───── */
+  let qT = 0, qN = 0, qW = 0, qBad = 0, qStart = performance.now();
   let on = true, W = 0, H2 = 0, prev = performance.now(), nearK = '', snapCam = true, wasInside = false, inKar = false;
   const camOff = new T.Vector3(0, 9, 13.5), camIn = new T.Vector3(0, 6.2, 7.2), camPos = new T.Vector3(0, 9, 24), look = new T.Vector3(0, 2, 0);
   let camK = 1, baseFov = 48;
@@ -2090,6 +2099,10 @@ window.makeWorld = function (o) {
     pileTick();
     { const sh = tyTick(t, dt); dizzyTick(t); if (sh > 0) { const k = sh * 0.12; cam.position.x += (Math.random() - 0.5) * k; cam.position.y += (Math.random() - 0.5) * k; } }
     r.render(sc, cam);
+    /* 느린지 재기: 들어오고 6초 뒤부터, 4초마다 평균 fps 확인. 두 번 연속 35fps 아래면 한 단계 낮춤 */
+    if (document.hidden || now - qT > 1000) { qT = now; qN = 0; qW = now; } else { qT = now; qN++; if (now - qW > 4000) { const fps = qN * 1000 / (now - qW); qW = now; qN = 0;
+      if (now - qStart > 6000) { qBad = fps < 35 ? qBad + 1 : 0;
+        if (qBad >= 2 && qLv < 3) { qBad = 0; qLv++; try { localStorage.setItem(QK, qLv); } catch (e) {} r.setPixelRatio(qPR()); r.setSize(W, H2, false); } } } }
     { const n = o.nm(o.getMe()); placeLabel(meA.tag, meA.pos.x, F[f] + 2.25, meA.pos.z, n === '나' ? '나' : n + ' (나)', true);
       placeLabel(meA.bub, meA.pos.x, F[f] + (meA.sit ? 2.15 : 2.95), meA.pos.z, null, true, !!meA.seat); if (t > meA.bubT) meA.bub.hidden = true; }
     others.forEach(a => { const vis = a.g.visible; placeLabel(a.tag, a.pos.x, F[a.floor] + 2.25, a.pos.z, o.nm(a.id), vis); placeLabel(a.bub, a.pos.x, F[a.floor] + (a.sit ? 2.15 : 2.95), a.pos.z, null, vis, !!meA.seat); if (t > a.bubT) a.bub.hidden = true; });
