@@ -213,6 +213,7 @@ function renderPeers(all) {
 /* 행동: 춤추기·인사하기·웃기·때리기 */
 $('#actT').addEventListener('click', () => { const l = $('#actList'), v = l.hidden; l.hidden = !v; $('#actT').setAttribute('aria-expanded', v); });
 $('#actList').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || !W3) return;
+  if (PEOPLE[me] && faintOf(me)) { $('#actList').hidden = true; $('#actT').setAttribute('aria-expanded', 'false'); toast('💫 태풍에 맞아 누워 있는 동안엔 행동할 수 없어요'); return; }
   const a = b.dataset.a; if (a === 'call') { openCall(); $('#actList').hidden = true; $('#actT').setAttribute('aria-expanded', 'false'); return; }
   const to = W3.act(a);
   if (a === 'hit' && !to) toast('가까이 있는 사람이 없어서 허공을 쳤어요');
@@ -243,7 +244,12 @@ const actBtns = () => [...$('#actList').querySelectorAll('[data-a]')].filter(b =
 const markActKeys = () => actBtns().forEach((b, i) => { if (ACTLBL[i]) b.dataset.key = ACTLBL[i]; else delete b.dataset.key; });
 addEventListener('keydown', e => { if (e.isComposing || e.altKey || e.ctrlKey || e.metaKey) return;
   const isEnter = e.key === 'Enter', isSpace = e.code === 'Space', ai = ACTKEYS.indexOf(e.code.replace(/^Numpad(\d)$/, 'Digit$1'));
-  if (!isEnter && !isSpace && ai < 0) return; if (!keyFree()) return;
+  if (!isEnter && !isSpace && ai < 0) return;
+  if (isSpace) { const a0 = document.activeElement; if (!(a0 && /INPUT|TEXTAREA|SELECT/.test(a0.tagName))) {   /* 스페이스 → 열린 창 닫기 */
+    if (!$('#zoom').hidden) { e.preventDefault(); $('#zoom').hidden = true; return; }
+    const CL = [['#shot', '#shotx'], ['#boardp', '#bclose'], ['#diaryp', '#dclose'], ['#treep', '#tclose'], ['#pwp', '#pwclose'], ['#outp', '#outclose'], ['#picp', '#picclose'], ['#callp', '#callclose'], ['#shopp', '#shopclose'], ['#deskp', '#deskclose'], ['#menup', '#menuclose'], ['#vendp', '#vendclose']];
+    for (const [p, c] of CL) if (!$(p).hidden && $(c)) { e.preventDefault(); if (!e.repeat) { if (a0 && a0 !== document.body) a0.blur(); $(c).click(); } return; } } }
+  if (!keyFree()) return;
   const a = document.activeElement;
   if (isEnter) { if (e.repeat) return; e.preventDefault(); if (a && a !== document.body) a.blur(); $('#actList').hidden = true; showChat(true); $('#chatin').focus(); return; }
   if (isSpace) { e.preventDefault(); if (e.repeat) return; if (a && a !== document.body) a.blur(); const nb = $('#near'); if (!nb.hidden) nb.click(); return; }
