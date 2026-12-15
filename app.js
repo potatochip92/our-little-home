@@ -234,12 +234,21 @@ $('#chatin').addEventListener('keydown', e => { e.stopPropagation(); if (e.key =
   if (e.key !== 'Enter' || e.isComposing || e.keyCode === 229) return;   /* 한글 입력 중 엔터는 글자 확정만 (마지막 글자 두 번 가는 것 방지) */
   e.preventDefault(); const v = $('#chatin').value.trim(); if (!v) { showChat(false); return; }   /* 빈 칸에서 엔터 → 대화창 닫기 */
   if (W3 && W3.chat(v)) $('#chatin').value = ''; });
-/* PC: 마당에서 엔터 → 대화창 열기 */
-addEventListener('keydown', e => { if (e.key !== 'Enter' || e.isComposing || e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
-  const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return;
-  if (!$('#gate').hidden && getComputedStyle($('#gate')).display !== 'none') return; if (!me || window.__fullUI || !$('#chatf').hidden) return;
-  if (document.querySelector('#boardp:not([hidden]),#diaryp:not([hidden]),#treep:not([hidden]),#pwp:not([hidden]),#outp:not([hidden]),#picp:not([hidden]),#callp:not([hidden]),#shopp:not([hidden]),#deskp:not([hidden]),#menup:not([hidden]),#vendp:not([hidden]),#shot:not([hidden]),#zoom:not([hidden]),#nickbox:not([hidden]),.nono:not([hidden]),.rg:not([hidden])')) return;
-  e.preventDefault(); if (a && a !== document.body) a.blur(); $('#actList').hidden = true; showChat(true); });
+/* PC 단축키: 엔터 → 대화창 · 스페이스 → 지금 뜬 버튼(앉기·일어나기·올라가기·보기 등) · 1~9, 0, - → 행동 */
+const keyFree = () => { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return false;
+  if (!$('#gate').hidden && getComputedStyle($('#gate')).display !== 'none') return false; if (!me || window.__fullUI || !$('#chatf').hidden) return false;
+  return !document.querySelector('#boardp:not([hidden]),#diaryp:not([hidden]),#treep:not([hidden]),#pwp:not([hidden]),#outp:not([hidden]),#picp:not([hidden]),#callp:not([hidden]),#shopp:not([hidden]),#deskp:not([hidden]),#menup:not([hidden]),#vendp:not([hidden]),#shot:not([hidden]),#zoom:not([hidden]),#nickbox:not([hidden]),.nono:not([hidden]),.rg:not([hidden])'); };
+const ACTKEYS = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6', 'Digit7', 'Digit8', 'Digit9', 'Digit0', 'Minus'], ACTLBL = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-'];
+const actBtns = () => [...$('#actList').querySelectorAll('[data-a]')].filter(b => !b.hidden);
+const markActKeys = () => actBtns().forEach((b, i) => { if (ACTLBL[i]) b.dataset.key = ACTLBL[i]; else delete b.dataset.key; });
+addEventListener('keydown', e => { if (e.isComposing || e.altKey || e.ctrlKey || e.metaKey) return;
+  const isEnter = e.key === 'Enter', isSpace = e.code === 'Space', ai = ACTKEYS.indexOf(e.code.replace(/^Numpad(\d)$/, 'Digit$1'));
+  if (!isEnter && !isSpace && ai < 0) return; if (!keyFree()) return;
+  const a = document.activeElement;
+  if (isEnter) { if (e.repeat) return; e.preventDefault(); if (a && a !== document.body) a.blur(); $('#actList').hidden = true; showChat(true); $('#chatin').focus(); return; }
+  if (isSpace) { e.preventDefault(); if (e.repeat) return; if (a && a !== document.body) a.blur(); const nb = $('#near'); if (!nb.hidden) nb.click(); return; }
+  if (e.repeat) return; const b = actBtns()[ai]; if (!b) return; e.preventDefault(); if (a && a !== document.body) a.blur(); b.click(); });
+$('#actT').addEventListener('click', markActKeys);
 
 /* 사진 */
 function loadPhoto(id) {
