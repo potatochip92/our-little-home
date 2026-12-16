@@ -42,8 +42,8 @@ const W3 = window.makeWorld ? window.makeWorld({
   kind: 'm', el: $('#scene'),
   near: z => { if (z && isGuest() && ['board', 'desk', 'pic'].includes(z.k)) z = null; zone = z; const b = $('#near'); b.hidden = !z; if (z) b.textContent = z.label; },
   board: id => openBoard(id),
-  getMe: () => me, nm,
-  sendPos: (p, c, a, d) => { if (!presRef) return; const v = { p, c, t: serverTimestamp() }; if (isGuest()) v.n = guestNames[me] || '손님'; if (a) v.a = a; if (d) v.d = d; set(presRef, v).catch(() => {}); },
+  getMe: () => me, nm, getSt: () => myStatus,
+  sendPos: (p, c, a, d) => { if (!presRef) return; const v = { p, c, t: serverTimestamp() }; if (myStatus) v.s = myStatus; if (isGuest()) v.n = guestNames[me] || '손님'; if (a) v.a = a; if (d) v.d = d; set(presRef, v).catch(() => {}); },
   photo: id => loadPhoto(id),
   pic: () => pickPic(),
   hurt: id => toast(`${nm(id)}한테 맞았어요! 아야`),
@@ -180,7 +180,7 @@ function resetZoom() {
 
 /* 실시간 연결 */
 function start() {
-  presRef = ref(dbx, 'presence/' + me);
+  presRef = ref(dbx, 'presence/' + me); loadStatus();
   ready = isGuest() ? Promise.resolve() : update(ref(dbx, 'events/bell'), { by: me, t: Date.now() }).catch(() => {});
   subs.push(onValue(ref(dbx, '.info/connected'), s => { if (s.val() === true) { onDisconnect(presRef).remove(); if (W3) W3.net(); } }));
   subs.push(onValue(ref(dbx, 'presence'), s => renderPeers(s.val() || {}), () => {}));
@@ -207,7 +207,7 @@ function renderPeers(all) {
   partnerOn = PEOPLE[me] ? ids.includes(me === 'minseong' ? 'dokyung' : 'minseong') : false;
   const shown = ids.filter(k => !isGuestId(k) || k === me), ng = ids.length - shown.length;
   $('#here').innerHTML = ids.length ? '<span>지금 집에</span>' + shown.map(k => `<span class="chip"><i></i>${esc(nm(k))}${k === me ? ' (나)' : ''}</span>`).join('') + (ng ? `<span class="chip"><i></i>손님 ${ng}명</span>` : '') : '';
-  if (W3) W3.peers(ids.filter(k => k !== me).map(k => ({ peer: k, by: k, isMe: false, kind: 'viewer', presence: { p: all[k].p, c: kindOf(k), a: all[k].a, d: all[k].d } })));
+  if (W3) W3.peers(ids.filter(k => k !== me).map(k => ({ peer: k, by: k, isMe: false, kind: 'viewer', presence: { p: all[k].p, c: kindOf(k), a: all[k].a, d: all[k].d, s: typeof all[k].s === 'string' ? all[k].s.slice(0, 20) : '' } })));
 }
 
 /* 행동: 춤추기·인사하기·웃기·때리기 */
@@ -229,6 +229,16 @@ function logChat() {}
 function loadChatLog() { try { Object.keys(localStorage).filter(k => k.startsWith('ourhome.chatlog.')).forEach(k => localStorage.removeItem(k)); } catch (e) {} }
 const showChat = v => { $('#chatf').hidden = !v; $('#scene').classList.toggle('chatting', v); if (v) setTimeout(() => $('#chatin').focus(), 30); else $('#chatin').blur(); };
 $('#chatT').addEventListener('click', () => { $('#actList').hidden = true; showChat(true); });
+/* 상태 (이름 옆 노란 꼬리표): 내 기기에 저장 + 위치 보낼 때 같이 보냄 */
+var myStatus = '';
+const stKey = () => 'olh_st_' + me; const loadStatus = () => { try { myStatus = (localStorage.getItem(stKey()) || '').slice(0, 20); } catch (e) { myStatus = ''; } };
+function setStatus(t) { myStatus = (t || '').replace(/\s+/g, ' ').trim().slice(0, 20); try { if (myStatus) localStorage.setItem(stKey(), myStatus); else localStorage.removeItem(stKey()); } catch (e) {} if (W3 && W3.net) W3.net(); }
+$('#stT').addEventListener('click', () => { $('#actList').hidden = true; $('#stin').value = myStatus; $('#stp').hidden = false; setTimeout(() => $('#stin').focus(), 30); });
+$('#stclose').addEventListener('click', () => { $('#stp').hidden = true; });
+$('#stchips').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $('#stin').value = b.textContent; $('#stin').focus(); });
+$('#stsave').addEventListener('click', () => { setStatus($('#stin').value); $('#stp').hidden = true; toast(myStatus ? `🏷️ 상태: ${myStatus}` : '상태를 지웠어요'); });
+$('#stclear').addEventListener('click', () => { setStatus(''); $('#stp').hidden = true; toast('상태를 지웠어요'); });
+$('#stin').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') { $('#stp').hidden = true; return; } if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); $('#stsave').click(); } });
 $('#chatx').addEventListener('click', () => showChat(false));
 $('#chatf').addEventListener('submit', e => { e.preventDefault(); const v = $('#chatin').value; if (W3 && W3.chat(v)) { $('#chatin').value = ''; } $('#chatin').focus(); });
 $('#chatin').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') { showChat(false); return; }
@@ -238,7 +248,7 @@ $('#chatin').addEventListener('keydown', e => { e.stopPropagation(); if (e.key =
 /* PC 단축키: 엔터 → 대화창 · 스페이스 → 지금 뜬 버튼(앉기·일어나기·올라가기·보기 등) · 1~9, 0, - → 행동 */
 const keyFree = () => { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return false;
   if (!$('#gate').hidden && getComputedStyle($('#gate')).display !== 'none') return false; if (!me || window.__fullUI || !$('#chatf').hidden) return false;
-  return !document.querySelector('#boardp:not([hidden]),#diaryp:not([hidden]),#treep:not([hidden]),#pwp:not([hidden]),#outp:not([hidden]),#picp:not([hidden]),#callp:not([hidden]),#shopp:not([hidden]),#deskp:not([hidden]),#menup:not([hidden]),#vendp:not([hidden]),#shot:not([hidden]),#zoom:not([hidden]),#nickbox:not([hidden]),.nono:not([hidden]),.rg:not([hidden])'); };
+  return !document.querySelector('#boardp:not([hidden]),#diaryp:not([hidden]),#treep:not([hidden]),#pwp:not([hidden]),#outp:not([hidden]),#picp:not([hidden]),#callp:not([hidden]),#shopp:not([hidden]),#deskp:not([hidden]),#menup:not([hidden]),#vendp:not([hidden]),#stp:not([hidden]),#shot:not([hidden]),#zoom:not([hidden]),#nickbox:not([hidden]),.nono:not([hidden]),.rg:not([hidden])'); };
 const ACTKEYS = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6', 'Digit7', 'Digit8', 'Digit9', 'Digit0', 'Minus'], ACTLBL = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-'];
 const actBtns = () => [...$('#actList').querySelectorAll('[data-a]')].filter(b => !b.hidden);
 const markActKeys = () => actBtns().forEach((b, i) => { if (ACTLBL[i]) b.dataset.key = ACTLBL[i]; else delete b.dataset.key; });
@@ -247,7 +257,7 @@ addEventListener('keydown', e => { if (e.isComposing || e.altKey || e.ctrlKey ||
   if (!isEnter && !isSpace && ai < 0) return;
   if (isSpace) { const a0 = document.activeElement; if (!(a0 && /INPUT|TEXTAREA|SELECT/.test(a0.tagName))) {   /* 스페이스 → 열린 창 닫기 */
     if (!$('#zoom').hidden) { e.preventDefault(); $('#zoom').hidden = true; return; }
-    const CL = [['#shot', '#shotx'], ['#boardp', '#bclose'], ['#diaryp', '#dclose'], ['#treep', '#tclose'], ['#pwp', '#pwclose'], ['#outp', '#outclose'], ['#picp', '#picclose'], ['#callp', '#callclose'], ['#shopp', '#shopclose'], ['#deskp', '#deskclose'], ['#menup', '#menuclose'], ['#vendp', '#vendclose']];
+    const CL = [['#shot', '#shotx'], ['#boardp', '#bclose'], ['#diaryp', '#dclose'], ['#treep', '#tclose'], ['#pwp', '#pwclose'], ['#outp', '#outclose'], ['#picp', '#picclose'], ['#callp', '#callclose'], ['#shopp', '#shopclose'], ['#deskp', '#deskclose'], ['#menup', '#menuclose'], ['#vendp', '#vendclose'], ['#stp', '#stclose']];
     for (const [p, c] of CL) if (!$(p).hidden && $(c)) { e.preventDefault(); if (!e.repeat) { if (a0 && a0 !== document.body) a0.blur(); $(c).click(); } return; } } }
   if (!keyFree()) return;
   const a = document.activeElement;
