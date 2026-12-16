@@ -2110,6 +2110,10 @@ window.makeWorld = function (o) {
     { const n = o.nm(o.getMe()); placeLabel(meA.tag, meA.pos.x, F[f] + 2.25, meA.pos.z, n === '나' ? '나' : n + ' (나)', true); { const st = (o.getSt && o.getSt()) || ''; if (meA.tag.dataset.st !== st) meA.tag.dataset.st = st; }
       placeLabel(meA.bub, meA.pos.x, F[f] + (meA.sit ? 2.15 : 2.95) + (meA.tag.dataset.st ? 0.45 : 0), meA.pos.z, null, true, !!meA.seat); if (t > meA.bubT) meA.bub.hidden = true; }
     others.forEach(a => { const vis = a.g.visible; placeLabel(a.tag, a.pos.x, F[a.floor] + 2.25, a.pos.z, o.nm(a.id), vis); if (a.tag.dataset.st !== (a.st || '')) a.tag.dataset.st = a.st || ''; placeLabel(a.bub, a.pos.x, F[a.floor] + (a.sit ? 2.15 : 2.95) + (a.st ? 0.45 : 0), a.pos.z, null, vis, !!meA.seat); if (t > a.bubT) a.bub.hidden = true; });
+    /* 상태 말풍선이 있으면 말풍선을 그 위로 (화면 픽셀 기준으로 확실히 안 겹치게) */
+    const liftBub = (b, tg) => { if (b.hidden || b.style.display === 'none' || !tg.dataset.st || tg.style.display === 'none') return;
+      const lim = parseFloat(tg.style.top) - tg.offsetHeight - 44; if (parseFloat(b.style.top) > lim) b.style.top = lim + 'px'; };
+    liftBub(meA.bub, meA.tag); others.forEach(a => liftBub(a.bub, a.tag));
     { const mb = meA.bub; if (!mb.hidden && mb.style.display !== 'none') others.forEach(a => { const b = a.bub; if (b.hidden || b.style.display === 'none') return;   /* 말풍선이 겹치면 상대 것을 위로 */
         const r1 = mb.getBoundingClientRect(), r2 = b.getBoundingClientRect(); if (r1.left < r2.right && r2.left < r1.right && r1.top < r2.bottom && r2.top < r1.bottom) b.style.top = (parseFloat(mb.style.top) - r1.height - 6) + 'px'; }); }
     placeLabel(dogBub, dog.pos.x, 1.7, dog.pos.z, null, true);
