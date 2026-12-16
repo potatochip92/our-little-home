@@ -962,12 +962,12 @@ window.makeWorld = function (o) {
   /* 우리 나무 (보고 싶을 때 물 주기) */
   const LT = new T.Vector3(4.6, 0, 13.2);
   const lt = new T.Group(); lt.position.copy(LT); sc.add(lt);
-  const potG = new T.Group(); lt.add(potG);   /* 화분: 나무가 크면 같이 커짐 (setTree에서 크기 조절) */
+  const potG = new T.Group(); potG.visible = false; lt.add(potG);   /* 화분은 없앰 (나무를 땅에 바로 심음) */
   add(new T.CylinderGeometry(0.7, 0.55, 0.7, 14), M(0xb5653c), 0, 0.35, 0, potG);
   add(new T.CylinderGeometry(0.66, 0.66, 0.05, 14), M(0x4a3426), 0, 0.68, 0, potG);
   add(new T.TorusGeometry(0.7, 0.06, 8, 28), M(0xc0703f), 0, 0.7, 0, potG).rotation.x = Math.PI / 2; add(new T.CylinderGeometry(0.64, 0.6, 0.12, 28, 1, true), M(0xf3e6c8), 0, 0.38, 0, potG).material.side = T.DoubleSide;
   add(new T.CylinderGeometry(0.72, 0.68, 0.07, 28), M(0xa85a34), 0, 0.035, 0, potG); for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; add(new T.SphereGeometry(0.035, 8, 6), M(0xd8344a), Math.cos(a) * 0.645, 0.38, Math.sin(a) * 0.645, potG); }
-  const ltTree = new T.Group(); ltTree.position.y = 0.7; lt.add(ltTree); const LEAFM = new T.MeshStandardMaterial({ color: 0x57a05a, roughness: 0.9, flatShading: true, transparent: true, opacity: 1 });
+  const ltTree = new T.Group(); ltTree.position.y = 0; lt.add(ltTree); const LEAFM = new T.MeshStandardMaterial({ color: 0x57a05a, roughness: 0.9, flatShading: true, transparent: true, opacity: 1 });
   const TRUNKM = new T.MeshStandardMaterial({ color: 0x6b4a33, roughness: 0.85, transparent: true, opacity: 1 }), HEARTM = new T.MeshStandardMaterial({ color: 0xff4f72, emissive: 0xd8344a, emissiveIntensity: 0.35, roughness: 0.28, metalness: 0.05, transparent: true, opacity: 1 });
   add(new T.CylinderGeometry(0.08, 0.12, 1.2, 6), TRUNKM, 0, 0.6, 0, ltTree);
   const ltLeaves = [[0, 1.45, 0, 0.6], [0.35, 1.2, 0.1, 0.42], [-0.32, 1.25, -0.05, 0.45], [0.05, 1.8, 0.1, 0.4]].map(([x, y, z, s]) => add(new T.IcosahedronGeometry(s, 1), LEAFM, x, y, z, ltTree));
@@ -989,8 +989,7 @@ window.makeWorld = function (o) {
   for (let i = 0; i < 14; i++) { const d = add(new T.SphereGeometry(0.04, 6, 4), new T.MeshBasicMaterial({ color: 0x8fd3ff, transparent: true, opacity: 0.85 }), 0, -9, 0, lt); d.visible = false; drops.push(d); }
   let treeCount = 0, waterT = -9, potK = 1, potH = 1, LTC = null, LTZ = null;
   function setTree(n) { treeCount = n | 0; const s = 0.75 + Math.min(6.75, treeCount * 0.03); ltTree.scale.setScalar(s);
-    potK = Math.max(1, s / 1.8); potH = 1 + (potK - 1) * 0.5; potG.scale.set(potK, potH, potK); ltTree.position.y = 0.7 * potH;   /* 화분 넓이는 나무 따라, 높이는 절반만큼 */
-    const d = 0.72 * (potK - 1); signG.position.x = d; can.position.x = -0.9 - d; if (LTC) LTC[2] = 0.9 * potK; if (LTZ) { LTZ.z = LT.z + 0.5 + 0.72 * potK; LTZ.r = 1.9 + 0.72 * potK; }   /* 물 1번에 +0.03, 최대 7.5 = 처음(0.75)의 10배 */
+    ltTree.position.y = 0; const tr = 0.12 * s; if (LTC) LTC[2] = Math.max(0.5, tr + 0.25); if (LTZ) LTZ.z = LT.z + 1.2 + Math.max(0, tr - 0.4); potK = 1 + Math.max(0, tr - 0.4) / 0.72; signG.position.x = 0.72 * (potK - 1); can.position.x = -0.9 - 0.72 * (potK - 1);   /* 줄기가 굵어지면 팻말·물뿌리개를 바깥으로 */   /* 화분 없이 땅에 바로 심음: 부딪힘은 줄기 굵기만큼 */
     /* 하트: 물 3번마다 1개, 최대 75개 (물 225번). 잎 둘레에 골고루 매달림 */
     while (hearts.length < Math.min(75, Math.floor(treeCount / 3))) { const h = add(heartGeo, HEARTM, 0, 0, 0, ltTree);
       const k = hearts.length, a = k * 2.39996, yy = 0.85 - (k % 25) / 25 * 1.5, rr = Math.sqrt(Math.max(0, 1 - yy * yy)), R = 0.62 + Math.floor(k / 25) * 0.07;
@@ -2086,7 +2085,7 @@ window.makeWorld = function (o) {
     /* 물주기 효과 */
     const wt = t - waterT;
     can.rotation.z = wt < 2.2 ? -0.9 * Math.min(1, wt * 3) * (wt < 1.8 ? 1 : (2.2 - wt) / 0.4) : 0; { const d = 0.72 * (potK - 1); can.position.set(wt < 2.2 ? -0.55 - d * 0.7 : -0.9 - d, wt < 2.2 ? 0.9 + 0.7 * (potH - 1) : 0, 0.4); }
-    drops.forEach((d, i) => { const p = (wt * 1.6 + i / drops.length) % 1; d.visible = wt < 2; d.position.set(-0.15 - 0.5 * (potK - 1) + Math.sin(i) * 0.08, 1.2 + 0.7 * (potH - 1) - p * 0.6, 0.35 + Math.cos(i) * 0.08); });
+    drops.forEach((d, i) => { const p = (wt * 1.6 + i / drops.length) % 1; d.visible = wt < 2; d.position.set(-0.15 - 0.5 * (potK - 1) + Math.sin(i) * 0.08, 1.2 - p * 1.15, 0.35 + Math.cos(i) * 0.08); });
     ltLeaves.forEach((m, i) => { m.scale.setScalar(1 + (wt < 1.5 ? Math.sin(wt * 8 + i) * 0.06 : 0)); });
     /* 카메라 */
     const off = inside ? camIn : onBeachX(meA.pos.x) ? v3.set(0, 5.4, 9.2).multiplyScalar(camK) : v3.copy(camOff).multiplyScalar(camK);
