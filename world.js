@@ -2108,8 +2108,8 @@ window.makeWorld = function (o) {
       if (now - qStart > 6000) { qBad = fps < 35 ? qBad + 1 : 0;
         if (qBad >= 2 && qLv < 3) { qBad = 0; qLv++; try { localStorage.setItem(QK, qLv); } catch (e) {} r.setPixelRatio(qPR()); r.setSize(W, H2, false); } } } }
     { const n = o.nm(o.getMe()); placeLabel(meA.tag, meA.pos.x, F[f] + 2.25, meA.pos.z, n === '나' ? '나' : n + ' (나)', true); { const st = (o.getSt && o.getSt()) || ''; if (meA.tag.dataset.st !== st) meA.tag.dataset.st = st; }
-      placeLabel(meA.bub, meA.pos.x, F[f] + (meA.sit ? 2.15 : 2.95), meA.pos.z, null, true, !!meA.seat); if (t > meA.bubT) meA.bub.hidden = true; }
-    others.forEach(a => { const vis = a.g.visible; placeLabel(a.tag, a.pos.x, F[a.floor] + 2.25, a.pos.z, o.nm(a.id), vis); if (a.tag.dataset.st !== (a.st || '')) a.tag.dataset.st = a.st || ''; placeLabel(a.bub, a.pos.x, F[a.floor] + (a.sit ? 2.15 : 2.95), a.pos.z, null, vis, !!meA.seat); if (t > a.bubT) a.bub.hidden = true; });
+      placeLabel(meA.bub, meA.pos.x, F[f] + (meA.sit ? 2.15 : 2.95) + (meA.tag.dataset.st ? 0.45 : 0), meA.pos.z, null, true, !!meA.seat); if (t > meA.bubT) meA.bub.hidden = true; }
+    others.forEach(a => { const vis = a.g.visible; placeLabel(a.tag, a.pos.x, F[a.floor] + 2.25, a.pos.z, o.nm(a.id), vis); if (a.tag.dataset.st !== (a.st || '')) a.tag.dataset.st = a.st || ''; placeLabel(a.bub, a.pos.x, F[a.floor] + (a.sit ? 2.15 : 2.95) + (a.st ? 0.45 : 0), a.pos.z, null, vis, !!meA.seat); if (t > a.bubT) a.bub.hidden = true; });
     { const mb = meA.bub; if (!mb.hidden && mb.style.display !== 'none') others.forEach(a => { const b = a.bub; if (b.hidden || b.style.display === 'none') return;   /* 말풍선이 겹치면 상대 것을 위로 */
         const r1 = mb.getBoundingClientRect(), r2 = b.getBoundingClientRect(); if (r1.left < r2.right && r2.left < r1.right && r1.top < r2.bottom && r2.top < r1.bottom) b.style.top = (parseFloat(mb.style.top) - r1.height - 6) + 'px'; }); }
     placeLabel(dogBub, dog.pos.x, 1.7, dog.pos.z, null, true);
