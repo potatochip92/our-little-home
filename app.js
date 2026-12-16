@@ -235,7 +235,6 @@ const stKey = () => 'olh_st_' + me; const loadStatus = () => { try { myStatus = 
 function setStatus(t) { myStatus = (t || '').replace(/\s+/g, ' ').trim().slice(0, 20); try { if (myStatus) localStorage.setItem(stKey(), myStatus); else localStorage.removeItem(stKey()); } catch (e) {} if (W3 && W3.net) W3.net(); }
 $('#stT').addEventListener('click', () => { $('#actList').hidden = true; $('#stin').value = myStatus; $('#stp').hidden = false; setTimeout(() => $('#stin').focus(), 30); });
 $('#stclose').addEventListener('click', () => { $('#stp').hidden = true; });
-$('#stchips').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $('#stin').value = b.textContent; $('#stin').focus(); });
 $('#stsave').addEventListener('click', () => { setStatus($('#stin').value); $('#stp').hidden = true; toast(myStatus ? `🏷️ 상태: ${myStatus}` : '상태를 지웠어요'); });
 $('#stclear').addEventListener('click', () => { setStatus(''); $('#stp').hidden = true; toast('상태를 지웠어요'); });
 $('#stin').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') { $('#stp').hidden = true; return; } if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); $('#stsave').click(); } });
