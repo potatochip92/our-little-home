@@ -1622,14 +1622,15 @@ window.makeWorld = function (o) {
     glow.rotation.x = -Math.PI / 2;
     const tag = document.createElement('div'); tag.className = 'tag'; labels.appendChild(tag);
     const bub = document.createElement('div'); bub.className = 'bubble'; bub.hidden = true; labels.appendChild(bub);
+    const stat = document.createElement('div'); stat.className = 'stat'; stat.hidden = true; labels.appendChild(stat);
     let curFace = 'normal';
     const setFace = ex => { if (ex === curFace) return; curFace = ex; faceM.map = faceTex(look, ex); faceM.needsUpdate = true; };
     const cat = catModel(); g.add(cat); cat.visible = false;
-    return { kind: look, outfit, g, inner, head, legs, arms, tag, bub, setFace, cat, blinkAt: performance.now() / 1000 + 2 + Math.random() * 3,
+    return { kind: look, outfit, g, inner, head, legs, arms, tag, bub, stat, setFace, cat, blinkAt: performance.now() / 1000 + 2 + Math.random() * 3,
       pos: new T.Vector3(), tgt: new T.Vector3(), rot: 0, walk: 0, moving: false, floor: 0, sit: false, act: null, actT: 0, bubT: 0, hasTgt: false };
   }
-  function swapKind(a, kind, outfit) { const b = avatar(kind, outfit === undefined ? a.outfit : outfit); sc.remove(a.g); a.tag.remove(); a.bub.remove();
-    ['pos', 'tgt'].forEach(k => b[k].copy(a[k])); ['rot', 'rotT', 'id', 'floor', 'sit', 'lie', 'cuddle', 'scope', 'bath', 'hasTgt', 'act', 'actT', 'liftBy', 'hugTo', 'preOut', 'faint', 'seat'].forEach(k => { b[k] = a[k]; }); return b; }
+  function swapKind(a, kind, outfit) { const b = avatar(kind, outfit === undefined ? a.outfit : outfit); sc.remove(a.g); a.tag.remove(); a.bub.remove(); a.stat.remove();
+    ['pos', 'tgt'].forEach(k => b[k].copy(a[k])); ['rot', 'rotT', 'id', 'floor', 'sit', 'lie', 'cuddle', 'scope', 'bath', 'hasTgt', 'act', 'actT', 'liftBy', 'hugTo', 'preOut', 'faint', 'seat', 'st'].forEach(k => { b[k] = a[k]; }); return b; }
   let meA = avatar(o.kind || 'm'); meA.tag.classList.add('me');
   meA.pos.set((Math.random() - 0.5) * 3, 0, 11); meA.tgt.copy(meA.pos); meA.rot = Math.PI;
   const others = new Map();
@@ -1859,7 +1860,7 @@ window.makeWorld = function (o) {
         }
       }
     });
-    others.forEach((a, k) => { if (!seen.has(k)) { sc.remove(a.g); a.tag.remove(); a.bub.remove(); others.delete(k); } });
+    others.forEach((a, k) => { if (!seen.has(k)) { sc.remove(a.g); a.tag.remove(); a.bub.remove(); a.stat.remove(); others.delete(k); } });
   }
   function callDog(a) { if (dog.mode === 'fetch' || dog.mode === 'return' || dog.mode === 'goeat' || dog.mode === 'eat') return; dog.mode = 'run'; dog.follow = a; dog.t = 0; }
   /* 공 던지기 → 강아지가 물어옴 */
@@ -1959,6 +1960,28 @@ window.makeWorld = function (o) {
     else if (a.faint) { a.g.rotation.order = 'YXZ'; a.g.position.set(a.pos.x, F[a.floor] + 0.3, a.pos.z); a.g.rotation.set(-Math.PI / 2, a.rot + Math.PI, 0); }
     else if (a.lie) { const roll = a.cuddle ? (a.kind === 'f' ? -1.15 : 1.15) : 0; a.g.rotation.order = 'XYZ'; a.g.position.set(a.pos.x + (a.cuddle ? (a.kind === 'f' ? -0.18 : 0.18) : 0), F[a.floor] + 0.97, a.pos.z); a.g.rotation.set(-Math.PI / 2, roll, 0); a.moving = false; }
     else { a.g.rotation.order = 'YXZ'; a.g.position.set(a.pos.x, F[a.floor], a.pos.z); a.g.rotation.set(0, a.rot, 0); }
+  }
+  /* 이름표 → 상태 → 말풍선 순서로 쌓고, 서로(그리고 위쪽 버튼과) 겹치면 위로 밀어 올림 */
+  const nearEl = document.getElementById('near');
+  const shown = el => !el.hidden && el.style.display !== 'none';
+  function declutter() {
+    const all = [meA, ...others.values()], placed = [];
+    if (nearEl && !nearEl.hidden && nearEl.offsetParent) placed.push(nearEl.getBoundingClientRect());
+    const hit = (r, p) => r.left < p.right + 3 && p.left < r.right + 3 && r.top < p.bottom + 3 && p.top < r.bottom + 3;
+    const put = el => { let r = el.getBoundingClientRect();
+      for (let n = 0; n < 8; n++) { const p = placed.find(q => hit(r, q)); if (!p) break; el.style.top = (parseFloat(el.style.top) - (r.bottom - p.top) - 5) + 'px'; r = el.getBoundingClientRect(); }
+      placed.push(r); };
+    const tg = all.filter(a => shown(a.tag)).map(a => a.tag);   /* 이름표끼리 겹치면 양옆으로 벌림 */
+    for (let i = 0; i < tg.length; i++) for (let j = i + 1; j < tg.length; j++) { const r1 = tg[i].getBoundingClientRect(), r2 = tg[j].getBoundingClientRect();
+      if (!hit(r1, r2)) continue; const d = (Math.min(r1.right, r2.right) - Math.max(r1.left, r2.left)) / 2 + 4, s1 = r1.left + r1.right <= r2.left + r2.right ? -1 : 1;
+      tg[i].style.left = (parseFloat(tg[i].style.left) + s1 * d) + 'px'; tg[j].style.left = (parseFloat(tg[j].style.left) - s1 * d) + 'px'; }
+    tg.forEach(t => placed.push(t.getBoundingClientRect()));
+    all.forEach(a => { const s = a.stat, st = a.st || ''; if (s.textContent !== st) s.textContent = st;
+      const on = !!st && shown(a.tag); s.hidden = !on; if (!on) return;
+      s.style.left = a.tag.style.left; s.style.top = (parseFloat(a.tag.style.top) - a.tag.offsetHeight - 8) + 'px'; put(s); });
+    all.forEach(a => { const b = a.bub; if (!shown(b)) return;
+      if (!a.stat.hidden) { const lim = parseFloat(a.stat.style.top) - a.stat.offsetHeight - 10; if (parseFloat(b.style.top) > lim) b.style.top = lim + 'px'; }
+      put(b); });
   }
   function placeLabel(div, x, y, z, text, show, clamp) {
     if (!show) { div.style.display = 'none'; return; }
@@ -2107,15 +2130,10 @@ window.makeWorld = function (o) {
     if (document.hidden || now - qT > 1000) { qT = now; qN = 0; qW = now; } else { qT = now; qN++; if (now - qW > 4000) { const fps = qN * 1000 / (now - qW); qW = now; qN = 0;
       if (now - qStart > 6000) { qBad = fps < 35 ? qBad + 1 : 0;
         if (qBad >= 2 && qLv < 3) { qBad = 0; qLv++; try { localStorage.setItem(QK, qLv); } catch (e) {} r.setPixelRatio(qPR()); r.setSize(W, H2, false); } } } }
-    { const n = o.nm(o.getMe()); placeLabel(meA.tag, meA.pos.x, F[f] + 2.25, meA.pos.z, n === '나' ? '나' : n + ' (나)', true); { const st = (o.getSt && o.getSt()) || ''; if (meA.tag.dataset.st !== st) meA.tag.dataset.st = st; }
-      placeLabel(meA.bub, meA.pos.x, F[f] + (meA.sit ? 2.15 : 2.95) + (meA.tag.dataset.st ? 0.45 : 0), meA.pos.z, null, true, !!meA.seat); if (t > meA.bubT) meA.bub.hidden = true; }
-    others.forEach(a => { const vis = a.g.visible; placeLabel(a.tag, a.pos.x, F[a.floor] + 2.25, a.pos.z, o.nm(a.id), vis); if (a.tag.dataset.st !== (a.st || '')) a.tag.dataset.st = a.st || ''; placeLabel(a.bub, a.pos.x, F[a.floor] + (a.sit ? 2.15 : 2.95) + (a.st ? 0.45 : 0), a.pos.z, null, vis, !!meA.seat); if (t > a.bubT) a.bub.hidden = true; });
-    /* 상태 말풍선이 있으면 말풍선을 그 위로 (화면 픽셀 기준으로 확실히 안 겹치게) */
-    const liftBub = (b, tg) => { if (b.hidden || b.style.display === 'none' || !tg.dataset.st || tg.style.display === 'none') return;
-      const lim = parseFloat(tg.style.top) - tg.offsetHeight - 44; if (parseFloat(b.style.top) > lim) b.style.top = lim + 'px'; };
-    liftBub(meA.bub, meA.tag); others.forEach(a => liftBub(a.bub, a.tag));
-    { const mb = meA.bub; if (!mb.hidden && mb.style.display !== 'none') others.forEach(a => { const b = a.bub; if (b.hidden || b.style.display === 'none') return;   /* 말풍선이 겹치면 상대 것을 위로 */
-        const r1 = mb.getBoundingClientRect(), r2 = b.getBoundingClientRect(); if (r1.left < r2.right && r2.left < r1.right && r1.top < r2.bottom && r2.top < r1.bottom) b.style.top = (parseFloat(mb.style.top) - r1.height - 6) + 'px'; }); }
+    { const n = o.nm(o.getMe()); placeLabel(meA.tag, meA.pos.x, F[f] + 2.25, meA.pos.z, n === '나' ? '나' : n + ' (나)', true); meA.st = (o.getSt && o.getSt()) || '';
+      placeLabel(meA.bub, meA.pos.x, F[f] + (meA.sit ? 2.15 : 2.95), meA.pos.z, null, true, !!meA.seat); if (t > meA.bubT) meA.bub.hidden = true; }
+    others.forEach(a => { const vis = a.g.visible; placeLabel(a.tag, a.pos.x, F[a.floor] + 2.25, a.pos.z, o.nm(a.id), vis); placeLabel(a.bub, a.pos.x, F[a.floor] + (a.sit ? 2.15 : 2.95), a.pos.z, null, vis, !!meA.seat); if (t > a.bubT) a.bub.hidden = true; });
+    declutter();
     placeLabel(dogBub, dog.pos.x, 1.7, dog.pos.z, null, true);
   }
   requestAnimationFrame(frame);
