@@ -962,10 +962,11 @@ window.makeWorld = function (o) {
   /* 우리 나무 (보고 싶을 때 물 주기) */
   const LT = new T.Vector3(4.6, 0, 13.2);
   const lt = new T.Group(); lt.position.copy(LT); sc.add(lt);
-  add(new T.CylinderGeometry(0.7, 0.55, 0.7, 14), M(0xb5653c), 0, 0.35, 0, lt);
-  add(new T.CylinderGeometry(0.66, 0.66, 0.05, 14), M(0x4a3426), 0, 0.68, 0, lt);
-  add(new T.TorusGeometry(0.7, 0.06, 8, 28), M(0xc0703f), 0, 0.7, 0, lt).rotation.x = Math.PI / 2; add(new T.CylinderGeometry(0.64, 0.6, 0.12, 28, 1, true), M(0xf3e6c8), 0, 0.38, 0, lt).material.side = T.DoubleSide;
-  add(new T.CylinderGeometry(0.72, 0.68, 0.07, 28), M(0xa85a34), 0, 0.035, 0, lt); for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; add(new T.SphereGeometry(0.035, 8, 6), M(0xd8344a), Math.cos(a) * 0.645, 0.38, Math.sin(a) * 0.645, lt); }
+  const potG = new T.Group(); lt.add(potG);   /* 화분: 나무가 크면 같이 커짐 (setTree에서 크기 조절) */
+  add(new T.CylinderGeometry(0.7, 0.55, 0.7, 14), M(0xb5653c), 0, 0.35, 0, potG);
+  add(new T.CylinderGeometry(0.66, 0.66, 0.05, 14), M(0x4a3426), 0, 0.68, 0, potG);
+  add(new T.TorusGeometry(0.7, 0.06, 8, 28), M(0xc0703f), 0, 0.7, 0, potG).rotation.x = Math.PI / 2; add(new T.CylinderGeometry(0.64, 0.6, 0.12, 28, 1, true), M(0xf3e6c8), 0, 0.38, 0, potG).material.side = T.DoubleSide;
+  add(new T.CylinderGeometry(0.72, 0.68, 0.07, 28), M(0xa85a34), 0, 0.035, 0, potG); for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; add(new T.SphereGeometry(0.035, 8, 6), M(0xd8344a), Math.cos(a) * 0.645, 0.38, Math.sin(a) * 0.645, potG); }
   const ltTree = new T.Group(); ltTree.position.y = 0.7; lt.add(ltTree); const LEAFM = new T.MeshStandardMaterial({ color: 0x57a05a, roughness: 0.9, flatShading: true, transparent: true, opacity: 1 });
   const TRUNKM = new T.MeshStandardMaterial({ color: 0x6b4a33, roughness: 0.85, transparent: true, opacity: 1 }), HEARTM = new T.MeshStandardMaterial({ color: 0xff4f72, emissive: 0xd8344a, emissiveIntensity: 0.35, roughness: 0.28, metalness: 0.05, transparent: true, opacity: 1 });
   add(new T.CylinderGeometry(0.08, 0.12, 1.2, 6), TRUNKM, 0, 0.6, 0, ltTree);
@@ -975,18 +976,21 @@ window.makeWorld = function (o) {
   /* 통통한 3D 하트 (두께 + 둥근 모서리), 가운데 정렬 */
   const heartGeo = new T.ExtrudeGeometry(heartShape, { depth: 0.22, bevelEnabled: true, bevelThickness: 0.2, bevelSize: 0.16, bevelSegments: 8, curveSegments: 20 }); heartGeo.center();
   const heartShine = new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55 });
-  box(0.06, 0.9, 0.06, WOOD, 1.1, 0.45, 0.6, lt);
-  const sign = box(0.9, 0.45, 0.05, M(0x8a5a3c), 1.1, 1.0, 0.62, lt);
+  const signG = new T.Group(); lt.add(signG);
+  box(0.06, 0.9, 0.06, WOOD, 1.1, 0.45, 0.6, signG);
+  const sign = box(0.9, 0.45, 0.05, M(0x8a5a3c), 1.1, 1.0, 0.62, signG);
   { const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d'); g.fillStyle = '#fff6e4'; g.fillRect(0, 0, 256, 128); g.strokeStyle = '#a8734a'; g.lineWidth = 8; g.strokeRect(4, 4, 248, 120); g.fillStyle = '#4f8f55'; g.font = 'bold 40px "Gowun Dodum", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('우리 나무', 128, 52); g.fillStyle = '#d8344a'; g.font = '30px sans-serif'; g.fillText('♥ 물 주세요 ♥', 128, 96);
-    add(new T.PlaneGeometry(0.84, 0.4), new T.MeshBasicMaterial({ map: new T.CanvasTexture(c) }), 1.1, 1.0, 0.65, lt); }
+    add(new T.PlaneGeometry(0.84, 0.4), new T.MeshBasicMaterial({ map: new T.CanvasTexture(c) }), 1.1, 1.0, 0.65, signG); }
   const can = new T.Group(); can.position.set(-0.9, 0, 0.6); lt.add(can);
   add(new T.CylinderGeometry(0.22, 0.25, 0.4, 12), M(0x6fa8c9), 0, 0.2, 0, can);
   add(new T.CylinderGeometry(0.03, 0.05, 0.45, 6), M(0x6fa8c9), 0.25, 0.35, 0, can).rotation.z = -0.9;
   add(new T.CylinderGeometry(0.07, 0.04, 0.06, 10), M(0x5a8fb0), 0.43, 0.5, 0, can).rotation.z = -0.9; add(new T.TorusGeometry(0.16, 0.025, 6, 14, Math.PI), M(0x5a8fb0), -0.02, 0.42, 0, can); add(new T.CylinderGeometry(0.225, 0.225, 0.03, 12), M(0x5a8fb0), 0, 0.41, 0, can);
   const drops = [];
   for (let i = 0; i < 14; i++) { const d = add(new T.SphereGeometry(0.04, 6, 4), new T.MeshBasicMaterial({ color: 0x8fd3ff, transparent: true, opacity: 0.85 }), 0, -9, 0, lt); d.visible = false; drops.push(d); }
-  let treeCount = 0, waterT = -9;
-  function setTree(n) { treeCount = n | 0; const s = 0.75 + Math.min(6.75, treeCount * 0.03); ltTree.scale.setScalar(s);   /* 물 1번에 +0.03, 최대 7.5 = 처음(0.75)의 10배 */
+  let treeCount = 0, waterT = -9, potK = 1, potH = 1, LTC = null, LTZ = null;
+  function setTree(n) { treeCount = n | 0; const s = 0.75 + Math.min(6.75, treeCount * 0.03); ltTree.scale.setScalar(s);
+    potK = Math.max(1, s / 1.8); potH = 1 + (potK - 1) * 0.5; potG.scale.set(potK, potH, potK); ltTree.position.y = 0.7 * potH;   /* 화분 넓이는 나무 따라, 높이는 절반만큼 */
+    const d = 0.72 * (potK - 1); signG.position.x = d; can.position.x = -0.9 - d; if (LTC) LTC[2] = 0.9 * potK; if (LTZ) { LTZ.z = LT.z + 0.5 + 0.72 * potK; LTZ.r = 1.9 + 0.72 * potK; }   /* 물 1번에 +0.03, 최대 7.5 = 처음(0.75)의 10배 */
     /* 하트: 물 3번마다 1개, 최대 75개 (물 225번). 잎 둘레에 골고루 매달림 */
     while (hearts.length < Math.min(75, Math.floor(treeCount / 3))) { const h = add(heartGeo, HEARTM, 0, 0, 0, ltTree);
       const k = hearts.length, a = k * 2.39996, yy = 0.85 - (k % 25) / 25 * 1.5, rr = Math.sqrt(Math.max(0, 1 - yy * yy)), R = 0.62 + Math.floor(k / 25) * 0.07;
@@ -1253,6 +1257,7 @@ window.makeWorld = function (o) {
     /* 위에 둥실 떠 있는 망치 표시 */
     const sp = new T.Sprite(new T.SpriteMaterial({ map: canTex(96, 96, (c2) => { c2.fillStyle = 'rgba(255,255,255,.92)'; c2.beginPath(); c2.arc(48, 48, 44, 0, 7); c2.fill(); c2.strokeStyle = '#e0566e'; c2.lineWidth = 5; c2.stroke(); c2.font = '52px sans-serif'; c2.textAlign = 'center'; c2.textBaseline = 'middle'; c2.fillText('🔨', 48, 52); }), transparent: true, depthTest: false }));
     sp.scale.set(0.7, 0.7, 1); sp.position.set(0, 1.5, 0); sp.renderOrder = 9; g.add(sp); g.userData.sp = sp; return g; });
+  LTC = CIRC[0].find(c => c[0] === LT.x && c[1] === LT.z); LTZ = ZONES.find(z => z.k === 'tree'); setTree(treeCount);   /* 화분 크기에 맞춰 부딪힘·버튼 범위 갱신 */
   DMG_SPOTS.forEach(([x, z], i) => ZONES.push({ k: 'fix' + i, f: 0, x, z, r: 1.7, label: '🔨 태풍에 망가진 곳 고치기', hidden: true }));
   function setDamage(list) { const on = new Set(list); dmgObjs.forEach((g, i) => { g.visible = on.has(i); }); ZONES.forEach(z => { if (z.k.startsWith('fix')) z.hidden = !on.has(+z.k.slice(3)); }); nearK = '__'; }
   /* 태풍 모양: 회오리 깔때기 + 먹구름 + 날아다니는 잔해 */
@@ -2080,8 +2085,8 @@ window.makeWorld = function (o) {
       c.position.set(Math.cos(a) * r, 0.12 + 0.1 * Math.sin(t * 1.7 + k * 1.3), Math.sin(a) * r); c.rotation.y = t * 3 + k; c.material.opacity = 0.5 + 0.5 * Math.sin(t * 5 + k * 2); });
     /* 물주기 효과 */
     const wt = t - waterT;
-    can.rotation.z = wt < 2.2 ? -0.9 * Math.min(1, wt * 3) * (wt < 1.8 ? 1 : (2.2 - wt) / 0.4) : 0; can.position.set(wt < 2.2 ? -0.55 : -0.9, wt < 2.2 ? 0.9 : 0, 0.4);
-    drops.forEach((d, i) => { const p = (wt * 1.6 + i / drops.length) % 1; d.visible = wt < 2; d.position.set(-0.15 + Math.sin(i) * 0.08, 1.2 - p * 0.6, 0.35 + Math.cos(i) * 0.08); });
+    can.rotation.z = wt < 2.2 ? -0.9 * Math.min(1, wt * 3) * (wt < 1.8 ? 1 : (2.2 - wt) / 0.4) : 0; { const d = 0.72 * (potK - 1); can.position.set(wt < 2.2 ? -0.55 - d * 0.7 : -0.9 - d, wt < 2.2 ? 0.9 + 0.7 * (potH - 1) : 0, 0.4); }
+    drops.forEach((d, i) => { const p = (wt * 1.6 + i / drops.length) % 1; d.visible = wt < 2; d.position.set(-0.15 - 0.5 * (potK - 1) + Math.sin(i) * 0.08, 1.2 + 0.7 * (potH - 1) - p * 0.6, 0.35 + Math.cos(i) * 0.08); });
     ltLeaves.forEach((m, i) => { m.scale.setScalar(1 + (wt < 1.5 ? Math.sin(wt * 8 + i) * 0.06 : 0)); });
     /* 카메라 */
     const off = inside ? camIn : onBeachX(meA.pos.x) ? v3.set(0, 5.4, 9.2).multiplyScalar(camK) : v3.copy(camOff).multiplyScalar(camK);
@@ -2092,7 +2097,7 @@ window.makeWorld = function (o) {
     look.lerp(SS ? new T.Vector3(SS.look[0], F[SS.f] + SS.look[1], SS.look[2]) : new T.Vector3(inside || onBeachX(meA.pos.x) ? meA.pos.x : meA.pos.x * 0.85, F[f] + (inside ? 1 : 2.2), meA.pos.z - (inside ? 2.5 : 6)), Math.min(1, dt * 5));
     { const fv = SS && SS.fov ? SS.fov : baseFov; if (Math.abs(cam.fov - fv) > 0.05) { cam.fov += (fv - cam.fov) * Math.min(1, dt * 5); cam.updateProjectionMatrix(); } }
     { const onP = !inside && f === 0 && meA.pos.z > -6.4 && meA.pos.z < -1.5 && Math.abs(meA.pos.x) < 11.5, po = onP ? 0.15 : 1; porchMats.forEach(m => { const bs = m.userData.base || 1, tg = po * bs; m.opacity += (tg - m.opacity) * Math.min(1, dt * 6); m.depthWrite = bs === 1 && m.opacity > 0.95; }); }
-    { const ts = ltTree.scale.x, c = v3.set(lt.position.x, 0.7 + 1.2 * ts, lt.position.z), R = 0.95 * ts + 0.3, A = camPos, Bp = new T.Vector3(meA.pos.x, F[f] + 1, meA.pos.z);
+    { const ts = ltTree.scale.x, c = v3.set(lt.position.x, ltTree.position.y + 1.2 * ts, lt.position.z), R = 0.95 * ts + 0.3, A = camPos, Bp = new T.Vector3(meA.pos.x, F[f] + 1, meA.pos.z);
       const ab = Bp.clone().sub(A), u = Math.max(0, Math.min(1, c.clone().sub(A).dot(ab) / Math.max(1e-6, ab.lengthSq()))), d = A.clone().addScaledVector(ab, u).distanceTo(c);
       const want2 = !inside && d < R ? 0.1 : 1; LEAFM.opacity += (want2 - LEAFM.opacity) * Math.min(1, dt * 6); [LEAFM, TRUNKM, HEARTM, GOLDM].forEach(m => { m.opacity = LEAFM.opacity; m.depthWrite = LEAFM.opacity > 0.95; }); heartShine.opacity = 0.55 * LEAFM.opacity; }
     cam.position.copy(camPos); cam.lookAt(look);
