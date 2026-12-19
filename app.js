@@ -193,7 +193,7 @@ function start() {
   if (!isGuest()) subs.push(onValue(ref(dbx, P.react), s => { reacts = s.val() || {}; renderBoard(); renderDiary(); }, () => {}));
   if (!isGuest()) subs.push(onValue(query(ref(dbx, P.wish), limitToLast(200)), s => { const v = s.val() || {}; wishes = Object.keys(v).map(id => ({ id, ...v[id] })).filter(w => typeof w.text === 'string' && PEOPLE[w.by]).sort((a, b) => (b.at || 0) - (a.at || 0)); updateMarks(); }, () => {}));
   let firstW = true;
-  subs.push(onValue(query(ref(dbx, P.water), limitToLast(1000)), s => {
+  subs.push(onValue(ref(dbx, P.water), s => {   /* 물 준 기록은 개수 제한 없이 전부 */
     const v = s.val() || {}; const list = Object.keys(v).map(id => ({ id, ...v[id] })).filter(w => PEOPLE[w.by]).sort((a, b) => (b.at || 0) - (a.at || 0));
     if (!firstW) { const fresh = list.filter(w => w.by !== me && w.at > loadedAt && !waters.some(x => x.id === w.id)); if (fresh.length) { toast(`${nm(fresh[0].by)}님이 우리 나무에 물을 줬어요. 보고 싶대요`); if (W3) W3.water(); } }
     firstW = false; waters = list; renderTree();
@@ -438,7 +438,7 @@ function renderTree() {
   if (W3) W3.setTree(waters.length); updateWaterBtn(); applyHearts();
   const mine = waters.filter(w => w.by === me).length;
   $('#tcount').textContent = `물 ${waters.length}번` + (waters.length ? ` · 내가 ${mine}번` : '');
-  $('#tlog').innerHTML = waters.length ? waters.slice(0, 50).map(w => `<li class="by-${esc(w.by)}"><b>${esc(nm(w.by))}${w.by === me ? ' (나)' : ''}</b> · ${esc(when(w.at))}</li>`).join('') : '<li class="meta">아직 아무도 물을 안 줬어요.</li>';
+  $('#tlog').innerHTML = waters.length ? waters.map(w => `<li class="by-${esc(w.by)}"><b>${esc(nm(w.by))}${w.by === me ? ' (나)' : ''}</b> · ${esc(when(w.at))}</li>`).join('') : '<li class="meta">아직 아무도 물을 안 줬어요.</li>';
 }
 let lastWater = 0;
 /* 물 주기는 한 사람당 1시간에 한 번 */
