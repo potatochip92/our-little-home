@@ -307,7 +307,7 @@ function renderBoard() {
     const rs = Object.entries(replies[b.id] || {}).map(([rid, v]) => ({ rid, ...v })).sort((x, y) => (x.at || 0) - (y.at || 0));
     return `<article class="post by-${esc(b.by || '')}${newCount(b.id) || isNewPost(b, 'board') ? ' hasnew' : ''}" id="post-${esc(b.id)}">${cBadge(b.id, isNewPost(b, 'board'))}${b.photo ? `<img alt="" data-photo="${esc(b.photo)}" data-z>` : ''}${b.text ? `<div class="in"><p>${esc(b.text)}</p></div>` : ''}
       <div class="in" style="padding-top:0"><span class="meta">${esc(nm(b.by))} · ${esc(when(b.at))}</span> ${b.by === me ? `<button class="link" data-bdel="${esc(b.id)}">떼기</button>` : ''}${reactBar('b_' + b.id)}</div>
-      <div class="reps" style="margin-top:auto">${rs.map(x => `<div class="rep"><b>${esc(nm(x.by))}</b> ${esc(x.text)} <span class="meta">· ${esc(when(x.at))}</span>${x.by === me ? ` <button class="link" data-rdel="${esc(b.id)}/${esc(x.rid)}">지우기</button>` : ''}</div>`).join('')}
+      <div class="reps" style="margin-top:auto">${rs.map(x => `<div class="rep"><b>${esc(nm(x.by))}</b> ${esc(x.text)} <span class="meta">· ${esc(when(x.at))}</span>${x.by === me ? ` <button class="link" data-rdel="${esc(b.id)}/${esc(x.rid)}">지우기</button>` : ''}${miniReact('c_' + b.id + '_' + x.rid)}</div>`).join('')}
         <form class="rform" data-rform="${esc(b.id)}"><input data-rin="${esc(b.id)}" maxlength="300" placeholder="리플 달기" aria-label="리플"><button type="submit">등록</button></form></div></article>`;
   }).join('');
   el.querySelectorAll('input[data-rin]').forEach(i => { if (drafts[i.dataset.rin]) i.value = drafts[i.dataset.rin]; if (focused === i.dataset.rin) i.focus(); });
@@ -369,6 +369,10 @@ $('#bform').addEventListener('submit', async e => {
 });
 
 /* 하트·화나요 (한 사람당 하나, 다시 누르면 취소) */
+function miniReact(key) {   /* 댓글용 작은 하트·화나요 */
+  const v = reacts[key] || {}, h = Object.values(v).filter(x => x === 'h').length, a = Object.values(v).filter(x => x === 'a').length, mine = v[me];
+  return `<span class="mrx"><button type="button" class="mr${mine === 'h' ? ' on' : ''}" data-react="${esc(key)}" data-v="h" aria-pressed="${mine === 'h'}" aria-label="하트">♥${h ? ' ' + h : ''}</button><button type="button" class="mr${mine === 'a' ? ' on' : ''}" data-react="${esc(key)}" data-v="a" aria-pressed="${mine === 'a'}" aria-label="화나요">😠${a ? ' ' + a : ''}</button></span>`;
+}
 function reactBar(key) {
   const v = reacts[key] || {}, h = Object.values(v).filter(x => x === 'h').length, a = Object.values(v).filter(x => x === 'a').length, mine = v[me];
   return `<div class="reacts"><button type="button" class="rx${mine === 'h' ? ' on' : ''}" data-react="${esc(key)}" data-v="h" aria-pressed="${mine === 'h'}">♥ 하트 ${h || ''}</button><button type="button" class="rx${mine === 'a' ? ' on' : ''}" data-react="${esc(key)}" data-v="a" aria-pressed="${mine === 'a'}">😠 화나요 ${a || ''}</button></div>`;
@@ -399,7 +403,7 @@ function renderDiary() {
   const focused = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.drin;
   el.innerHTML = diary.length ? diary.map(d => { const rs = Object.entries(replies[d.id] || {}).map(([rid, v]) => ({ rid, ...v })).sort((x, y) => (x.at || 0) - (y.at || 0));
     return `<article class="entry by-${esc(d.by || '')}${newCount(d.id) || isNewPost(d, 'diary') ? ' hasnew' : ''}">${cBadge(d.id, isNewPost(d, 'diary'))}<span class="meta">${esc(nm(d.by))} · ${esc(when(d.at))}</span>${d.by === me ? ` <button class="link" data-ddel="${esc(d.id)}">지우기</button>` : ''}<p>${esc(d.text)}</p>${reactBar('d_' + d.id)}
-      <div class="reps dreps">${rs.map(x => `<div class="rep"><b>${esc(nm(x.by))}</b> ${esc(x.text)} <span class="meta">· ${esc(when(x.at))}</span>${x.by === me ? ` <button class="link" data-drdel="${esc(d.id)}/${esc(x.rid)}">지우기</button>` : ''}</div>`).join('')}
+      <div class="reps dreps">${rs.map(x => `<div class="rep"><b>${esc(nm(x.by))}</b> ${esc(x.text)} <span class="meta">· ${esc(when(x.at))}</span>${x.by === me ? ` <button class="link" data-drdel="${esc(d.id)}/${esc(x.rid)}">지우기</button>` : ''}${miniReact('c_' + d.id + '_' + x.rid)}</div>`).join('')}
         <form class="rform" data-drform="${esc(d.id)}"><input data-drin="${esc(d.id)}" maxlength="300" placeholder="댓글 달기" aria-label="댓글"><button type="submit">등록</button></form></div></article>`; }).join('')
     : '<p class="empty">아직 일기가 없어요. \'일기 쓰기\'로 첫 장을 써보세요.</p>';
   el.querySelectorAll('input[data-drin]').forEach(i => { if (drafts[i.dataset.drin]) i.value = drafts[i.dataset.drin]; if (focused === i.dataset.drin) i.focus(); });
