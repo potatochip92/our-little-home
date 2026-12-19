@@ -1616,7 +1616,7 @@ window.makeWorld = function (o) {
       if (kind === 'm') for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2, fr = Math.max(0, Math.cos(a)); add(new T.SphereGeometry(0.042, 8, 6), TM([0xff6b6b, 0xffd36b, 0xff9ad0][i % 3]), Math.sin(a) * (0.22 - fr * 0.06), 0.95 - fr * 0.2, Math.cos(a) * 0.24 + fr * 0.08, inner); }   /* 꽃 목걸이 */
     }
     if (outfit === 'wedding') { const vm = new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5, side: T.DoubleSide, depthWrite: false });
-      const veil = add(new T.SphereGeometry(0.5, 20, 12, Math.PI * 0.6, Math.PI * 0.8, 0, Math.PI * 0.62), vm, 0, 0.02, -0.04, head); veil.rotation.y = Math.PI; veil.scale.set(1, 1.6, 1);
+      const veil = add(new T.SphereGeometry(0.5, 24, 12, Math.PI * 1.05, Math.PI * 0.9, 0, Math.PI * 0.62), vm, 0, 0.02, -0.04, head);   /* 뒤통수 가운데를 기준으로 양쪽 대칭 */ veil.scale.set(1, 1.6, 1);
       [-0.12, 0, 0.12].forEach((x, i) => add(new T.SphereGeometry(i === 1 ? 0.045 : 0.03, 8, 6), TM(0xfff2c0), x, 0.44 - Math.abs(x) * 0.4, 0.12, head)); }
     const glow = add(new T.CircleGeometry(0.62, 24), new T.MeshBasicMaterial({ color: L.ring, transparent: true, opacity: 0.25, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), 0, 0.075, 0, g); glow.renderOrder = 2;
     glow.rotation.x = -Math.PI / 2;
