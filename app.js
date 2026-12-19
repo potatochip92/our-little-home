@@ -1,4 +1,4 @@
-// 우리의 작은 집 — Firebase(Authentication + Realtime Database) 연결
+// 행복한 우리집 — Firebase(Authentication + Realtime Database) 연결
 import config from './firebase-config.js';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getAuth, signInWithEmailAndPassword, signInAnonymously, onAuthStateChanged, signOut, EmailAuthProvider, reauthenticateWithCredential, updatePassword } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';

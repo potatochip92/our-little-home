@@ -1,4 +1,4 @@
-/* 우리의 작은 집 — 3D 크리스마스 마당과 2층 집 (three.js r128) */
+/* 행복한 우리집 — 3D 크리스마스 마당과 2층 집 (three.js r128) */
 window.makeWorld = function (o) {
   const T = window.THREE;
   if (!T) return null;
@@ -843,7 +843,7 @@ window.makeWorld = function (o) {
       box(0.22, 0.03, 0.22, LANT, 0, 0.02, 0); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => box(0.02, 0.28, 0.02, LANT, a * 0.09, 0.16, b * 0.09, ln)); box(0.16, 0.24, 0.16, GLOW, 0, 0.16, 0, ln);
       const rf = add(new T.ConeGeometry(0.17, 0.14, 4), LANT, 0, 0.37, 0, ln); rf.rotation.y = Math.PI / 4; });
     const arch = add(new T.TorusGeometry(1.75, 0.09, 8, 28, Math.PI), AW, 0, 2.7, 16.5); arch.scale.y = 0.45;
-    { const c = canTex(320, 80, (g, w, h) => { g.fillStyle = '#fff6e4'; g.fillRect(0, 0, w, h); g.strokeStyle = '#a8734a'; g.lineWidth = 6; g.strokeRect(3, 3, w - 6, h - 6); g.fillStyle = '#b04a5a'; g.font = 'bold 36px "Gowun Dodum", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('우리의 작은 집 ♥', w / 2, h / 2 + 2); });
+    { const c = canTex(320, 80, (g, w, h) => { g.fillStyle = '#fff6e4'; g.fillRect(0, 0, w, h); g.strokeStyle = '#a8734a'; g.lineWidth = 6; g.strokeRect(3, 3, w - 6, h - 6); g.fillStyle = '#b04a5a'; g.font = 'bold 36px "Gowun Dodum", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('행복한 우리집 ♥', w / 2, h / 2 + 2); });
       add(new T.PlaneGeometry(2.2, 0.55), new T.MeshBasicMaterial({ map: c }), 0, 3.15, 16.44); add(new T.PlaneGeometry(2.2, 0.55), new T.MeshBasicMaterial({ map: c }), 0, 3.15, 16.4).rotation.y = Math.PI; box(2.24, 0.59, 0.03, M(0xa8734a), 0, 3.15, 16.42); [-0.8, 0.8].forEach(x => box(0.03, 0.4, 0.03, AW, x, 3.0, 16.45)); }
     for (let k = 0; k < 9; k++) { const a = Math.PI * (k + 0.5) / 9; add(new T.SphereGeometry(0.08, 8, 6), FM([0x4f8f55, 0x3f7f4a][k % 2]), Math.cos(a) * 1.75, 2.7 + Math.sin(a) * 0.79, 16.5); if (k % 2) add(new T.SphereGeometry(0.05, 8, 6), M([0xff8fa6, 0xffd36b, 0xffffff][k % 3]), Math.cos(a) * 1.75, 2.75 + Math.sin(a) * 0.79, 16.58); }
     { const mb = new T.Group(); mb.position.set(2.6, 0, 15.6); mb.rotation.y = Math.PI; sc.add(mb); box(0.08, 1.0, 0.08, M(0x6b4a33), 0, 0.5, 0, mb);
