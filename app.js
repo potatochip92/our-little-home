@@ -247,7 +247,7 @@ $('#chatin').addEventListener('keydown', e => { e.stopPropagation(); if (e.key =
 /* PC 단축키: 엔터 → 대화창 · 스페이스 → 지금 뜬 버튼(앉기·일어나기·올라가기·보기 등) · 1~9, 0, - → 행동 */
 const keyFree = () => { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return false;
   if (!$('#gate').hidden && getComputedStyle($('#gate')).display !== 'none') return false; if (!me || window.__fullUI || !$('#chatf').hidden) return false;
-  return !document.querySelector('#boardp:not([hidden]),#diaryp:not([hidden]),#treep:not([hidden]),#pwp:not([hidden]),#outp:not([hidden]),#picp:not([hidden]),#callp:not([hidden]),#shopp:not([hidden]),#deskp:not([hidden]),#menup:not([hidden]),#vendp:not([hidden]),#stp:not([hidden]),#shot:not([hidden]),#zoom:not([hidden]),#nickbox:not([hidden]),.nono:not([hidden]),.rg:not([hidden])'); };
+  return !document.querySelector('#boardp:not([hidden]),#diaryp:not([hidden]),#treep:not([hidden]),#pwp:not([hidden]),#outp:not([hidden]),#picp:not([hidden]),#callp:not([hidden]),#shopp:not([hidden]),#deskp:not([hidden]),#menup:not([hidden]),#vendp:not([hidden]),#stp:not([hidden]),#shot:not([hidden]),#zoom:not([hidden]),#nickbox:not([hidden]),.nono:not([hidden]),.sl:not([hidden]),.rg:not([hidden])'); };
 const ACTKEYS = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6', 'Digit7', 'Digit8', 'Digit9', 'Digit0', 'Minus'], ACTLBL = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-'];
 const actBtns = () => [...$('#actList').querySelectorAll('[data-a]')].filter(b => !b.hidden);
 const markActKeys = () => actBtns().forEach((b, i) => { if (ACTLBL[i]) b.dataset.key = ACTLBL[i]; else delete b.dataset.key; });
@@ -551,6 +551,16 @@ $('#menusave').addEventListener('click', async () => { const t = $('#menutext').
 $('#deskclose').addEventListener('click', () => closeSheet('#deskp'));
 $('#deskdiary').addEventListener('click', () => { closeSheet('#deskp'); openDiary(); });
 $('#desknono').addEventListener('click', () => { closeSheet('#deskp'); if (W3) W3.sit(true); if (window.openNono) window.openNono(() => { if (W3) W3.sit(false); }); });
+$('#deskslither').addEventListener('click', () => { closeSheet('#deskp'); if (W3) W3.sit(true); if (window.openSlither) window.openSlither(() => { if (W3) W3.sit(false); }); });
+/* 슬리더링크 기록: 리플 저장 위치 'zz_slither' (네모로직과 같은 방식) */
+const SL_ID = 'zz_slither';
+window.__slRecords = () => { const mine = {}, other = {}; let local = {}; try { local = JSON.parse(localStorage.getItem('olh_sl_' + me) || '{}'); } catch (e) {}
+  Object.assign(mine, local); const oth = PEOPLE[me] ? (me === 'minseong' ? 'dokyung' : 'minseong') : null;
+  Object.values(replies[SL_ID] || {}).forEach(v => { const [id, ms] = String(v.text).split(':'); const n = +ms; if (!id || !n) return; const tgt = v.by === me ? mine : v.by === oth ? other : null; if (tgt && (!tgt[id] || n < tgt[id])) tgt[id] = n; });
+  return { mine, other, otherName: oth ? nm(oth) : '' }; };
+window.__slSave = async (id, ms) => { try { const l = JSON.parse(localStorage.getItem('olh_sl_' + me) || '{}'); l[id] = ms; localStorage.setItem('olh_sl_' + me, JSON.stringify(l)); } catch (e) {}
+  if (!PEOPLE[me] || !dbx) return; const old = Object.entries(replies[SL_ID] || {}).filter(([, v]) => v.by === me && String(v.text).split(':')[0] === id).map(([rid]) => rid);
+  try { await ready; await set(push(ref(dbx, P.replies + '/' + SL_ID)), { text: `${id}:${ms}`, by: me, at: serverTimestamp() }); old.forEach(rid => remove(ref(dbx, P.replies + '/' + SL_ID + '/' + rid)).catch(() => {})); } catch (e) {} };
 /* 네모로직 기록: 내 기록은 이 기기 + 리플 저장 위치 'zz_nono' 에 남겨서 상대도 볼 수 있게 */
 const NONO_ID = 'zz_nono';
 window.__nonoRecords = () => { const mine = {}, other = {}; let local = {}; try { local = JSON.parse(localStorage.getItem('olh_nono_' + me) || '{}'); } catch (e) {}

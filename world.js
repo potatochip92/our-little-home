@@ -1761,7 +1761,7 @@ window.makeWorld = function (o) {
   const keys = {};
   const KM = { ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r' };
   const typing = () => { const a = document.activeElement; return a && /INPUT|TEXTAREA|SELECT/.test(a.tagName); };
-  addEventListener('keydown', e => { if (!on || typing() || !KM[e.code] || window.__fullUI || document.querySelector('.nono:not([hidden]), .rg:not([hidden])')) return; keys[KM[e.code]] = true; e.preventDefault(); });
+  addEventListener('keydown', e => { if (!on || typing() || !KM[e.code] || window.__fullUI || document.querySelector('.nono:not([hidden]), .sl:not([hidden]), .rg:not([hidden])')) return; keys[KM[e.code]] = true; e.preventDefault(); });
   addEventListener('keyup', e => { if (KM[e.code]) keys[KM[e.code]] = false; });
   let jv = null;
   const joy = el.querySelector('.joy'), knob = joy && joy.querySelector('i');
