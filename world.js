@@ -1898,7 +1898,7 @@ window.makeWorld = function (o) {
   ro.observe(el);
   const v3 = new T.Vector3();
   function pose(a, now, dt) {
-    const t = now / 1000, at = t - a.actT, k = a.act && at < (DUR[a.act] || 0) ? a.act : null; if (!k) a.act = null;
+    const t = now / 1000, at = t - a.actT, LBf = a.act === 'lifted' && a.liftBy && a.liftBy.act === 'fly' && t - a.liftBy.actT < DUR.fly && a.liftBy.actT - a.actT < DUR.lifted + 0.6, k = a.act && (at < (DUR[a.act] || 0) || LBf) ? a.act : null; if (!k) a.act = null;   /* 안겨서 나는 동안엔 들린 상태 유지 */
     const sw = a.moving && !reduce ? Math.sin(a.walk) * 0.55 : 0;
     let iy = a.moving && !reduce ? Math.abs(Math.sin(a.walk)) * 0.06 : 0, ry = 0, rx = 0, rz = 0;
     let l0 = sw, l1 = -sw, a0 = -sw * 0.8, a1 = sw * 0.8, a0z = 0, a1z = 0, hz = 0;
@@ -1939,7 +1939,9 @@ window.makeWorld = function (o) {
     if (a.faint) { a.tgt.copy(a.pos); a.hasTgt = false; }
     if (!isMe && (a.lie || a.sit || a.scope || a.bath)) a.pos.copy(a.tgt);   /* 누운·앉은 상대는 그 자리로 바로 */
     const d = v3.copy(a.tgt).sub(a.pos); d.y = 0; const dist = d.length();
-    const lifted = a.act === 'lifted' && a.liftBy && performance.now() / 1000 - a.actT < DUR.lifted;
+    const nowS = performance.now() / 1000, LB = a.act === 'lifted' && a.liftBy;
+    const liftFly = LB && LB.act === 'fly' && LB.actT >= a.actT - 0.2 && LB.actT - a.actT < DUR.lifted + 0.6 && nowS - LB.actT < DUR.fly;   /* 빙빙 돌리다 날기 → 안은 채로 같이 날기 */
+    const lifted = !!LB && (nowS - a.actT < DUR.lifted || liftFly);
     a.moving = !a.sit && !a.lie && !a.scope && !a.bath && !lifted && dist > 0.05 && !(a.act === 'dance' || a.act === 'wave' || a.act === 'pet' || a.act === 'spin' || a.act === 'feed' || a.act === 'cry' || a.act === 'hug' || a.act === 'hugged' || a.act === 'kiss' || a.act === 'kissed');
     if (a.moving) {
       const catOn = a.act === 'cat' && performance.now() / 1000 - a.actT < DUR.cat;
@@ -1955,8 +1957,13 @@ window.makeWorld = function (o) {
     if (hugging) { const H = a.hugTo, hd = a.act === 'kiss' ? 0.62 : 0.48, dv = v3.copy(a.pos).sub(H.pos); dv.y = 0; if (dv.length() < 0.01) dv.set(Math.sin(H.rot), 0, Math.cos(H.rot)); dv.normalize();
       a.g.position.set(H.pos.x + dv.x * hd, F[H.floor], H.pos.z + dv.z * hd); a.g.rotation.set(0, Math.atan2(-dv.x, -dv.z), 0); a.moving = false;
       if (H === meA || a === meA) { const other = H === meA ? a : H; H.rot = Math.atan2(dv.x, dv.z); } }
-    else if (lifted) { const L = a.liftBy, ang = L.rot + (performance.now() / 1000 - L.actT) * 9;
-      a.g.position.set(L.pos.x + Math.sin(ang) * 0.62, F[L.floor] + 0.85, L.pos.z + Math.cos(ang) * 0.62); a.g.rotation.set(-0.55, ang + Math.PI, 0); }
+    else if (lifted) { const L = a.liftBy;
+      if (liftFly) { const fx = Math.sin(L.rot) * 0.42, fz = Math.cos(L.rot) * 0.42;   /* 날 땐 앞으로 안고 감 */
+        a.g.rotation.order = 'YXZ'; a.g.position.set(L.pos.x + fx, F[L.floor] + 0.75 + L.inner.position.y, L.pos.z + fz); a.g.rotation.set(-0.35, L.rot + Math.PI / 2, 0); }
+      else { const ang = L.rot + (nowS - L.actT) * 9; a.g.position.set(L.pos.x + Math.sin(ang) * 0.62, F[L.floor] + 0.85, L.pos.z + Math.cos(ang) * 0.62); a.g.rotation.set(-0.55, ang + Math.PI, 0); }
+      /* 들린 사람 본인 화면: 실제 위치도 들어 올린 사람 옆으로 옮겨서, 내려오면 그 자리에 서 있게 (상대 화면에도 같이 반영) */
+      if (isMe) { const dx = a.g.position.x - L.pos.x, dz = a.g.position.z - L.pos.z, dl = Math.hypot(dx, dz) || 1;
+        a.pos.set(L.pos.x + dx / dl * 0.62, a.pos.y, L.pos.z + dz / dl * 0.62); a.tgt.copy(a.pos); a.floor = L.floor; } }
     else if (a.faint) { a.g.rotation.order = 'YXZ'; a.g.position.set(a.pos.x, F[a.floor] + 0.3, a.pos.z); a.g.rotation.set(-Math.PI / 2, a.rot + Math.PI, 0); }
     else if (a.lie) { const roll = a.cuddle ? (a.kind === 'f' ? -1.15 : 1.15) : 0; a.g.rotation.order = 'XYZ'; a.g.position.set(a.pos.x + (a.cuddle ? (a.kind === 'f' ? -0.18 : 0.18) : 0), F[a.floor] + 0.97, a.pos.z); a.g.rotation.set(-Math.PI / 2, roll, 0); a.moving = false; }
     else { a.g.rotation.order = 'YXZ'; a.g.position.set(a.pos.x, F[a.floor], a.pos.z); a.g.rotation.set(0, a.rot, 0); }
