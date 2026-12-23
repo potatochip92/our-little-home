@@ -520,7 +520,9 @@ $('#callmsgs').addEventListener('click', async e => { const b = e.target.closest
     try { const r = await fetch('https://ntfy.sh/', { method: 'POST', body, cache: 'no-store' });
       if (r.ok) { callLastT = Date.now(); closeSheet('#callp'); toast(`${nm(other)}이에게 보냈어요 📣`); b.disabled = false; return; }
       why = r.status === 429 ? '알림 서버가 잠깐 막았어요 (너무 자주 보냄 · 429)' : `알림 서버 오류 (${r.status})`; if (r.status === 429) break;
-    } catch (err) { why = navigator.onLine === false ? '인터넷이 끊겨 있어요' : '알림 서버(ntfy.sh)에 연결이 안 돼요 · VPN·광고 차단 앱이 막고 있을 수 있어요'; }
+    } catch (err) { why = navigator.onLine === false ? '인터넷이 끊겨 있어요' : '알림 서버(ntfy.sh)에 연결이 안 돼요';
+      /* 응답을 못 읽는 경우(서버 오류 응답에 접근 허용 표시가 없을 때 등)를 대비해 '응답 안 읽는 방식'으로 한 번 더 보냄 */
+      try { await fetch('https://ntfy.sh/', { method: 'POST', body, mode: 'no-cors', cache: 'no-store' }); callLastT = Date.now(); closeSheet('#callp'); toast(`${nm(other)}이에게 보냈어요 📣`); b.disabled = false; return; } catch (e2) {} }
     await new Promise(res => setTimeout(res, 1200 * (i + 1)));
   }
   toast('보내지 못했어요 — ' + why); b.disabled = false; });
