@@ -1641,7 +1641,11 @@ window.makeWorld = function (o) {
   function chat(text) { text = String(text || '').trim().slice(0, 80); if (!text) return false; say(meA, text, 6, true); myAct = { k: 'say', t: Date.now(), to: text }; lastSent = ''; return true; }
   const DRINKS = { ion: { c: 0x3f9fd8, say: '캬~ 갈증 해소!' }, banana: { c: 0xffd36b, say: '바나나우유 달달해~' }, coffee: { c: 0x6e4a30, say: '카페인 충전 완료!' }, wine: { c: 0x7a1f2e, say: '말벡 한 잔 🍷 향 좋다~', prop: 'wine' }, latte: { c: 0xf4efe7, say: '갓 내린 커피 최고 ☕', prop: 'mug' } };
   const HOME_DRINK = { wine: 1, latte: 1 };
-  function play(a, k) { if (k === 'light') { setFire(true); a.act = 'laugh'; a.actT = performance.now() / 1000; say(a, '불 붙었다! 🔥', 2.4); return; } a.act = k; a.actT = performance.now() / 1000; say(a, k === 'drink' ? (DRINKS[a._arg] || DRINKS.ion).say : SAY[k], k === 'dance' || k === 'cry' ? 3 : k === 'drink' ? 2.6 : 2);
+  /* 안기기 → 고양이 변신: 안긴 사람을 끈으로 묶어 끌고 다님 (15초) */
+  const catDur = a => a.catLong ? 15 : DUR.cat;
+  function dragLeader(v) { const t = performance.now() / 1000; for (const x of [meA, ...others.values()]) if (x !== v && x.act === 'cat' && x.catLong && x.hugTo === v && t - x.actT < 15) return x; return null; }
+  const ropeM = new T.MeshStandardMaterial({ color: 0xd2453a, roughness: 0.7 }), ropeG = new T.CylinderGeometry(0.022, 0.022, 1, 6), UPV = new T.Vector3(0, 1, 0), rp0 = new T.Vector3(), rp1 = new T.Vector3();
+  function play(a, k) { if (k === 'light') { setFire(true); a.act = 'laugh'; a.actT = performance.now() / 1000; say(a, '불 붙었다! 🔥', 2.4); return; } a.act = k; a.actT = performance.now() / 1000; if (k === 'hug') a.hugT = a.actT; if (k === 'cat') a.catLong = !!(a.hugTo && a.actT - (a.hugT || -99) < DUR.hug + 3); say(a, k === 'drink' ? (DRINKS[a._arg] || DRINKS.ion).say : SAY[k], k === 'dance' || k === 'cry' ? 3 : k === 'drink' ? 2.6 : 2);
     if (a.canM) { a.arms[1].remove(a.canM); a.canM = null; }
     if (k === 'drink') { const D = DRINKS[a._arg] || DRINKS.ion; let cm;
       if (D.prop === 'wine') { cm = new T.Group(); cm.position.set(0, -0.5, 0.1); a.arms[1].add(cm); add(new T.CylinderGeometry(0.07, 0.035, 0.12, 12, 1, true), new T.MeshStandardMaterial({ color: 0xeef6fa, transparent: true, opacity: 0.45, side: T.DoubleSide }), 0, 0.08, 0, cm); add(new T.CylinderGeometry(0.06, 0.035, 0.07, 12), M(0x7a1f2e), 0, 0.05, 0, cm); add(new T.CylinderGeometry(0.01, 0.01, 0.12, 6), M(0xeef6fa), 0, -0.04, 0, cm); add(new T.CylinderGeometry(0.05, 0.05, 0.01, 12), M(0xeef6fa), 0, -0.1, 0, cm); }
@@ -1898,7 +1902,7 @@ window.makeWorld = function (o) {
   ro.observe(el);
   const v3 = new T.Vector3();
   function pose(a, now, dt) {
-    const t = now / 1000, at = t - a.actT, LBf = a.act === 'lifted' && a.liftBy && a.liftBy.act === 'fly' && t - a.liftBy.actT < DUR.fly && a.liftBy.actT - a.actT < DUR.lifted + 0.6, k = a.act && (at < (DUR[a.act] || 0) || LBf) ? a.act : null; if (!k) a.act = null;   /* 안겨서 나는 동안엔 들린 상태 유지 */
+    const t = now / 1000, at = t - a.actT, LBf = a.act === 'lifted' && a.liftBy && a.liftBy.act === 'fly' && t - a.liftBy.actT < DUR.fly && a.liftBy.actT - a.actT < DUR.lifted + 0.6, k = a.act && (at < (a.act === 'cat' ? catDur(a) : (DUR[a.act] || 0)) || LBf) ? a.act : null; if (!k) a.act = null;   /* 안겨서 나는 동안엔 들린 상태 유지 */
     const sw = a.moving && !reduce ? Math.sin(a.walk) * 0.55 : 0;
     let iy = a.moving && !reduce ? Math.abs(Math.sin(a.walk)) * 0.06 : 0, ry = 0, rx = 0, rz = 0;
     let l0 = sw, l1 = -sw, a0 = -sw * 0.8, a1 = sw * 0.8, a0z = 0, a1z = 0, hz = 0;
@@ -1921,6 +1925,7 @@ window.makeWorld = function (o) {
     if (k === 'fly') { const up = Math.min(1, at * 1.2) * Math.min(1, Math.max(0, (6 - at) / 0.9)); iy = up * 2.2 + (reduce ? 0 : Math.sin(at * 3) * 0.12 * up); rx = 1.0 * up; a0 = a1 = -2.9 * up; l0 = l1 = 0.25 * up; }
     if (k === 'spin') { ry = at * 9; a0 = a1 = -1.45; a0z = 0.2; a1z = -0.2; iy = 0.02; }
     if (k === 'lifted') { l0 = Math.sin(at * 10) * 0.6; l1 = -l0; a0z = -1.3; a1z = 1.3; }
+    if (a.dragged) { a0 = a1 = -2.9; a0z = 0.15; a1z = -0.15; l0 = Math.sin(at * 14) * 0.25; l1 = -l0; }   /* 끌려갈 땐 두 팔을 앞으로 쭉 (끈 붙잡기) */
     if (k === 'throw' || k === 'snow') { a1 = at < 0.25 ? 2.0 * (at / 0.25) : 2.0 - Math.min(1, (at - 0.25) / 0.12) * 4.2; rx = at < 0.25 ? -0.1 : 0.15; }
     if (k === 'feed') { iy = -0.22; rx = 0.35; a1 = -1.2; a0 = -0.4; l0 = l1 = -0.5; }
     if (k === 'hug') { a0 = a1 = -1.5; a0z = 0.55; a1z = -0.55; rx = 0.12; iy = at < 0.4 ? Math.sin(at / 0.4 * Math.PI) * 0.35 : 0; l0 = l1 = at < 0.4 ? -0.5 : 0; }
@@ -1942,9 +1947,10 @@ window.makeWorld = function (o) {
     const nowS = performance.now() / 1000, LB = a.act === 'lifted' && a.liftBy;
     const liftFly = LB && LB.act === 'fly' && LB.actT >= a.actT - 0.2 && LB.actT - a.actT < DUR.lifted + 0.6 && nowS - LB.actT < DUR.fly;   /* 빙빙 돌리다 날기 → 안은 채로 같이 날기 */
     const lifted = !!LB && (nowS - a.actT < DUR.lifted || liftFly);
-    a.moving = !a.sit && !a.lie && !a.scope && !a.bath && !lifted && dist > 0.05 && !(a.act === 'dance' || a.act === 'wave' || a.act === 'pet' || a.act === 'spin' || a.act === 'feed' || a.act === 'cry' || a.act === 'hug' || a.act === 'hugged' || a.act === 'kiss' || a.act === 'kissed');
+    const DL = dragLeader(a); a.dragged = !!DL; if (!DL) { a.dragP = null; if (a.rope) a.rope.visible = false; }
+    a.moving = !a.sit && !a.lie && !a.scope && !a.bath && !lifted && !DL && dist > 0.05 && !(a.act === 'dance' || a.act === 'wave' || a.act === 'pet' || a.act === 'spin' || a.act === 'feed' || a.act === 'cry' || a.act === 'hug' || a.act === 'hugged' || a.act === 'kiss' || a.act === 'kissed');
     if (a.moving) {
-      const catOn = a.act === 'cat' && performance.now() / 1000 - a.actT < DUR.cat;
+      const catOn = a.act === 'cat' && performance.now() / 1000 - a.actT < catDur(a);
       const sp = Math.min(dist, (isMe ? (catOn ? 8.4 : (a.swim || 0) > 0.3 ? 2.6 + (runOn ? 1.4 : 0) : runOn && onBeachX(a.pos.x) ? 7.8 : 4.2) : 6) * dt * (isMe ? 1 : Math.max(1, dist)));
       const before = a.pos.clone();
       a.pos.addScaledVector(d.normalize(), sp);
@@ -1957,6 +1963,14 @@ window.makeWorld = function (o) {
     if (hugging) { const H = a.hugTo, hd = a.act === 'kiss' ? 0.62 : 0.48, dv = v3.copy(a.pos).sub(H.pos); dv.y = 0; if (dv.length() < 0.01) dv.set(Math.sin(H.rot), 0, Math.cos(H.rot)); dv.normalize();
       a.g.position.set(H.pos.x + dv.x * hd, F[H.floor], H.pos.z + dv.z * hd); a.g.rotation.set(0, Math.atan2(-dv.x, -dv.z), 0); a.moving = false;
       if (H === meA || a === meA) { const other = H === meA ? a : H; H.rot = Math.atan2(dv.x, dv.z); } }
+    else if (DL) { const L = DL, bx = L.pos.x - Math.sin(L.rot) * 2.7, bz = L.pos.z - Math.cos(L.rot) * 2.7;   /* 고양이 뒤 2.7칸(발끝 기준)에 엎드려 끌려옴 */
+      if (!a.dragP) a.dragP = a.pos.clone(); const dk = Math.min(1, dt * 5); a.dragP.x += (bx - a.dragP.x) * dk; a.dragP.z += (bz - a.dragP.z) * dk;
+      const ang = Math.atan2(L.pos.x - a.dragP.x, L.pos.z - a.dragP.z), bump = L.moving && !reduce ? Math.abs(Math.sin(nowS * 12)) * 0.05 : 0;
+      a.g.rotation.order = 'YXZ'; a.g.position.set(a.dragP.x, F[L.floor] + 0.28 + bump, a.dragP.z); a.g.rotation.set(1.35, ang, 0); a.rot = ang; a.floor = L.floor;
+      if (!a.rope) { a.rope = new T.Mesh(ropeG, ropeM); sc.add(a.rope); }
+      rp0.set(L.g.position.x, F[L.floor] + 0.34, L.g.position.z); rp1.set(a.dragP.x + Math.sin(ang) * 1.75, F[L.floor] + 0.3, a.dragP.z + Math.cos(ang) * 1.75);
+      const dir = rp1.clone().sub(rp0), len = dir.length(); a.rope.visible = len > 0.05; a.rope.position.copy(rp0).addScaledVector(dir, 0.5); a.rope.scale.set(1, len, 1); if (len > 0.001) a.rope.quaternion.setFromUnitVectors(UPV, dir.normalize());
+      if (isMe) { a.pos.set(a.dragP.x, a.pos.y, a.dragP.z); a.tgt.copy(a.pos); } }
     else if (lifted) { const L = a.liftBy;
       if (liftFly) { const fx = Math.sin(L.rot) * 0.42, fz = Math.cos(L.rot) * 0.42;   /* 날 땐 앞으로 안고 감 */
         a.g.rotation.order = 'YXZ'; a.g.position.set(L.pos.x + fx, F[L.floor] + 0.75 + L.inner.position.y, L.pos.z + fz); a.g.rotation.set(-0.35, L.rot + Math.PI / 2, 0); }
@@ -2158,6 +2172,6 @@ window.makeWorld = function (o) {
     kind() { return meA.kind; },
     active(v) { on = v; prev = performance.now(); },
     net() { lastSent = ''; },
-    lifted() { return meA.act === 'lifted' && !!meA.liftBy; }
+    lifted() { return (meA.act === 'lifted' && !!meA.liftBy) || !!dragLeader(meA); }
   };
 };
