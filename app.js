@@ -56,8 +56,9 @@ const W3 = window.makeWorld ? window.makeWorld({
 if (!W3) { $('#hint').hidden = false; $('#hint').textContent = '3D 마당을 불러오지 못했어요.'; }
 
 /* 버튼 하나로 그 자리의 일 하기 */
+const liftedNow = () => { if (W3 && W3.lifted && W3.lifted()) { $('#actList').hidden = true; $('#actT').setAttribute('aria-expanded', 'false'); toast('🙈 들려 있는 동안엔 아무것도 할 수 없어요'); return true; } return false; };
 $('#near').addEventListener('click', () => {
-  if (!zone) return;
+  if (!zone || liftedNow()) return;
   const k = zone.k;
   if (k === 'board') openBoard(null);
   else if (k === 'tree') water();
@@ -213,6 +214,7 @@ function renderPeers(all) {
 /* 행동: 춤추기·인사하기·웃기·때리기 */
 $('#actT').addEventListener('click', () => { const l = $('#actList'), v = l.hidden; l.hidden = !v; $('#actT').setAttribute('aria-expanded', v); });
 $('#actList').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || !W3) return;
+  if (liftedNow()) return;
   if (PEOPLE[me] && faintOf(me)) { $('#actList').hidden = true; $('#actT').setAttribute('aria-expanded', 'false'); toast('💫 태풍에 맞아 누워 있는 동안엔 행동할 수 없어요'); return; }
   const a = b.dataset.a; if (a === 'call') { openCall(); $('#actList').hidden = true; $('#actT').setAttribute('aria-expanded', 'false'); return; }
   const to = W3.act(a);

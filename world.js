@@ -2157,6 +2157,7 @@ window.makeWorld = function (o) {
     welcome() { meA.floor = 0; meA.pos.set((Math.random() - 0.5) * 3, 0, 11); meA.tgt.copy(meA.pos); snapCam = true; callDog(meA); },
     kind() { return meA.kind; },
     active(v) { on = v; prev = performance.now(); },
-    net() { lastSent = ''; }
+    net() { lastSent = ''; },
+    lifted() { return meA.act === 'lifted' && !!meA.liftBy; }
   };
 };
