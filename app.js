@@ -497,7 +497,7 @@ $('#shot').addEventListener('click', e => { if (e.target.id === 'shot') $('#shot
    알림 주소는 두 사람이 똑같이 넣은 '우리 암호'로 만든다 (코드에는 비밀이 없음). */
 var partnerOn = false, callLastT = 0;
 /* ntfy.sh가 웹페이지에서 직접 보내는 걸 막아서(2026-12-16~) 중계 서버(Cloudflare Worker, tools/ntfy-relay-worker.js)를 거쳐 보냄 */
-const NTFY_URL = 'https://ntfy.sh/';
+const NTFY_URL = 'https://olh-relay.justitiafe.workers.dev/';
 const CALL_MSGS = ['보고 싶어, 집으로 와! 💌', '같이 바닷가 산책 갈래? 🌊', '자기 전에 잠깐 들어와 🌙', '크리스피가 기다리고 있어요 🐶'];
 const callSecret = () => { try { return localStorage.getItem('olh_call_secret') || ''; } catch (e) { return ''; } };
 async function callTopic(who) { const sec = callSecret(); if (!sec) return ''; const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('our-little-home|' + sec.trim() + '|' + who));
@@ -522,7 +522,7 @@ $('#callmsgs').addEventListener('click', async e => { const b = e.target.closest
     try { const r = await fetch(NTFY_URL, { method: 'POST', body, cache: 'no-store' });
       if (r.ok) { callLastT = Date.now(); closeSheet('#callp'); toast(`${nm(other)}이에게 보냈어요 📣`); b.disabled = false; return; }
       why = r.status === 429 ? '알림 서버가 잠깐 막았어요 (너무 자주 보냄 · 429)' : `알림 서버 오류 (${r.status})`; if (r.status === 429) break;
-    } catch (err) { why = navigator.onLine === false ? '인터넷이 끊겨 있어요' : 'ntfy.sh가 12월 16일부터 웹사이트에서 보내는 알림을 막았어요 (중계 서버가 필요해요)'; break;
+    } catch (err) { why = navigator.onLine === false ? '인터넷이 끊겨 있어요' : '알림 중계 서버에 연결이 안 돼요'; break;
 }
     await new Promise(res => setTimeout(res, 1200 * (i + 1)));
   }
