@@ -1002,7 +1002,7 @@ window.makeWorld = function (o) {
   /* 익은 하트: 오늘 딸 수 있는 하트는 금빛으로 반짝 (사람마다 다르게, 날마다 다시 익음) */
   const GOLDM = new T.MeshStandardMaterial({ color: 0xffc93a, emissive: 0xffa800, emissiveIntensity: 0.55, roughness: 0.22, metalness: 0.35, transparent: true, opacity: 1 });
   let ripeIdx = [];
-  function setRipe(list) { ripeIdx = (list || []).filter(i => i < hearts.length); hearts.forEach((h, i) => { h.material = ripeIdx.includes(i) ? GOLDM : HEARTM; }); }
+  function setRipe(list) { ripeIdx = (list || []).filter(i => i < hearts.length); const anyG = ripeIdx.length > 0; hearts.forEach(h => { h.material = anyG ? GOLDM : HEARTM; }); }   /* 황금하트가 열리면 나무의 하트 전체가 금색 */
   const flyH = [];
   function harvestFx() { const t0 = performance.now() / 1000; ripeIdx.forEach((i, n) => { const h = hearts[i]; if (!h) return; const wp = new T.Vector3(); h.getWorldPosition(wp);
       const f = add(heartGeo, GOLDM, wp.x, wp.y, wp.z); f.scale.setScalar(0.35); f.userData = { from: wp.clone(), t0: t0 + n * 0.08 }; flyH.push(f); }); setRipe([]); }
