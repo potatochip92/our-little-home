@@ -514,9 +514,16 @@ $('#callmsgs').addEventListener('click', async e => { const b = e.target.closest
   if (Date.now() - callLastT < 30000) { toast('조금만 기다렸다가 다시 불러 주세요'); return; }
   const other = me === 'minseong' ? 'dokyung' : 'minseong', topic = await callTopic(other); if (!topic) { openCall(); return; }
   const msg = CALL_MSGS[+b.dataset.m] || CALL_MSGS[0]; b.disabled = true;
-  try { const r = await fetch('https://ntfy.sh/', { method: 'POST', body: JSON.stringify({ topic, title: `${nm(me)}이가 불러요 📣`, message: msg, tags: ['house', 'heart'], priority: 4, click: location.origin + location.pathname }) });
-    if (!r.ok) throw new Error(r.status); callLastT = Date.now(); closeSheet('#callp'); toast(`${nm(other)}이에게 보냈어요 📣`);
-  } catch (err) { toast('보내지 못했어요. 잠시 뒤 다시 해 주세요'); } finally { b.disabled = false; } });
+  const body = JSON.stringify({ topic, title: `${nm(me)}이가 불러요 📣`, message: msg, tags: ['house', 'heart'], priority: 4, click: location.origin + location.pathname });
+  let why = '';
+  for (let i = 0; i < 3; i++) {   /* 한 번 실패해도 잠깐 쉬고 두 번 더 시도 */
+    try { const r = await fetch('https://ntfy.sh/', { method: 'POST', body, cache: 'no-store' });
+      if (r.ok) { callLastT = Date.now(); closeSheet('#callp'); toast(`${nm(other)}이에게 보냈어요 📣`); b.disabled = false; return; }
+      why = r.status === 429 ? '알림 서버가 잠깐 막았어요 (너무 자주 보냄 · 429)' : `알림 서버 오류 (${r.status})`; if (r.status === 429) break;
+    } catch (err) { why = navigator.onLine === false ? '인터넷이 끊겨 있어요' : '알림 서버(ntfy.sh)에 연결이 안 돼요 · VPN·광고 차단 앱이 막고 있을 수 있어요'; }
+    await new Promise(res => setTimeout(res, 1200 * (i + 1)));
+  }
+  toast('보내지 못했어요 — ' + why); b.disabled = false; });
 
 
 /* ── 댓글 표시: 댓글 수 배지 + 내가 못 본 상대 댓글 빨간 점 (본 시점은 이 기기에 저장) ── */
