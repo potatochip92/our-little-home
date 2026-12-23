@@ -496,6 +496,8 @@ $('#shot').addEventListener('click', e => { if (e.target.id === 'shot') $('#shot
 /* ── 불러내기: 상대 폰으로 알림 보내기 (ntfy 무료 알림 앱) ──
    알림 주소는 두 사람이 똑같이 넣은 '우리 암호'로 만든다 (코드에는 비밀이 없음). */
 var partnerOn = false, callLastT = 0;
+/* ntfy.sh가 웹페이지에서 직접 보내는 걸 막아서(2026-12-16~) 중계 서버(Cloudflare Worker, tools/ntfy-relay-worker.js)를 거쳐 보냄 */
+const NTFY_URL = 'https://ntfy.sh/';
 const CALL_MSGS = ['보고 싶어, 집으로 와! 💌', '같이 바닷가 산책 갈래? 🌊', '자기 전에 잠깐 들어와 🌙', '크리스피가 기다리고 있어요 🐶'];
 const callSecret = () => { try { return localStorage.getItem('olh_call_secret') || ''; } catch (e) { return ''; } };
 async function callTopic(who) { const sec = callSecret(); if (!sec) return ''; const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('our-little-home|' + sec.trim() + '|' + who));
@@ -517,12 +519,11 @@ $('#callmsgs').addEventListener('click', async e => { const b = e.target.closest
   const body = JSON.stringify({ topic, title: `${nm(me)}이가 불러요 📣`, message: msg, tags: ['house', 'heart'], priority: 4, click: location.origin + location.pathname });
   let why = '';
   for (let i = 0; i < 3; i++) {   /* 한 번 실패해도 잠깐 쉬고 두 번 더 시도 */
-    try { const r = await fetch('https://ntfy.sh/', { method: 'POST', body, cache: 'no-store' });
+    try { const r = await fetch(NTFY_URL, { method: 'POST', body, cache: 'no-store' });
       if (r.ok) { callLastT = Date.now(); closeSheet('#callp'); toast(`${nm(other)}이에게 보냈어요 📣`); b.disabled = false; return; }
       why = r.status === 429 ? '알림 서버가 잠깐 막았어요 (너무 자주 보냄 · 429)' : `알림 서버 오류 (${r.status})`; if (r.status === 429) break;
-    } catch (err) { why = navigator.onLine === false ? '인터넷이 끊겨 있어요' : '알림 서버(ntfy.sh)에 연결이 안 돼요';
-      /* 응답을 못 읽는 경우(서버 오류 응답에 접근 허용 표시가 없을 때 등)를 대비해 '응답 안 읽는 방식'으로 한 번 더 보냄 */
-      try { await fetch('https://ntfy.sh/', { method: 'POST', body, mode: 'no-cors', cache: 'no-store' }); callLastT = Date.now(); closeSheet('#callp'); toast(`${nm(other)}이에게 보냈어요 📣`); b.disabled = false; return; } catch (e2) {} }
+    } catch (err) { why = navigator.onLine === false ? '인터넷이 끊겨 있어요' : 'ntfy.sh가 12월 16일부터 웹사이트에서 보내는 알림을 막았어요 (중계 서버가 필요해요)'; break;
+}
     await new Promise(res => setTimeout(res, 1200 * (i + 1)));
   }
   toast('보내지 못했어요 — ' + why); b.disabled = false; });
@@ -699,7 +700,7 @@ $('#shopbtn').addEventListener('click', async () => { const s = hpOf(me); if (s.
   try { await saveHp({ ...s, n: s.n - GOAL }); await set(push(ref(dbx, P.replies + '/' + GIFT_ID)), { text: 'voucher', by: me, at: serverTimestamp() });
     $('#shopdone').hidden = false; $('#shopdone').innerHTML = `<b>🎁 비밀 선물 교환권</b><p>${esc(nm(other))}이 준비한 선물을 받을 수 있어요.<br>이 화면을 ${esc(nm(other))}에게 보여 주세요 💝</p><small>${esc(when(Date.now()))}</small>`;
     const S = SND(); if (S) S.sfx('wish'); if (W3) W3.act('dance');
-    const topic = await callTopic(other); if (topic) fetch('https://ntfy.sh/', { method: 'POST', body: JSON.stringify({ topic, title: `${nm(me)}이가 하트 ${GOAL}개를 모았어요 🎁`, message: '비밀 선물 교환권을 받았어요! 선물을 준비해 주세요 💝', tags: ['gift', 'heart'], priority: 4, click: location.origin + location.pathname }) }).catch(() => {});
+    const topic = await callTopic(other); if (topic) fetch(NTFY_URL, { method: 'POST', body: JSON.stringify({ topic, title: `${nm(me)}이가 하트 ${GOAL}개를 모았어요 🎁`, message: '비밀 선물 교환권을 받았어요! 선물을 준비해 주세요 💝', tags: ['gift', 'heart'], priority: 4, click: location.origin + location.pathname }) }).catch(() => {});
   } catch (e) { toast('교환하지 못했어요. 잠시 뒤 다시 해 주세요'); } finally { renderShop(); } });
 /* 상대가 교환권을 받았으면 들어왔을 때 알려 줌 */
 var giftSeen = null;
