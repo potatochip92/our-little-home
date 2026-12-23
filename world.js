@@ -1641,9 +1641,9 @@ window.makeWorld = function (o) {
   function chat(text) { text = String(text || '').trim().slice(0, 80); if (!text) return false; say(meA, text, 6, true); myAct = { k: 'say', t: Date.now(), to: text }; lastSent = ''; return true; }
   const DRINKS = { ion: { c: 0x3f9fd8, say: '캬~ 갈증 해소!' }, banana: { c: 0xffd36b, say: '바나나우유 달달해~' }, coffee: { c: 0x6e4a30, say: '카페인 충전 완료!' }, wine: { c: 0x7a1f2e, say: '말벡 한 잔 🍷 향 좋다~', prop: 'wine' }, latte: { c: 0xf4efe7, say: '갓 내린 커피 최고 ☕', prop: 'mug' } };
   const HOME_DRINK = { wine: 1, latte: 1 };
-  /* 안기기 → 고양이 변신: 안긴 사람을 끈으로 묶어 끌고 다님 (15초) */
-  const catDur = a => a.catLong ? 15 : DUR.cat;
-  function dragLeader(v) { const t = performance.now() / 1000; for (const x of [meA, ...others.values()]) if (x !== v && x.act === 'cat' && x.catLong && x.hugTo === v && t - x.actT < 15) return x; return null; }
+  /* 안기기 → 고양이 변신: 안긴 사람을 끈으로 묶어 끌고 다님 (날기와 같은 6초) */
+  const catDur = a => a.catLong ? DUR.fly : DUR.cat;   /* 끌고 다니는 시간 = 안고 날기 시간과 같게 */
+  function dragLeader(v) { const t = performance.now() / 1000; for (const x of [meA, ...others.values()]) if (x !== v && x.act === 'cat' && x.catLong && x.hugTo === v && t - x.actT < DUR.fly) return x; return null; }
   const ropeM = new T.MeshStandardMaterial({ color: 0xd2453a, roughness: 0.7 }), ropeG = new T.CylinderGeometry(0.022, 0.022, 1, 6), UPV = new T.Vector3(0, 1, 0), rp0 = new T.Vector3(), rp1 = new T.Vector3();
   function play(a, k) { if (k === 'light') { setFire(true); a.act = 'laugh'; a.actT = performance.now() / 1000; say(a, '불 붙었다! 🔥', 2.4); return; } a.act = k; a.actT = performance.now() / 1000; if (k === 'hug') a.hugT = a.actT; if (k === 'cat') a.catLong = !!(a.hugTo && a.actT - (a.hugT || -99) < DUR.hug + 3); say(a, k === 'drink' ? (DRINKS[a._arg] || DRINKS.ion).say : SAY[k], k === 'dance' || k === 'cry' ? 3 : k === 'drink' ? 2.6 : 2);
     if (a.canM) { a.arms[1].remove(a.canM); a.canM = null; }
