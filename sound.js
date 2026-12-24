@@ -90,7 +90,7 @@
   };
 
   /* 환경음: 바다(파도), 모닥불(타닥타닥). 세기 0~1 을 매 프레임 받아서 부드럽게 따라감 */
-  const AMB = { sea: { lv: 0, set: -1, g: null, nextWave: 0 }, fire: { lv: 0, set: -1, g: null, nextPop: 0 }, wind: { lv: 0, set: -1, g: null } };
+  const AMB = { sea: { lv: 0, set: -1, g: null, nextWave: 0 }, fire: { lv: 0, set: -1, g: null, nextPop: 0 }, wind: { lv: 0, set: -1, g: null }, rain: { lv: 0, set: -1, g: null } };
   let ambTimer = 0, longNoise = null;
   function lnoise() { if (longNoise) return longNoise; const n = ctx.sampleRate * 4; longNoise = ctx.createBuffer(1, n, ctx.sampleRate); const d = longNoise.getChannelData(0); let b = 0;
     for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1; b = (b + 0.02 * w) / 1.02; d[i] = w * 0.6 + b * 3.0; } return longNoise; }
@@ -105,6 +105,10 @@
     const src = loopSrc(), bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 520; bp.Q.value = 0.9; src.connect(bp); bp.connect(A.g);
     const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = 0.23; lg.gain.value = 320; lfo.connect(lg); lg.connect(bp.frequency); lfo.start();
     const src2 = loopSrc(), lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 160; const rg = ctx.createGain(); rg.gain.value = 0.8; src2.connect(lp); lp.connect(rg); rg.connect(A.g); }
+  function buildRain() { const A = AMB.rain; A.g = ctx.createGain(); A.g.gain.value = 0; A.g.connect(master);   /* 빗소리: 사락사락 높은 소리 + 낮게 깔리는 소리 */
+    const s1 = loopSrc(), hp = ctx.createBiquadFilter(), lp1 = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 1400; lp1.type = 'lowpass'; lp1.frequency.value = 7000; const g1 = ctx.createGain(); g1.gain.value = 0.7; s1.connect(hp); hp.connect(lp1); lp1.connect(g1); g1.connect(A.g);
+    const s2 = loopSrc(), lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 500; const g2 = ctx.createGain(); g2.gain.value = 0.9; s2.connect(lp); lp.connect(g2); g2.connect(A.g);
+    const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = 0.11; lg.gain.value = 0.15; lfo.connect(lg); lg.connect(g1.gain); lfo.start(); }
   function crack(t, A) { const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = noise(); f.type = 'bandpass'; f.frequency.value = 1500 + Math.random() * 4500; f.Q.value = 1.5;
     const big = Math.random() < 0.15, len = big ? 0.05 : 0.008 + Math.random() * 0.02; env(g, t, 0.001, (big ? 0.9 : 0.35) * (0.5 + Math.random() * 0.5), len); s.connect(f); f.connect(g); g.connect(A.g); s.start(t, Math.random() * 0.8); s.stop(t + len + 0.05); }
   function ambTick() { if (!ctx) return; const now = ctx.currentTime;
@@ -117,9 +121,9 @@
       F.hiss.gain.setTargetAtTime(0.03 + Math.random() * 0.05, now, 0.15); } }
   function amb(k, lv) { const A = AMB[k]; if (!A) return; lv = Math.max(0, Math.min(1, lv || 0)); A.lv = lv;
     if (!ctx) { if (lv <= 0) return; if (!ensure()) return; }
-    if (!A.g) { if (lv <= 0) return; k === 'sea' ? buildSea() : k === 'wind' ? buildWind() : buildFire(); }
+    if (!A.g) { if (lv <= 0) return; k === 'sea' ? buildSea() : k === 'wind' ? buildWind() : k === 'rain' ? buildRain() : buildFire(); }
     if (!ambTimer) ambTimer = setInterval(ambTick, 150);
-    if (Math.abs(lv - A.set) > 0.02) { A.set = lv; A.g.gain.setTargetAtTime(lv * (k === 'sea' ? 0.55 : k === 'wind' ? 0.9 : 0.6), ctx.currentTime, 0.6); } }
+    if (Math.abs(lv - A.set) > 0.02) { A.set = lv; A.g.gain.setTargetAtTime(lv * (k === 'sea' ? 0.55 : k === 'wind' ? 0.9 : k === 'rain' ? 0.5 : 0.6), ctx.currentTime, 0.6); } }
 
   window.Sound = {
     unlock() { if (!ensure()) return; if (ctx.state === 'suspended') ctx.resume(); if (started) startLoop(); },
@@ -130,7 +134,7 @@
       if (ensure()) { bgmBus.gain.setTargetAtTime(enabled ? 0.32 : 0, ctx.currentTime, 0.1); if (enabled) { curMode = null; if (ctx.state === 'suspended') ctx.resume(); startLoop(); } }
       return enabled; },
     amb(k, lv) { try { amb(k, lv); } catch (e) { } },
-    duck(on) { if (!ctx || !bgmBus) return; bgmBus.gain.setTargetAtTime(on || !enabled ? 0 : 0.32, ctx.currentTime, 0.2); AMB.sea.g && AMB.sea.g.gain.setTargetAtTime(on ? 0 : AMB.sea.set * 0.55, ctx.currentTime, 0.2); AMB.fire.g && AMB.fire.g.gain.setTargetAtTime(on ? 0 : AMB.fire.set * 0.6, ctx.currentTime, 0.2); },
+    duck(on) { if (!ctx || !bgmBus) return; AMB.rain.g && AMB.rain.g.gain.setTargetAtTime(on ? 0 : AMB.rain.set * 0.5, ctx.currentTime, 0.2); bgmBus.gain.setTargetAtTime(on || !enabled ? 0 : 0.32, ctx.currentTime, 0.2); AMB.sea.g && AMB.sea.g.gain.setTargetAtTime(on ? 0 : AMB.sea.set * 0.55, ctx.currentTime, 0.2); AMB.fire.g && AMB.fire.g.gain.setTargetAtTime(on ? 0 : AMB.fire.set * 0.6, ctx.currentTime, 0.2); },
     sfx(k) { if (!ensure() || !SFX[k]) return; if (ctx.state === 'suspended') ctx.resume(); SFX[k](ctx.currentTime + 0.02); }
   };
   ['pointerdown', 'touchend', 'keydown'].forEach(n => addEventListener(n, () => window.Sound.unlock(), { passive: true }));

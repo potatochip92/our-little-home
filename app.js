@@ -67,7 +67,7 @@ $('#near').addEventListener('click', () => {
   else if (k === 'desk') { if (isGuest()) { if (window.openNono) window.openNono(); } else openSheet('#deskp'); }
   else if (k === 'bed') { if (W3) W3.lie(true); }
   else if (k === 'getup') { if (W3) W3.lie(false); }
-  else if (k === 'sofa' || k === 'arm' || k === 'bench' || k === 'attic') { if (W3 && !W3.seat(k)) toast('자리가 꽉 찼어요'); }
+  else if (k === 'sofa' || k === 'arm' || k === 'bench' || k === 'attic' || k === 'roofbench') { if (W3 && !W3.seat(k)) toast('자리가 꽉 찼어요'); }
   else if (k === 'standup') { if (W3) W3.seat(null); }
   else if (k === 'sb1' || k === 'sb2' || k === 'nu' || k === 'fire') { if (W3 && !W3.seat(k)) toast('자리가 꽉 찼어요'); }
   else if (k === 'beach') { if (W3) { W3.travel('beach'); toast('바닷가 산책로에 왔어요 🌊'); } }
@@ -654,6 +654,19 @@ if (W3 && W3.onTyHit) W3.onTyHit(async () => { if (!PEOPLE[me] || faintOf(me)) r
   const old = Object.entries(replies[FAINT_ID] || {}).filter(([, v]) => v.by === me && Date.now() - (+v.at || 0) > 864e5).map(([k]) => k);
   if (await stormPush(FAINT_ID, { w: me, u: Date.now() + 3600e3 })) old.forEach(k => remove(ref(dbx, P.replies + '/' + FAINT_ID + '/' + k)).catch(() => {})); });
 setInterval(applyStorm, 5000);
+/* 비: 한국 비 오는 날 비율(기상청 전국 평균 강수일수, 해마다 대략 105~110일)에 맞춰 날마다 정함. 두 사람 화면에 똑같이 내림.
+   비 오는 날엔 하루 중 1~2번, 한 번에 2~7시간씩 내림 (장마철 7·8월은 더 길게) */
+const RAIN_DAYS = [6.5, 6.0, 8.0, 8.0, 8.5, 9.5, 15.0, 13.5, 9.0, 6.0, 7.5, 7.5];
+function rainSpells(d) { const dk = dayKey(d), m = d.getMonth(), dim = new Date(d.getFullYear(), m + 1, 0).getDate();
+  if (hhash(dk + '|rain') % 10000 >= RAIN_DAYS[m] / dim * 10000) return [];
+  const n = 1 + (hhash(dk + '|rn') % 3 === 0 ? 1 : 0), long = m === 6 || m === 7, out = [];
+  for (let i = 0; i < n; i++) { const st = hhash(dk + '|rs' + i) % (24 * 60), len = (2 + hhash(dk + '|rl' + i) % 6 + (long ? 3 : 0)) * 60, lv = 0.55 + (hhash(dk + '|rv' + i) % 45) / 100;
+    const t0 = new Date(d.getFullYear(), m, d.getDate(), 0, st).getTime(); out.push([t0, t0 + len * 60000, lv]); }
+  return out; }
+function rainNow() { const now = new Date(), t = now.getTime(); let lv = 0;
+  for (let b = 1; b >= 0; b--) rainSpells(new Date(now.getFullYear(), now.getMonth(), now.getDate() - b)).forEach(([a, z, v]) => { if (t >= a && t < z) lv = Math.max(lv, v); });   /* 어제 밤에 시작한 비가 넘어올 수도 있음 */
+  return window.__rain != null ? window.__rain : lv; }
+setInterval(() => { if (W3 && W3.setRain) W3.setRain(rainNow()); }, 5000); setTimeout(() => { if (W3 && W3.setRain) W3.setRain(rainNow()); }, 1500);
 var goldOtherK = null, spOther = null;
 function applyHearts() { if (!W3 || !W3.setRipe || typeof HP_ID === 'undefined') return;
   if (PEOPLE[me]) { const ok = slotOf(otherP()); const lastAt = Math.max(0, ...Object.values(replies[HP_ID] || {}).filter(v => v.by === otherP()).map(v => +v.at || 0)); if (goldOtherK !== null && ok > goldOtherK && Date.now() - lastAt < 120000) { const c = hpOf(otherP()).c; toast(`💛 ${nm(otherP())}이 황금하트${c ? ' ' + c + '개' : ''}를 먼저 땄어요!`); } goldOtherK = ok; } const left = ripeLeft(); W3.setRipe(PEOPLE[me] ? ripeIdx(left) : []); if (W3.setPouch) W3.setPouch(PEOPLE[me] ? hpOf(me).n : 0);

@@ -25,6 +25,7 @@ window.makeWorld = function (o) {
 
   const hemi = new T.HemisphereLight(0xeaf4ff, 0x4f6a45, 0.75); sc.add(hemi);
   const sun = new T.DirectionalLight(0xfff6e0, 0.95); sun.position.set(-30, 40, 25); sc.add(sun);
+  const RAIN = { lv: 0, want: 0, skyT: 0 };   /* 비: 0~1 (app.js가 날짜·시간으로 정해서 넘겨 줌) */
   const warm2 = new T.PointLight(0xffc98a, 0.15, 22); warm2.position.set(10, 5, 6); sc.add(warm2);
 
   const M = (c, e, ei) => new T.MeshStandardMaterial({ color: c, roughness: 0.85, emissive: e || 0, emissiveIntensity: ei || 0 });
@@ -319,6 +320,10 @@ window.makeWorld = function (o) {
     const GR = new T.MeshStandardMaterial({ color: 0xcfe6f2, transparent: true, opacity: 0.3, roughness: 0.05, metalness: 0.3, side: T.DoubleSide, depthWrite: false });
     [[-0.25, RZ1, 5.7, 0], [0, RZ0, 2 * RX, 0], [-RX, SZL, SLL, Math.PI / 2], [RX, SZ, SL, Math.PI / 2]].forEach(([x, z, w, ry]) => { add(new T.PlaneGeometry(w, 0.55), GR, x, F[2] + 0.75, z, G.roof).rotation.y = ry; const tr = box(w, 0.04, 0.05, CAP, x, F[2] + 1.03, z, G.roof); tr.rotation.y = ry; });
     [[-7.5, -15.0], [8.5, -15.0], [-1.6, -7.0], [1.6, -7.0]].forEach(([x, z]) => { box(1.2, 0.36, 0.45, M(0x3a3c40), x, F[2] + 0.18, z, G.roof); for (let k = 0; k < 6; k++) add(new T.SphereGeometry(0.11, 8, 6), FMc([0x4f8f55, 0x3f7f48, 0x5f9f60][k % 3]), x - 0.45 + k * 0.18, F[2] + 0.42, z, G.roof); }); }
+    /* 옥상 2인용 벤치: 화분 사이, 마당 쪽을 바라봄 */
+    { const bn = new T.Group(); bn.position.set(0, F[2], -6.75); G.roof.add(bn); const BW2 = M(0xa8734a), BI = M(0x2a2a2e);
+      for (let k = 0; k < 4; k++) box(1.7, 0.05, 0.11, BW2, 0, 0.48, -0.2 + k * 0.13, bn); for (let k = 0; k < 3; k++) box(1.7, 0.1, 0.04, BW2, 0, 0.72 + k * 0.15, -0.3, bn).rotation.x = -0.15;
+      [-0.78, 0.78].forEach(x => { box(0.06, 0.46, 0.06, BI, x, 0.23, 0.2, bn); box(0.06, 0.95, 0.06, BI, x, 0.48, -0.3, bn).rotation.x = -0.1; box(0.06, 0.05, 0.5, BI, x, 0.68, 0, bn); add(new T.SphereGeometry(0.04, 8, 6), BI, x, 0.7, 0.24, bn); }); }
   /* 다락방 (지붕 위 작은 방) */
   const AX0 = -3, AX1 = 3, AZ0 = -15.7, AZ1 = -11.5, AH = 2.4;
   box(6, AH, 0.25, WALL, 0, F[2] + AH / 2, AZ0, G.gA);
@@ -1158,6 +1163,17 @@ window.makeWorld = function (o) {
   snowGeo.setAttribute('position', new T.BufferAttribute(sp, 3));
   const snow = new T.Points(snowGeo, new T.PointsMaterial({ color: 0xffffff, size: 0.12, transparent: true, opacity: 0.9 })); sc.add(snow);
   const SNOWING = false; // 눈 내리기 끔 (true로 바꾸면 다시 내림)
+  /* 비: 내 주변 44×44칸에 빗줄기 */
+  const RN = 1600, rainGeo = new T.BufferGeometry(), rp = new Float32Array(RN * 6), rv = new Float32Array(RN);
+  for (let i = 0; i < RN; i++) { const x = (Math.random() - 0.5) * 44, y = Math.random() * 26, z = (Math.random() - 0.5) * 44; rp.set([x, y, z, x + 0.04, y + 0.55, z + 0.02], i * 6); rv[i] = 17 + Math.random() * 7; }
+  rainGeo.setAttribute('position', new T.BufferAttribute(rp, 3));
+  const rainMat = new T.LineBasicMaterial({ color: 0xb8c8dc, transparent: true, opacity: 0, depthWrite: false }), rain = new T.LineSegments(rainGeo, rainMat); rain.frustumCulled = false; rain.visible = false; sc.add(rain);
+  function rainTick(dt, inHouse) { RAIN.lv += (RAIN.want - RAIN.lv) * Math.min(1, dt * 0.35); if (RAIN.lv < 0.005 && RAIN.want === 0) RAIN.lv = 0;
+    const t = performance.now() / 1000; if (Math.abs(RAIN.lv - (RAIN.skyLv || 0)) > 0.03 && t - RAIN.skyT > 1.5) { RAIN.skyT = t; RAIN.skyLv = RAIN.lv; applySky(SKY.k || skyAt()); }
+    rain.visible = RAIN.lv > 0.02 && !inHouse; if (!rain.visible) return; rainMat.opacity = 0.62 * Math.min(1, RAIN.lv * 1.3);
+    const n = Math.floor(RN * Math.min(1, 0.35 + RAIN.lv * 0.65)); rainGeo.setDrawRange(0, n * 2);
+    for (let i = 0; i < n; i++) { const o = i * 6; let y = rp[o + 1] - rv[i] * dt; if (y < -0.5) { y += 26; rp[o] = (Math.random() - 0.5) * 44; rp[o + 2] = (Math.random() - 0.5) * 44; rp[o + 3] = rp[o] + 0.04; rp[o + 5] = rp[o + 2] + 0.02; } rp[o + 1] = y; rp[o + 4] = y + 0.55; }
+    rainGeo.attributes.position.needsUpdate = true; rain.position.set(meA.pos.x, 0, meA.pos.z); }
 
 
   /* ───── 강아지 ───── */
@@ -1203,7 +1219,7 @@ window.makeWorld = function (o) {
   CIRC[0].push([-15.6, 7.5, 0.25], [15.6, 7.5, 0.25], [-10, 13.6, 1.0]);
   OBS[0].push([SHOP.x - 1.45, SHOP.x + 1.45, SHOP.z - 0.35, SHOP.z + 0.75]);   /* 하트 교환소 */   /* 줄전구 기둥, 화로 */
   /* 옥상: 난간 안쪽 + 다락방·열린 문·오른쪽 상자·화분, 왼쪽 앞의 비스듬한 큰 상자(22° 돌아가 있음) */
-  const ROOF_B = [-9.65, 9.65, -15.65, -6.35], ROOF_O = [[-3.15, 3.15, -15.85, -11.35], [3.15, 4.1, -13.8, -13.64], [2.57, 10.1, -8.63, -4.5], [-8.1, -6.9, -15.23, -14.77], [7.9, 9.1, -15.23, -14.77], [-2.2, -1.0, -7.23, -6.77], [1.0, 2.2, -7.23, -6.77]];
+  const ROOF_B = [-9.65, 9.65, -15.65, -6.35], ROOF_O = [[-3.15, 3.15, -15.85, -11.35], [3.15, 4.1, -13.8, -13.64], [2.57, 10.1, -8.63, -4.5], [-8.1, -6.9, -15.23, -14.77], [7.9, 9.1, -15.23, -14.77], [-2.2, -1.0, -7.23, -6.77], [1.0, 2.2, -7.23, -6.77], [-0.92, 0.92, -7.12, -6.4]];
   const TWA = 22 * Math.PI / 180, TWC = Math.cos(TWA), TWS = Math.sin(TWA);
   function tower(p, rr) { const dx = p.x + 2.6, dz = p.z + 4.8, lx = dx * TWC - dz * TWS, lz = dx * TWS + dz * TWC, ox = lx - rr, oz = -4.6 - rr - lz;   /* ox: 오른쪽 면까지, oz: 뒷면까지 (둘 다 음수면 상자 안) */
     if (ox >= 0 || oz >= 0) return; if (ox > oz) { p.x -= ox * TWC; p.z += ox * TWS; } else { p.x += oz * TWS; p.z += oz * TWC; } }
@@ -1230,6 +1246,7 @@ window.makeWorld = function (o) {
     { k: 'sofa', f: 0, x: -6.2, z: -8.6, r: 1.5, label: '소파에 앉아 TV 보기' },
     { k: 'arm', f: 1, x: -4.2, z: -12.2, r: 1.3, label: '서재 소파에 앉기' },
     { k: 'bench', f: 0, x: -5.2, z: 13.6, r: 1.5, label: '벤치에 앉기' },
+    { k: 'roofbench', f: 2, x: 0, z: -7.55, r: 1.2, label: '옥상 벤치에 앉아 마당 보기' },
     { k: 'fire', f: 0, x: -10, z: 15.6, r: 1.5, label: '🔥 불멍하기' },
     { k: 'coffee', f: 0, x: 0.8, z: -14.25, r: 0.75, label: '☕ 커피 내려 마시기' },
     { k: 'wine', f: 0, x: -2.9, z: -11.05, r: 0.7, label: '🍷 와인 한 잔 하기' },
@@ -1363,7 +1380,7 @@ window.makeWorld = function (o) {
     g.fillStyle = gr; g.fillRect(0, 0, 2, 256); sc.background.needsUpdate = true;
     sc.fog.color.copy(lerpC(lerpC(0x1a2448, 0xcfe7f8, k.day), 0xe3a98e, k.warm * 0.7));
     hemi.intensity = 0.24 + 0.51 * k.day; hemi.color.copy(lerpC(0x8aa0d8, 0xeaf4ff, k.day)); hemi.groundColor.copy(lerpC(0x1c2430, 0x4f6a45, k.day));
-    sun.intensity = 0.22 + 0.73 * k.day; sun.color.copy(lerpC(lerpC(0x9fb4ff, 0xfff6e0, k.day), 0xffb070, k.warm * 0.8));
+    sun.intensity = (0.22 + 0.73 * k.day) * (1 - 0.5 * RAIN.lv); hemi.intensity *= 1 - 0.18 * RAIN.lv; sun.color.copy(lerpC(lerpC(0x9fb4ff, 0xfff6e0, k.day), 0xffb070, k.warm * 0.8));
     warm2.intensity = 0.15 + 0.5 * k.night;
     const sy = k.day > 0.05 ? 8 + 52 * k.elev : 48; skySun.position.y = sy; skyHalo.position.y = sy;
     skySun.material.color.copy(k.day > 0.05 ? lerpC(0xfff8d0, 0xffa060, k.warm) : new T.Color(0xeef2ff)); skyHalo.material.color.copy(k.day > 0.05 ? lerpC(0xfff3b0, 0xff9050, k.warm) : new T.Color(0xc8d4ff)); skyHalo.material.opacity = k.day > 0.05 ? 0.25 : 0.18;
@@ -1761,6 +1778,7 @@ window.makeWorld = function (o) {
     arm: { f: 1, slots: [[-4.26, -12.22]], rot: Math.atan2(-0.921, -0.389), stand: [-5.3, -12.6], cam: [-3.45, 3.0, -11.27], look: [-7.7, 0.55, -13.5], fov: 74 },
     attic: { f: 2, slots: [[0.8, -15.05], [1.6, -15.05]], rot: 0, stand: [1.2, -14.25], cam: [-0.9, 2.0, -11.8], look: [1.3, 0.5, -15.0], fov: 74 },
     fire: { f: 0, slots: [[-10.85, 15.15], [-9.15, 15.15]], rot: Math.PI, stand: [-10, 16.0], cam: [-10, 2.3, 17.6], look: [-10, 0.8, 11.6], fov: 62 },
+    roofbench: { f: 2, slots: [[-0.42, -6.67], [0.42, -6.67]], rot: 0, stand: [0, -7.6], cam: [0, 4.1, -9.4], look: [0, -5.6, 8.0], fov: 64 },
     bench: { f: 0, slots: [[-5.62, 13.72], [-4.78, 13.72]], rot: Math.PI, stand: [-5.2, 12.8], cam: [-5.2, 3.3, 16.1], look: [-1.0, 1.2, 2.0], fov: 70 } };
   if (BEACH) { Object.assign(SEATS, BEACH.SEATS); BEACH.ZONES.forEach(z => ZONES.push(z)); }
   function seat(key) {
@@ -2126,6 +2144,7 @@ window.makeWorld = function (o) {
       hearts.forEach((h, i) => { h.rotation.y = t * 1.5 + i; });
     }
     snow.position.set(meA.pos.x, 0, meA.pos.z);
+    { const rf = onRoof(meA.pos.x, meA.pos.z, meA.floor), ih = !rf && (meA.floor > 0 || insideHouse(meA.pos.x, meA.pos.z)) && !onBeachX(meA.pos.x); rainTick(dt, ih); if (window.Sound && Sound.amb && (t - (window.__rainS || 0) > 0.3)) { window.__rainS = t; Sound.amb('rain', RAIN.lv * (ih ? 0.4 : 1)); } }
     if (G.i1.visible && t - tvLast > 1 / 15) { tvLast = t; drawTV(t); tvTex.needsUpdate = true; }
     tickSky(t); stars.position.copy(cam.position);
     if (window.Sound && Sound.amb && (t - (window.__ambT || 0) > 0.2)) { window.__ambT = t; const bx = onBeachX(meA.pos.x);
@@ -2193,6 +2212,7 @@ window.makeWorld = function (o) {
     kind() { return meA.kind; },
     active(v) { on = v; prev = performance.now(); },
     net() { lastSent = ''; },
+    setRain(v) { RAIN.want = Math.max(0, Math.min(1, +v || 0)); },
     lifted() { return (meA.act === 'lifted' && !!meA.liftBy) || !!dragLeader(meA); }
   };
 };
