@@ -1963,10 +1963,10 @@ window.makeWorld = function (o) {
     if (hugging) { const H = a.hugTo, hd = a.act === 'kiss' ? 0.62 : 0.48, dv = v3.copy(a.pos).sub(H.pos); dv.y = 0; if (dv.length() < 0.01) dv.set(Math.sin(H.rot), 0, Math.cos(H.rot)); dv.normalize();
       a.g.position.set(H.pos.x + dv.x * hd, F[H.floor], H.pos.z + dv.z * hd); a.g.rotation.set(0, Math.atan2(-dv.x, -dv.z), 0); a.moving = false;
       if (H === meA || a === meA) { const other = H === meA ? a : H; H.rot = Math.atan2(dv.x, dv.z); } }
-    else if (DL) { const L = DL, bx = L.pos.x - Math.sin(L.rot) * 2.7, bz = L.pos.z - Math.cos(L.rot) * 2.7;   /* 고양이 뒤 2.7칸(발끝 기준)에 엎드려 끌려옴 */
+    else if (DL) { const L = DL, bx = L.pos.x - Math.sin(L.rot) * 2.7, bz = L.pos.z - Math.cos(L.rot) * 2.7;   /* 고양이 뒤 2.7칸(발끝 기준)에 누워서 끌려옴 */
       if (!a.dragP) a.dragP = a.pos.clone(); const dk = Math.min(1, dt * 5); a.dragP.x += (bx - a.dragP.x) * dk; a.dragP.z += (bz - a.dragP.z) * dk;
       const ang = Math.atan2(L.pos.x - a.dragP.x, L.pos.z - a.dragP.z), bump = L.moving && !reduce ? Math.abs(Math.sin(nowS * 12)) * 0.05 : 0;
-      a.g.rotation.order = 'YXZ'; a.g.position.set(a.dragP.x, F[L.floor] + 0.28 + bump, a.dragP.z); a.g.rotation.set(1.35, ang, 0); a.rot = ang; a.floor = L.floor;
+      a.g.rotation.order = 'YXZ'; a.g.position.set(a.dragP.x, F[L.floor] + 0.28 + bump, a.dragP.z); a.g.rotation.set(-1.35, ang + Math.PI, 0); a.rot = ang;   /* 하늘 보고 누운 채 머리부터 끌려감 */ a.floor = L.floor;
       if (!a.rope) { a.rope = new T.Mesh(ropeG, ropeM); sc.add(a.rope); }
       rp0.set(L.g.position.x, F[L.floor] + 0.34, L.g.position.z); rp1.set(a.dragP.x + Math.sin(ang) * 1.75, F[L.floor] + 0.3, a.dragP.z + Math.cos(ang) * 1.75);
       const dir = rp1.clone().sub(rp0), len = dir.length(); a.rope.visible = len > 0.05; a.rope.position.copy(rp0).addScaledVector(dir, 0.5); a.rope.scale.set(1, len, 1); if (len > 0.001) a.rope.quaternion.setFromUnitVectors(UPV, dir.normalize());
