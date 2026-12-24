@@ -848,6 +848,35 @@ window.makeWorld = function (o) {
   [[15, 12, 1.0, 0x386845], [-15, 13, 0.95, 0x2f5a3c], [-21, -14, 1.4, 0x2a5236], [22, -10, 1.5, 0x386845], [-24, 6, 1.3, 0x2f5a3c], [24, 8, 1.2, 0x2a5236], [10, -23, 1.7, 0x2f5a3c], [-10, -22, 1.6, 0x386845], [-21, -16, 1.3, 0x2f5a3c], [22, -14, 1.4, 0x386845], [-14, -12, 1.0, 0x2f5a3c]].forEach(a => tree(...a));   /* (오른쪽 뒤 소나무는 하트 교환소 자리라 뺌) */
   const HILLM = new T.MeshBasicMaterial({ color: 0x9cc3a8 });   /* 뒷산: 하늘처럼 시간에 따라 색이 바뀜 */
   [[-70, -110, 60, 14], [10, -130, 80, 18], [90, -100, 60, 13], [-130, -40, 50, 12], [140, -30, 55, 12]].forEach(([x, z, rr, h]) => { const m = add(new T.SphereGeometry(rr, 20, 12), HILLM, x, -2, z); m.scale.y = h / rr; });
+  /* ───── 대문 밖 시골 풍경: 돌길 → 2차선 시골길(가로수·전봇대) → 논 → 멀리 마을과 앞산 ───── */
+  { const ROAD = M(0x55575c), LINE = M(0xf2c94c), PATH = M(0xd9cbb4), POLE = M(0x8a7a6a), WIRE = new T.LineBasicMaterial({ color: 0x333333 });
+    flat(add(new T.PlaneGeometry(2.2, 4.2), PATH, 0, 0.015, 18.6));   /* 대문에서 길까지 돌길 */
+    flat(add(new T.PlaneGeometry(160, 4.4), ROAD, 0, 0.02, 21.4));   /* 시골길 */
+    flat(add(new T.PlaneGeometry(160, 0.12), M(0xeeeeee), 0, 0.025, 19.3)); flat(add(new T.PlaneGeometry(160, 0.12), M(0xeeeeee), 0, 0.025, 23.5));
+    { const dg = new T.PlaneGeometry(1.6, 0.14); for (let x = -78; x <= 78; x += 4) flat(add(dg, LINE, x, 0.03, 21.4)); }   /* 가운데 노란 점선 */
+    /* 논: 칸칸이 나뉜 연두·초록 논 + 사이 논두렁 */
+    { const c = document.createElement('canvas'); c.width = 512; c.height = 256; const g = c.getContext('2d'); const cols = ['#8fc26a', '#9ccc72', '#86b862', '#a7cf7c', '#93c46c'];
+      for (let i = 0; i < 8; i++) for (let j = 0; j < 4; j++) { g.fillStyle = cols[(i * 3 + j * 2) % cols.length]; g.fillRect(i * 64, j * 64, 64, 64); g.strokeStyle = 'rgba(70,90,40,.25)'; g.lineWidth = 1; for (let k = 6; k < 64; k += 6) { g.beginPath(); g.moveTo(i * 64 + 2, j * 64 + k); g.lineTo(i * 64 + 62, j * 64 + k); g.stroke(); } }
+      g.strokeStyle = '#c8b27a'; g.lineWidth = 5; for (let i = 0; i <= 8; i++) { g.beginPath(); g.moveTo(i * 64, 0); g.lineTo(i * 64, 256); g.stroke(); } for (let j = 0; j <= 4; j++) { g.beginPath(); g.moveTo(0, j * 64); g.lineTo(512, j * 64); g.stroke(); }
+      const tx = new T.CanvasTexture(c); tx.wrapS = tx.wrapT = T.RepeatWrapping; tx.repeat.set(3, 1.6);
+      flat(add(new T.PlaneGeometry(150, 40), new T.MeshStandardMaterial({ map: tx, roughness: 0.95 }), 0, 0.012, 46)); }
+    /* 가로수 (길 양쪽) */
+    const TR = new T.CylinderGeometry(0.16, 0.22, 1.6, 7), LEAF = new T.IcosahedronGeometry(1.3, 0), LEAF2 = new T.ConeGeometry(1.1, 2.6, 7);
+    for (let x = -60; x <= 60; x += 9) [[18.9, 0], [24.3, 1]].forEach(([z, side]) => { if (Math.abs(x) < 3) return; const xx = x + side * 4.5, round = ((x / 9) + side) % 2 === 0;
+      add(TR, FMc(0x7a5636), xx, 0.8, z); const lf = add(round ? LEAF : LEAF2, FMc(round ? 0x5f9f55 : 0x3f7f4a), xx, round ? 2.4 : 2.6, z); lf.rotation.y = x; });
+    /* 전봇대 + 전깃줄 */
+    const pts = []; for (let x = -66; x <= 66; x += 12) { add(new T.CylinderGeometry(0.1, 0.13, 6.5, 6), POLE, x, 3.25, 24.0); box(1.4, 0.1, 0.1, POLE, x, 6.0, 24.0); pts.push(x); }
+    [-0.55, 0, 0.55].forEach(dz => { const p = []; pts.forEach((x, i) => { if (i) { for (let k = 1; k <= 6; k++) { const xx = pts[i - 1] + (x - pts[i - 1]) * k / 6, sag = Math.sin(Math.PI * k / 6) * 0.45; p.push(xx - (x - pts[i - 1]) / 6, 6.05 - Math.sin(Math.PI * (k - 1) / 6) * 0.45, 24 + dz, xx, 6.05 - sag, 24 + dz); } } });
+      const lg = new T.BufferGeometry(); lg.setAttribute('position', new T.Float32BufferAttribute(p, 3)); sc.add(new T.LineSegments(lg, WIRE)); });
+    /* 멀리 마을: 기와·슬레이트 지붕 집들 */
+    [[-38, 60, 0x4f78a8], [-22, 68, 0xb0503f], [-8, 74, 0x3f7f6a], [14, 64, 0x4f78a8], [30, 70, 0xb0503f], [46, 58, 0x6a6a72], [58, 76, 0x3f7f6a]].forEach(([x, z, rc], i) => {
+      const w = 5 + (i % 3), d = 4, rh = 1.5; box(w, 2.4, d, M(0xf1ece2), x, 1.2, z);
+      const sh = new T.Shape([new T.Vector2(-d / 2 - 0.4, 0), new T.Vector2(d / 2 + 0.4, 0), new T.Vector2(0, rh)]); const rg = new T.ExtrudeGeometry(sh, { depth: w + 0.6, bevelEnabled: false }); rg.translate(0, 0, -(w + 0.6) / 2);
+      const r = add(rg, FMc(rc), x, 2.4, z); r.rotation.y = Math.PI / 2;   /* 맞배지붕 */
+      box(0.9, 1.4, 0.05, M(0x6a4a32), x - w * 0.2, 0.7, z + d / 2 + 0.02); box(1.1, 0.8, 0.05, M(0xbcd4e6), x + w * 0.22, 1.5, z + d / 2 + 0.02); });
+    [[-30, 66], [4, 70], [38, 62], [52, 68], [-48, 72]].forEach(([x, z]) => { add(TR, FMc(0x7a5636), x, 0.8, z); add(LEAF, FMc(0x5a9450), x, 2.4, z).scale.setScalar(1.3); });
+    /* 앞산 (뒷산과 같은 색으로 시간 따라 변함) */
+    [[-60, 125, 55, 13], [20, 140, 75, 17], [100, 120, 55, 12]].forEach(([x, z, rr, h]) => { const m = add(new T.SphereGeometry(rr, 20, 12), HILLM, x, -2, z); m.scale.y = h / rr; }); }
   const skySun = add(new T.SphereGeometry(6, 24, 16), new T.MeshBasicMaterial({ color: 0xfff8d0, fog: false }), -60, 60, -170);
   const skyHalo = add(new T.SphereGeometry(10, 24, 16), new T.MeshBasicMaterial({ color: 0xfff3b0, fog: false, transparent: true, opacity: 0.25 }), -60, 60, -171);
   /* 뭉게구름 */
@@ -1778,7 +1807,7 @@ window.makeWorld = function (o) {
     arm: { f: 1, slots: [[-4.26, -12.22]], rot: Math.atan2(-0.921, -0.389), stand: [-5.3, -12.6], cam: [-3.45, 3.0, -11.27], look: [-7.7, 0.55, -13.5], fov: 74 },
     attic: { f: 2, slots: [[0.8, -15.05], [1.6, -15.05]], rot: 0, stand: [1.2, -14.25], cam: [-0.9, 2.0, -11.8], look: [1.3, 0.5, -15.0], fov: 74 },
     fire: { f: 0, slots: [[-10.85, 15.15], [-9.15, 15.15]], rot: Math.PI, stand: [-10, 16.0], cam: [-10, 2.3, 17.6], look: [-10, 0.8, 11.6], fov: 62 },
-    roofbench: { f: 2, slots: [[-0.42, -6.67], [0.42, -6.67]], rot: 0, stand: [0, -7.6], cam: [0, 4.1, -9.4], look: [0, -5.6, 8.0], fov: 64 },
+    roofbench: { f: 2, slots: [[-0.42, -6.67], [0.42, -6.67]], rot: 0, stand: [0, -7.6], cam: [-1.3, 4.9, -9.6], look: [2.4, -6.0, 11.0], fov: 68 },
     bench: { f: 0, slots: [[-5.62, 13.72], [-4.78, 13.72]], rot: Math.PI, stand: [-5.2, 12.8], cam: [-5.2, 3.3, 16.1], look: [-1.0, 1.2, 2.0], fov: 70 } };
   if (BEACH) { Object.assign(SEATS, BEACH.SEATS); BEACH.ZONES.forEach(z => ZONES.push(z)); }
   function seat(key) {
