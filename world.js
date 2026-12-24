@@ -1924,7 +1924,7 @@ window.makeWorld = function (o) {
     if (k === 'fly') { const up = Math.min(1, at * 1.2) * Math.min(1, Math.max(0, (6 - at) / 0.9)); iy = up * 2.2 + (reduce ? 0 : Math.sin(at * 3) * 0.12 * up); rx = 1.0 * up; a0 = a1 = -2.9 * up; l0 = l1 = 0.25 * up; }
     if (k === 'spin') { ry = at * 9; a0 = a1 = -1.45; a0z = 0.2; a1z = -0.2; iy = 0.02; }
     if (k === 'lifted') { l0 = Math.sin(at * 10) * 0.6; l1 = -l0; a0z = -1.3; a1z = 1.3; }
-    if (a.dragged) { a0 = a1 = -2.9; a0z = 0.15; a1z = -0.15; l0 = Math.sin(at * 14) * 0.25; l1 = -l0; }   /* 끌려갈 땐 두 팔을 앞으로 쭉 (끈 붙잡기) */
+    if (a.dragged) { a0 = a1 = -2.9; a0z = -0.5 + Math.sin(at * 9) * 0.3; a1z = 0.5 - Math.sin(at * 9) * 0.3; l0 = l1 = 0; }   /* 발 묶여 끌려갈 땐 다리는 모으고 두 팔은 머리 위로 허우적 */
     if (k === 'throw' || k === 'snow') { a1 = at < 0.25 ? 2.0 * (at / 0.25) : 2.0 - Math.min(1, (at - 0.25) / 0.12) * 4.2; rx = at < 0.25 ? -0.1 : 0.15; }
     if (k === 'feed') { iy = -0.22; rx = 0.35; a1 = -1.2; a0 = -0.4; l0 = l1 = -0.5; }
     if (k === 'hug') { a0 = a1 = -1.5; a0z = 0.55; a1z = -0.55; rx = 0.12; iy = at < 0.4 ? Math.sin(at / 0.4 * Math.PI) * 0.35 : 0; l0 = l1 = at < 0.4 ? -0.5 : 0; }
@@ -1962,12 +1962,12 @@ window.makeWorld = function (o) {
     if (hugging) { const H = a.hugTo, hd = a.act === 'kiss' ? 0.62 : 0.48, dv = v3.copy(a.pos).sub(H.pos); dv.y = 0; if (dv.length() < 0.01) dv.set(Math.sin(H.rot), 0, Math.cos(H.rot)); dv.normalize();
       a.g.position.set(H.pos.x + dv.x * hd, F[H.floor], H.pos.z + dv.z * hd); a.g.rotation.set(0, Math.atan2(-dv.x, -dv.z), 0); a.moving = false;
       if (H === meA || a === meA) { const other = H === meA ? a : H; H.rot = Math.atan2(dv.x, dv.z); } }
-    else if (DL) { const L = DL, bx = L.pos.x - Math.sin(L.rot) * 2.7, bz = L.pos.z - Math.cos(L.rot) * 2.7;   /* 고양이 뒤 2.7칸(발끝 기준)에 누워서 끌려옴 */
+    else if (DL) { const L = DL, bx = L.pos.x - Math.sin(L.rot) * 1.15, bz = L.pos.z - Math.cos(L.rot) * 1.15;   /* 발목에 줄 묶여 발부터 거꾸로 끌려옴 (발끝이 고양이 뒤 1.15칸) */
       if (!a.dragP) a.dragP = a.pos.clone(); const dk = Math.min(1, dt * 5); a.dragP.x += (bx - a.dragP.x) * dk; a.dragP.z += (bz - a.dragP.z) * dk;
       const ang = Math.atan2(L.pos.x - a.dragP.x, L.pos.z - a.dragP.z), bump = L.moving && !reduce ? Math.abs(Math.sin(nowS * 12)) * 0.05 : 0;
-      a.g.rotation.order = 'YXZ'; a.g.position.set(a.dragP.x, F[L.floor] + 0.28 + bump, a.dragP.z); a.g.rotation.set(-1.35, ang + Math.PI, 0); a.rot = ang;   /* 하늘 보고 누운 채 머리부터 끌려감 */ a.floor = L.floor;
+      a.g.rotation.order = 'YXZ'; a.g.position.set(a.dragP.x, F[L.floor] + 0.28 + bump, a.dragP.z); a.g.rotation.set(-1.35, ang, 0); a.rot = ang;   /* 하늘 보고 누워 머리는 뒤로, 발이 고양이 쪽 */ a.floor = L.floor;
       if (!a.rope) { a.rope = new T.Mesh(ropeG, ropeM); sc.add(a.rope); }
-      rp0.set(L.g.position.x, F[L.floor] + 0.34, L.g.position.z); rp1.set(a.dragP.x + Math.sin(ang) * 1.75, F[L.floor] + 0.3, a.dragP.z + Math.cos(ang) * 1.75);
+      rp0.set(L.g.position.x, F[L.floor] + 0.34, L.g.position.z); rp1.set(a.dragP.x, F[L.floor] + 0.3, a.dragP.z);   /* 끈 끝은 발목 */
       const dir = rp1.clone().sub(rp0), len = dir.length(); a.rope.visible = len > 0.05; a.rope.position.copy(rp0).addScaledVector(dir, 0.5); a.rope.scale.set(1, len, 1); if (len > 0.001) a.rope.quaternion.setFromUnitVectors(UPV, dir.normalize());
       if (isMe) { a.pos.set(a.dragP.x, a.pos.y, a.dragP.z); a.tgt.copy(a.pos); } }
     else if (lifted) { const L = a.liftBy;
