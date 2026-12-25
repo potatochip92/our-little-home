@@ -1959,7 +1959,7 @@ window.makeWorld = function (o) {
           if (ac.k === 'drink') a._arg = ac.to; play(a, ac.k);
           if (ac.k === 'hit' && ac.to && ac.to === o.getMe()) { play(meA, 'hurt'); kick = { a: meA, t: performance.now() / 1000 }; if (o.hurt) o.hurt(a.id); }
           else if (ac.k === 'hit' && ac.to) { const v = others.get(ac.to); if (v) play(v, 'hurt'); }
-          if (ac.k === 'spin' && ac.to) { const v = ac.to === o.getMe() ? meA : others.get(ac.to); if (v) { v.liftBy = a; v.sit = false; v.lie = false; play(v, 'lifted'); } }
+          if (ac.k === 'spin' && ac.to) { const v = ac.to === o.getMe() ? meA : others.get(ac.to); if (v) { v.liftBy = a; v.sit = false; v.lie = false; if (v === meA) { meA.seat = null; lastSent = ''; } play(v, 'lifted'); } }   /* 들리면 앉아 있던 자리(서재 책상 등)에서 벗어남: 내려놓은 곳에서 일어나기 */
           if (ac.k === 'throw' && typeof ac.to === 'string') { const [x, z] = ac.to.split(',').map(Number); if (Number.isFinite(x) && Number.isFinite(z)) throwBall(a, x, z); }
           if (ac.k === 'snow') { const v = ac.to === o.getMe() ? meA : ac.to ? others.get(ac.to) : null; throwSnow(a, v, ac.to === o.getMe() && o.snowHit ? () => o.snowHit(a.id) : null); }
           if (ac.k === 'feed') dogEat();
@@ -2053,6 +2053,7 @@ window.makeWorld = function (o) {
     const liftFly = LB && LB.act === 'fly' && LB.actT >= a.actT - 0.2 && LB.actT - a.actT < DUR.lifted + 0.6 && nowS - LB.actT < DUR.fly;   /* 빙빙 돌리다 날기 → 안은 채로 같이 날기 */
     const lifted = !!LB && (nowS - a.actT < DUR.lifted || liftFly);
     const DL = dragLeader(a); a.dragged = !!DL; if (!DL) { a.dragP = null; if (a.rope) a.rope.visible = false; }
+    if (a === meA && (lifted || DL) && (meA.seat || meA.sit)) { meA.seat = null; meA.sit = false; lastSent = ''; }   /* 들리거나 끌려가면 앉은 자리 해제 */
     a.moving = !a.sit && !a.lie && !a.scope && !a.bath && !lifted && !DL && dist > 0.05 && !(a.act === 'dance' || a.act === 'wave' || a.act === 'pet' || a.act === 'spin' || a.act === 'feed' || a.act === 'cry' || a.act === 'hug' || a.act === 'hugged' || a.act === 'kiss' || a.act === 'kissed');
     if (a.moving) {
       const catOn = a.act === 'cat' && performance.now() / 1000 - a.actT < catDur(a);
