@@ -160,18 +160,27 @@ window.makeWorld = function (o) {
       ms.push(ax === 'x' ? box(L, y1 - y0, 0.2, IWM, m, y + (y0 + y1) / 2, k, grp) : box(0.2, y1 - y0, L, IWM, k, y + (y0 + y1) / 2, m, grp)); };
     for (let i = 0; i + 1 < cuts.length; i++) { if (i % 2 === 0) { seg(cuts[i], cuts[i + 1], 0, H - 0.02); OBSI[f].push(ax === 'x' ? [cuts[i], cuts[i + 1], k - 0.12, k + 0.12] : [k - 0.12, k + 0.12, cuts[i], cuts[i + 1]]); } else seg(cuts[i], cuts[i + 1], 2.5, H - 0.02); }
     (gaps || []).forEach(([c, w]) => [c - w / 2, c + w / 2].forEach(e => ms.push(ax === 'x' ? box(0.12, 2.5, 0.26, DARKW, e, y + 1.25, k, grp) : box(0.26, 2.5, 0.12, DARKW, k, y + 1.25, e, grp))));
-    if (ax === 'x') { const stubs = []; for (let i = 0; i + 1 < cuts.length; i += 2) { const L = cuts[i + 1] - cuts[i]; if (L < 0.01) continue; const st = box(L, 0.35, 0.22, IWM, (cuts[i] + cuts[i + 1]) / 2, y + 0.175, k, grp); st.visible = false; stubs.push(st); }
-      XWALLS.push({ f, z: k, x0: a0, x1: a1, ms, stubs, hid: false }); }
+    { const stubs = []; for (let i = 0; i + 1 < cuts.length; i += 2) { const L = cuts[i + 1] - cuts[i]; if (L < 0.01) continue; const c = (cuts[i] + cuts[i + 1]) / 2, st = ax === 'x' ? box(L, 0.35, 0.22, IWM, c, y + 0.175, k, grp) : box(0.22, 0.35, L, IWM, k, y + 0.175, c, grp); st.visible = false; stubs.push(st); }
+      XWALLS.push({ f, ax, k, a0, a1, ms, stubs, hid: 0, inner: true }); }
   }
+  /* 시점을 돌렸을 때 카메라와 나 사이를 막는 벽은 낮은 밑동만 남기고 숨김 (집 바깥벽도) */
+  const regWall = (f, ax, k, a0, a1, ms, grp, y0, sh) => { const L = a1 - a0, c = (a0 + a1) / 2, h = sh || 0.35, st = ax === 'x' ? box(L, h, 0.3, ms[0].material, c, y0 + h / 2, k, grp) : box(0.3, h, L, ms[0].material, k, y0 + h / 2, c, grp); st.visible = false; XWALLS.push({ f, ax, k, a0, a1, ms, stubs: [st], hid: 0 }); };
   function shell(y, grp, front, doorGap) {
-    box(HW, H, TH, WALL, 0, y + H / 2, HZ0 + TH / 2, grp);
-    box(TH, H, HD, WALL, HX0 + TH / 2, y + H / 2, HCZ, grp);
-    box(TH, H, HD, WALL, HX1 - TH / 2, y + H / 2, HCZ, grp);
+    const f = y > 0 ? 1 : 0;
+    regWall(f, 'x', HZ0 + TH / 2, HX0, HX1, [box(HW, H, TH, WALL, 0, y + H / 2, HZ0 + TH / 2, grp)], grp, y);
+    regWall(f, 'z', HX0 + TH / 2, HZ0, HZ1, [box(TH, H, HD, WALL, HX0 + TH / 2, y + H / 2, HCZ, grp)], grp, y);
+    regWall(f, 'z', HX1 - TH / 2, HZ0, HZ1, [box(TH, H, HD, WALL, HX1 - TH / 2, y + H / 2, HCZ, grp)], grp, y);
     if (doorGap) { [-5.5, 5.5].forEach(x => box(9, H, TH, WALL, x, y + H / 2, HZ1 - TH / 2, front)); box(2, H - 2.6, TH, WALL, 0, y + 2.6 + (H - 2.6) / 2, HZ1 - TH / 2, front); }
     else box(HW, H, TH, WALL, 0, y + H / 2, HZ1 - TH / 2, front);
   }
   shell(0, G.g1, G.g1f, true);
   shell(F[1], G.g2, G.g2f, false);
+  /* 집 안 앞벽 (바깥 앞면은 집에 들어오면 숨으므로, 안쪽에 얇은 벽을 하나 더 둠: 시점을 앞쪽으로 돌려도 벽이 보임)
+     1층: 현관문 자리 / 2층: 가운데 테라스 문 · 왼쪽 발코니로 가는 통로 자리는 비움 */
+  { const n0 = OBSI[0].length, n1 = OBSI[1].length;   /* 충돌은 기존 경계가 맡으므로 이 벽의 충돌 상자는 뺌 */
+    iwall(0, G.g1, 'x', HZ1 - TH - 0.05, HX0 + TH, HX1 - TH, [[0, 2.1]]);
+    iwall(1, G.g2, 'x', HZ1 - TH - 0.05, HX0 + TH, HX1 - TH, [[0, 3.3], [-6.9, 2.9]]);
+    OBSI[0].length = n0; OBSI[1].length = n1; }
   /* 1층 바닥 + 방마다 다른 바닥 */
   /* 원목 마루 (판재 이음·결) */
   const plankTex = (tone, rx, ry) => canTex(512, 512, (g, w, h) => { let r = 11; const R = () => ((r = (r * 9301 + 49297) % 233280) / 233280); const PH = 64;
@@ -201,6 +210,14 @@ window.makeWorld = function (o) {
     iwall(f, grp, 'z', -2.5, -16, -6, [[-8.5, 1.4], [-13.5, 1.4]]);
     iwall(f, grp, 'z', 2.5, -16, -11, [[-14.2, 1.3]]); });
   plate('침실', 2.88, 2.95, -13.5, -Math.PI / 2, G.g1); plate('화장실', -7.0, 2.95, -11.38, 0, G.g1);
+  /* 2층 앞벽 안쪽: 테라스·발코니로 나가는 유리 미닫이문 (양옆으로 열어 둠) + 발매트 + 문패 */
+  { const k = HZ1 - TH - 0.05, zi = k - 0.14, y = F[1], FRM = M(0x2a2c30), DG = new T.MeshStandardMaterial({ color: 0xcfe6f2, transparent: true, opacity: 0.38, roughness: 0.05, metalness: 0.3, side: T.DoubleSide, depthWrite: false });
+    const slide = (cx, w) => { box(w, 0.06, 0.07, FRM, cx, y + 2.45, zi, G.g2); box(w, 0.06, 0.07, FRM, cx, y + 0.03, zi, G.g2); [cx - w / 2, cx + w / 2].forEach(x => box(0.06, 2.45, 0.07, FRM, x, y + 1.225, zi, G.g2));
+      add(new T.PlaneGeometry(w - 0.06, 2.36), DG, cx, y + 1.24, zi, G.g2); box(0.03, 0.4, 0.04, M(0xb0b4b8), cx + (cx < 0 ? w / 2 - 0.12 : -w / 2 + 0.12) * (cx > -3 && cx < 3 ? 1 : 1), y + 1.05, zi - 0.04, G.g2); };
+    slide(-2.45, 1.6); slide(2.45, 1.6);           /* 가운데 테라스 문 */
+    slide(-4.75, 1.4);                              /* 왼쪽 발코니 통로 */
+    [[0, 2.4], [-6.9, 2.2]].forEach(([x, w]) => { flat(add(new T.PlaneGeometry(w, 0.7), M(0x8a6a4a), x, y + 0.02, k - 0.55, G.g2)); box(w + 0.3, 0.02, 0.24, M(0x6a6d72), x, y + 0.01, k, G.g2); });
+    plate('테라스', 0, y + 2.85, k - 0.13, Math.PI, G.g2); plate('발코니', -6.9, y + 2.85, k - 0.13, Math.PI, G.g2); }
   plate('노래방', -2.38, F[1] + 2.95, -8.5, Math.PI / 2, G.g2); plate('서재', -2.38, F[1] + 2.95, -13.5, Math.PI / 2, G.g2); plate('드레스룸', 2.38, F[1] + 2.95, -14.2, -Math.PI / 2, G.g2);
   /* ───── 집 외관 ───── */
   /* 현관(모던): 진회색 피벗 문 + 옆 간유리 + 긴 바 손잡이 + 위아래로 비추는 벽등 + 금속 문패 */
@@ -327,11 +344,11 @@ window.makeWorld = function (o) {
       [-0.78, 0.78].forEach(x => { box(0.06, 0.46, 0.06, BI, x, 0.23, 0.2, bn); box(0.06, 0.95, 0.06, BI, x, 0.48, -0.3, bn).rotation.x = -0.1; box(0.06, 0.05, 0.5, BI, x, 0.68, 0, bn); add(new T.SphereGeometry(0.04, 8, 6), BI, x, 0.7, 0.24, bn); }); }
   /* 다락방 (지붕 위 작은 방) */
   const AX0 = -3, AX1 = 3, AZ0 = -15.7, AZ1 = -11.5, AH = 2.4;
-  box(6, AH, 0.25, WALL, 0, F[2] + AH / 2, AZ0, G.gA);
-  box(0.25, AH, 4.2, WALL, AX0, F[2] + AH / 2, -13.6, G.gA);
+  regWall(2, 'x', AZ0, AX0, AX1, [box(6, AH, 0.25, WALL, 0, F[2] + AH / 2, AZ0, G.gA)], G.gA, F[2]);
+  regWall(2, 'z', AX0, AZ0, AZ1, [box(0.25, AH, 4.2, WALL, AX0, F[2] + AH / 2, -13.6, G.gA)], G.gA, F[2]);
   const RD0 = -13.75, RD1 = -12.85, RDH = 1.95;   /* 옥상으로 나가는 문 (오른쪽 벽) */
-  box(0.25, AH, RD0 + 15.7, WALL, AX1, F[2] + AH / 2, (RD0 - 15.7) / 2, G.gA); box(0.25, AH, -11.5 - RD1, WALL, AX1, F[2] + AH / 2, (RD1 - 11.5) / 2, G.gA);
-  box(0.25, AH - RDH, RD1 - RD0, WALL, AX1, F[2] + (AH + RDH) / 2, (RD0 + RD1) / 2, G.gA);
+  regWall(2, 'z', AX1, AZ0, AZ1, [box(0.25, AH, RD0 + 15.7, WALL, AX1, F[2] + AH / 2, (RD0 - 15.7) / 2, G.gA), box(0.25, AH, -11.5 - RD1, WALL, AX1, F[2] + AH / 2, (RD1 - 11.5) / 2, G.gA),
+    box(0.25, AH - RDH, RD1 - RD0, WALL, AX1, F[2] + (AH + RDH) / 2, (RD0 + RD1) / 2, G.gA)], G.gA, F[2]);
   { const FR = M(0x26282c), GL = new T.MeshStandardMaterial({ color: 0xcfe6f2, transparent: true, opacity: 0.35, roughness: 0.05, metalness: 0.3, side: T.DoubleSide, depthWrite: false }), zc = (RD0 + RD1) / 2, dw = RD1 - RD0;
     [RD0 + 0.03, RD1 - 0.03].forEach(z => box(0.34, RDH, 0.06, FR, AX1, F[2] + RDH / 2, z, G.gA)); box(0.34, 0.07, dw, FR, AX1, F[2] + RDH - 0.03, zc, G.gA); box(0.36, 0.04, dw, M(0x8a6a48), AX1, F[2] + 0.04, zc, G.gA);
     const dl = new T.Group(); dl.position.set(AX1 + 0.16, F[2] + 0.05, RD0 + 0.03); G.gA.add(dl);   /* 바깥으로 활짝 열어 둔 유리문 */
@@ -340,6 +357,7 @@ window.makeWorld = function (o) {
     flat(add(new T.PlaneGeometry(0.55, 0.8), M(0x9a5a4a), 2.5, F[2] + 0.032, zc, G.gA)); flat(add(new T.PlaneGeometry(0.6, 0.85), M(0x5c6b5e), 3.55, F[2] + 0.03, zc, G.gA));   /* 안팎 발매트 */
     box(0.12, 0.2, 0.12, FR, AX1 + 0.2, F[2] + 2.14, zc, G.gA); add(new T.SphereGeometry(0.075, 12, 8), M(0xfff1cc, 0xffd48a, 1.3), AX1 + 0.22, F[2] + 2.02, zc, G.gA); }
   box(6, AH, 0.25, WALL, 0, F[2] + AH / 2, AZ1, G.gAf);
+  regWall(2, 'x', AZ1 - 0.2, AX0, AX1, [box(6, AH, 0.12, WALL, 0, F[2] + AH / 2, AZ1 - 0.2, G.gA)], G.gA, F[2]);   /* 다락 안쪽 앞벽 */
   { const SM = new T.MeshStandardMaterial({ map: xtex('stucco', 2.8, 1.2), roughness: 0.9 });
     box(6.7, 0.32, 4.9, SM, 0, F[2] + AH + 0.16, -13.6, G.gAr); box(6.74, 0.05, 4.94, M(0x2a2c30), 0, F[2] + AH + 0.34, -13.6, G.gAr);
     const so = add(new T.PlaneGeometry(6.6, 0.55), new T.MeshStandardMaterial({ map: xtex('slat', 8, 0.7), roughness: 0.8 }), 0, F[2] + AH - 0.005, AZ1 + 0.42, G.gAf); so.rotation.x = Math.PI / 2;
@@ -789,9 +807,16 @@ window.makeWorld = function (o) {
     add(new T.CylinderGeometry(0.01, 0.01, 0.6, 4), DARK, 6.25, 3.2, -13.0, CL); add(new T.SphereGeometry(0.2, 14, 10), M(0xfff0d0, 0xffd89a, 1.0), 6.25, 2.85, -13.0, CL); }
 
   /* 카메라를 가리는 벽을 숨길 때 함께 숨길 것들 */
-  XWALLS.forEach(w => { const grp = w.f ? G.g2 : G.g1;
-    w.front = [...grp.children, ...(w.f ? G.i2 : G.i1).children].filter(c => c.position.z > w.z + 0.05 && c.position.z < w.z + 5.6 && c.position.x > w.x0 + 0.1 && c.position.x < w.x1 - 0.1 && c.material !== IWM && c.material !== WALL && !w.ms.includes(c) && !w.stubs.includes(c));
-    if (w.f === 1 && w.x1 < 0) w.front.push(karG); });
+  XWALLS.forEach(w => {   /* 벽에 붙은 창·선반·액자 등은 벽과 함께 숨김 */
+    const grps = w.f === 2 ? [G.gA, G.iA] : w.f ? [G.g2, G.i2] : [G.g1, G.i1], y0 = F[w.f];
+    const wp = new T.Vector3();
+    grps.forEach(g => { g.updateMatrixWorld(true); g.traverse(c => { if (c === g || !c.isMesh || !c.visible) return; c.getWorldPosition(wp); const u = w.ax === 'x' ? wp.z : wp.x, v = w.ax === 'x' ? wp.x : wp.z;   /* 묶음(Group) 안의 부품까지 */
+      if (Math.abs(u - w.k) < (w.inner ? 0.5 : 0.95) && v > w.a0 - 0.2 && v < w.a1 + 0.2 && wp.y > y0 + 0.08 && wp.y < y0 + H + 0.2 && !w.ms.includes(c) && !w.stubs.includes(c) && !XWALLS.some(x => x !== w && x.ms.includes(c))) w.ms.push(c); }); }); });
+  XWALLS.forEach(w => { if (!w.inner) { w.side = { 1: [], '-1': [] }; return; } const grp = w.f ? G.g2 : G.g1, all = [...grp.children, ...(w.f ? G.i2 : G.i1).children];
+    const pick = sg => all.filter(c => { const u = w.ax === 'x' ? c.position.z : c.position.x, v = w.ax === 'x' ? c.position.x : c.position.z, du = (u - w.k) * sg;
+      return c.visible && du > 0.05 && du < 5.6 && v > w.a0 + 0.1 && v < w.a1 - 0.1 && c.material !== IWM && c.material !== WALL && !c.userData.wallPart && !XWALLS.some(x => x.ms.includes(c) || x.stubs.includes(c)); });
+    w.side = { 1: pick(1), '-1': pick(-1) };
+    if (w.f === 1 && w.ax === 'x' && w.a1 < 0) w.side[1].push(karG); });
 
   /* 크리스마스 조명 (지붕 테두리·층 사이·현관) */
   const bulbs = [], BC = [0xfff1c8, 0xffe6a8, 0xfff1c8, 0xffeab8, 0xfff6dc];
@@ -2115,8 +2140,11 @@ window.makeWorld = function (o) {
     const f = meA.floor;
     G.g1f.visible = !inside; G.g2f.visible = !inside; G.g1.visible = !inside || f === 0; G.g2.visible = !inside || f >= 1; G.roof.visible = !inside || f >= 2;
     G.gA.visible = !inside || f >= 2; G.i1.visible = inside && f === 0; G.i2.visible = inside && f >= 1; G.iA.visible = roofMe || (inside && f >= 2); G.gAf.visible = !inside; G.gAr.visible = !inside; G.ext.visible = !inside; OUTL.visible = !inside; snow.visible = SNOWING && !inside;
-    XWALLS.forEach(w => { const hide = inside && w.f === f && w.z > meA.pos.z && w.z < meA.pos.z + 9 && meA.pos.x > w.x0 - 0.3 && meA.pos.x < w.x1 + 0.3;
-      if (hide !== w.hid) { w.hid = hide; w.ms.forEach(m => { m.visible = !hide; }); w.stubs.forEach(m => { m.visible = hide; }); (w.front || []).forEach(m => { m.visible = !hide; }); } });
+    XWALLS.forEach(w => { let hide = 0;   /* 0 = 보임, ±1 = 숨김(카메라가 벽의 어느 쪽에 있는지) */
+      if (inside && w.f === f && !(f === 2 && roofMe)) { const pu = w.ax === 'x' ? meA.pos.z : meA.pos.x, pv = w.ax === 'x' ? meA.pos.x : meA.pos.z, cu = w.ax === 'x' ? camPos.z : camPos.x, cv = w.ax === 'x' ? camPos.x : camPos.z;
+        if ((cu - w.k) * (pu - w.k) < 0) { const tt = (w.k - pu) / (cu - pu), vi = pv + tt * (cv - pv); if (vi > w.a0 - 0.3 && vi < w.a1 + 0.3) hide = cu > w.k ? 1 : -1; } }
+      if (hide !== w.hid) { const was = w.hid; w.hid = hide; w.ms.forEach(m => { m.visible = !hide; }); w.stubs.forEach(m => { m.visible = !!hide; });
+        if (was) w.side[was].forEach(m => { m.visible = true; }); if (hide) w.side[hide].forEach(m => { m.visible = false; }); } });
     if (tubWater && G.g1.visible && !reduce) { const pa = tubWater.geometry.attributes.position, b = tubWater.userData.base, amp = 0.012 + (meA.bath || [...others.values()].some(a => a.bath) ? 0.02 : 0);
       for (let i = 0; i < pa.count; i++) { const x = b[i * 3], y = b[i * 3 + 1]; pa.array[i * 3 + 2] = Math.sin(x * 9 + t * 3) * amp + Math.cos(y * 7 - t * 2.4) * amp; }
       pa.needsUpdate = true; tubWater.material.map.offset.y = (t * 0.03) % 1; tubFoam.forEach((m, i) => { m.position.y = 0.52 + Math.sin(t * 2 + i) * 0.015; m.rotation.y = Math.sin(t * 0.5 + i) * 0.4; }); }
