@@ -280,25 +280,27 @@ window.makeWorld = function (o) {
           안쪽은 파인 발코니: 나무 천장 · 회색 벽돌 벽 · 큰 통창 · 검은 기둥 유리 난간 ── */
     const LX1 = -2.6, TOP = 10.2, OPT = 8.4;
     { const W = 6.2, D = 4.6, JL = 1.25, JR = 0.32, LD = 1.45, th = 22 * Math.PI / 180;
-      const LB = new T.Group(); LB.position.set(LX1, 0, ZF); LB.rotation.y = th; PG.add(LB);      /* 원점 = 오른쪽 앞 모서리, 앞면은 로컬 z=0, 왼쪽으로 -x */
+      const LB = new T.Group(); LB.position.set(LX1, 0, ZF); LB.rotation.y = th; PG.add(LB);
+      const LB2 = new T.Group(); LB2.position.copy(LB.position); LB2.rotation.y = th; LB2.userData.wallPart = true; G.g2.add(LB2);   /* 발코니 바닥·난간·양옆 벽·천장: 집 안(2층)에서 문 너머로도 보이게 */      /* 원점 = 오른쪽 앞 모서리, 앞면은 로컬 z=0, 왼쪽으로 -x */
       const SB = pm(stuc(1.6));
       box(W, Y2 - Y1, D, SB, -W / 2, (Y1 + Y2) / 2, -D / 2, LB);                                       /* 바닥 슬래브 */
-      box(JL, OPT - Y2, D, SB, -W + JL / 2, (Y2 + OPT) / 2, -D / 2, LB);                                /* 왼쪽 두꺼운 벽 */
-      box(JR, OPT - Y2, D, SB, -JR / 2, (Y2 + OPT) / 2, -D / 2, LB);                                    /* 오른쪽 얇은 벽 */
+      box(JL, OPT - Y2, LD, SB, -W + JL / 2, (Y2 + OPT) / 2, -LD / 2, LB2); box(JL, OPT - Y2, D - LD, SB, -W + JL / 2, (Y2 + OPT) / 2, -LD - (D - LD) / 2, LB);   /* 왼쪽 두꺼운 벽 (발코니 쪽 앞부분은 LB2) */                                /* 왼쪽 두꺼운 벽 */
+      box(JR, OPT - Y2, LD, SB, -JR / 2, (Y2 + OPT) / 2, -LD / 2, LB2); box(JR, OPT - Y2, D - LD, SB, -JR / 2, (Y2 + OPT) / 2, -LD - (D - LD) / 2, LB);                                    /* 오른쪽 얇은 벽 */
       box(W - JL - JR, OPT - Y2, D - LD, SB, -W + JL + (W - JL - JR) / 2, (Y2 + OPT) / 2, -LD - (D - LD) / 2, LB);   /* 발코니 뒤 덩어리 */
       box(W, TOP - OPT, D, SB, -W / 2, (OPT + TOP) / 2, -D / 2, LB);                                    /* 윗부분 */
       box(W + 0.05, 0.06, D + 0.05, CAPM, -W / 2, TOP + 0.03, -D / 2, LB);                              /* 진회색 마감 */
       const OW = W - JL - JR, OX = -W + JL + OW / 2;
       add(new T.PlaneGeometry(OW, OPT - Y2), BR, OX, (Y2 + OPT) / 2, -LD + 0.012, LB);                 /* 회색 벽돌 벽 */
-      const so = add(new T.PlaneGeometry(OW, LD), WD, OX, OPT - 0.006, -LD / 2, LB); so.rotation.x = Math.PI / 2;   /* 나무 천장 */
-      [-0.3, 0.3].forEach(k => { const d = add(new T.CircleGeometry(0.07, 12), pm(M(0xfff6dc, 0xffe2a8, 1.2)), OX + k * OW, OPT - 0.012, -0.45, LB); d.rotation.x = Math.PI / 2; });
-      flat(add(new T.PlaneGeometry(OW, LD), pm(new T.MeshStandardMaterial({ map: xtex('deck', 2, 0.6), roughness: 0.9 })), OX, Y2 + 0.006, -LD / 2, LB));
+      const so = add(new T.PlaneGeometry(OW, LD), WD, OX, OPT - 0.006, -LD / 2, LB2); so.rotation.x = Math.PI / 2;   /* 나무 천장 */
+      [-0.3, 0.3].forEach(k => { const d = add(new T.CircleGeometry(0.07, 12), pm(M(0xfff6dc, 0xffe2a8, 1.2)), OX + k * OW, OPT - 0.012, -0.45, LB2); d.rotation.x = Math.PI / 2; });
+      flat(add(new T.PlaneGeometry(OW, LD), pm(new T.MeshStandardMaterial({ map: xtex('deck', 2, 0.6), roughness: 0.9 })), OX, Y2 + 0.006, -LD / 2, LB2));
       win(OX - OW / 2 + 1.55, (Y2 + 7.225) / 2, -LD + 0.02, 0, 2.7, 7.225 - Y2, LB, { glass: WG2, fr: FR2, mid: 0.85, nosill: true });  /* 큰 통창 (왼쪽), 오른쪽은 벽돌 */
-      glassRail(-W + JL, -0.14, -JR, -0.14, Y2, LB); }
+      glassRail(-W + JL, -0.14, -JR, -0.14, Y2, LB2); }
     /* ── 2층 가운데: 들어간 테라스 ── */
-    prism([[LX1, HZ1], [2.6, HZ1], [2.6, ZF], [LX1, ZF]], Y1, Y2, SU);
-    flatPoly([[LX1, HZ1], [2.6, HZ1], [2.6, ZF], [LX1, ZF]], Y2 + 0.005, pm(new T.MeshStandardMaterial({ map: xtex('deck', 2.5, 0.6), roughness: 0.9 })));
-    glassRail(LX1, ZF - 0.1, 2.6, ZF - 0.1, Y2);
+    { const CT = new T.Group(); CT.userData.wallPart = true; G.g2.add(CT);   /* 가운데 테라스 바닥·난간·차양: 집 안에서도 보이게 */
+      prism([[LX1, HZ1], [2.6, HZ1], [2.6, ZF], [LX1, ZF]], Y1, Y2, SU, CT);
+      const dk = flatPoly([[LX1, HZ1], [2.6, HZ1], [2.6, ZF], [LX1, ZF]], Y2 + 0.005, pm(new T.MeshStandardMaterial({ map: xtex('deck', 2.5, 0.6), roughness: 0.9 }))); PG.remove(dk); CT.add(dk);
+      glassRail(LX1, ZF - 0.1, 2.6, ZF - 0.1, Y2, CT); }
     clad('stucco', 5.2, F[2] - Y1 + 0.42, 0, (Y1 + F[2] + 0.42) / 2, HZ1 + o, 0, G.g2f, sk);
     win(0, (Y2 + 6.55) / 2, HZ1 + 0.02, 0, 3.8, 6.55 - Y2, PG, { glass: WG2, fr: FR2, mid: false, mids: [-0.95, 0.95], nosill: true });
     box(4.6, 0.08, 0.75, CAPM, 0, 6.85, HZ1 + 0.375, PG);   /* 얇은 차양 */
