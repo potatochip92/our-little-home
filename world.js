@@ -45,7 +45,7 @@ window.makeWorld = function (o) {
     if (stripes) for (let k = 0; k < 4; k++) { g.fillStyle = k % 2 ? 'rgba(255,255,255,.06)' : 'rgba(0,40,0,.05)'; g.fillRect(k * 64, 0, 64, 256); }
     let r = 3; const R = () => ((r = (r * 9301 + 49297) % 233280) / 233280); for (let k = 0; k < 1400; k++) { const x = R() * 256, y = R() * 256, v = R(); g.strokeStyle = v < 0.5 ? 'rgba(40,90,40,.35)' : 'rgba(190,230,150,.35)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (R() - 0.5) * 3, y - 3 - R() * 4); g.stroke(); }
     const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rx, rx); return t; };
-  flat(add(new T.PlaneGeometry(320, 198), new T.MeshStandardMaterial({ map: grassTex('#5d7a52', 60), roughness: 1 }), 0, 0, -61));   /* 땅은 모래사장(z≈37)까지, 그 앞은 바다 */
+  flat(add(new T.PlaneGeometry(320, 177.5), new T.MeshStandardMaterial({ map: grassTex('#5d7a52', 60), roughness: 1 }), 0, 0, -71.25));   /* 집 땅은 대문 앞(z≈17.5)까지, 그 앞은 바닷가 산책로 맵 */
   flat(add(new T.PlaneGeometry(36, 38), new T.MeshStandardMaterial({ map: grassTex('#77a065', 9, true), roughness: 1 }), 0, 0.01, -1));
   /* 판석 길: 모양·색이 조금씩 다른 돌 + 사이사이 잔디 */
   for (let i = 0; i < 9; i++) for (let k = 0; k < 2; k++) { const sh = new T.Shape(), n = 7, rr = 0.36 + ((i * 7 + k * 3) % 5) * 0.03; for (let q = 0; q < n; q++) { const a = q / n * Math.PI * 2, r2 = rr * (0.85 + ((i * 13 + q * 7 + k) % 5) * 0.05); q ? sh.lineTo(Math.cos(a) * r2 * 1.15, Math.sin(a) * r2) : sh.moveTo(Math.cos(a) * r2 * 1.15, Math.sin(a) * r2); }
@@ -848,33 +848,6 @@ window.makeWorld = function (o) {
   [[15, 12, 1.0, 0x386845], [-15, 13, 0.95, 0x2f5a3c], [-21, -14, 1.4, 0x2a5236], [22, -10, 1.5, 0x386845], [-24, 6, 1.3, 0x2f5a3c], [24, 8, 1.2, 0x2a5236], [10, -23, 1.7, 0x2f5a3c], [-10, -22, 1.6, 0x386845], [-21, -16, 1.3, 0x2f5a3c], [22, -14, 1.4, 0x386845], [-14, -12, 1.0, 0x2f5a3c]].forEach(a => tree(...a));   /* (오른쪽 뒤 소나무는 하트 교환소 자리라 뺌) */
   const HILLM = new T.MeshBasicMaterial({ color: 0x9cc3a8 });   /* 뒷산: 하늘처럼 시간에 따라 색이 바뀜 */
   [[-70, -110, 60, 14], [10, -130, 80, 18], [90, -100, 60, 13], [-130, -40, 50, 12], [140, -30, 55, 12]].forEach(([x, z, rr, h]) => { const m = add(new T.SphereGeometry(rr, 20, 12), HILLM, x, -2, z); m.scale.y = h / rr; });
-  /* ───── 대문 밖 바닷가: 해안도로 → 소나무 → 나무 데크 산책로 → 모래사장 → 바다 (바닷가 산책로가 집 바로 앞) ───── */
-  const FSEA = {};
-  { const ROAD = M(0x55575c), LINE = M(0xf2c94c), WL = M(0xeeeeee);
-    flat(add(new T.PlaneGeometry(220, 4.2), ROAD, 0, 0.02, 20.6));   /* 해안도로 */
-    flat(add(new T.PlaneGeometry(220, 0.12), WL, 0, 0.025, 18.65)); flat(add(new T.PlaneGeometry(220, 0.12), WL, 0, 0.025, 22.55));
-    { const dg = new T.PlaneGeometry(1.6, 0.14); for (let x = -104; x <= 104; x += 4) flat(add(dg, LINE, x, 0.03, 20.6)); }
-    /* 도로와 데크 사이 소나무 몇 그루 (바다가 가리지 않게 듬성듬성) */
-    const TR = new T.CylinderGeometry(0.14, 0.2, 2.2, 7), PN = new T.ConeGeometry(1.0, 2.0, 7);
-    [-34, -22, -13, 12, 21, 33, 46, -47].forEach((x, i) => { const z = 24.2 + (i % 2) * 0.8; add(TR, FMc(0x7a5636), x, 1.1, z).rotation.z = (i % 3 - 1) * 0.12; const p1 = add(PN, FMc(0x3f6f4a), x + (i % 3 - 1) * 0.25, 2.7, z); p1.scale.set(1.2, 0.75, 1.2); add(PN, FMc(0x4f7f55), x + (i % 3 - 1) * 0.3, 3.4, z).scale.set(0.8, 0.55, 0.8); });
-    /* 나무 데크 산책로 + 난간 */
-    { const c = document.createElement('canvas'); c.width = 256; c.height = 64; const g = c.getContext('2d'); g.fillStyle = '#b98a5e'; g.fillRect(0, 0, 256, 64); g.strokeStyle = 'rgba(80,50,30,.45)'; g.lineWidth = 2; for (let x = 0; x <= 256; x += 16) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 64); g.stroke(); }
-      const tx = new T.CanvasTexture(c); tx.wrapS = T.RepeatWrapping; tx.repeat.set(40, 1); flat(add(new T.PlaneGeometry(220, 4.0), new T.MeshStandardMaterial({ map: tx, roughness: 0.85 }), 0, 0.06, 27.6)); }
-    { const RP = new T.CylinderGeometry(0.06, 0.06, 0.9, 6), RM = M(0x8a6a48); for (let x = -108; x <= 108; x += 3) add(RP, RM, x, 0.5, 29.55);
-      box(220, 0.07, 0.07, RM, 0, 0.92, 29.55); box(220, 0.05, 0.05, RM, 0, 0.6, 29.55); }
-    /* 모래사장 (물가선 구불구불) */
-    { const sh = new T.Shape(); sh.moveTo(-110, 29.6); for (let x = -110; x <= 110; x += 2) sh.lineTo(x, 29.6); for (let x = 110; x >= -110; x -= 2) sh.lineTo(x, 39.5 + 1.2 * Math.sin(x * 0.11) + 0.6 * Math.sin(x * 0.27 + 1)); 
-      const m = new T.Mesh(new T.ShapeGeometry(sh), new T.MeshStandardMaterial({ color: 0xeadbb4, roughness: 0.95, side: T.DoubleSide })); m.rotation.x = Math.PI / 2; m.position.y = 0.03; sc.add(m); }
-    /* 바다 (물결이 천천히 흘러감) */
-    { const c = document.createElement('canvas'); c.width = 256; c.height = 256; const g = c.getContext('2d'); const gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, '#2f8fd0'); gr.addColorStop(1, '#3fa3dc'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
-      g.strokeStyle = 'rgba(255,255,255,.3)'; g.lineWidth = 2; for (let k = 0; k < 14; k++) { const y = k * 18 + 6; g.beginPath(); for (let x = 0; x <= 256; x += 8) g.lineTo(x, y + Math.sin((x + k * 37) * 0.06) * 3); g.stroke(); }
-      const tx = new T.CanvasTexture(c); tx.wrapS = tx.wrapT = T.RepeatWrapping; tx.repeat.set(40, 24); FSEA.tex = tx;
-      flat(add(new T.PlaneGeometry(900, 500), new T.MeshStandardMaterial({ map: tx, roughness: 0.25, metalness: 0.15 }), 0, -0.05, 286));
-      FSEA.foam = []; for (let k = 0; k < 3; k++) { const f = flat(add(new T.PlaneGeometry(220, 0.35), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5, depthWrite: false }), 0, 0.0, 38.3 + k * 1.1)); FSEA.foam.push(f); } }
-    /* 먼바다: 작은 섬과 등대, 돛단배 */
-    { const isl = add(new T.SphereGeometry(14, 16, 10), HILLM, -46, -2, 150); isl.scale.y = 0.4; const isl2 = add(new T.SphereGeometry(9, 14, 8), HILLM, -30, -2, 160); isl2.scale.y = 0.45;
-      add(new T.CylinderGeometry(0.9, 1.2, 7, 12), M(0xffffff), 48, 3.5, 120); add(new T.CylinderGeometry(1.0, 1.0, 1.2, 12), M(0xd84a3a), 48, 7.6, 120); add(new T.ConeGeometry(1.2, 1.4, 12), M(0xd84a3a), 48, 8.9, 120);
-      const sb = new T.Group(); sb.position.set(14, 0, 70); sc.add(sb); box(2.4, 0.5, 0.8, M(0xffffff), 0, 0.25, 0, sb); const sl = add(new T.ConeGeometry(0.9, 2.6, 3), M(0xf4f0e6), 0, 1.8, 0, sb); sl.scale.z = 0.12; FSEA.boat = sb; } }
   const skySun = add(new T.SphereGeometry(6, 24, 16), new T.MeshBasicMaterial({ color: 0xfff8d0, fog: false }), -60, 60, -170);
   const skyHalo = add(new T.SphereGeometry(10, 24, 16), new T.MeshBasicMaterial({ color: 0xfff3b0, fog: false, transparent: true, opacity: 0.25 }), -60, 60, -171);
   /* 뭉게구름 */
@@ -966,7 +939,7 @@ window.makeWorld = function (o) {
   setFire(false);
   /* 바닷가 해안도로 맵 (beach.js) — 집에서 x 로 600 떨어진 곳 */
   const BEACH = window.buildBeach ? window.buildBeach({ T, sc, add, box, rbox, M, FM, Mc, FMc, flat, canTex, BRASS, CHROME, TRIM, potPlant }) : null;
-  const onBeachX = x => !!BEACH && x > BEACH.BX - 200;
+  const onBeachX = z => !!BEACH && BEACH.isOn(z);   /* 바닷가는 대문 앞(남쪽): z 로 판단 */
   /* 정원 장식: 새 물그릇 + 외바퀴 손수레 꽃 + 돌무더기 + 둥근 관목 + 잔디 포기 */
   { const SB = M(0xd9d2c4);
     { const bb = new T.Group(); bb.position.set(-6.4, 0, 9.4); sc.add(bb); add(new T.CylinderGeometry(0.32, 0.4, 0.1, 16), SB, 0, 0.05, 0, bb); add(new T.CylinderGeometry(0.12, 0.18, 0.8, 12), SB, 0, 0.5, 0, bb);
@@ -1251,7 +1224,7 @@ window.makeWorld = function (o) {
   function tower(p, rr) { const dx = p.x + 2.6, dz = p.z + 4.8, lx = dx * TWC - dz * TWS, lz = dx * TWS + dz * TWC, ox = lx - rr, oz = -4.6 - rr - lz;   /* ox: 오른쪽 면까지, oz: 뒷면까지 (둘 다 음수면 상자 안) */
     if (ox >= 0 || oz >= 0) return; if (ox > oz) { p.x -= ox * TWC; p.z += ox * TWS; } else { p.x += oz * TWS; p.z += oz * TWC; } }
   function resolve(p, f, rr) {
-    if (onBeachX(p.x)) { BEACH.resolve(p, rr); return; }
+    if (onBeachX(p.z)) { BEACH.resolve(p, rr); return; }
     const rf = onRoof(p.x, p.z, f), b = rf ? ROOF_B : BOUND[f], ob = rf ? ROOF_O : OBS[f]; p.x = Math.max(b[0], Math.min(b[1], p.x)); p.z = Math.max(b[2], Math.min(b[3], p.z));
     for (let it = 0; it < 2; it++) {
       for (const [x0, x1, z0, z1] of ob) { const cx = Math.max(x0, Math.min(x1, p.x)), cz = Math.max(z0, Math.min(z1, p.z)); let dx = p.x - cx, dz = p.z - cz; const d = Math.hypot(dx, dz);
@@ -1337,7 +1310,7 @@ window.makeWorld = function (o) {
     const PM = [M(0x4f9a46), M(0xd98a3d), M(0xf4efe6), M(0x6b4a33), M(0xc9a040)];
     for (let k = 0; k < 46; k++) { const p = k % 3 ? add(new T.BoxGeometry(0.22, 0.04, 0.16), PM[k % 5], 0, 0, 0, TY.g) : add(new T.BoxGeometry(0.6, 0.06, 0.12), PM[3], 0, 0, 0, TY.g); p.userData = { a: Math.random() * 6.28, y: 0.5 + Math.random() * 11, s: 1.5 + Math.random() * 2.5 }; TY.parts.push(p); } }
   function tyPos(p) { return new T.Vector3(-34 + 68 * p, 0, 6.5 + Math.sin(p * Math.PI * 2.2) * 5); }
-  function tyTick(t, dt) { const p = (Date.now() - TY.start) / (TY.dur * 1000), here = meA.floor === 0 && !onBeachX(meA.pos.x) && !insideHouse(meA.pos.x, meA.pos.z);
+  function tyTick(t, dt) { const p = (Date.now() - TY.start) / (TY.dur * 1000), here = meA.floor === 0 && !onBeachX(meA.pos.z) && !insideHouse(meA.pos.x, meA.pos.z);
     const act = TY.start && p >= 0 && p <= 1; TY.g.visible = !!(act && here);
     if (window.Sound && Sound.amb) Sound.amb('wind', act && here ? Math.max(0.25, 1 - meA.pos.distanceTo(tyPos(p)) / 30) : 0);
     if (!act) { TY.hit = false; return 0; }
@@ -1725,7 +1698,7 @@ window.makeWorld = function (o) {
   function act(k, arg) {
     const now = performance.now() / 1000;
     if (k === 'catpet') { if (meA.floor !== 0) return false; meA.rot = Math.atan2(CAT.x - meA.pos.x, CAT.z + 3 - meA.pos.z); }
-    if (k === 'drink') { if (!onBeachX(meA.pos.x) && !HOME_DRINK[arg]) return false; meA._arg = DRINKS[arg] ? arg : 'ion'; }
+    if (k === 'drink') { if (!onBeachX(meA.pos.z) && !HOME_DRINK[arg]) return false; meA._arg = DRINKS[arg] ? arg : 'ion'; }
     let to = null;
     if (k === 'hit') { let best = 3.2; others.forEach((a, key) => { if (a.floor !== meA.floor) return; const d = a.pos.distanceTo(meA.pos); if (d < best) { best = d; to = key; } });
       if (to) { const a = others.get(to); meA.rot = Math.atan2(a.pos.x - meA.pos.x, a.pos.z - meA.pos.z); play(a, 'hurt'); kick = { a, t: now }; } }
@@ -1746,7 +1719,7 @@ window.makeWorld = function (o) {
       to = p.x.toFixed(1) + ',' + p.z.toFixed(1); throwBall(meA, p.x, p.z); }
     if (k === 'snow') { if (meA.floor !== 0) return false; let best = 12, tgtA = null; others.forEach((a, key) => { if (a.floor !== 0) return; const d = a.pos.distanceTo(meA.pos); if (d < best) { best = d; to = key; tgtA = a; } });
       if (tgtA) meA.rot = Math.atan2(tgtA.pos.x - meA.pos.x, tgtA.pos.z - meA.pos.z); throwSnow(meA, tgtA); }
-    if (k === 'feed') { if (meA.floor !== 0 || onBeachX(meA.pos.x)) return false; meA.rot = Math.atan2(BOWL.x - meA.pos.x, BOWL.z - meA.pos.z); dogEat(); }
+    if (k === 'feed') { if (meA.floor !== 0 || onBeachX(meA.pos.z)) return false; meA.rot = Math.atan2(BOWL.x - meA.pos.x, BOWL.z - meA.pos.z); dogEat(); }
     meA.hasTgt = false; meA.tgt.copy(meA.pos);
     play(meA, k); myAct = { k, t: Date.now(), to: k === 'drink' ? meA._arg : to }; lastSent = '';
     return k === 'hit' ? to : (to || true);
@@ -1987,7 +1960,7 @@ window.makeWorld = function (o) {
     const sw = a.moving && !reduce ? Math.sin(a.walk) * 0.55 : 0;
     let iy = a.moving && !reduce ? Math.abs(Math.sin(a.walk)) * 0.06 : 0, ry = 0, rx = 0, rz = 0;
     let l0 = sw, l1 = -sw, a0 = -sw * 0.8, a1 = sw * 0.8, a0z = 0, a1z = 0, hz = 0;
-    const dep = BEACH && !a.sit && !a.lie && onBeachX(a.pos.x) ? BEACH.depthAt(a.pos.x, a.pos.z) : 0; a.swim = dep;
+    const dep = BEACH && !a.sit && !a.lie && onBeachX(a.pos.z) ? BEACH.depthAt(a.pos.x, a.pos.z) : 0; a.swim = dep;
     if (dep > 0) { iy -= dep * 0.82; if (dep > 0.55) { const s = t * (a.moving ? 5 : 2.2); rx = 0.95 * dep; a0 = Math.sin(s) * 2.6 - 1.3; a1 = Math.sin(s + Math.PI) * 2.6 - 1.3; a0z = -0.25; a1z = 0.25; l0 = Math.sin(s * 2) * 0.4; l1 = -l0; hz = 0; } else { a0z = -0.5 * dep * 2; a1z = 0.5 * dep * 2; } }
     if (a.sit) { l0 = l1 = -1.45; iy = 0.08; a0 = a1 = -0.9; }
     if (a.bath) { l0 = l1 = -1.45; iy = -0.34; a0 = a1 = -0.25; a0z = -0.5; a1z = 0.5; }
@@ -2032,7 +2005,7 @@ window.makeWorld = function (o) {
     a.moving = !a.sit && !a.lie && !a.scope && !a.bath && !lifted && !DL && dist > 0.05 && !(a.act === 'dance' || a.act === 'wave' || a.act === 'pet' || a.act === 'spin' || a.act === 'feed' || a.act === 'cry' || a.act === 'hug' || a.act === 'hugged' || a.act === 'kiss' || a.act === 'kissed');
     if (a.moving) {
       const catOn = a.act === 'cat' && performance.now() / 1000 - a.actT < catDur(a);
-      const sp = Math.min(dist, (isMe ? (catOn ? 8.4 : (a.swim || 0) > 0.3 ? 2.6 + (runOn ? 1.4 : 0) : runOn && onBeachX(a.pos.x) ? 7.8 : 4.2) : 6) * dt * (isMe ? 1 : Math.max(1, dist)));
+      const sp = Math.min(dist, (isMe ? (catOn ? 8.4 : (a.swim || 0) > 0.3 ? 2.6 + (runOn ? 1.4 : 0) : runOn && onBeachX(a.pos.z) ? 7.8 : 4.2) : 6) * dt * (isMe ? 1 : Math.max(1, dist)));
       const before = a.pos.clone();
       a.pos.addScaledVector(d.normalize(), sp);
       if (isMe) { resolve(a.pos, a.floor, 0.35); if (a.pos.distanceTo(before) < sp * 0.2) { a.tgt.copy(a.pos); a.hasTgt = false; } a.rot = Math.atan2(d.x, d.z); }
@@ -2101,7 +2074,7 @@ window.makeWorld = function (o) {
     const t = now / 1000;
     let kx = (keys.r ? 1 : 0) - (keys.l ? 1 : 0), kz = (keys.d ? 1 : 0) - (keys.u ? 1 : 0);
     if (jv && Math.hypot(jv.x, jv.z) > 0.18) { kx = jv.x; kz = jv.z; }
-    if (camYaw) { const c = Math.cos(camYaw), sn = Math.sin(camYaw), x2 = kx * c + kz * sn; kz = -kx * sn + kz * c; kx = x2; }   /* 화면을 돌려도 방향키는 화면 기준 */
+    { const yw = camYaw + (onBeachX(meA.pos.z) && !(meA.sit && meA.seat) ? Math.PI : 0); if (yw) { const c = Math.cos(yw), sn = Math.sin(yw), x2 = kx * c + kz * sn; kz = -kx * sn + kz * c; kx = x2; } }   /* 바닷가는 카메라가 반대 방향 */   /* 화면을 돌려도 방향키는 화면 기준 */
     if (kx || kz) { const l = Math.hypot(kx, kz); if (meA.seat) seat(null); meA.sit = false; meA.scope = false; if (meA.lie) lie(false); if (meA.bath) bath(false); meA.tgt.copy(meA.pos).add(new T.Vector3(kx / l, 0, kz / l).multiplyScalar(0.6)); meA.hasTgt = true; }
     step(meA, dt, true); pose(meA, now, dt);
     others.forEach(a => { step(a, dt, false); pose(a, now, dt); });
@@ -2114,7 +2087,7 @@ window.makeWorld = function (o) {
     else if (meA.bath) nk = 'getout';
     else if (meA.sit && meA.seat) nk = 'standup';
     else if (!meA.sit && !meA.scope) { let best = 1e9; ZONES.forEach(zn => { if (zn.f !== meA.floor || zn.hidden) return; const d = Math.hypot(meA.pos.x - zn.x, meA.pos.z - zn.z); if (d < zn.r && d < best && (zn.f !== 2 || onRoof(zn.x, zn.z, 2) === onRoof(meA.pos.x, meA.pos.z, 2))) { best = d; nk = zn.k; } });
-      if (!nk && meA.floor === 0 && meA.pos.distanceTo(dog.pos) < (onBeachX(meA.pos.x) ? 1.3 : 2.2) && meA.act !== 'pet') nk = 'dog'; }
+      if (!nk && meA.floor === 0 && meA.pos.distanceTo(dog.pos) < (onBeachX(meA.pos.z) ? 1.3 : 2.2) && meA.act !== 'pet') nk = 'dog'; }
     if (nk === 'fire' && !FIRE.lit) nk = 'firelight';
     if (nk !== nearK) { nearK = nk; o.near(nk ? (EXTRA[nk] || ZONES.find(z => z.k === nk)) : null); }
     /* 실내: 위층과 앞벽 숨기기 */
@@ -2132,16 +2105,16 @@ window.makeWorld = function (o) {
     { const kar = inside && f === 1 && meA.pos.x < -2.5 && meA.pos.z > -11; if (kar !== inKar) { inKar = kar; if (o.music) o.music(kar ? 'disco' : 'xmas'); } }
     others.forEach(a => { a.g.visible = !inside || a.floor === f || (f === 2 && a.floor === 1); });
     /* 바닷가: 움직임 + 러닝 기록 (출발선을 지나면 한 바퀴 시작) */
-    const onB = onBeachX(meA.pos.x);
-    if (BEACH) BEACH.G.visible = onB;
-    sc.fog.near = onB ? 130 : 60; sc.fog.far = onB ? 460 : 170;
-    if (onB) { BEACH.update(t, dt, cam.position); const L = [[meA.pos.x, meA.pos.z, meA.swim || 0, meA.moving]]; others.forEach(a => { if (onBeachX(a.pos.x)) L.push([a.pos.x, a.pos.z, a.swim || 0, a.moving]); }); BEACH.swimFx(t, L); }
+    const onB = onBeachX(meA.pos.z);
+    sc.fog.near = onB ? 130 : 80; sc.fog.far = onB ? 460 : 280;
+    if (BEACH) BEACH.update(t, dt, cam.position);   /* 집에서도 바닷가가 보이니 파도는 늘 움직임 */
+    if (onB) { const L = [[meA.pos.x, meA.pos.z, meA.swim || 0, meA.moving]]; others.forEach(a => { if (onBeachX(a.pos.z)) L.push([a.pos.x, a.pos.z, a.swim || 0, a.moving]); }); BEACH.swimFx(t, L); }
     if (onB !== wasOnB) { wasOnB = onB; if (o.beachUI) o.beachUI(onB); }
     /* 강아지 */
     dog.t += dt;
-    if (dogHost()) { let bf = onB ? meA : null; if (!bf) others.forEach(a => { if (!bf && onBeachX(a.pos.x)) bf = a; });
-      if (bf) { if (!onBeachX(dog.pos.x)) { dog.pos.set(bf.pos.x - 1.5, 0, bf.pos.z + 1.2); dog.tgt.copy(dog.pos); } if (!['fetch', 'return', 'pet', 'happy'].includes(dog.mode)) { dog.mode = 'beach'; dog.follow = bf; } }
-      else if (onBeachX(dog.pos.x)) { dog.pos.set(1.5, 0, 12.5); dog.tgt.copy(dog.pos); dog.mode = 'wander'; } }
+    if (dogHost()) { let bf = onB ? meA : null; if (!bf) others.forEach(a => { if (!bf && onBeachX(a.pos.z)) bf = a; });
+      if (bf) { if (!onBeachX(dog.pos.z)) { dog.pos.set(bf.pos.x - 1.5, 0, bf.pos.z - 1.2); dog.tgt.copy(dog.pos); } if (!['fetch', 'return', 'pet', 'happy'].includes(dog.mode)) { dog.mode = 'beach'; dog.follow = bf; } }
+      else if (onBeachX(dog.pos.z)) { dog.pos.set(1.5, 0, 12.5); dog.tgt.copy(dog.pos); dog.mode = 'wander'; } }
     if (!dogHost() && dogNet) dogFollowStep(t);
     else if (dog.mode === 'run' && dog.follow) {
       const fa = dog.follow; if (fa.floor !== 0 || insideHouse(fa.pos.x, fa.pos.z)) dog.mode = 'wander';
@@ -2157,7 +2130,7 @@ window.makeWorld = function (o) {
     else if (dog.pos.distanceTo(dog.tgt) < 0.2) { dog.wait -= dt; if (dog.wait <= 0) { dog.tgt.copy(yardPoint()); dog.wait = 2 + Math.random() * 4; } }
     { const d = v3.copy(dog.tgt).sub(dog.pos); d.y = 0; const dist = d.length(), sp = dog.mode === 'beach' ? (dist > 5 ? 9.5 : runOn ? 7.8 : 4.4) : dog.mode === 'run' || dog.mode === 'fetch' || dog.mode === 'return' ? 7 : dog.mode === 'goeat' ? 4 : 1.6;
       dog.moving = dist > 0.15 && dog.mode !== 'happy' && dog.mode !== 'eat' && !(dog.mode === 'pet' && dog.t > 0.6);
-      if (dog.moving) { dog.pos.addScaledVector(d.normalize(), Math.min(dist, sp * dt)); resolve(dog.pos, 0, 0.45); if (!onBeachX(dog.pos.x) && insideHouse(dog.pos.x, dog.pos.z)) dog.pos.z = -5.4; dog.rot += (((Math.atan2(d.x, d.z) - dog.rot + Math.PI * 3) % (Math.PI * 2)) - Math.PI) * Math.min(1, dt * 10); }
+      if (dog.moving) { dog.pos.addScaledVector(d.normalize(), Math.min(dist, sp * dt)); resolve(dog.pos, 0, 0.45); if (!onBeachX(dog.pos.z) && insideHouse(dog.pos.x, dog.pos.z)) dog.pos.z = -5.4; dog.rot += (((Math.atan2(d.x, d.z) - dog.rot + Math.PI * 3) % (Math.PI * 2)) - Math.PI) * Math.min(1, dt * 10); }
       dog.walk += dog.moving ? dt * (sp > 3 ? 18 : 9) : 0;
       const jumpY = dog.jump > 0 ? Math.sin((0.6 - dog.jump) / 0.6 * Math.PI) * 0.6 : (dog.mode === 'happy' ? Math.abs(Math.sin(t * 8)) * 0.15 : 0); dog.jump = Math.max(0, dog.jump - dt);
       dog.g.position.set(dog.pos.x, jumpY, dog.pos.z); dog.g.rotation.y = dog.rot;
@@ -2187,12 +2160,11 @@ window.makeWorld = function (o) {
       hearts.forEach((h, i) => { h.rotation.y = t * 1.5 + i; });
     }
     snow.position.set(meA.pos.x, 0, meA.pos.z);
-    if (FSEA.tex) { FSEA.tex.offset.y = (t * 0.012) % 1; FSEA.foam.forEach((f, i) => { f.position.z = 38.3 + i * 1.1 + Math.sin(t * 0.8 + i * 1.7) * 0.5; f.material.opacity = 0.25 + 0.25 * (0.5 + 0.5 * Math.sin(t * 0.8 + i * 1.7)); }); FSEA.boat.position.x = 14 + Math.sin(t * 0.02) * 30; FSEA.boat.rotation.z = Math.sin(t * 1.1) * 0.05; }
-    { const rf = onRoof(meA.pos.x, meA.pos.z, meA.floor), ih = !rf && (meA.floor > 0 || insideHouse(meA.pos.x, meA.pos.z)) && !onBeachX(meA.pos.x); rainTick(dt, ih); if (window.Sound && Sound.amb && (t - (window.__rainS || 0) > 0.3)) { window.__rainS = t; Sound.amb('rain', RAIN.lv * (ih ? 0.4 : 1)); } }
+    { const rf = onRoof(meA.pos.x, meA.pos.z, meA.floor), ih = !rf && (meA.floor > 0 || insideHouse(meA.pos.x, meA.pos.z)) && !onBeachX(meA.pos.z); rainTick(dt, ih); if (window.Sound && Sound.amb && (t - (window.__rainS || 0) > 0.3)) { window.__rainS = t; Sound.amb('rain', RAIN.lv * (ih ? 0.4 : 1)); } }
     if (G.i1.visible && t - tvLast > 1 / 15) { tvLast = t; drawTV(t); tvTex.needsUpdate = true; }
     tickSky(t); stars.position.copy(cam.position);
-    if (window.Sound && Sound.amb && (t - (window.__ambT || 0) > 0.2)) { window.__ambT = t; const bx = onBeachX(meA.pos.x);
-      Sound.amb('sea', bx ? Math.max(0.35, Math.min(1, 1.15 - (meA.pos.z + 40) / 40)) : (meA.floor === 0 && !insideHouse(meA.pos.x, meA.pos.z)) || onRoof(meA.pos.x, meA.pos.z, meA.floor) ? Math.max(0.08, Math.min(0.35, (meA.pos.z + 8) / 60)) : 0.04);   /* 집 앞이 바다라 마당에서도 파도 소리가 은은하게 */
+    if (window.Sound && Sound.amb && (t - (window.__ambT || 0) > 0.2)) { window.__ambT = t; const bx = onBeachX(meA.pos.z);
+      Sound.amb('sea', bx ? Math.max(0.35, Math.min(1, 1.15 - ((3 - meA.pos.z) + 40) / 40)) : (meA.floor === 0 && !insideHouse(meA.pos.x, meA.pos.z)) || onRoof(meA.pos.x, meA.pos.z, meA.floor) ? Math.max(0.08, Math.min(0.35, (meA.pos.z + 8) / 60)) : 0.04);   /* 집 앞이 바다라 마당에서도 파도 소리가 은은하게 */
       const fd = Math.hypot(meA.pos.x - FIRE.x, meA.pos.z - FIRE.z); Sound.amb('fire', FIRE.lit && !bx && meA.floor === 0 && !insideHouse(meA.pos.x, meA.pos.z) ? (meA.seat === 'fire' ? 1 : Math.max(0, 1 - fd / 8)) : 0); }
     BL.tgt = SKY.k && SKY.k.night > 0.5 ? 1 : 0; if (Math.abs(BL.tgt - BL.cur) > 0.001) { BL.cur += Math.sign(BL.tgt - BL.cur) * Math.min(Math.abs(BL.tgt - BL.cur), dt * 0.6); const v = Math.max(0.01, BL.cur); BLINDS.forEach(m => { m.scale.y = v; m.userData.bar.position.y = -0.02 - m.userData.h * v; }); }
     for (let i = flyH.length - 1; i >= 0; i--) { const f = flyH[i], u = Math.max(0, Math.min(1, (t - f.userData.t0) / 0.9)), to = v3.set(meA.pos.x, F[meA.floor] + 1.4, meA.pos.z);
@@ -2216,11 +2188,11 @@ window.makeWorld = function (o) {
     drops.forEach((d, i) => { const p = (wt * 1.6 + i / drops.length) % 1; d.visible = wt < 2; d.position.set(-0.15 - 0.5 * (potK - 1) + Math.sin(i) * 0.08, 1.2 - p * 1.15, 0.35 + Math.cos(i) * 0.08); });
     ltLeaves.forEach((m, i) => { m.scale.setScalar(1 + (wt < 1.5 ? Math.sin(wt * 8 + i) * 0.06 : 0)); });
     /* 카메라 */
-    const off = inside || roofMe ? camIn : onBeachX(meA.pos.x) ? v3.set(0, 5.4, 9.2).multiplyScalar(camK) : v3.copy(camOff).multiplyScalar(camK);
+    const off = inside || roofMe ? camIn : onBeachX(meA.pos.z) ? v3.set(0, 5.4, -9.2).multiplyScalar(camK) : v3.copy(camOff).multiplyScalar(camK);
     const SS = meA.sit && meA.seat ? SEATS[meA.seat] : null;
     const want = SS ? new T.Vector3(SS.cam[0], F[SS.f] + SS.cam[1], SS.cam[2]) : new T.Vector3(meA.pos.x, F[f], meA.pos.z).add(off);
     if (kick && t - kick.t < 0.4 && kick.a === meA) want.x += Math.sin(t * 60) * 0.15;
-    let lookT = SS ? new T.Vector3(SS.look[0], F[SS.f] + SS.look[1], SS.look[2]) : new T.Vector3(inside || roofMe || onBeachX(meA.pos.x) ? meA.pos.x : meA.pos.x * 0.85, F[f] + (inside || roofMe ? 1 : 2.2), meA.pos.z - (inside || roofMe ? 2.5 : 6));
+    let lookT = SS ? new T.Vector3(SS.look[0], F[SS.f] + SS.look[1], SS.look[2]) : new T.Vector3(inside || roofMe || onBeachX(meA.pos.z) ? meA.pos.x : meA.pos.x * 0.85, F[f] + (inside || roofMe ? 1 : 2.2), meA.pos.z + (onBeachX(meA.pos.z) && !inside && !roofMe ? 6 : -(inside || roofMe ? 2.5 : 6)));   /* 바닷가에선 바다(남쪽)를 봄 */
     if (camYaw || camPitch || camZoom !== 1) {   /* 손가락·마우스로 돌린 각도와 확대/축소 적용 (앉았을 땐 보는 곳, 아니면 내 캐릭터를 중심으로 회전) */
       const pv = SS ? lookT.clone() : new T.Vector3(meA.pos.x, F[f] + 1.2, meA.pos.z), cy = Math.cos(camYaw), sy = Math.sin(camYaw), zk = inside && !roofMe ? Math.min(camZoom, 1.25) : camZoom;
       const rot = v => { const x = v.x * cy + v.z * sy, z = -v.x * sy + v.z * cy; v.x = x; v.z = z; return v; };
@@ -2252,7 +2224,7 @@ window.makeWorld = function (o) {
 
   return {
     typhoon(start, dur) { TY.start = start || 0; if (dur) TY.dur = dur; }, onTyHit(fn) { TY.hitCb = fn; }, setDamage, setFaint, tyPos: () => TY.start ? tyPos(Math.max(0, Math.min(1, (Date.now() - TY.start) / (TY.dur * 1000)))) : null,
-    peers, board, marks, setRipe, harvestFx, setPouch, heartCount: () => hearts.length, menu(t) { drawMenu(t); }, brew, fireLit: () => FIRE.lit, lightFire() { act('light'); }, fireSince(at) { const ago = Date.now() - at; if (ago >= 0 && ago < 60 * 60 * 1000) { if (!FIRE.lit) setFire(true); FIRE.litAt = performance.now() - ago; } }, act, sit, seat, travel, setRun(v) { runOn = !!v; }, photoPose(where) { if (where === 'cat') { const c = catCam(); meA.hasTgt = false; meA.tgt.copy(meA.pos); meA.rot = Math.atan2(c.cam.x - meA.pos.x, c.cam.z - meA.pos.z); return; } if (onBeachX(meA.pos.x) && Math.hypot(meA.pos.x - (BEACH.BX - 28), meA.pos.z + 36) < 4) { meA.hasTgt = false; meA.tgt.copy(meA.pos); meA.rot = 0; } }, photo(where) { const sp = cam.position.clone(), sq = cam.quaternion.clone(), sf = cam.fov; if (where === 'cat') { const c = catCam(); cam.position.copy(c.cam); cam.fov = 55; cam.updateProjectionMatrix(); cam.lookAt(c.look); } else if (onBeachX(meA.pos.x) && BEACH && Math.hypot(meA.pos.x - (BEACH.BX - 28), meA.pos.z + 36) < 4) { cam.position.set(BEACH.BX - 28, 1.75, -32.0); cam.fov = 62; cam.updateProjectionMatrix(); cam.lookAt(BEACH.BX - 28, 1.55, -37); } r.render(sc, cam); const u = r.domElement.toDataURL('image/jpeg', 0.92); cam.position.copy(sp); cam.quaternion.copy(sq); cam.fov = sf; cam.updateProjectionMatrix(); return u; }, onBeach() { return onBeachX(meA.pos.x); }, go, setTree, lie, pet, scope, bath, cuddle, chat,
+    peers, board, marks, setRipe, harvestFx, setPouch, heartCount: () => hearts.length, menu(t) { drawMenu(t); }, brew, fireLit: () => FIRE.lit, lightFire() { act('light'); }, fireSince(at) { const ago = Date.now() - at; if (ago >= 0 && ago < 60 * 60 * 1000) { if (!FIRE.lit) setFire(true); FIRE.litAt = performance.now() - ago; } }, act, sit, seat, travel, setRun(v) { runOn = !!v; }, photoPose(where) { if (where === 'cat') { const c = catCam(); meA.hasTgt = false; meA.tgt.copy(meA.pos); meA.rot = Math.atan2(c.cam.x - meA.pos.x, c.cam.z - meA.pos.z); return; } if (onBeachX(meA.pos.z) && Math.hypot(meA.pos.x - (BEACH.BX - 28), meA.pos.z + 36) < 4) { meA.hasTgt = false; meA.tgt.copy(meA.pos); meA.rot = 0; } }, photo(where) { const sp = cam.position.clone(), sq = cam.quaternion.clone(), sf = cam.fov; if (where === 'cat') { const c = catCam(); cam.position.copy(c.cam); cam.fov = 55; cam.updateProjectionMatrix(); cam.lookAt(c.look); } else if (onBeachX(meA.pos.z) && BEACH && Math.hypot(meA.pos.x - (BEACH.BX - 28), meA.pos.z + 36) < 4) { cam.position.set(BEACH.BX - 28, 1.75, -32.0); cam.fov = 62; cam.updateProjectionMatrix(); cam.lookAt(BEACH.BX - 28, 1.55, -37); } r.render(sc, cam); const u = r.domElement.toDataURL('image/jpeg', 0.92); cam.position.copy(sp); cam.quaternion.copy(sq); cam.fov = sf; cam.updateProjectionMatrix(); return u; }, onBeach() { return onBeachX(meA.pos.z); }, go, setTree, lie, pet, scope, bath, cuddle, chat,
     water() { waterT = performance.now() / 1000; },
     setPic,
     setKind(k) { k = k === 'f' ? 'f' : k === 'g' ? 'g' : 'm'; if (meA.kind === k) return; meA = swapKind(meA, k); meA.tag.classList.add('me'); lastSent = ''; },
