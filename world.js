@@ -1889,12 +1889,12 @@ window.makeWorld = function (o) {
   cv.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; ptrs.set(e.pointerId, [e.clientX, e.clientY]); dragged = false;
     if (ptrs.size === 2) { const [p1, p2] = [...ptrs.values()]; pinch0 = Math.hypot(p1[0] - p2[0], p1[1] - p2[1]); zoom0 = camZoom; } try { cv.setPointerCapture(e.pointerId); } catch (er) {} });
   cv.addEventListener('pointermove', e => { const pr = ptrs.get(e.pointerId); if (!pr) return; const dx = e.clientX - pr[0], dy = e.clientY - pr[1]; ptrs.set(e.pointerId, [e.clientX, e.clientY]);
-    if (ptrs.size >= 2) { const [p1, p2] = [...ptrs.values()], dd = Math.hypot(p1[0] - p2[0], p1[1] - p2[1]); if (pinch0 > 10) camZoom = Math.max(0.5, Math.min(1.9, zoom0 * pinch0 / Math.max(10, dd))); dragged = true; down = null; camChanged(); return; }
+    if (ptrs.size >= 2) { const [p1, p2] = [...ptrs.values()], dd = Math.hypot(p1[0] - p2[0], p1[1] - p2[1]); if (pinch0 > 10) camZoom = Math.max(0.5, Math.min(zoomMax, zoom0 * pinch0 / Math.max(10, dd))); dragged = true; down = null; camChanged(); return; }
     if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 10) dragged = true;
-    if (dragged && (e.pointerType !== 'mouse' || e.buttons)) { camYaw -= dx * 0.008; camPitch = Math.max(-0.4, Math.min(0.6, camPitch - dy * 0.004)); camChanged(); } });
+    if (dragged && (e.pointerType !== 'mouse' || e.buttons)) { camYaw -= dx * 0.008; camPitch = Math.max(-0.4, Math.min(pitchMax, camPitch - dy * 0.004)); camChanged(); } });
   const ptrEnd = e => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch0 = 0; };
   cv.addEventListener('pointercancel', ptrEnd);
-  cv.addEventListener('wheel', e => { e.preventDefault(); camZoom = Math.max(0.5, Math.min(1.9, camZoom * Math.exp(e.deltaY * 0.0012))); camChanged(); }, { passive: false });
+  cv.addEventListener('wheel', e => { e.preventDefault(); camZoom = Math.max(0.5, Math.min(zoomMax, camZoom * Math.exp(e.deltaY * 0.0012))); camChanged(); }, { passive: false });
   addEventListener('keydown', e => { if (!on || typing() || window.__fullUI || e.ctrlKey || e.metaKey) return; if (e.code === 'KeyQ') { camYaw += 0.12; camChanged(); } else if (e.code === 'KeyE') { camYaw -= 0.12; camChanged(); } });
   cv.addEventListener('pointerup', e => { ptrEnd(e);
     if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 10) return; down = null;
@@ -2001,7 +2001,7 @@ window.makeWorld = function (o) {
   let qT = 0, qN = 0, qW = 0, qBad = 0, qStart = performance.now();
   let on = true, W = 0, H2 = 0, prev = performance.now(), nearK = '', snapCam = true, wasInside = false, inKar = false;
   const camOff = new T.Vector3(0, 9, 13.5), camIn = new T.Vector3(0, 6.2, 7.2), camPos = new T.Vector3(0, 9, 24), look = new T.Vector3(0, 2, 0);
-  let camK = 1, baseFov = 48, camYaw = 0, camPitch = 0, camZoom = 1, inYaw = null;
+  let camK = 1, baseFov = 48, camYaw = 0, camPitch = 0, camZoom = 1, inYaw = null, zoomMax = 1.9, pitchMax = 0.6;
   const ro = new ResizeObserver(() => { W = el.clientWidth; H2 = el.clientHeight; r.setSize(W, H2, false);
     const asp = W / Math.max(H2, 1); cam.aspect = asp; baseFov = asp < 0.9 ? 60 : 48; cam.fov = baseFov; cam.updateProjectionMatrix(); camK = asp < 1 ? Math.min(1.45, 0.95 / asp) : 1; });
   ro.observe(el);
@@ -2248,10 +2248,15 @@ window.makeWorld = function (o) {
     const want = SS ? new T.Vector3(SS.cam[0], F[SS.f] + SS.cam[1], SS.cam[2]) : new T.Vector3(meA.pos.x, F[f], meA.pos.z).add(off);
     if (kick && t - kick.t < 0.4 && kick.a === meA) want.x += Math.sin(t * 60) * 0.15;
     let lookT = SS ? new T.Vector3(SS.look[0], F[SS.f] + SS.look[1], SS.look[2]) : new T.Vector3(inside || roofMe || onBeachX(meA.pos.z) ? meA.pos.x : meA.pos.x * 0.85, F[f] + (inside || roofMe ? 1 : 2.2), meA.pos.z + (onBeachX(meA.pos.z) && !inside && !roofMe ? 6 : -(inside || roofMe ? 2.5 : 6)));   /* 바닷가에선 바다(남쪽)를 봄 */
+    /* 어디서 얼마나 멀리 볼 수 있나: 옥상·테라스는 멀리, 마당은 조금, 바닷가는 거의 그대로 (바다에서 마당 안이 보이지 않게), 집 안은 1.25 */
+    { const onB = f === 0 && onBeachX(meA.pos.z);
+      zoomMax = roofMe ? 1.9 : inside ? 1.25 : onB ? 1.08 : 1.3; pitchMax = onB ? 0.12 : 0.6;
+      if (camZoom > zoomMax || camPitch > pitchMax) { camZoom = Math.min(camZoom, zoomMax); camPitch = Math.min(camPitch, pitchMax); camChanged(); } }
     if (camYaw || camPitch || camZoom !== 1) {   /* 손가락·마우스로 돌린 각도와 확대/축소 적용 (앉았을 땐 보는 곳, 아니면 내 캐릭터를 중심으로 회전) */
-      const pv = SS ? lookT.clone() : new T.Vector3(meA.pos.x, F[f] + 1.2, meA.pos.z), cy = Math.cos(camYaw), sy = Math.sin(camYaw), zk = inside && !roofMe ? Math.min(camZoom, 1.25) : camZoom;
+      const pv = SS ? lookT.clone() : new T.Vector3(meA.pos.x, F[f] + 1.2, meA.pos.z), cy = Math.cos(camYaw), sy = Math.sin(camYaw), zk = camZoom;
       const rot = v => { const x = v.x * cy + v.z * sy, z = -v.x * sy + v.z * cy; v.x = x; v.z = z; return v; };
-      const d = rot(want.clone().sub(pv)); d.y = Math.max(0.6, d.y * (1 + camPitch * 1.6)); d.multiplyScalar(zk); want.copy(pv).add(d);
+      const d = rot(want.clone().sub(pv)); d.y = Math.max(0.6, d.y * (1 + camPitch * 1.6)); d.multiplyScalar(zk);
+      if (f === 0 && !SS && onBeachX(meA.pos.z)) { const t = (1 - Math.cos(camYaw)) / 2; d.y = d.y * (1 - t) + 1.35 * t; }   /* 바닷가에서 집 쪽을 보면 눈높이로 낮춤: 울타리 너머 마당 안은 안 보이고 집·옥상만 */ want.copy(pv).add(d);
       lookT = pv.clone().add(rot(lookT.clone().sub(pv))); }
     let balFP = false;
     if (!SS && onBalc(meA.pos.x, meA.pos.z, f)) {   /* 테라스에서 시점을 집 쪽으로 돌리면 카메라가 벽 안으로 들어가지 않게: 내 뒤(벽 앞)로 붙여 마당 쪽을 내다봄 */
