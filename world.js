@@ -38,6 +38,7 @@ window.makeWorld = function (o) {
   const HX0 = -10, HX1 = 10, HZ0 = -16, HZ1 = -6, HW = 20, HD = 10, HCZ = -11;   /* 집 바깥 경계 */
   /* floor 값 2는 다락과 옥상이 같이 씀 (높이가 같음). 다락방 벽 밖이면 옥상 */
   const onRoof = (x, z, f) => f === 2 && x < 200 && !(x > -3 && x < 3 && z > -15.7 && z < -11.5);
+  const onBalc = (x, z, f) => f === 1 && x < 200 && z > -6.2;   /* 2층 왼쪽 발코니·가운데 테라스 (집 앞면 HZ1=-6 바깥) */
   const insideHouse = (x, z) => x > HX0 && x < HX1 && z > HZ0 && z < HZ1;
 
   /* 땅·잔디·디딤돌 */
@@ -239,7 +240,7 @@ window.makeWorld = function (o) {
     const glassRail = (x0, z0, x1, z1, y, grp) => { const L = Math.hypot(x1 - x0, z1 - z0), ry = Math.atan2(-(z1 - z0), x1 - x0), g = new T.Group(); g.position.set((x0 + x1) / 2, y, (z0 + z1) / 2); g.rotation.y = ry; (grp || PG).add(g);
       add(new T.PlaneGeometry(L, 0.95), GLS, 0, 0.52, 0, g); box(L + 0.04, 0.05, 0.07, FR2, 0, 1.02, 0, g); box(L, 0.07, 0.1, FR2, 0, 0.035, 0, g);
       const n = Math.max(2, Math.round(L / 1.25)); for (let k = 0; k <= n; k++) { const x = -L / 2 + k * L / n; box(0.05, 1.0, 0.05, FR2, x, 0.5, 0.05, g); [0.3, 0.75].forEach(yy => box(0.07, 0.07, 0.06, FR2, x, yy, 0.03, g)); } };
-    const Y1 = 2.95, Y2 = 4.15, ZF = HZ1 + 1.2;            /* 사진처럼 두꺼운 2층 바닥 띠 */ //            /* 2층 슬래브 밑·위, 2층 앞면 */
+    const Y1 = 2.95, Y2 = F[1] - 0.01, ZF = HZ1 + 1.2;            /* 사진처럼 두꺼운 2층 바닥 띠 */ //            /* 2층 슬래브 밑·위, 2층 앞면 */
     /* ── 1층 벽 ── */
     clad('stucco', 8.55, H, -5.725, H / 2, HZ1 + o, 0, G.g1f, sk); clad('slat', 2.9, Y1, 0, Y1 / 2, HZ1 + o, 0, G.g1f, 0.9); clad('gbrick', 7.95, Y1, 5.425, Y1 / 2, HZ1 + o, 0, G.g1f, 1.6);
     /* 현관 홈: 양옆 벽(바깥 스타코·안쪽 나무) + 나무 천장 + 천장 등 */
@@ -275,14 +276,14 @@ window.makeWorld = function (o) {
       const so = add(new T.PlaneGeometry(OW, LD), WD, OX, OPT - 0.006, -LD / 2, LB); so.rotation.x = Math.PI / 2;   /* 나무 천장 */
       [-0.3, 0.3].forEach(k => { const d = add(new T.CircleGeometry(0.07, 12), pm(M(0xfff6dc, 0xffe2a8, 1.2)), OX + k * OW, OPT - 0.012, -0.45, LB); d.rotation.x = Math.PI / 2; });
       flat(add(new T.PlaneGeometry(OW, LD), pm(new T.MeshStandardMaterial({ map: xtex('deck', 2, 0.6), roughness: 0.9 })), OX, Y2 + 0.006, -LD / 2, LB));
-      win(OX - OW / 2 + 1.55, 5.75, -LD + 0.02, 0, 2.7, 2.95, LB, { glass: WG2, fr: FR2, mid: 0.85, nosill: true });  /* 큰 통창 (왼쪽), 오른쪽은 벽돌 */
+      win(OX - OW / 2 + 1.55, (Y2 + 7.225) / 2, -LD + 0.02, 0, 2.7, 7.225 - Y2, LB, { glass: WG2, fr: FR2, mid: 0.85, nosill: true });  /* 큰 통창 (왼쪽), 오른쪽은 벽돌 */
       glassRail(-W + JL, -0.14, -JR, -0.14, Y2, LB); }
     /* ── 2층 가운데: 들어간 테라스 ── */
     prism([[LX1, HZ1], [2.6, HZ1], [2.6, ZF], [LX1, ZF]], Y1, Y2, SU);
     flatPoly([[LX1, HZ1], [2.6, HZ1], [2.6, ZF], [LX1, ZF]], Y2 + 0.005, pm(new T.MeshStandardMaterial({ map: xtex('deck', 2.5, 0.6), roughness: 0.9 })));
     glassRail(LX1, ZF - 0.1, 2.6, ZF - 0.1, Y2);
     clad('stucco', 5.2, F[2] - Y1 + 0.42, 0, (Y1 + F[2] + 0.42) / 2, HZ1 + o, 0, G.g2f, sk);
-    win(0, 5.4, HZ1 + 0.02, 0, 3.8, 2.3, PG, { glass: WG2, fr: FR2, mid: false, mids: [-0.95, 0.95], nosill: true });
+    win(0, (Y2 + 6.55) / 2, HZ1 + 0.02, 0, 3.8, 6.55 - Y2, PG, { glass: WG2, fr: FR2, mid: false, mids: [-0.95, 0.95], nosill: true });
     box(4.6, 0.08, 0.75, CAPM, 0, 6.85, HZ1 + 0.375, PG);   /* 얇은 차양 */
     /* ── 2층 오른쪽: 튀어나온 상자 + 두꺼운 검은 테 창 ── */
     prism([[2.6, HZ1], [HX1, HZ1], [HX1, ZF], [2.6, ZF]], Y1, 8.4, SU);
@@ -1223,11 +1224,26 @@ window.makeWorld = function (o) {
   const TWA = 22 * Math.PI / 180, TWC = Math.cos(TWA), TWS = Math.sin(TWA);
   function tower(p, rr) { const dx = p.x + 2.6, dz = p.z + 4.8, lx = dx * TWC - dz * TWS, lz = dx * TWS + dz * TWC, ox = lx - rr, oz = -4.6 - rr - lz;   /* ox: 오른쪽 면까지, oz: 뒷면까지 (둘 다 음수면 상자 안) */
     if (ox >= 0 || oz >= 0) return; if (ox > oz) { p.x -= ox * TWC; p.z += ox * TWS; } else { p.x += oz * TWS; p.z += oz * TWC; } }
+  /* 2층 바깥: 가운데 테라스(통창 문 폭 3.2로 드나듦) · 왼쪽 22° 틀어진 발코니(큰 통창 쪽 통로로 드나듦). 처리했으면 true */
+  function balc1(p) {
+    const cl = (v, a, b) => Math.max(a, Math.min(b, v));
+    { const dx = p.x + 2.6, dz = p.z + 4.8; let lx = dx * TWC - dz * TWS, lz = dx * TWS + dz * TWC;
+      if (lz > -4.6 && lz < 0.3 && lx > -5.1 && lx < 0.1 && (lz > -1.5 || (lx > -4.5 && lx < -2.3))) {
+        if (lz < -1.15 && (lx < -4.4 || lx > -2.4)) { if (lz > -1.5) lz = -1.15; else lx = cl(lx, -4.4, -2.4); }
+        lx = cl(lx, lz < -1.15 ? -4.4 : -4.65, lz < -1.15 ? -2.4 : -0.62); lz = Math.min(lz, -0.44);
+        p.x = -2.6 + lx * TWC + lz * TWS; p.z = -4.8 - lx * TWS + lz * TWC;
+        return p.z > BOUND[1][3]; } }
+    if (p.x > -2.62 && p.x < 2.62) {
+      if (p.z < -6.0) { if (Math.abs(p.x) > 1.6) { p.z = p.z > -6.225 ? -6.0 : BOUND[1][3]; if (p.z <= BOUND[1][3]) return false; } else { p.z = Math.min(p.z, -5.2); return true; } }
+      p.x = cl(p.x, -2.3, 2.3); p.z = Math.min(p.z, -5.2); return true; }
+    return false;
+  }
   function resolve(p, f, rr) {
     /* 대문(가운데 폭 1.8)으로 마당 ↔ 바닷가를 걸어서 오감. 울타리 다른 곳은 막힘 */
     if (BEACH && f === 0 && p.z > 15.9) { if (Math.abs(p.x) <= 0.9) { if (p.z <= BEACH.isOnZ + 0.02) return; }
       else if (p.z <= BEACH.isOnZ + 0.05) { p.z = p.z > (15.9 + BEACH.isOnZ) / 2 ? BEACH.isOnZ + 0.06 : 15.9; if (p.z <= 15.9) return; } }
     if (onBeachX(p.z)) { BEACH.resolve(p, rr); return; }
+    if (f === 1 && p.z > BOUND[1][3] && balc1(p)) return p;
     const rf = onRoof(p.x, p.z, f), b = rf ? ROOF_B : BOUND[f], ob = rf ? ROOF_O : OBS[f]; p.x = Math.max(b[0], Math.min(b[1], p.x)); p.z = Math.max(b[2], Math.min(b[3], p.z));
     for (let it = 0; it < 2; it++) {
       for (const [x0, x1, z0, z1] of ob) { const cx = Math.max(x0, Math.min(x1, p.x)), cz = Math.max(z0, Math.min(z1, p.z)); let dx = p.x - cx, dz = p.z - cz; const d = Math.hypot(dx, dz);
@@ -2094,7 +2110,7 @@ window.makeWorld = function (o) {
     if (nk === 'fire' && !FIRE.lit) nk = 'firelight';
     if (nk !== nearK) { nearK = nk; o.near(nk ? (EXTRA[nk] || ZONES.find(z => z.k === nk)) : null); }
     /* 실내: 위층과 앞벽 숨기기 */
-    const roofMe = onRoof(meA.pos.x, meA.pos.z, meA.floor), inside = !roofMe && (meA.floor > 0 || insideHouse(meA.pos.x, meA.pos.z));
+    const roofMe = onRoof(meA.pos.x, meA.pos.z, meA.floor) || onBalc(meA.pos.x, meA.pos.z, meA.floor), inside = !roofMe && (meA.floor > 0 || insideHouse(meA.pos.x, meA.pos.z));
     const f = meA.floor;
     G.g1f.visible = !inside; G.g2f.visible = !inside; G.g1.visible = !inside || f === 0; G.g2.visible = !inside || f >= 1; G.roof.visible = !inside || f >= 2;
     G.gA.visible = !inside || f >= 2; G.i1.visible = inside && f === 0; G.i2.visible = inside && f >= 1; G.iA.visible = roofMe || (inside && f >= 2); G.gAf.visible = !inside; G.gAr.visible = !inside; G.ext.visible = !inside; OUTL.visible = !inside; snow.visible = SNOWING && !inside;
@@ -2163,7 +2179,7 @@ window.makeWorld = function (o) {
       hearts.forEach((h, i) => { h.rotation.y = t * 1.5 + i; });
     }
     snow.position.set(meA.pos.x, 0, meA.pos.z);
-    { const rf = onRoof(meA.pos.x, meA.pos.z, meA.floor), ih = !rf && (meA.floor > 0 || insideHouse(meA.pos.x, meA.pos.z)) && !onBeachX(meA.pos.z); rainTick(dt, ih); if (window.Sound && Sound.amb && (t - (window.__rainS || 0) > 0.3)) { window.__rainS = t; Sound.amb('rain', RAIN.lv * (ih ? 0.4 : 1)); } }
+    { const rf = onRoof(meA.pos.x, meA.pos.z, meA.floor) || onBalc(meA.pos.x, meA.pos.z, meA.floor), ih = !rf && (meA.floor > 0 || insideHouse(meA.pos.x, meA.pos.z)) && !onBeachX(meA.pos.z); rainTick(dt, ih); if (window.Sound && Sound.amb && (t - (window.__rainS || 0) > 0.3)) { window.__rainS = t; Sound.amb('rain', RAIN.lv * (ih ? 0.4 : 1)); } }
     if (G.i1.visible && t - tvLast > 1 / 15) { tvLast = t; drawTV(t); tvTex.needsUpdate = true; }
     tickSky(t); stars.position.copy(cam.position);
     if (window.Sound && Sound.amb && (t - (window.__ambT || 0) > 0.2)) { window.__ambT = t; const bx = onBeachX(meA.pos.z);
@@ -2204,7 +2220,7 @@ window.makeWorld = function (o) {
     if (snapCam) { camPos.copy(want); snapCam = false; } else camPos.lerp(want, Math.min(1, dt * (inside || roofMe ? 5 : 3)));
     look.lerp(lookT, Math.min(1, dt * 5));
     { const fv = SS && SS.fov ? SS.fov : baseFov; if (Math.abs(cam.fov - fv) > 0.05) { cam.fov += (fv - cam.fov) * Math.min(1, dt * 5); cam.updateProjectionMatrix(); } }
-    { const onP = !inside && f === 0 && meA.pos.z > -6.4 && meA.pos.z < -1.5 && Math.abs(meA.pos.x) < 11.5, onT = roofMe && ((meA.pos.x < 0.5 && meA.pos.z > -13.2) || (meA.pos.x > 2.2 && meA.pos.z > -11.6)), po = onP ? 0.15 : onT ? 0.3 : 1;   /* onT: 옥상에서 앞쪽 상자들이 나를 가릴 때 */ porchMats.forEach(m => { const bs = m.userData.base || 1, tg = po * bs; m.opacity += (tg - m.opacity) * Math.min(1, dt * 6); m.depthWrite = bs === 1 && m.opacity > 0.95; }); }
+    { const onP = !inside && f === 0 && meA.pos.z > -6.4 && meA.pos.z < -1.5 && Math.abs(meA.pos.x) < 11.5, onT = roofMe && f === 2 && ((meA.pos.x < 0.5 && meA.pos.z > -13.2) || (meA.pos.x > 2.2 && meA.pos.z > -11.6)), po = onP ? 0.15 : onT ? 0.3 : 1;   /* onT: 옥상에서 앞쪽 상자들이 나를 가릴 때 */ porchMats.forEach(m => { const bs = m.userData.base || 1, tg = po * bs; m.opacity += (tg - m.opacity) * Math.min(1, dt * 6); m.depthWrite = bs === 1 && m.opacity > 0.95; }); }
     { const ts = ltTree.scale.x, c = v3.set(lt.position.x, ltTree.position.y + 1.2 * ts, lt.position.z), R = 0.95 * ts + 0.3, A = camPos, Bp = new T.Vector3(meA.pos.x, F[f] + 1, meA.pos.z);
       const ab = Bp.clone().sub(A), u = Math.max(0, Math.min(1, c.clone().sub(A).dot(ab) / Math.max(1e-6, ab.lengthSq()))), d = A.clone().addScaledVector(ab, u).distanceTo(c);
       const want2 = !inside && d < R ? 0.1 : 1; LEAFM.opacity += (want2 - LEAFM.opacity) * Math.min(1, dt * 6); [LEAFM, TRUNKM, HEARTM, GOLDM].forEach(m => { m.opacity = LEAFM.opacity; m.depthWrite = LEAFM.opacity > 0.95; }); heartShine.opacity = 0.55 * LEAFM.opacity; }
