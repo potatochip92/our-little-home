@@ -1821,7 +1821,7 @@ window.makeWorld = function (o) {
     arm: { f: 1, slots: [[-4.26, -12.22]], rot: Math.atan2(-0.921, -0.389), stand: [-5.3, -12.6], cam: [-3.45, 3.0, -11.27], look: [-7.7, 0.55, -13.5], fov: 74 },
     attic: { f: 2, slots: [[0.8, -15.05], [1.6, -15.05]], rot: 0, stand: [1.2, -14.25], cam: [-0.9, 2.0, -11.8], look: [1.3, 0.5, -15.0], fov: 74 },
     fire: { f: 0, slots: [[-10.85, 15.15], [-9.15, 15.15]], rot: Math.PI, stand: [-10, 16.0], cam: [-10, 2.3, 17.6], look: [-10, 0.8, 11.6], fov: 62 },
-    roofbench: { f: 2, slots: [[-0.42, -6.67], [0.42, -6.67]], rot: 0, stand: [0, -7.6], cam: [-1.3, 4.9, -9.6], look: [2.4, -6.0, 11.0], fov: 68 },
+    roofbench: { f: 2, slots: [[-0.42, -6.67], [0.42, -6.67]], rot: 0, stand: [0, -7.6], cam: [0, 4.1, -9.4], look: [0, -5.6, 8.0], fov: 64 },
     bench: { f: 0, slots: [[-5.62, 13.72], [-4.78, 13.72]], rot: Math.PI, stand: [-5.2, 12.8], cam: [-5.2, 3.3, 16.1], look: [-1.0, 1.2, 2.0], fov: 70 } };
   if (BEACH) { Object.assign(SEATS, BEACH.SEATS); BEACH.ZONES.forEach(z => ZONES.push(z)); }
   function seat(key) {
