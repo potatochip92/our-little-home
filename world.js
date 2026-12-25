@@ -2266,6 +2266,18 @@ window.makeWorld = function (o) {
       if (inw > room) { const hx = v.x, hz = v.z, hl = Math.hypot(hx, hz) || 1, k = room / inw; balFP = room < 1.1;   /* 너무 가까우면 내 캐릭터는 숨김 (머리가 화면을 가림) */
         want.set(pv.x + hx * k, F[f] + 2.35, pv.z + hz * k);
         lookT = new T.Vector3(want.x - hx / hl * 12, F[f] + 0.4, want.z - hz / hl * 12); } }
+    /* 마당·옥상에서 시점을 돌렸을 때 집(마당) 또는 다락방·옥상 위 덩어리(옥상)가 카메라와 나 사이를 막으면, 막히기 바로 앞으로 카메라를 당김 */
+    const camBoxes = !SS && f === 0 && !inside && !onBeachX(meA.pos.z) ? [[HX0 - 0.35, HX1 + 0.35, -0.5, 10.6, HZ0 - 0.35, HZ1 + 0.35]]
+      : !SS && f === 2 && roofMe ? [[AX0 - 0.85, AX1 + 0.85, F[2] - 0.5, F[2] + 3.6, AZ0 - 0.85, AZ1 + 0.85], [2.57 - 0.3, 10.1 + 0.3, F[2] - 0.5, 8.7, -8.63 - 0.3, -4.5 + 0.3]] : null;
+    if (camBoxes) {
+      const pv = new T.Vector3(meA.pos.x, F[f] + 1.2, meA.pos.z), v = want.clone().sub(pv); let tm = 1;
+      camBoxes.forEach(([x0, x1, y0, y1, z0, z1]) => { let t0 = 0, t1 = 1, hit = true;
+        [[pv.x, v.x, x0, x1], [pv.y, v.y, y0, y1], [pv.z, v.z, z0, z1]].forEach(([o, dv, lo, hi]) => { if (!hit) return; if (Math.abs(dv) < 1e-6) { if (o < lo || o > hi) hit = false; return; }
+          let a = (lo - o) / dv, b = (hi - o) / dv; if (a > b) [a, b] = [b, a]; t0 = Math.max(t0, a); t1 = Math.min(t1, b); if (t0 > t1) hit = false; });
+        if (hit && t0 > 0 && t0 < tm) tm = t0; });
+      if (tm < 1) { const hl = Math.hypot(v.x, v.z) || 1, room = tm * hl;
+        if (room > 4.5) want.set(pv.x + v.x * tm, Math.max(pv.y + v.y * tm, F[f] + 2.2), pv.z + v.z * tm);
+        else { balFP = room < 3; want.set(pv.x + v.x * tm, F[f] + 2.35, pv.z + v.z * tm); lookT = new T.Vector3(want.x - v.x / hl * 12, F[f] + 0.4, want.z - v.z / hl * 12); } } }
     meA.g.visible = !balFP;
     if (snapCam) { camPos.copy(want); snapCam = false; } else camPos.lerp(want, Math.min(1, dt * (inside || roofMe ? 5 : 3)));
     look.lerp(lookT, Math.min(1, dt * 5));
