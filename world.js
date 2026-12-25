@@ -1876,8 +1876,23 @@ window.makeWorld = function (o) {
   const ray = new T.Raycaster(), mv = new T.Vector2();
   const ndc = e => { const b = cv.getBoundingClientRect(); mv.set(((e.clientX - b.left) / b.width) * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1); ray.setFromCamera(mv, cam); };
   let down = null;
-  cv.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
-  cv.addEventListener('pointerup', e => {
+  /* 시야: 한 손가락(또는 마우스) 끌기 = 돌리기, 두 손가락 = 확대/축소, 마우스 휠 = 확대/축소, Q·E = 돌리기 */
+  const camReset = document.createElement('button'); camReset.type = 'button'; camReset.className = 'camreset'; camReset.textContent = '↺ 시점'; camReset.hidden = true;
+  camReset.style.cssText = 'position:absolute;right:12px;top:12px;z-index:6;border:0;border-radius:999px;padding:7px 12px;background:rgba(40,30,30,.62);color:#fff;font:inherit;font-size:13px;cursor:pointer';
+  (cv.parentElement || document.body).appendChild(camReset); camReset.addEventListener('click', () => { camYaw = 0; camPitch = 0; camZoom = 1; camReset.hidden = true; });
+  const camChanged = () => { camReset.hidden = !(Math.abs(camYaw) > 0.02 || Math.abs(camPitch) > 0.02 || Math.abs(camZoom - 1) > 0.03); };
+  const ptrs = new Map(); let pinch0 = 0, zoom0 = 1, dragged = false;
+  cv.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; ptrs.set(e.pointerId, [e.clientX, e.clientY]); dragged = false;
+    if (ptrs.size === 2) { const [p1, p2] = [...ptrs.values()]; pinch0 = Math.hypot(p1[0] - p2[0], p1[1] - p2[1]); zoom0 = camZoom; } try { cv.setPointerCapture(e.pointerId); } catch (er) {} });
+  cv.addEventListener('pointermove', e => { const pr = ptrs.get(e.pointerId); if (!pr) return; const dx = e.clientX - pr[0], dy = e.clientY - pr[1]; ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+    if (ptrs.size >= 2) { const [p1, p2] = [...ptrs.values()], dd = Math.hypot(p1[0] - p2[0], p1[1] - p2[1]); if (pinch0 > 10) camZoom = Math.max(0.5, Math.min(1.9, zoom0 * pinch0 / Math.max(10, dd))); dragged = true; down = null; camChanged(); return; }
+    if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 10) dragged = true;
+    if (dragged && (e.pointerType !== 'mouse' || e.buttons)) { camYaw -= dx * 0.008; camPitch = Math.max(-0.4, Math.min(0.6, camPitch - dy * 0.004)); camChanged(); } });
+  const ptrEnd = e => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch0 = 0; };
+  cv.addEventListener('pointercancel', ptrEnd);
+  cv.addEventListener('wheel', e => { e.preventDefault(); camZoom = Math.max(0.5, Math.min(1.9, camZoom * Math.exp(e.deltaY * 0.0012))); camChanged(); }, { passive: false });
+  addEventListener('keydown', e => { if (!on || typing() || window.__fullUI || e.ctrlKey || e.metaKey) return; if (e.code === 'KeyQ') { camYaw += 0.12; camChanged(); } else if (e.code === 'KeyE') { camYaw -= 0.12; camChanged(); } });
+  cv.addEventListener('pointerup', e => { ptrEnd(e);
     if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 10) return; down = null;
     ndc(e);
     if (meA.floor === 0) {
@@ -1982,7 +1997,7 @@ window.makeWorld = function (o) {
   let qT = 0, qN = 0, qW = 0, qBad = 0, qStart = performance.now();
   let on = true, W = 0, H2 = 0, prev = performance.now(), nearK = '', snapCam = true, wasInside = false, inKar = false;
   const camOff = new T.Vector3(0, 9, 13.5), camIn = new T.Vector3(0, 6.2, 7.2), camPos = new T.Vector3(0, 9, 24), look = new T.Vector3(0, 2, 0);
-  let camK = 1, baseFov = 48;
+  let camK = 1, baseFov = 48, camYaw = 0, camPitch = 0, camZoom = 1;
   const ro = new ResizeObserver(() => { W = el.clientWidth; H2 = el.clientHeight; r.setSize(W, H2, false);
     const asp = W / Math.max(H2, 1); cam.aspect = asp; baseFov = asp < 0.9 ? 60 : 48; cam.fov = baseFov; cam.updateProjectionMatrix(); camK = asp < 1 ? Math.min(1.45, 0.95 / asp) : 1; });
   ro.observe(el);
@@ -2106,6 +2121,7 @@ window.makeWorld = function (o) {
     const t = now / 1000;
     let kx = (keys.r ? 1 : 0) - (keys.l ? 1 : 0), kz = (keys.d ? 1 : 0) - (keys.u ? 1 : 0);
     if (jv && Math.hypot(jv.x, jv.z) > 0.18) { kx = jv.x; kz = jv.z; }
+    if (camYaw) { const c = Math.cos(camYaw), sn = Math.sin(camYaw), x2 = kx * c + kz * sn; kz = -kx * sn + kz * c; kx = x2; }   /* 화면을 돌려도 방향키는 화면 기준 */
     if (kx || kz) { const l = Math.hypot(kx, kz); if (meA.seat) seat(null); meA.sit = false; meA.scope = false; if (meA.lie) lie(false); if (meA.bath) bath(false); meA.tgt.copy(meA.pos).add(new T.Vector3(kx / l, 0, kz / l).multiplyScalar(0.6)); meA.hasTgt = true; }
     step(meA, dt, true); pose(meA, now, dt);
     others.forEach(a => { step(a, dt, false); pose(a, now, dt); });
@@ -2223,8 +2239,14 @@ window.makeWorld = function (o) {
     const SS = meA.sit && meA.seat ? SEATS[meA.seat] : null;
     const want = SS ? new T.Vector3(SS.cam[0], F[SS.f] + SS.cam[1], SS.cam[2]) : new T.Vector3(meA.pos.x, F[f], meA.pos.z).add(off);
     if (kick && t - kick.t < 0.4 && kick.a === meA) want.x += Math.sin(t * 60) * 0.15;
+    let lookT = SS ? new T.Vector3(SS.look[0], F[SS.f] + SS.look[1], SS.look[2]) : new T.Vector3(inside || roofMe || onBeachX(meA.pos.x) ? meA.pos.x : meA.pos.x * 0.85, F[f] + (inside || roofMe ? 1 : 2.2), meA.pos.z - (inside || roofMe ? 2.5 : 6));
+    if (camYaw || camPitch || camZoom !== 1) {   /* 손가락·마우스로 돌린 각도와 확대/축소 적용 (앉았을 땐 보는 곳, 아니면 내 캐릭터를 중심으로 회전) */
+      const pv = SS ? lookT.clone() : new T.Vector3(meA.pos.x, F[f] + 1.2, meA.pos.z), cy = Math.cos(camYaw), sy = Math.sin(camYaw), zk = inside && !roofMe ? Math.min(camZoom, 1.25) : camZoom;
+      const rot = v => { const x = v.x * cy + v.z * sy, z = -v.x * sy + v.z * cy; v.x = x; v.z = z; return v; };
+      const d = rot(want.clone().sub(pv)); d.y = Math.max(0.6, d.y * (1 + camPitch * 1.6)); d.multiplyScalar(zk); want.copy(pv).add(d);
+      lookT = pv.clone().add(rot(lookT.clone().sub(pv))); }
     if (snapCam) { camPos.copy(want); snapCam = false; } else camPos.lerp(want, Math.min(1, dt * (inside || roofMe ? 5 : 3)));
-    look.lerp(SS ? new T.Vector3(SS.look[0], F[SS.f] + SS.look[1], SS.look[2]) : new T.Vector3(inside || roofMe || onBeachX(meA.pos.x) ? meA.pos.x : meA.pos.x * 0.85, F[f] + (inside || roofMe ? 1 : 2.2), meA.pos.z - (inside || roofMe ? 2.5 : 6)), Math.min(1, dt * 5));
+    look.lerp(lookT, Math.min(1, dt * 5));
     { const fv = SS && SS.fov ? SS.fov : baseFov; if (Math.abs(cam.fov - fv) > 0.05) { cam.fov += (fv - cam.fov) * Math.min(1, dt * 5); cam.updateProjectionMatrix(); } }
     { const onP = !inside && f === 0 && meA.pos.z > -6.4 && meA.pos.z < -1.5 && Math.abs(meA.pos.x) < 11.5, onT = roofMe && ((meA.pos.x < 0.5 && meA.pos.z > -13.2) || (meA.pos.x > 2.2 && meA.pos.z > -11.6)), po = onP ? 0.15 : onT ? 0.3 : 1;   /* onT: 옥상에서 앞쪽 상자들이 나를 가릴 때 */ porchMats.forEach(m => { const bs = m.userData.base || 1, tg = po * bs; m.opacity += (tg - m.opacity) * Math.min(1, dt * 6); m.depthWrite = bs === 1 && m.opacity > 0.95; }); }
     { const ts = ltTree.scale.x, c = v3.set(lt.position.x, ltTree.position.y + 1.2 * ts, lt.position.z), R = 0.95 * ts + 0.3, A = camPos, Bp = new T.Vector3(meA.pos.x, F[f] + 1, meA.pos.z);
