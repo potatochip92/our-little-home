@@ -45,7 +45,7 @@ window.makeWorld = function (o) {
     if (stripes) for (let k = 0; k < 4; k++) { g.fillStyle = k % 2 ? 'rgba(255,255,255,.06)' : 'rgba(0,40,0,.05)'; g.fillRect(k * 64, 0, 64, 256); }
     let r = 3; const R = () => ((r = (r * 9301 + 49297) % 233280) / 233280); for (let k = 0; k < 1400; k++) { const x = R() * 256, y = R() * 256, v = R(); g.strokeStyle = v < 0.5 ? 'rgba(40,90,40,.35)' : 'rgba(190,230,150,.35)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (R() - 0.5) * 3, y - 3 - R() * 4); g.stroke(); }
     const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rx, rx); return t; };
-  flat(add(new T.PlaneGeometry(320, 320), new T.MeshStandardMaterial({ map: grassTex('#5d7a52', 60), roughness: 1 }), 0, 0, 0));
+  flat(add(new T.PlaneGeometry(320, 198), new T.MeshStandardMaterial({ map: grassTex('#5d7a52', 60), roughness: 1 }), 0, 0, -61));   /* 땅은 모래사장(z≈37)까지, 그 앞은 바다 */
   flat(add(new T.PlaneGeometry(36, 38), new T.MeshStandardMaterial({ map: grassTex('#77a065', 9, true), roughness: 1 }), 0, 0.01, -1));
   /* 판석 길: 모양·색이 조금씩 다른 돌 + 사이사이 잔디 */
   for (let i = 0; i < 9; i++) for (let k = 0; k < 2; k++) { const sh = new T.Shape(), n = 7, rr = 0.36 + ((i * 7 + k * 3) % 5) * 0.03; for (let q = 0; q < n; q++) { const a = q / n * Math.PI * 2, r2 = rr * (0.85 + ((i * 13 + q * 7 + k) % 5) * 0.05); q ? sh.lineTo(Math.cos(a) * r2 * 1.15, Math.sin(a) * r2) : sh.moveTo(Math.cos(a) * r2 * 1.15, Math.sin(a) * r2); }
@@ -848,41 +848,33 @@ window.makeWorld = function (o) {
   [[15, 12, 1.0, 0x386845], [-15, 13, 0.95, 0x2f5a3c], [-21, -14, 1.4, 0x2a5236], [22, -10, 1.5, 0x386845], [-24, 6, 1.3, 0x2f5a3c], [24, 8, 1.2, 0x2a5236], [10, -23, 1.7, 0x2f5a3c], [-10, -22, 1.6, 0x386845], [-21, -16, 1.3, 0x2f5a3c], [22, -14, 1.4, 0x386845], [-14, -12, 1.0, 0x2f5a3c]].forEach(a => tree(...a));   /* (오른쪽 뒤 소나무는 하트 교환소 자리라 뺌) */
   const HILLM = new T.MeshBasicMaterial({ color: 0x9cc3a8 });   /* 뒷산: 하늘처럼 시간에 따라 색이 바뀜 */
   [[-70, -110, 60, 14], [10, -130, 80, 18], [90, -100, 60, 13], [-130, -40, 50, 12], [140, -30, 55, 12]].forEach(([x, z, rr, h]) => { const m = add(new T.SphereGeometry(rr, 20, 12), HILLM, x, -2, z); m.scale.y = h / rr; });
-  /* ───── 대문 밖 시골 풍경: 돌길 → 2차선 시골길(가로수·전봇대) → 논 → 멀리 마을과 앞산 ───── */
-  { const ROAD_E0 = 78, ROAD = M(0x55575c), LINE = M(0xf2c94c), PATH = M(0xd9cbb4), POLE = M(0x8a7a6a), WIRE = new T.LineBasicMaterial({ color: 0x333333 });
-    flat(add(new T.PlaneGeometry(2.2, 4.2), PATH, 0, 0.015, 18.6));   /* 대문에서 길까지 돌길 */
-    flat(add(new T.PlaneGeometry(160, 4.4), ROAD, 0, 0.02, 21.4));   /* 시골길 */
-    flat(add(new T.PlaneGeometry(160, 0.12), M(0xeeeeee), 0, 0.025, 19.3)); flat(add(new T.PlaneGeometry(160, 0.12), M(0xeeeeee), 0, 0.025, 23.5));
-    { const dg = new T.PlaneGeometry(1.6, 0.14); for (let x = -78; x <= 78; x += 4) flat(add(dg, LINE, x, 0.03, 21.4)); }   /* 가운데 노란 점선 */
-    /* 논: 칸칸이 나뉜 연두·초록 논 + 사이 논두렁 */
-    { const c = document.createElement('canvas'); c.width = 512; c.height = 256; const g = c.getContext('2d'); const cols = ['#8fc26a', '#9ccc72', '#86b862', '#a7cf7c', '#93c46c'];
-      for (let i = 0; i < 8; i++) for (let j = 0; j < 4; j++) { g.fillStyle = cols[(i * 3 + j * 2) % cols.length]; g.fillRect(i * 64, j * 64, 64, 64); g.strokeStyle = 'rgba(70,90,40,.25)'; g.lineWidth = 1; for (let k = 6; k < 64; k += 6) { g.beginPath(); g.moveTo(i * 64 + 2, j * 64 + k); g.lineTo(i * 64 + 62, j * 64 + k); g.stroke(); } }
-      g.strokeStyle = '#c8b27a'; g.lineWidth = 5; for (let i = 0; i <= 8; i++) { g.beginPath(); g.moveTo(i * 64, 0); g.lineTo(i * 64, 256); g.stroke(); } for (let j = 0; j <= 4; j++) { g.beginPath(); g.moveTo(0, j * 64); g.lineTo(512, j * 64); g.stroke(); }
-      const tx = new T.CanvasTexture(c); tx.wrapS = tx.wrapT = T.RepeatWrapping; tx.repeat.set(3, 1.6);
-      flat(add(new T.PlaneGeometry(150, 40), new T.MeshStandardMaterial({ map: tx, roughness: 0.95 }), 0, 0.012, 46)); }
-    /* 가로수 (길 양쪽) */
-    const TR = new T.CylinderGeometry(0.16, 0.22, 1.6, 7), LEAF = new T.IcosahedronGeometry(1.3, 0), LEAF2 = new T.ConeGeometry(1.1, 2.6, 7);
-    for (let x = -60; x <= 60; x += 9) [[18.9, 0], [24.3, 1]].forEach(([z, side]) => { if (Math.abs(x) < 3) return; const xx = x + side * 4.5, round = ((x / 9) + side) % 2 === 0;
-      add(TR, FMc(0x7a5636), xx, 0.8, z); const lf = add(round ? LEAF : LEAF2, FMc(round ? 0x5f9f55 : 0x3f7f4a), xx, round ? 2.4 : 2.6, z); lf.rotation.y = x; });
-    /* 전봇대 + 전깃줄 */
-    const pts = []; for (let x = -66; x <= 66; x += 12) { add(new T.CylinderGeometry(0.1, 0.13, 6.5, 6), POLE, x, 3.25, 24.0); box(1.4, 0.1, 0.1, POLE, x, 6.0, 24.0); pts.push(x); }
-    [-0.55, 0, 0.55].forEach(dz => { const p = []; pts.forEach((x, i) => { if (i) { for (let k = 1; k <= 6; k++) { const xx = pts[i - 1] + (x - pts[i - 1]) * k / 6, sag = Math.sin(Math.PI * k / 6) * 0.45; p.push(xx - (x - pts[i - 1]) / 6, 6.05 - Math.sin(Math.PI * (k - 1) / 6) * 0.45, 24 + dz, xx, 6.05 - sag, 24 + dz); } } });
-      const lg = new T.BufferGeometry(); lg.setAttribute('position', new T.Float32BufferAttribute(p, 3)); sc.add(new T.LineSegments(lg, WIRE)); });
-    /* 길 끝 표지판: 동쪽 = 바닷가 가는 길 */
-    { const sg = new T.Group(); sg.position.set(ROAD_E0 - 3, 0, 24.0); sc.add(sg); box(0.12, 2.4, 0.12, POLE, 0, 1.2, 0, sg);
-      const c = document.createElement('canvas'); c.width = 256; c.height = 96; const g = c.getContext('2d'); g.fillStyle = '#2f6fb0'; g.fillRect(0, 0, 256, 96); g.fillStyle = '#fff'; g.font = 'bold 40px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('🌊 바닷가 →', 128, 50);
-      const pl = add(new T.PlaneGeometry(1.9, 0.7), new T.MeshBasicMaterial({ map: new T.CanvasTexture(c) }), 0, 2.2, 0.08, sg); pl.rotation.y = Math.PI / 4;
-      const pl2 = add(new T.PlaneGeometry(1.9, 0.7), new T.MeshBasicMaterial({ map: new T.CanvasTexture(c) }), 0, 2.2, -0.08, sg); pl2.rotation.y = Math.PI + Math.PI / 4; }
-    box(0.3, 0.9, 4.6, M(0xd8d0c4), -78.6, 0.45, 21.4);   /* 서쪽 길 끝 막이 */
-    /* 멀리 마을: 기와·슬레이트 지붕 집들 */
-    [[-38, 60, 0x4f78a8], [-22, 68, 0xb0503f], [-8, 74, 0x3f7f6a], [14, 64, 0x4f78a8], [30, 70, 0xb0503f], [46, 58, 0x6a6a72], [58, 76, 0x3f7f6a]].forEach(([x, z, rc], i) => {
-      const w = 5 + (i % 3), d = 4, rh = 1.5; box(w, 2.4, d, M(0xf1ece2), x, 1.2, z);
-      const sh = new T.Shape([new T.Vector2(-d / 2 - 0.4, 0), new T.Vector2(d / 2 + 0.4, 0), new T.Vector2(0, rh)]); const rg = new T.ExtrudeGeometry(sh, { depth: w + 0.6, bevelEnabled: false }); rg.translate(0, 0, -(w + 0.6) / 2);
-      const r = add(rg, FMc(rc), x, 2.4, z); r.rotation.y = Math.PI / 2;   /* 맞배지붕 */
-      box(0.9, 1.4, 0.05, M(0x6a4a32), x - w * 0.2, 0.7, z + d / 2 + 0.02); box(1.1, 0.8, 0.05, M(0xbcd4e6), x + w * 0.22, 1.5, z + d / 2 + 0.02); });
-    [[-30, 66], [4, 70], [38, 62], [52, 68], [-48, 72]].forEach(([x, z]) => { add(TR, FMc(0x7a5636), x, 0.8, z); add(LEAF, FMc(0x5a9450), x, 2.4, z).scale.setScalar(1.3); });
-    /* 앞산 (뒷산과 같은 색으로 시간 따라 변함) */
-    [[-60, 125, 55, 13], [20, 140, 75, 17], [100, 120, 55, 12]].forEach(([x, z, rr, h]) => { const m = add(new T.SphereGeometry(rr, 20, 12), HILLM, x, -2, z); m.scale.y = h / rr; }); }
+  /* ───── 대문 밖 바닷가: 해안도로 → 소나무 → 나무 데크 산책로 → 모래사장 → 바다 (바닷가 산책로가 집 바로 앞) ───── */
+  const FSEA = {};
+  { const ROAD = M(0x55575c), LINE = M(0xf2c94c), WL = M(0xeeeeee);
+    flat(add(new T.PlaneGeometry(220, 4.2), ROAD, 0, 0.02, 20.6));   /* 해안도로 */
+    flat(add(new T.PlaneGeometry(220, 0.12), WL, 0, 0.025, 18.65)); flat(add(new T.PlaneGeometry(220, 0.12), WL, 0, 0.025, 22.55));
+    { const dg = new T.PlaneGeometry(1.6, 0.14); for (let x = -104; x <= 104; x += 4) flat(add(dg, LINE, x, 0.03, 20.6)); }
+    /* 도로와 데크 사이 소나무 몇 그루 (바다가 가리지 않게 듬성듬성) */
+    const TR = new T.CylinderGeometry(0.14, 0.2, 2.2, 7), PN = new T.ConeGeometry(1.0, 2.0, 7);
+    [-34, -22, -13, 12, 21, 33, 46, -47].forEach((x, i) => { const z = 24.2 + (i % 2) * 0.8; add(TR, FMc(0x7a5636), x, 1.1, z).rotation.z = (i % 3 - 1) * 0.12; const p1 = add(PN, FMc(0x3f6f4a), x + (i % 3 - 1) * 0.25, 2.7, z); p1.scale.set(1.2, 0.75, 1.2); add(PN, FMc(0x4f7f55), x + (i % 3 - 1) * 0.3, 3.4, z).scale.set(0.8, 0.55, 0.8); });
+    /* 나무 데크 산책로 + 난간 */
+    { const c = document.createElement('canvas'); c.width = 256; c.height = 64; const g = c.getContext('2d'); g.fillStyle = '#b98a5e'; g.fillRect(0, 0, 256, 64); g.strokeStyle = 'rgba(80,50,30,.45)'; g.lineWidth = 2; for (let x = 0; x <= 256; x += 16) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 64); g.stroke(); }
+      const tx = new T.CanvasTexture(c); tx.wrapS = T.RepeatWrapping; tx.repeat.set(40, 1); flat(add(new T.PlaneGeometry(220, 4.0), new T.MeshStandardMaterial({ map: tx, roughness: 0.85 }), 0, 0.06, 27.6)); }
+    { const RP = new T.CylinderGeometry(0.06, 0.06, 0.9, 6), RM = M(0x8a6a48); for (let x = -108; x <= 108; x += 3) add(RP, RM, x, 0.5, 29.55);
+      box(220, 0.07, 0.07, RM, 0, 0.92, 29.55); box(220, 0.05, 0.05, RM, 0, 0.6, 29.55); }
+    /* 모래사장 (물가선 구불구불) */
+    { const sh = new T.Shape(); sh.moveTo(-110, 29.6); for (let x = -110; x <= 110; x += 2) sh.lineTo(x, 29.6); for (let x = 110; x >= -110; x -= 2) sh.lineTo(x, 39.5 + 1.2 * Math.sin(x * 0.11) + 0.6 * Math.sin(x * 0.27 + 1)); 
+      const m = new T.Mesh(new T.ShapeGeometry(sh), new T.MeshStandardMaterial({ color: 0xeadbb4, roughness: 0.95, side: T.DoubleSide })); m.rotation.x = Math.PI / 2; m.position.y = 0.03; sc.add(m); }
+    /* 바다 (물결이 천천히 흘러감) */
+    { const c = document.createElement('canvas'); c.width = 256; c.height = 256; const g = c.getContext('2d'); const gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, '#2f8fd0'); gr.addColorStop(1, '#3fa3dc'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+      g.strokeStyle = 'rgba(255,255,255,.3)'; g.lineWidth = 2; for (let k = 0; k < 14; k++) { const y = k * 18 + 6; g.beginPath(); for (let x = 0; x <= 256; x += 8) g.lineTo(x, y + Math.sin((x + k * 37) * 0.06) * 3); g.stroke(); }
+      const tx = new T.CanvasTexture(c); tx.wrapS = tx.wrapT = T.RepeatWrapping; tx.repeat.set(40, 24); FSEA.tex = tx;
+      flat(add(new T.PlaneGeometry(900, 500), new T.MeshStandardMaterial({ map: tx, roughness: 0.25, metalness: 0.15 }), 0, -0.05, 286));
+      FSEA.foam = []; for (let k = 0; k < 3; k++) { const f = flat(add(new T.PlaneGeometry(220, 0.35), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5, depthWrite: false }), 0, 0.0, 38.3 + k * 1.1)); FSEA.foam.push(f); } }
+    /* 먼바다: 작은 섬과 등대, 돛단배 */
+    { const isl = add(new T.SphereGeometry(14, 16, 10), HILLM, -46, -2, 150); isl.scale.y = 0.4; const isl2 = add(new T.SphereGeometry(9, 14, 8), HILLM, -30, -2, 160); isl2.scale.y = 0.45;
+      add(new T.CylinderGeometry(0.9, 1.2, 7, 12), M(0xffffff), 48, 3.5, 120); add(new T.CylinderGeometry(1.0, 1.0, 1.2, 12), M(0xd84a3a), 48, 7.6, 120); add(new T.ConeGeometry(1.2, 1.4, 12), M(0xd84a3a), 48, 8.9, 120);
+      const sb = new T.Group(); sb.position.set(14, 0, 70); sc.add(sb); box(2.4, 0.5, 0.8, M(0xffffff), 0, 0.25, 0, sb); const sl = add(new T.ConeGeometry(0.9, 2.6, 3), M(0xf4f0e6), 0, 1.8, 0, sb); sl.scale.z = 0.12; FSEA.boat = sb; } }
   const skySun = add(new T.SphereGeometry(6, 24, 16), new T.MeshBasicMaterial({ color: 0xfff8d0, fog: false }), -60, 60, -170);
   const skyHalo = add(new T.SphereGeometry(10, 24, 16), new T.MeshBasicMaterial({ color: 0xfff3b0, fog: false, transparent: true, opacity: 0.25 }), -60, 60, -171);
   /* 뭉게구름 */
@@ -975,9 +967,6 @@ window.makeWorld = function (o) {
   /* 바닷가 해안도로 맵 (beach.js) — 집에서 x 로 600 떨어진 곳 */
   const BEACH = window.buildBeach ? window.buildBeach({ T, sc, add, box, rbox, M, FM, Mc, FMc, flat, canTex, BRASS, CHROME, TRIM, potPlant }) : null;
   const onBeachX = x => !!BEACH && x > BEACH.BX - 200;
-  if (BEACH) { const sg = new T.Group(); sg.position.set(BEACH.BX - 88.5, 0, -27 + 3.2); sc.add(sg); box(0.12, 2.4, 0.12, M(0x8a7a6a), 0, 1.2, 0, sg);   /* 산책로 서쪽 끝: 집으로 가는 길 */
-    const c = document.createElement('canvas'); c.width = 256; c.height = 96; const g = c.getContext('2d'); g.fillStyle = '#3f7f4a'; g.fillRect(0, 0, 256, 96); g.fillStyle = '#fff'; g.font = 'bold 38px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('← 🏡 우리집', 128, 50);
-    [0.08, -0.08].forEach((dz, i) => { const pl = add(new T.PlaneGeometry(1.9, 0.7), new T.MeshBasicMaterial({ map: new T.CanvasTexture(c) }), 0, 2.2, dz, sg); pl.rotation.y = i ? Math.PI : 0; }); }
   /* 정원 장식: 새 물그릇 + 외바퀴 손수레 꽃 + 돌무더기 + 둥근 관목 + 잔디 포기 */
   { const SB = M(0xd9d2c4);
     { const bb = new T.Group(); bb.position.set(-6.4, 0, 9.4); sc.add(bb); add(new T.CylinderGeometry(0.32, 0.4, 0.1, 16), SB, 0, 0.05, 0, bb); add(new T.CylinderGeometry(0.12, 0.18, 0.8, 12), SB, 0, 0.5, 0, bb);
@@ -1261,13 +1250,8 @@ window.makeWorld = function (o) {
   const TWA = 22 * Math.PI / 180, TWC = Math.cos(TWA), TWS = Math.sin(TWA);
   function tower(p, rr) { const dx = p.x + 2.6, dz = p.z + 4.8, lx = dx * TWC - dz * TWS, lz = dx * TWS + dz * TWC, ox = lx - rr, oz = -4.6 - rr - lz;   /* ox: 오른쪽 면까지, oz: 뒷면까지 (둘 다 음수면 상자 안) */
     if (ox >= 0 || oz >= 0) return; if (ox > oz) { p.x -= ox * TWC; p.z += ox * TWS; } else { p.x += oz * TWS; p.z += oz * TWC; } }
-  /* 대문 밖: 대문(가운데 폭 1.8)으로만 드나들고, 시골길(z 19.25~23.6)은 동쪽 끝까지 걸어가면 바닷가로 이어짐 */
-  const ROAD_E = 78, ROAD_W = -78;
-  function resolveOut(p) { if (p.z > 15.9 && p.z < 19.25 && Math.abs(p.x) > 0.9) p.z = p.z < 17.5 ? 15.9 : 19.25;
-    p.z = Math.min(23.6, p.z); if (p.z >= 19.25) p.x = Math.max(ROAD_W, Math.min(ROAD_E + 1, p.x)); else p.x = Math.max(-0.9, Math.min(0.9, p.x)); }
   function resolve(p, f, rr) {
     if (onBeachX(p.x)) { BEACH.resolve(p, rr); return; }
-    if (f === 0 && p.z > 15.9 && (Math.abs(p.x) <= 0.9 || p.z > 17.5)) { resolveOut(p); return; }
     const rf = onRoof(p.x, p.z, f), b = rf ? ROOF_B : BOUND[f], ob = rf ? ROOF_O : OBS[f]; p.x = Math.max(b[0], Math.min(b[1], p.x)); p.z = Math.max(b[2], Math.min(b[3], p.z));
     for (let it = 0; it < 2; it++) {
       for (const [x0, x1, z0, z1] of ob) { const cx = Math.max(x0, Math.min(x1, p.x)), cz = Math.max(z0, Math.min(z1, p.z)); let dx = p.x - cx, dz = p.z - cz; const d = Math.hypot(dx, dz);
@@ -1835,10 +1819,6 @@ window.makeWorld = function (o) {
     if (dest === 'beach' && BEACH) { meA.pos.set(BEACH.ARRIVE.x, 0, BEACH.ARRIVE.z); meA.rot = BEACH.ARRIVE.rot; }
     else { meA.pos.set(0, 0, 12.9); meA.rot = Math.PI; runOn = false; }
     meA.tgt.copy(meA.pos); snapCam = true; lastSent = ''; return true; }
-  /* 길로 이어진 이동: 시골길 동쪽 끝 ↔ 바닷가 산책로 서쪽 끝 */
-  function walkLink(a) { if (!BEACH || a.floor !== 0) return;
-    if (!onBeachX(a.pos.x) && a.pos.z >= 19.25 && a.pos.x > ROAD_E) { a.pos.set(BEACH.BX - 87, 0, -27); a.rot = Math.PI / 2; a.tgt.copy(a.pos); a.hasTgt = false; snapCam = true; lastSent = ''; if (o.onWalkLink) o.onWalkLink('beach'); }
-    else if (onBeachX(a.pos.x) && a.pos.x - BEACH.BX < -89.5 && Math.abs(a.pos.z + 27) < 4) { a.pos.set(ROAD_E - 2.5, 0, 21.4); a.rot = -Math.PI / 2; a.tgt.copy(a.pos); a.hasTgt = false; snapCam = true; lastSent = ''; if (o.onWalkLink) o.onWalkLink('home'); } }
   let runOn = false, wasOnB = false;
   function sit(v) {
     if (v) { meA.floor = 1; meA.pos.set(-8.25, 0, -12.8); meA.tgt.copy(meA.pos); meA.hasTgt = false; meA.rot = -Math.PI / 2; meA.sit = true; meA.seat = null; }
@@ -2055,7 +2035,7 @@ window.makeWorld = function (o) {
       const sp = Math.min(dist, (isMe ? (catOn ? 8.4 : (a.swim || 0) > 0.3 ? 2.6 + (runOn ? 1.4 : 0) : runOn && onBeachX(a.pos.x) ? 7.8 : 4.2) : 6) * dt * (isMe ? 1 : Math.max(1, dist)));
       const before = a.pos.clone();
       a.pos.addScaledVector(d.normalize(), sp);
-      if (isMe) { resolve(a.pos, a.floor, 0.35); walkLink(a); if (a.pos.distanceTo(before) < sp * 0.2) { a.tgt.copy(a.pos); a.hasTgt = false; } a.rot = Math.atan2(d.x, d.z); }
+      if (isMe) { resolve(a.pos, a.floor, 0.35); if (a.pos.distanceTo(before) < sp * 0.2) { a.tgt.copy(a.pos); a.hasTgt = false; } a.rot = Math.atan2(d.x, d.z); }
     }
     if (!isMe && a.rotT != null) a.rot += (((a.rotT - a.rot + Math.PI * 3) % (Math.PI * 2)) - Math.PI) * Math.min(1, dt * 8);
     a.walk += a.moving ? dt * 9 : 0;
@@ -2207,11 +2187,12 @@ window.makeWorld = function (o) {
       hearts.forEach((h, i) => { h.rotation.y = t * 1.5 + i; });
     }
     snow.position.set(meA.pos.x, 0, meA.pos.z);
+    if (FSEA.tex) { FSEA.tex.offset.y = (t * 0.012) % 1; FSEA.foam.forEach((f, i) => { f.position.z = 38.3 + i * 1.1 + Math.sin(t * 0.8 + i * 1.7) * 0.5; f.material.opacity = 0.25 + 0.25 * (0.5 + 0.5 * Math.sin(t * 0.8 + i * 1.7)); }); FSEA.boat.position.x = 14 + Math.sin(t * 0.02) * 30; FSEA.boat.rotation.z = Math.sin(t * 1.1) * 0.05; }
     { const rf = onRoof(meA.pos.x, meA.pos.z, meA.floor), ih = !rf && (meA.floor > 0 || insideHouse(meA.pos.x, meA.pos.z)) && !onBeachX(meA.pos.x); rainTick(dt, ih); if (window.Sound && Sound.amb && (t - (window.__rainS || 0) > 0.3)) { window.__rainS = t; Sound.amb('rain', RAIN.lv * (ih ? 0.4 : 1)); } }
     if (G.i1.visible && t - tvLast > 1 / 15) { tvLast = t; drawTV(t); tvTex.needsUpdate = true; }
     tickSky(t); stars.position.copy(cam.position);
     if (window.Sound && Sound.amb && (t - (window.__ambT || 0) > 0.2)) { window.__ambT = t; const bx = onBeachX(meA.pos.x);
-      Sound.amb('sea', bx ? Math.max(0.35, Math.min(1, 1.15 - (meA.pos.z + 40) / 40)) : 0);
+      Sound.amb('sea', bx ? Math.max(0.35, Math.min(1, 1.15 - (meA.pos.z + 40) / 40)) : (meA.floor === 0 && !insideHouse(meA.pos.x, meA.pos.z)) || onRoof(meA.pos.x, meA.pos.z, meA.floor) ? Math.max(0.08, Math.min(0.35, (meA.pos.z + 8) / 60)) : 0.04);   /* 집 앞이 바다라 마당에서도 파도 소리가 은은하게 */
       const fd = Math.hypot(meA.pos.x - FIRE.x, meA.pos.z - FIRE.z); Sound.amb('fire', FIRE.lit && !bx && meA.floor === 0 && !insideHouse(meA.pos.x, meA.pos.z) ? (meA.seat === 'fire' ? 1 : Math.max(0, 1 - fd / 8)) : 0); }
     BL.tgt = SKY.k && SKY.k.night > 0.5 ? 1 : 0; if (Math.abs(BL.tgt - BL.cur) > 0.001) { BL.cur += Math.sign(BL.tgt - BL.cur) * Math.min(Math.abs(BL.tgt - BL.cur), dt * 0.6); const v = Math.max(0.01, BL.cur); BLINDS.forEach(m => { m.scale.y = v; m.userData.bar.position.y = -0.02 - m.userData.h * v; }); }
     for (let i = flyH.length - 1; i >= 0; i--) { const f = flyH[i], u = Math.max(0, Math.min(1, (t - f.userData.t0) / 0.9)), to = v3.set(meA.pos.x, F[meA.floor] + 1.4, meA.pos.z);

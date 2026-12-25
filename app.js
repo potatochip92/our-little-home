@@ -42,7 +42,7 @@ const W3 = window.makeWorld ? window.makeWorld({
   kind: 'm', el: $('#scene'),
   near: z => { if (z && isGuest() && ['board', 'desk', 'pic'].includes(z.k)) z = null; zone = z; const b = $('#near'); b.hidden = !z; if (z) b.textContent = z.label; },
   board: id => openBoard(id),
-  getMe: () => me, nm, getSt: () => myStatus, onWalkLink: d => toast(d === 'beach' ? '걸어서 바닷가 산책로에 왔어요 🌊' : '걸어서 집 앞 길로 돌아왔어요 🏡'),
+  getMe: () => me, nm, getSt: () => myStatus,
   sendPos: (p, c, a, d) => { if (!presRef) return; const v = { p, c, t: serverTimestamp() }; if (myStatus) v.s = myStatus; if (isGuest()) v.n = guestNames[me] || '손님'; if (a) v.a = a; if (d) v.d = d; set(presRef, v).catch(() => {}); },
   photo: id => loadPhoto(id),
   pic: () => pickPic(),
