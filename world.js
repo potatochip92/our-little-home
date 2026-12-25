@@ -809,9 +809,10 @@ window.makeWorld = function (o) {
       OUTL.add(new T.Line(new T.BufferGeometry().setFromPoints(pts), WM)); };
     [[-15.6, 7.5], [15.6, 7.5]].forEach(([x, z]) => { add(new T.CylinderGeometry(0.08, 0.11, 5.4, 8), PM2, x, 2.7, z); add(new T.SphereGeometry(0.1, 8, 6), PM2, x, 5.45, z); });
     const FLc = HZ1 + 2.4, V = (x, y, z) => new T.Vector3(x, y, z);
-    strand(V(-15.6, 5.3, 7.5), V(-8.35, 10.3, -2.42), 0.9, 0.8); strand(V(-8.35, 10.3, -2.42), V(2.6, 4.9, HZ1 + 1.15), 1.1, 0.75);
-    strand(V(-15.6, 4.7, 7.5), V(-8.35, 4.05, -2.36), 0.5, 0.8); strand(V(-8.35, 4.05, -2.36), V(-2.6, 3.95, HZ1 + 1.32), 0.25, 0.6); strand(V(-2.6, 3.95, HZ1 + 1.32), V(2.6, 3.95, HZ1 + 1.32), 0.25, 0.6);
-    strand(V(2.6, 3.95, HZ1 + 1.32), V(HX1 + 0.05, 3.95, HZ1 + 1.32), 0.32, 0.6); strand(V(HX1 + 0.05, 3.95, HZ1 + 1.32), V(15.6, 4.7, 7.5), 0.5, 0.8);
+    strand(V(-15.6, 5.3, 7.5), V(-8.35, 10.3, -2.42), 0.9, 0.8); strand(V(-8.35, 10.3, -2.42), V(2.25, 6.8, HZ1 + 0.72), 0.8, 0.75);   /* 끝은 가운데 차양 모서리: 테라스에 선 사람 머리 위로 지나감 */
+    /* 2층 바닥 띠(2.95~3.49)에 매달린 줄: 테라스를 걸을 수 있게 바닥을 낮춰서 함께 내림 */
+    strand(V(-15.6, 4.7, 7.5), V(-8.35, 3.4, -2.36), 0.5, 0.8); strand(V(-8.35, 3.4, -2.36), V(-2.6, 3.38, HZ1 + 1.32), 0.15, 0.6); strand(V(-2.6, 3.38, HZ1 + 1.32), V(2.6, 3.38, HZ1 + 1.32), 0.15, 0.6);
+    strand(V(2.6, 3.38, HZ1 + 1.32), V(HX1 + 0.05, 3.38, HZ1 + 1.32), 0.2, 0.6); strand(V(HX1 + 0.05, 3.38, HZ1 + 1.32), V(15.6, 4.7, 7.5), 0.5, 0.8);
   }
   /* 다락 지붕 위 별 */
   const star = (x, y, z, s, grp) => { const sh = new T.Shape(); for (let i = 0; i < 10; i++) { const rr = i % 2 ? 0.42 : 1, a = Math.PI / 2 + i * Math.PI / 5; i ? sh.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : sh.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); }
@@ -2217,6 +2218,15 @@ window.makeWorld = function (o) {
       const rot = v => { const x = v.x * cy + v.z * sy, z = -v.x * sy + v.z * cy; v.x = x; v.z = z; return v; };
       const d = rot(want.clone().sub(pv)); d.y = Math.max(0.6, d.y * (1 + camPitch * 1.6)); d.multiplyScalar(zk); want.copy(pv).add(d);
       lookT = pv.clone().add(rot(lookT.clone().sub(pv))); }
+    let balFP = false;
+    if (!SS && onBalc(meA.pos.x, meA.pos.z, f)) {   /* 테라스에서 시점을 집 쪽으로 돌리면 카메라가 벽 안으로 들어가지 않게: 내 뒤(벽 앞)로 붙여 마당 쪽을 내다봄 */
+      const left = meA.pos.x < -2.62 || meA.pos.z > -4.75, nx = left ? -TWS : 0, nz = left ? -TWC : -1;
+      const dist = left ? ((meA.pos.x + 2.6) * TWS + (meA.pos.z + 4.8) * TWC) + 1.45 : meA.pos.z + 6.0;
+      const pv = new T.Vector3(meA.pos.x, F[f] + 1.2, meA.pos.z), v = want.clone().sub(pv), inw = v.x * nx + v.z * nz, room = Math.max(0.1, dist - 0.2);
+      if (inw > room) { const hx = v.x, hz = v.z, hl = Math.hypot(hx, hz) || 1, k = room / inw; balFP = room < 1.1;   /* 너무 가까우면 내 캐릭터는 숨김 (머리가 화면을 가림) */
+        want.set(pv.x + hx * k, F[f] + 2.35, pv.z + hz * k);
+        lookT = new T.Vector3(want.x - hx / hl * 12, F[f] + 0.4, want.z - hz / hl * 12); } }
+    meA.g.visible = !balFP;
     if (snapCam) { camPos.copy(want); snapCam = false; } else camPos.lerp(want, Math.min(1, dt * (inside || roofMe ? 5 : 3)));
     look.lerp(lookT, Math.min(1, dt * 5));
     { const fv = SS && SS.fov ? SS.fov : baseFov; if (Math.abs(cam.fov - fv) > 0.05) { cam.fov += (fv - cam.fov) * Math.min(1, dt * 5); cam.updateProjectionMatrix(); } }
@@ -2232,7 +2242,7 @@ window.makeWorld = function (o) {
     if (document.hidden || now - qT > 1000) { qT = now; qN = 0; qW = now; } else { qT = now; qN++; if (now - qW > 4000) { const fps = qN * 1000 / (now - qW); qW = now; qN = 0;
       if (now - qStart > 6000) { qBad = fps < 35 ? qBad + 1 : 0;
         if (qBad >= 2 && qLv < 3) { qBad = 0; qLv++; try { localStorage.setItem(QK, qLv); } catch (e) {} r.setPixelRatio(qPR()); r.setSize(W, H2, false); } } } }
-    { const n = o.nm(o.getMe()); placeLabel(meA.tag, meA.pos.x, F[f] + 2.25, meA.pos.z, n === '나' ? '나' : n + ' (나)', true); meA.st = (o.getSt && o.getSt()) || '';
+    { const n = o.nm(o.getMe()); placeLabel(meA.tag, meA.pos.x, F[f] + 2.25, meA.pos.z, n === '나' ? '나' : n + ' (나)', !balFP); meA.st = (o.getSt && o.getSt()) || '';
       placeLabel(meA.bub, meA.pos.x, F[f] + (meA.sit ? 2.15 : 2.95), meA.pos.z, null, true, !!meA.seat); if (t > meA.bubT) meA.bub.hidden = true; }
     others.forEach(a => { const vis = a.g.visible; placeLabel(a.tag, a.pos.x, F[a.floor] + 2.25, a.pos.z, o.nm(a.id), vis); placeLabel(a.bub, a.pos.x, F[a.floor] + (a.sit ? 2.15 : 2.95), a.pos.z, null, vis, !!meA.seat); if (t > a.bubT) a.bub.hidden = true; });
     declutter();
