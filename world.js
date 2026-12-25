@@ -1224,6 +1224,9 @@ window.makeWorld = function (o) {
   function tower(p, rr) { const dx = p.x + 2.6, dz = p.z + 4.8, lx = dx * TWC - dz * TWS, lz = dx * TWS + dz * TWC, ox = lx - rr, oz = -4.6 - rr - lz;   /* ox: 오른쪽 면까지, oz: 뒷면까지 (둘 다 음수면 상자 안) */
     if (ox >= 0 || oz >= 0) return; if (ox > oz) { p.x -= ox * TWC; p.z += ox * TWS; } else { p.x += oz * TWS; p.z += oz * TWC; } }
   function resolve(p, f, rr) {
+    /* 대문(가운데 폭 1.8)으로 마당 ↔ 바닷가를 걸어서 오감. 울타리 다른 곳은 막힘 */
+    if (BEACH && f === 0 && p.z > 15.9) { if (Math.abs(p.x) <= 0.9) { if (p.z <= BEACH.isOnZ + 0.02) return; }
+      else if (p.z <= BEACH.isOnZ + 0.05) { p.z = p.z > (15.9 + BEACH.isOnZ) / 2 ? BEACH.isOnZ + 0.06 : 15.9; if (p.z <= 15.9) return; } }
     if (onBeachX(p.z)) { BEACH.resolve(p, rr); return; }
     const rf = onRoof(p.x, p.z, f), b = rf ? ROOF_B : BOUND[f], ob = rf ? ROOF_O : OBS[f]; p.x = Math.max(b[0], Math.min(b[1], p.x)); p.z = Math.max(b[2], Math.min(b[3], p.z));
     for (let it = 0; it < 2; it++) {
@@ -1252,7 +1255,6 @@ window.makeWorld = function (o) {
     { k: 'wine', f: 0, x: -2.9, z: -11.05, r: 0.7, label: '🍷 와인 한 잔 하기' },
     { k: 'menu', f: 0, x: -4.75, z: -12.95, r: 0.65, label: '메뉴판 고치기' },
     { k: 'attic', f: 2, x: 1.2, z: -14.5, r: 0.9, label: '다락 소파에 앉기' },
-    { k: 'beach', f: 0, x: 0, z: 15.4, r: 1.3, label: '🌊 바닷가 산책 가기' },
     { k: 'exit', f: 0, x: -0.3, z: -7.1, r: 0.7, label: '밖으로 나가기' },
     { k: 'enter', f: 0, x: 0, z: -4.6, r: 1.1, label: '집에 들어가기' },
     { k: 'up1', f: 0, x: 4.55, z: -10.3, r: 0.6, label: '2층으로 올라가기' },
@@ -1950,7 +1952,7 @@ window.makeWorld = function (o) {
   let qT = 0, qN = 0, qW = 0, qBad = 0, qStart = performance.now();
   let on = true, W = 0, H2 = 0, prev = performance.now(), nearK = '', snapCam = true, wasInside = false, inKar = false;
   const camOff = new T.Vector3(0, 9, 13.5), camIn = new T.Vector3(0, 6.2, 7.2), camPos = new T.Vector3(0, 9, 24), look = new T.Vector3(0, 2, 0);
-  let camK = 1, baseFov = 48, camYaw = 0, camPitch = 0, camZoom = 1;
+  let camK = 1, baseFov = 48, camYaw = 0, camPitch = 0, camZoom = 1, inYaw = null;
   const ro = new ResizeObserver(() => { W = el.clientWidth; H2 = el.clientHeight; r.setSize(W, H2, false);
     const asp = W / Math.max(H2, 1); cam.aspect = asp; baseFov = asp < 0.9 ? 60 : 48; cam.fov = baseFov; cam.updateProjectionMatrix(); camK = asp < 1 ? Math.min(1.45, 0.95 / asp) : 1; });
   ro.observe(el);
@@ -2074,7 +2076,8 @@ window.makeWorld = function (o) {
     const t = now / 1000;
     let kx = (keys.r ? 1 : 0) - (keys.l ? 1 : 0), kz = (keys.d ? 1 : 0) - (keys.u ? 1 : 0);
     if (jv && Math.hypot(jv.x, jv.z) > 0.18) { kx = jv.x; kz = jv.z; }
-    { const yw = camYaw + (onBeachX(meA.pos.z) && !(meA.sit && meA.seat) ? Math.PI : 0); if (yw) { const c = Math.cos(yw), sn = Math.sin(yw), x2 = kx * c + kz * sn; kz = -kx * sn + kz * c; kx = x2; } }   /* 바닷가는 카메라가 반대 방향 */   /* 화면을 돌려도 방향키는 화면 기준 */
+    if (kx || kz) { if (inYaw === null) { const dx = look.x - camPos.x, dz = look.z - camPos.z; inYaw = Math.atan2(-dx, -dz); }   /* 누르기 시작할 때의 화면 방향으로 고정 (대문 지날 때 카메라가 돌아도 계속 같은 쪽으로) */
+      const c = Math.cos(inYaw), sn = Math.sin(inYaw), x2 = kx * c + kz * sn; kz = -kx * sn + kz * c; kx = x2; } else inYaw = null;   /* 화면을 돌려도 방향키는 화면 기준 */
     if (kx || kz) { const l = Math.hypot(kx, kz); if (meA.seat) seat(null); meA.sit = false; meA.scope = false; if (meA.lie) lie(false); if (meA.bath) bath(false); meA.tgt.copy(meA.pos).add(new T.Vector3(kx / l, 0, kz / l).multiplyScalar(0.6)); meA.hasTgt = true; }
     step(meA, dt, true); pose(meA, now, dt);
     others.forEach(a => { step(a, dt, false); pose(a, now, dt); });

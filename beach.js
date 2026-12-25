@@ -232,15 +232,11 @@ window.buildBeach = function (C) {
   const bCloud = new T.MeshBasicMaterial({ color: 0xffffff, fog: false });
   { const cm = bCloud; [[-90, 40, -200, 1.4], [20, 48, -210, 1.8], [110, 36, -190, 1.3], [-150, 34, -120, 1.2], [160, 42, -60, 1.3]].forEach(([x, y, z, k]) => { const g = new T.Group(); g.position.set(x, y, z); g.scale.setScalar(k * 3); G.add(g); g.lookAt(BX, y, 0); [[0, 0, 1.6], [1.8, -0.3, 1.2], [-1.8, -0.3, 1.2], [0.8, 0.8, 1.1], [-0.9, 0.6, 1.0]].forEach(([a, b, r]) => { const m = add(new T.SphereGeometry(r, 14, 10), cm, a, b, 0, g); m.scale.z = 0.5; }); }); }
 
-  /* ── 집으로 가는 길: 출발선 남쪽 안내판 + 기록판 ── */
-  { const sp = new T.Group(); sp.position.set(5.2, 0, PZ + RW / 2 + 1.2); sp.rotation.y = Math.PI; G.add(sp); box(0.14, 2.4, 0.14, M(0x8a5a3c), 0, 1.2, 0, sp);
-    const c = canTex(256, 80, (g, w, h) => { g.fillStyle = '#a8734a'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff6e4'; g.font = 'bold 34px "Gowun Dodum", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('🏠 우리 집 ←', w / 2, h / 2 + 2); });
-    const pl = add(new T.PlaneGeometry(1.6, 0.5), new T.MeshBasicMaterial({ map: c, side: T.DoubleSide }), 0.5, 2.0, 0, sp); CI.push([5.2, PZ + RW / 2 + 1.2, 0.3]);
-    ZONES.push({ k: 'home', f: 0, x: BX + 5.2, z: PZ + RW / 2 + 0.2, r: 2.0, label: '집으로 돌아가기' }); }
+  /* (집으로 가는 안내판·버튼은 없앰: 대문으로 바로 걸어서 오감) */
   function drawBoard() {}   /* 바닷가 기록판은 없앰 (기록은 화면 오른쪽 위에 표시) */
 
   /* ── 충돌 · 이동 범위 ── */
-  const BOUNDS = [-92, 92, -50, ZCUT - 1.2], SWIM_MAX = -86;
+  const BOUNDS = [-92, 92, -50, ZCUT], SWIM_MAX = -86;
   const inWalk = (x, z) => WALK.some(([a, b, c, d]) => x >= a && x <= b && z >= c && z <= d);
   /* 물 깊이 0(물가)~1(헤엄): 다리·누각 위는 0 */
   function depthAt(wx, wz) { const [x, z] = toL(wx, wz); if (inWalk(x, z)) return 0; return Math.max(0, Math.min(1, ((shoreZ(x) + 0.6) - z) / 3.2)); }
@@ -284,5 +280,5 @@ window.buildBeach = function (C) {
     G.children.slice().forEach(ch => { if (ch.isInstancedMesh) { let n = 0; for (let i = 0; i < ch.count; i++) { ch.getMatrixAt(i, m4); v.setFromMatrixPosition(m4); if (v.z < ZCUT) { if (n !== i) ch.setMatrixAt(n, m4); n++; } } ch.count = n; ch.instanceMatrix.needsUpdate = true; return; }
       bb.setFromObject(ch); if (!bb.isEmpty() && bb.max.y < 30 && bb.max.z < Z0 - ZCUT - 0.5) ch.visible = false; }); }
   bSun.visible = false; bGlow.visible = false;   /* 해는 집 하늘의 해 하나만 */
-  return { BX, L, G, cl, progress, setSky, depthAt, swimFx, resolve, update, SEATS, ZONES, ARRIVE, drawBoard, isOn: z => z > Z0 - ZCUT, toW, toL };
+  return { BX, L, G, cl, progress, setSky, depthAt, swimFx, resolve, update, SEATS, ZONES, ARRIVE, drawBoard, isOn: z => z > Z0 - ZCUT, isOnZ: Z0 - ZCUT, toW, toL };
 };
