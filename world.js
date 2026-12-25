@@ -295,7 +295,12 @@ window.makeWorld = function (o) {
       [-0.3, 0.3].forEach(k => { const d = add(new T.CircleGeometry(0.07, 12), pm(M(0xfff6dc, 0xffe2a8, 1.2)), OX + k * OW, OPT - 0.012, -0.45, LB2); d.rotation.x = Math.PI / 2; });
       flat(add(new T.PlaneGeometry(OW, LD), pm(new T.MeshStandardMaterial({ map: xtex('deck', 2, 0.6), roughness: 0.9 })), OX, Y2 + 0.006, -LD / 2, LB2));
       win(OX - OW / 2 + 1.55, (Y2 + 7.225) / 2, -LD + 0.02, 0, 2.7, 7.225 - Y2, LB, { glass: WG2, fr: FR2, mid: 0.85, nosill: true });  /* 큰 통창 (왼쪽), 오른쪽은 벽돌 */
-      glassRail(-W + JL, -0.14, -JR, -0.14, Y2, LB2); }
+      glassRail(-W + JL, -0.14, -JR, -0.14, Y2, LB2);
+      /* 2층 안 → 발코니 통로: 바닥과 양옆 벽 (집 안 앞벽 선 z=-6.35 까지) */
+      { const C = Math.cos(th), S = Math.sin(th), toW = (lx, lz) => [LX1 + lx * C + lz * S, ZF - lx * S + lz * C], zEnd = lx => (HZ1 - TH - 0.05 - ZF + lx * S) / C;
+        const xa = -4.75, xb = -2.05, za = zEnd(xa) - 0.1, zb = zEnd(xb) - 0.1;
+        const fl = flatPoly([toW(xa, -LD), toW(xb, -LD), toW(xb, zb), toW(xa, za)], Y2 + 0.004, new T.MeshStandardMaterial({ map: xtex('deck', 1.2, 1.2), roughness: 0.9 })); PG.remove(fl); fl.userData.wallPart = true; G.g2.add(fl);
+        [[xa, za], [xb, zb]].forEach(([x, z]) => box(0.2, H - 0.02, -LD - z, IWM, x, Y2 + H / 2, (-LD + z) / 2, LB2)); } }
     /* ── 2층 가운데: 들어간 테라스 ── */
     { const CT = new T.Group(); CT.userData.wallPart = true; G.g2.add(CT);   /* 가운데 테라스 바닥·난간·차양: 집 안에서도 보이게 */
       prism([[LX1, HZ1], [2.6, HZ1], [2.6, ZF], [LX1, ZF]], Y1, Y2, SU, CT);
