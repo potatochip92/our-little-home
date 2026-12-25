@@ -849,7 +849,7 @@ window.makeWorld = function (o) {
   const HILLM = new T.MeshBasicMaterial({ color: 0x9cc3a8 });   /* 뒷산: 하늘처럼 시간에 따라 색이 바뀜 */
   [[-70, -110, 60, 14], [10, -130, 80, 18], [90, -100, 60, 13], [-130, -40, 50, 12], [140, -30, 55, 12]].forEach(([x, z, rr, h]) => { const m = add(new T.SphereGeometry(rr, 20, 12), HILLM, x, -2, z); m.scale.y = h / rr; });
   /* ───── 대문 밖 시골 풍경: 돌길 → 2차선 시골길(가로수·전봇대) → 논 → 멀리 마을과 앞산 ───── */
-  { const ROAD = M(0x55575c), LINE = M(0xf2c94c), PATH = M(0xd9cbb4), POLE = M(0x8a7a6a), WIRE = new T.LineBasicMaterial({ color: 0x333333 });
+  { const ROAD_E0 = 78, ROAD = M(0x55575c), LINE = M(0xf2c94c), PATH = M(0xd9cbb4), POLE = M(0x8a7a6a), WIRE = new T.LineBasicMaterial({ color: 0x333333 });
     flat(add(new T.PlaneGeometry(2.2, 4.2), PATH, 0, 0.015, 18.6));   /* 대문에서 길까지 돌길 */
     flat(add(new T.PlaneGeometry(160, 4.4), ROAD, 0, 0.02, 21.4));   /* 시골길 */
     flat(add(new T.PlaneGeometry(160, 0.12), M(0xeeeeee), 0, 0.025, 19.3)); flat(add(new T.PlaneGeometry(160, 0.12), M(0xeeeeee), 0, 0.025, 23.5));
@@ -868,6 +868,12 @@ window.makeWorld = function (o) {
     const pts = []; for (let x = -66; x <= 66; x += 12) { add(new T.CylinderGeometry(0.1, 0.13, 6.5, 6), POLE, x, 3.25, 24.0); box(1.4, 0.1, 0.1, POLE, x, 6.0, 24.0); pts.push(x); }
     [-0.55, 0, 0.55].forEach(dz => { const p = []; pts.forEach((x, i) => { if (i) { for (let k = 1; k <= 6; k++) { const xx = pts[i - 1] + (x - pts[i - 1]) * k / 6, sag = Math.sin(Math.PI * k / 6) * 0.45; p.push(xx - (x - pts[i - 1]) / 6, 6.05 - Math.sin(Math.PI * (k - 1) / 6) * 0.45, 24 + dz, xx, 6.05 - sag, 24 + dz); } } });
       const lg = new T.BufferGeometry(); lg.setAttribute('position', new T.Float32BufferAttribute(p, 3)); sc.add(new T.LineSegments(lg, WIRE)); });
+    /* 길 끝 표지판: 동쪽 = 바닷가 가는 길 */
+    { const sg = new T.Group(); sg.position.set(ROAD_E0 - 3, 0, 24.0); sc.add(sg); box(0.12, 2.4, 0.12, POLE, 0, 1.2, 0, sg);
+      const c = document.createElement('canvas'); c.width = 256; c.height = 96; const g = c.getContext('2d'); g.fillStyle = '#2f6fb0'; g.fillRect(0, 0, 256, 96); g.fillStyle = '#fff'; g.font = 'bold 40px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('🌊 바닷가 →', 128, 50);
+      const pl = add(new T.PlaneGeometry(1.9, 0.7), new T.MeshBasicMaterial({ map: new T.CanvasTexture(c) }), 0, 2.2, 0.08, sg); pl.rotation.y = Math.PI / 4;
+      const pl2 = add(new T.PlaneGeometry(1.9, 0.7), new T.MeshBasicMaterial({ map: new T.CanvasTexture(c) }), 0, 2.2, -0.08, sg); pl2.rotation.y = Math.PI + Math.PI / 4; }
+    box(0.3, 0.9, 4.6, M(0xd8d0c4), -78.6, 0.45, 21.4);   /* 서쪽 길 끝 막이 */
     /* 멀리 마을: 기와·슬레이트 지붕 집들 */
     [[-38, 60, 0x4f78a8], [-22, 68, 0xb0503f], [-8, 74, 0x3f7f6a], [14, 64, 0x4f78a8], [30, 70, 0xb0503f], [46, 58, 0x6a6a72], [58, 76, 0x3f7f6a]].forEach(([x, z, rc], i) => {
       const w = 5 + (i % 3), d = 4, rh = 1.5; box(w, 2.4, d, M(0xf1ece2), x, 1.2, z);
@@ -969,6 +975,9 @@ window.makeWorld = function (o) {
   /* 바닷가 해안도로 맵 (beach.js) — 집에서 x 로 600 떨어진 곳 */
   const BEACH = window.buildBeach ? window.buildBeach({ T, sc, add, box, rbox, M, FM, Mc, FMc, flat, canTex, BRASS, CHROME, TRIM, potPlant }) : null;
   const onBeachX = x => !!BEACH && x > BEACH.BX - 200;
+  if (BEACH) { const sg = new T.Group(); sg.position.set(BEACH.BX - 88.5, 0, -27 + 3.2); sc.add(sg); box(0.12, 2.4, 0.12, M(0x8a7a6a), 0, 1.2, 0, sg);   /* 산책로 서쪽 끝: 집으로 가는 길 */
+    const c = document.createElement('canvas'); c.width = 256; c.height = 96; const g = c.getContext('2d'); g.fillStyle = '#3f7f4a'; g.fillRect(0, 0, 256, 96); g.fillStyle = '#fff'; g.font = 'bold 38px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('← 🏡 우리집', 128, 50);
+    [0.08, -0.08].forEach((dz, i) => { const pl = add(new T.PlaneGeometry(1.9, 0.7), new T.MeshBasicMaterial({ map: new T.CanvasTexture(c) }), 0, 2.2, dz, sg); pl.rotation.y = i ? Math.PI : 0; }); }
   /* 정원 장식: 새 물그릇 + 외바퀴 손수레 꽃 + 돌무더기 + 둥근 관목 + 잔디 포기 */
   { const SB = M(0xd9d2c4);
     { const bb = new T.Group(); bb.position.set(-6.4, 0, 9.4); sc.add(bb); add(new T.CylinderGeometry(0.32, 0.4, 0.1, 16), SB, 0, 0.05, 0, bb); add(new T.CylinderGeometry(0.12, 0.18, 0.8, 12), SB, 0, 0.5, 0, bb);
@@ -1252,8 +1261,13 @@ window.makeWorld = function (o) {
   const TWA = 22 * Math.PI / 180, TWC = Math.cos(TWA), TWS = Math.sin(TWA);
   function tower(p, rr) { const dx = p.x + 2.6, dz = p.z + 4.8, lx = dx * TWC - dz * TWS, lz = dx * TWS + dz * TWC, ox = lx - rr, oz = -4.6 - rr - lz;   /* ox: 오른쪽 면까지, oz: 뒷면까지 (둘 다 음수면 상자 안) */
     if (ox >= 0 || oz >= 0) return; if (ox > oz) { p.x -= ox * TWC; p.z += ox * TWS; } else { p.x += oz * TWS; p.z += oz * TWC; } }
+  /* 대문 밖: 대문(가운데 폭 1.8)으로만 드나들고, 시골길(z 19.25~23.6)은 동쪽 끝까지 걸어가면 바닷가로 이어짐 */
+  const ROAD_E = 78, ROAD_W = -78;
+  function resolveOut(p) { if (p.z > 15.9 && p.z < 19.25 && Math.abs(p.x) > 0.9) p.z = p.z < 17.5 ? 15.9 : 19.25;
+    p.z = Math.min(23.6, p.z); if (p.z >= 19.25) p.x = Math.max(ROAD_W, Math.min(ROAD_E + 1, p.x)); else p.x = Math.max(-0.9, Math.min(0.9, p.x)); }
   function resolve(p, f, rr) {
     if (onBeachX(p.x)) { BEACH.resolve(p, rr); return; }
+    if (f === 0 && p.z > 15.9 && (Math.abs(p.x) <= 0.9 || p.z > 17.5)) { resolveOut(p); return; }
     const rf = onRoof(p.x, p.z, f), b = rf ? ROOF_B : BOUND[f], ob = rf ? ROOF_O : OBS[f]; p.x = Math.max(b[0], Math.min(b[1], p.x)); p.z = Math.max(b[2], Math.min(b[3], p.z));
     for (let it = 0; it < 2; it++) {
       for (const [x0, x1, z0, z1] of ob) { const cx = Math.max(x0, Math.min(x1, p.x)), cz = Math.max(z0, Math.min(z1, p.z)); let dx = p.x - cx, dz = p.z - cz; const d = Math.hypot(dx, dz);
@@ -1821,6 +1835,10 @@ window.makeWorld = function (o) {
     if (dest === 'beach' && BEACH) { meA.pos.set(BEACH.ARRIVE.x, 0, BEACH.ARRIVE.z); meA.rot = BEACH.ARRIVE.rot; }
     else { meA.pos.set(0, 0, 12.9); meA.rot = Math.PI; runOn = false; }
     meA.tgt.copy(meA.pos); snapCam = true; lastSent = ''; return true; }
+  /* 길로 이어진 이동: 시골길 동쪽 끝 ↔ 바닷가 산책로 서쪽 끝 */
+  function walkLink(a) { if (!BEACH || a.floor !== 0) return;
+    if (!onBeachX(a.pos.x) && a.pos.z >= 19.25 && a.pos.x > ROAD_E) { a.pos.set(BEACH.BX - 87, 0, -27); a.rot = Math.PI / 2; a.tgt.copy(a.pos); a.hasTgt = false; snapCam = true; lastSent = ''; if (o.onWalkLink) o.onWalkLink('beach'); }
+    else if (onBeachX(a.pos.x) && a.pos.x - BEACH.BX < -89.5 && Math.abs(a.pos.z + 27) < 4) { a.pos.set(ROAD_E - 2.5, 0, 21.4); a.rot = -Math.PI / 2; a.tgt.copy(a.pos); a.hasTgt = false; snapCam = true; lastSent = ''; if (o.onWalkLink) o.onWalkLink('home'); } }
   let runOn = false, wasOnB = false;
   function sit(v) {
     if (v) { meA.floor = 1; meA.pos.set(-8.25, 0, -12.8); meA.tgt.copy(meA.pos); meA.hasTgt = false; meA.rot = -Math.PI / 2; meA.sit = true; meA.seat = null; }
@@ -2022,7 +2040,7 @@ window.makeWorld = function (o) {
       const sp = Math.min(dist, (isMe ? (catOn ? 8.4 : (a.swim || 0) > 0.3 ? 2.6 + (runOn ? 1.4 : 0) : runOn && onBeachX(a.pos.x) ? 7.8 : 4.2) : 6) * dt * (isMe ? 1 : Math.max(1, dist)));
       const before = a.pos.clone();
       a.pos.addScaledVector(d.normalize(), sp);
-      if (isMe) { resolve(a.pos, a.floor, 0.35); if (a.pos.distanceTo(before) < sp * 0.2) { a.tgt.copy(a.pos); a.hasTgt = false; } a.rot = Math.atan2(d.x, d.z); }
+      if (isMe) { resolve(a.pos, a.floor, 0.35); walkLink(a); if (a.pos.distanceTo(before) < sp * 0.2) { a.tgt.copy(a.pos); a.hasTgt = false; } a.rot = Math.atan2(d.x, d.z); }
     }
     if (!isMe && a.rotT != null) a.rot += (((a.rotT - a.rot + Math.PI * 3) % (Math.PI * 2)) - Math.PI) * Math.min(1, dt * 8);
     a.walk += a.moving ? dt * 9 : 0;
