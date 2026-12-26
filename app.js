@@ -85,7 +85,7 @@ $('#near').addEventListener('click', () => {
   else if (k === 'dog') { if (W3) W3.pet(); cntAdd('dog'); }
   else if (k === 'pic') pickPic();
   else if (k === 'closet') openOutfit();
-  else if (k === 'feed') { if (W3) { W3.act('feed'); toast('크리스피 밥그릇에 밥을 담았어요 🦴'); } }
+  else if (k === 'feed') { if (W3) { W3.act('feed'); toast('크리스피 밥그릇에 밥을 담았어요 🦴'); cntAdd('feed'); } }
   else if (k === 'catshot') takePhoto('cat');
   else if (/^fix\d+$/.test(k)) { const sp = +k.slice(3); if (!PEOPLE[me]) { toast('손님은 고칠 수 없어요'); return; } if (W3) W3.act('fix'); setTimeout(async () => { if (await stormPush(STORM_ID, { s: sp })) { const left = brokenSpots().length; toast(left ? `🔨 고쳤어요! 망가진 곳이 ${left}군데 남았어요` : '✨ 마당이 다시 깨끗해졌어요!'); } }, 1500); }
   else if (k === 'faint') { const u = faintOf(me); toast(u ? `💫 기절 중이에요. ${Math.max(1, Math.ceil((u - Date.now()) / 60000))}분 뒤에 깨어나요 · ${nm(otherP())}이 치료해 줄 수 있어요` : '💫 정신이 드는 중…'); }
@@ -658,7 +658,7 @@ const TITLES = [
   { k: 'heal', e: '💊', name: '우리집 간호사', n: 10, desc: '기절한 상대 치료해 주기', cnt: healCount },
   { k: 'diary', e: '📖', name: '기록왕', n: 30, desc: '일기 쓰기', cnt: w => diary.filter(d => d.by === w).length },
   { k: 'faint', e: '🌀', name: '태풍 자석', n: 10, desc: '태풍에 휩쓸려 기절하기', cnt: faintCount },
-  { k: 'dog', e: '🐶', name: '크리스피 집사', n: 300, desc: '크리스피 쓰다듬기·공 던지기', cnt: w => cnt('dog', w) + cnt('ball', w) },
+  { k: 'dog', e: '🐶', name: '크리스피 집사', n: 300, desc: '크리스피 쓰다듬기·공 던지기·밥 주기', cnt: w => cnt('dog', w) + cnt('ball', w) + cnt('feed', w) },
   { k: 'fire', e: '🔥', name: '방화범', n: 100, desc: '모닥불 피우기', cnt: w => cnt('fire', w) },
   { k: 'post', e: '📌', name: '게시판 지기', n: 200, desc: '게시판에 글 쓰기', cnt: w => cnt('post', w) },
   { k: 'cmt', e: '💬', name: '수다쟁이', n: 1000, desc: '댓글 쓰기 (게시판·일기장)', cnt: cmtCount },
