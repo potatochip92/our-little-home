@@ -1749,7 +1749,7 @@ window.makeWorld = function (o) {
   const others = new Map();
 
   /* 말풍선·동작 */
-  const SAY = { fix: '뚝딱뚝딱 🔨', catpet: '골골골~ 😻', dance: '♪ ♬', wave: '안녕!', laugh: 'ㅋㅋㅋㅋ', hit: '퍽!', hurt: '아야!', sit: '', pet: '크리스피 착하다~', cry: '엉엉 ㅠㅠ', angry: '흥! 💢', fly: '슝~ 날아간다!', spin: '빙글빙글~', lifted: '꺄아~!', throw: '크리스피, 물어와!', snow: '받아라!', feed: '크리스피 밥 먹자~', snowhit: '앗 차가워!', cat: '야옹~ 🐱', hug: '강민성~♥', hugged: '♥', kiss: '쪽♥', kissed: '♥///♥', bath: '따뜻해~' };
+  const SAY = { fix: '뚝딱뚝딱 🔨', catpet: '골골골~ 😻', dance: '♪ ♬', wave: '안녕!', laugh: 'ㅋㅋㅋㅋ', hit: '퍽!', hurt: '아야!', sit: '', pet: '크리스피 착하다~', cry: '엉엉 ㅠㅠ', angry: '흥! 💢', fly: '', spin: '빙글빙글~', lifted: '꺄아~!', throw: '크리스피, 물어와!', snow: '받아라!', feed: '크리스피 밥 먹자~', snowhit: '앗 차가워!', cat: '야옹~ 🐱', hug: '강민성~♥', hugged: '♥', kiss: '쪽♥', kissed: '♥///♥', bath: '따뜻해~' };
   function say(a, text, sec, chat) { if (!text) return; a.bub.textContent = text; a.bub.classList.toggle('chat', !!chat); a.bub.hidden = false; a.bubT = performance.now() / 1000 + (sec || 2.2); }
   function chat(text) { text = String(text || '').trim().slice(0, 80); if (!text) return false; say(meA, text, 6, true); myAct = { k: 'say', t: Date.now(), to: text }; lastSent = ''; return true; }
   const DRINKS = { ion: { c: 0x3f9fd8, say: '캬~ 갈증 해소!' }, banana: { c: 0xffd36b, say: '바나나우유 달달해~' }, coffee: { c: 0x6e4a30, say: '카페인 충전 완료!' }, wine: { c: 0x7a1f2e, say: '말벡 한 잔 🍷 향 좋다~', prop: 'wine' }, latte: { c: 0xf4efe7, say: '갓 내린 커피 최고 ☕', prop: 'mug' } };
