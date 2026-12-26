@@ -2022,7 +2022,7 @@ window.makeWorld = function (o) {
   function dogEat() { if (ball.phase === 'carried') { ball.phase = 'ground'; ball.mesh.position.set(dog.pos.x, 0.15, dog.pos.z); ball.hideAt = performance.now() / 1000 + 4; } food.visible = true; food.scale.setScalar(1); dog.mode = 'goeat'; dog.t = 0; dog.follow = null; dogBub.textContent = '멍! 밥이다!'; dogBub.hidden = false; barkT = performance.now() / 1000 + 1; if (o.sfx) o.sfx('eat'); }
 
   /* ───── 루프 ───── */
-  let qT = 0, qN = 0, qW = 0, qBad = 0, qStart = performance.now();
+  let qT = 0, qN = 0, qW = 0, qBad = 0, qGood = 0, qUpT = 0, qNoUp = false, qStart = performance.now();
   let on = true, W = 0, H2 = 0, prev = performance.now(), nearK = '', snapCam = true, wasInside = false, inKar = false;
   const camOff = new T.Vector3(0, 9, 13.5), camIn = new T.Vector3(0, 6.2, 7.2), camPos = new T.Vector3(0, 9, 24), look = new T.Vector3(0, 2, 0);
   let camK = 1, baseFov = 48, camYaw = 0, camPitch = 0, camZoom = 1, inYaw = null, zoomMax = 1.9, pitchMax = 0.6;
@@ -2322,8 +2322,10 @@ window.makeWorld = function (o) {
     r.render(sc, cam);
     /* 느린지 재기: 들어오고 6초 뒤부터, 4초마다 평균 fps 확인. 두 번 연속 35fps 아래면 한 단계 낮춤 */
     if (document.hidden || now - qT > 1000) { qT = now; qN = 0; qW = now; } else { qT = now; qN++; if (now - qW > 4000) { const fps = qN * 1000 / (now - qW); qW = now; qN = 0;
-      if (now - qStart > 6000) { qBad = fps < 35 ? qBad + 1 : 0;
-        if (qBad >= 2 && qLv < 3) { qBad = 0; qLv++; try { localStorage.setItem(QK, qLv); } catch (e) {} r.setPixelRatio(qPR()); r.setSize(W, H2, false); } } } }
+      if (now - qStart > 6000) { qBad = fps < 35 ? qBad + 1 : 0; qGood = fps >= 54 ? qGood + 1 : 0;
+        if (qBad >= 2 && qLv < 3) { qBad = 0; qGood = 0; if (qUpT) qNoUp = true; qLv++; try { localStorage.setItem(QK, qLv); } catch (e) {} r.setPixelRatio(qPR()); r.setSize(W, H2, false); }
+        /* 다시 빨라지면(저전력 모드를 끈 뒤 등) 12초 넘게 54fps 이상일 때 한 단계씩 화질을 되돌림. 올렸다가 다시 느려지면 이번 접속에선 더 안 올림 */
+        else if (qGood >= 3 && qLv > 0 && !qNoUp && now - qUpT > 20000) { qGood = 0; qUpT = now; qLv--; try { qLv ? localStorage.setItem(QK, qLv) : localStorage.removeItem(QK); } catch (e) {} r.setPixelRatio(qPR()); r.setSize(W, H2, false); } } } }
     { const n = o.nm(o.getMe()); placeLabel(meA.tag, meA.pos.x, F[f] + 2.25, meA.pos.z, (n === '나' ? '나' : n + ' (나)') + (o.badge ? o.badge(o.getMe()) : ''), !balFP); meA.st = (o.getSt && o.getSt()) || '';
       placeLabel(meA.bub, meA.pos.x, F[f] + (meA.sit ? 2.15 : 2.95), meA.pos.z, null, true, !!meA.seat); if (t > meA.bubT) meA.bub.hidden = true; }
     others.forEach(a => { const vis = a.g.visible; placeLabel(a.tag, a.pos.x, F[a.floor] + 2.25, a.pos.z, o.nm(a.id) + (o.badge ? o.badge(a.id) : ''), vis); placeLabel(a.bub, a.pos.x, F[a.floor] + (a.sit ? 2.15 : 2.95), a.pos.z, null, vis, !!meA.seat); if (t > a.bubT) a.bub.hidden = true; });
