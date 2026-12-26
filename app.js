@@ -87,7 +87,7 @@ $('#near').addEventListener('click', () => {
   else if (k === 'closet') openOutfit();
   else if (k === 'feed') { if (W3) { W3.act('feed'); toast('크리스피 밥그릇에 밥을 담았어요 🦴'); } }
   else if (k === 'catshot') takePhoto('cat');
-  else if (/^fix\d+$/.test(k)) { const sp = +k.slice(3); if (!PEOPLE[me]) { toast('손님은 고칠 수 없어요'); return; } if (W3) W3.act('fix'); const n0 = fixCount(me); setTimeout(async () => { if (await stormPush(STORM_ID, { s: sp })) { if (n0 < TITLE_N && n0 + 1 >= TITLE_N) setTimeout(() => toast('🏅 칭호를 얻었어요: 🔨 뚝딱 장인! (상태창에서 볼 수 있어요)'), 2600); const left = brokenSpots().length; toast(left ? `🔨 고쳤어요! 망가진 곳이 ${left}군데 남았어요` : '✨ 마당이 다시 깨끗해졌어요!'); } }, 1500); }
+  else if (/^fix\d+$/.test(k)) { const sp = +k.slice(3); if (!PEOPLE[me]) { toast('손님은 고칠 수 없어요'); return; } if (W3) W3.act('fix'); const n0 = fixCount(me); setTimeout(async () => { if (await stormPush(STORM_ID, { s: sp })) { if (n0 < TITLE_N && n0 + 1 >= TITLE_N) setTimeout(titleCelebrate, 2200); const left = brokenSpots().length; toast(left ? `🔨 고쳤어요! 망가진 곳이 ${left}군데 남았어요` : '✨ 마당이 다시 깨끗해졌어요!'); } }, 1500); }
   else if (k === 'faint') { const u = faintOf(me); toast(u ? `💫 기절 중이에요. ${Math.max(1, Math.ceil((u - Date.now()) / 60000))}분 뒤에 깨어나요 · ${nm(otherP())}이 치료해 줄 수 있어요` : '💫 정신이 드는 중…'); }
   else if (k === 'heal') { if (!PEOPLE[me]) return; const who = otherP(); if (W3) W3.act('pet'); stormPush(FAINT_ID, { w: who, h: 1 }); toast(`💊 ${nm(who)}을 치료해 줬어요!`); }
   else if (k === 'scope') { if (W3) W3.scope(true); if (window.openScope) window.openScope(() => { if (W3) W3.scope(false); markSeen([], 'wish', wishes); updateMarks(); }); }
@@ -634,10 +634,44 @@ var hpDay = dayKey();
 /* ───── 태풍: 하루 두 번 (10시~22시 사이, 둘이 같은 시각). 지나가면 마당 5곳이 망가지고, 맞으면 1시간 기절 ─────
    기록: replies/zz_storm  {"s": 고친 자리 번호} · replies/zz_faint  {"w": 사람, "u": 깨는 시각} 또는 {"w": 사람, "h": 1} (치료) */
 var STORM_ID = 'zz_storm', FAINT_ID = 'zz_faint', STORM_DUR = 36000, NSPOT = 10;
-/* 칭호: 태풍 피해를 각자 10번 고치면 '🔨 뚝딱 장인' (이름 옆에 망치, 상태창에서 확인) */
-var TITLE_N = 10;
+/* 칭호: 태풍 피해를 각자 100번 고치면 '🔨 뚝딱 장인' (이름 옆에 망치, 상태창에서 확인) */
+var TITLE_N = 100;
 function fixCount(who) { return Object.values(replies[STORM_ID] || {}).filter(v => v && v.by === who).length; }
 function titleOn(who) { return !!PEOPLE[who] && fixCount(who) >= TITLE_N; }
+/* 칭호를 얻는 순간: 화면 가득 색종이 + 빛나는 칭호 카드 + 망치 돌기 + 내 캐릭터 춤 */
+function titleCelebrate() {
+  if (W3 && W3.act) { try { W3.act('dance'); } catch (e) {} }
+  if (!document.getElementById('tcelCSS')) { const st = document.createElement('style'); st.id = 'tcelCSS'; st.textContent = `
+    .tcel{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,rgba(255,230,160,.55),rgba(40,20,30,.55) 70%);animation:tcIn .35s ease-out}
+    .tcel canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+    .tcel .rays{position:absolute;width:150vmax;height:150vmax;left:50%;top:45%;margin:-75vmax 0 0 -75vmax;background:repeating-conic-gradient(rgba(255,215,120,.35) 0 8deg,transparent 8deg 20deg);animation:tcSpin 9s linear infinite;border-radius:50%;-webkit-mask:radial-gradient(circle,#000 10%,transparent 62%);mask:radial-gradient(circle,#000 10%,transparent 62%)}
+    .tcel .card{position:relative;text-align:center;padding:26px 34px 22px;border-radius:26px;background:linear-gradient(160deg,#fff9e8,#ffe7b0);box-shadow:0 0 0 4px #f2c14e,0 0 40px 10px rgba(255,200,80,.8),0 18px 40px rgba(0,0,0,.35);animation:tcPop .9s cubic-bezier(.2,1.6,.4,1) both;color:#4a2c18}
+    .tcel .ham{font-size:78px;display:inline-block;animation:tcHam 1.1s ease-in-out .5s 3;transform-origin:70% 80%;filter:drop-shadow(0 4px 8px rgba(0,0,0,.3))}
+    .tcel .lab{font-size:14px;letter-spacing:.3em;color:#b07a1e;margin-top:6px;font-weight:700}
+    .tcel .ttl{font-size:30px;font-weight:800;margin-top:4px;background:linear-gradient(90deg,#c8506a,#e0a23a,#c8506a);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:tcShine 2s linear infinite}
+    .tcel .sub{font-size:13px;color:#7a5a40;margin-top:8px}
+    @keyframes tcIn{from{opacity:0}to{opacity:1}}
+    @keyframes tcSpin{to{transform:rotate(360deg)}}
+    @keyframes tcPop{0%{transform:scale(.2) rotate(-12deg);opacity:0}60%{transform:scale(1.12) rotate(3deg);opacity:1}100%{transform:scale(1) rotate(0)}}
+    @keyframes tcHam{0%,100%{transform:rotate(0)}30%{transform:rotate(-35deg)}55%{transform:rotate(18deg)}}
+    @keyframes tcShine{to{background-position:-200% 0}}
+    .tcel.out{animation:tcIn .4s reverse forwards}`; document.head.appendChild(st); }
+  const d = document.createElement('div'); d.className = 'tcel'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', '칭호 획득: 뚝딱 장인');
+  d.innerHTML = '<div class="rays"></div><canvas></canvas><div class="card"><div class="ham">🔨</div><div class="lab">칭호 획득</div><div class="ttl">뚝딱 장인</div><div class="sub">태풍에 망가진 곳을 ' + TITLE_N + '번 고쳤어요!<br>이제 이름 옆에 🔨가 붙어요</div></div>';
+  document.body.appendChild(d);
+  const cv = d.querySelector('canvas'), g = cv.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1), W = innerWidth, H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; g.scale(dpr, dpr);
+  const COL = ['#f2c14e', '#e0a23a', '#c8506a', '#ff8fa8', '#7ec8ff', '#8fdc8f', '#ffffff'], P = [];
+  const burst = (x, y, n) => { for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, v = 4 + Math.random() * 9; P.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 4, r: Math.random() * 6.28, vr: (Math.random() - .5) * .4, w: 6 + Math.random() * 7, h: 3 + Math.random() * 5, c: COL[i % COL.length], star: Math.random() < .25, life: 1 }); } };
+  burst(W / 2, H * .45, 160); setTimeout(() => burst(W * .2, H * .35, 80), 450); setTimeout(() => burst(W * .8, H * .35, 80), 800); setTimeout(() => burst(W / 2, H * .3, 100), 1300);
+  let raf = 0, alive = true; const t0 = performance.now();
+  const tick = () => { if (!alive) return; g.clearRect(0, 0, W, H); P.forEach(p => { p.vy += .22; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.r += p.vr; if (performance.now() - t0 > 3500) p.life -= .02; g.save(); g.globalAlpha = Math.max(0, p.life); g.translate(p.x, p.y); g.rotate(p.r); g.fillStyle = p.c;
+      if (p.star) { g.font = '16px sans-serif'; g.fillText('✨', -8, 6); } else g.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * Math.abs(Math.cos(p.r * 2))); g.restore(); });
+    raf = requestAnimationFrame(tick); };
+  tick();
+  const close = () => { if (!alive) return; alive = false; cancelAnimationFrame(raf); d.classList.add('out'); setTimeout(() => d.remove(), 400); };
+  d.addEventListener('click', close); setTimeout(close, 5200);
+  try { if (navigator.vibrate) navigator.vibrate([60, 40, 60, 40, 120]); } catch (e) {}
+}
 function renderTitles() { const el = $('#sttitle'); if (!el) return; if (!PEOPLE[me]) { el.innerHTML = ''; return; }
   const n = fixCount(me), on = n >= TITLE_N;
   el.innerHTML = '<h3 style="margin:0 0 8px;font-size:15px">🏅 칭호</h3>' +
