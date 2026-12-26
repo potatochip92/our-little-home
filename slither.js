@@ -83,6 +83,7 @@
     tb.querySelector('[data-undo]').addEventListener('click', doUndo);
     tb.querySelector('[data-reset]').addEventListener('click', () => { if (done || !st.some(v => v)) return; undo.push(st.slice()); st.fill(0); el0 = 0; if (t0) t0 = performance.now(); saveProg(); paint(); });
     bindPointer(svg); paint();
+    if (solved()) { t0 = performance.now() - el0; check(); } /* 예전에 다 풀었는데 완료되지 않았던 판 */
   }
   /* 누른 위치에서 가장 가까운 선 */
   function edgeAt(x, y) { const gx = (x - PAD) / U, gy = (y - PAD) / U; let best = -1, bd = 0.42;
@@ -113,7 +114,15 @@
     svg.querySelectorAll('.ck').forEach(t => { const k = +t.dataset.k, r = Math.floor(k / cur.c), c = k % cur.c, n = [hI(cur, r, c), hI(cur, r + 1, c), vI(cur, r, c), vI(cur, r, c + 1)].filter(e => st[e] === 1).length, want = +t.textContent;
       t.classList.toggle('ok', n === want); t.classList.toggle('bad', n > want); }); }
   const MSG = ['하나로 이어졌어요 💞', '우리처럼 끊기지 않는 고리 🔗', '완벽해요! ✨', '역시 최고야 🏆'];
-  function check() { const sol = solArr(cur); for (let k = 0; k < sol.length; k++) if ((st[k] === 1) !== (sol[k] === 1)) return;
+  /* 완성 판정: 저장된 정답과 비교하지 않고 규칙으로 본다 (답이 여러 개인 판도 있음). 숫자가 모두 맞고, 끊기거나 갈라지지 않은 고리 하나면 완성 */
+  function solved() { const { r: R, c: C, g } = cur, on = k => st[k] === 1;
+    for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) { const q = g[r * C + c]; if (q !== '.' && [hI(cur, r, c), hI(cur, r + 1, c), vI(cur, r, c), vI(cur, r, c + 1)].filter(on).length !== +q) return false; }
+    const near = Array.from({ length: (R + 1) * (C + 1) }, () => []), join = (a, b) => { near[a].push(b); near[b].push(a); }; let total = 0, first = -1;
+    for (let r = 0; r <= R; r++) for (let c = 0; c <= C; c++) { const a = r * (C + 1) + c; if (c < C && on(hI(cur, r, c))) { join(a, a + 1); total++; first = a; } if (r < R && on(vI(cur, r, c))) { join(a, a + C + 1); total++; first = a; } }
+    if (first < 0 || near.some(n => n.length && n.length !== 2)) return false;
+    let prev = -1, at = first, len = 0; do { const nx = near[at][0] === prev ? near[at][1] : near[at][0]; prev = at; at = nx; len++; } while (at !== first && len <= total);
+    return len === total; }
+  function check() { if (!solved()) return;
     done = true; clearInterval(timer); const ms = Math.round(performance.now() - t0); saveProg();
     st = st.map(v => v === 1 ? 1 : 0); paint(); el.querySelector('svg.sg').classList.add('won');
     if (window.__solved) window.__solved(); const prev = recs().mine[cur.id], pb = !prev || ms < prev; if (pb && window.__slSave) window.__slSave(cur.id, ms);
