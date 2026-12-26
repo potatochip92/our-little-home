@@ -218,7 +218,8 @@ $('#actList').addEventListener('click', e => { const b = e.target.closest('[data
   if (PEOPLE[me] && faintOf(me)) { $('#actList').hidden = true; $('#actT').setAttribute('aria-expanded', 'false'); toast('💫 태풍에 맞아 누워 있는 동안엔 행동할 수 없어요'); return; }
   const a = b.dataset.a; if (a === 'call') { openCall(); $('#actList').hidden = true; $('#actT').setAttribute('aria-expanded', 'false'); return; }
   const carry = a === 'fly' && W3.carrying && W3.carrying();
-  const to = W3.act(a); if (carry) cntAdd('carry');
+  const to = W3.act(a); if (carry || (a === 'cat' && W3.dragging && W3.dragging())) cntAdd('carry');
+  if (a === 'throw' && to !== false) cntAdd('ball'); if (a === 'hit' && to) cntAdd('h1'); if (a === 'kiss' && to) cntAdd('h2'); if (a === 'cry') cntAdd('h3');
   if (a === 'hit' && !to) toast('가까이 있는 사람이 없어서 허공을 쳤어요');
   if (a === 'throw' && to === false) toast('공은 마당에서만 던질 수 있어요');
   if (a === 'spin' && !to) toast('도경이가 바로 옆에 있어야 들어 올릴 수 있어요');
@@ -521,7 +522,7 @@ $('#callmsgs').addEventListener('click', async e => { const b = e.target.closest
   let why = '';
   for (let i = 0; i < 3; i++) {   /* 한 번 실패해도 잠깐 쉬고 두 번 더 시도 */
     try { const r = await fetch(NTFY_URL, { method: 'POST', body, cache: 'no-store' });
-      if (r.ok) { callLastT = Date.now(); closeSheet('#callp'); toast(`${nm(other)}이에게 보냈어요 📣`); b.disabled = false; return; }
+      if (r.ok) { callLastT = Date.now(); cntAdd('h4'); closeSheet('#callp'); toast(`${nm(other)}이에게 보냈어요 📣`); b.disabled = false; return; }
       why = r.status === 429 ? '알림 서버가 잠깐 막았어요 (너무 자주 보냄 · 429)' : `알림 서버 오류 (${r.status})`; if (r.status === 429) break;
     } catch (err) { why = navigator.onLine === false ? '인터넷이 끊겨 있어요' : '알림 중계 서버에 연결이 안 돼요'; break;
 }
@@ -643,7 +644,7 @@ const SOLVE_ID = 'zz_solves';
 function solveCount(who) { let n = 0; Object.values(replies[SOLVE_ID] || {}).forEach(v => { if (v && v.by === who) n += Math.max(0, Math.min(100, +v.text || 0)); }); return n; }
 window.__solved = () => { if (PEOPLE[me]) stormPush(SOLVE_ID, 1).catch(() => {}); };   /* 네모로직·슬리더링크 한 판 풀 때마다 */
 /* 쌓이는 횟수(쓰다듬기·모닥불·게시판 글·데려가기·접속): 리플 저장 위치 'zz_cnt' 에 "키:횟수" 를 내 것 하나만 남김 (새로 쓰고 옛것 지움) */
-const CNT_ID = 'zz_cnt';
+const CNT_ID = 'zz_cnt', U = x => { try { return decodeURIComponent(escape(atob(x))); } catch (e) { return '?'; } };
 function cnt(key, who) { let n = 0; Object.values(replies[CNT_ID] || {}).forEach(v => { if (!v || v.by !== who) return; const [k, x] = String(v.text).split(':'); if (k === key) n = Math.max(n, +x || 0); }); return n; }
 const cntPend = {};
 async function cntAdd(key, d) { if (!PEOPLE[me] || !dbx) return; const n = Math.max(cnt(key, me), cntPend[key] || 0) + (d == null ? 1 : d); cntPend[key] = n;
@@ -657,12 +658,18 @@ const TITLES = [
   { k: 'heal', e: '💊', name: '우리집 간호사', n: 10, desc: '기절한 상대 치료해 주기', cnt: healCount },
   { k: 'diary', e: '📖', name: '기록왕', n: 30, desc: '일기 쓰기', cnt: w => diary.filter(d => d.by === w).length },
   { k: 'faint', e: '🌀', name: '태풍 자석', n: 10, desc: '태풍에 휩쓸려 기절하기', cnt: faintCount },
-  { k: 'dog', e: '🐶', name: '크리스피 집사', n: 300, desc: '크리스피 쓰다듬기', cnt: w => cnt('dog', w) },
+  { k: 'dog', e: '🐶', name: '크리스피 집사', n: 300, desc: '크리스피 쓰다듬기·공 던지기', cnt: w => cnt('dog', w) + cnt('ball', w) },
   { k: 'fire', e: '🔥', name: '불멍 장인', n: 100, desc: '모닥불 피우기', cnt: w => cnt('fire', w) },
   { k: 'post', e: '📌', name: '게시판 지기', n: 200, desc: '게시판에 글 쓰기', cnt: w => cnt('post', w) },
   { k: 'cmt', e: '💬', name: '수다쟁이', n: 1000, desc: '댓글 쓰기 (게시판·일기장)', cnt: cmtCount },
-  { k: 'carry', e: '🕊️', name: '하늘 택시', n: 100, desc: '상대를 안고 날아서 데려가기', cnt: w => cnt('carry', w) },
-  { k: 'login', e: '🏡', name: '개근상', n: 500, desc: '우리집 들어오기', cnt: w => cnt('login', w) }];
+  { k: 'carry', e: '🕊️', name: '하늘 택시', n: 100, desc: '상대를 안고 날아서·고양이로 끌고 데려가기', cnt: w => cnt('carry', w) },
+  { k: 'login', e: '🏡', name: '개근상', n: 500, desc: '우리집 들어오기', cnt: w => cnt('login', w) },
+  /* 숨은 칭호: 얻기 전엔 ? 로만 보임 */
+  { k: 'h1', hid: 1, e: U('8J+lig=='), name: U('7JWZ7YOIIOyepeyduA=='), n: 50, desc: U('7IOB64yA66W8IDUw67KIIOuVjOumrOq4sA=='), cnt: w => cnt('h1', w) },
+  { k: 'h2', hid: 1, e: U('8J+Siw=='), name: U('672A672AIOuMgOyepQ=='), n: 100, desc: U('672A672AIDEwMOuyiCDtlZjquLA='), cnt: w => cnt('h2', w) },
+  { k: 'h3', hid: 1, e: U('8J+YrQ=='), name: U('7Jq467O0'), n: 30, desc: U('MzDrsogg7Jq46riw'), cnt: w => cnt('h3', w) },
+  { k: 'h4', hid: 1, e: U('8J+Tng=='), name: U('67O06rOgIOyLtuyWtA=='), n: 30, desc: U('7IOB64yA66W8IDMw67KIIOu2gOultOq4sA=='), cnt: w => cnt('h4', w) },
+  { k: 'h5', hid: 1, e: U('8J+miQ=='), name: U('7Jis67m866+4'), n: 10, desc: U('7IOI67K9IDJ+NeyLnOyXkCAxMOuyiCDrk6TslrTsmKTquLA='), cnt: w => cnt('h5', w) }];
 var TITLE_N = 100;
 function titleOn(who, t) { return !!PEOPLE[who] && (t || TITLES[0]).cnt(who) >= (t || TITLES[0]).n; }
 function titleBadge(who) { if (!PEOPLE[who]) return ''; const e = TITLES.filter(t => titleOn(who, t)).map(t => t.e).join(''); return e ? ' ' + e : ''; }
@@ -676,7 +683,7 @@ function checkTitles() { if (!PEOPLE[me] || !repliesReady || !wReady || !dReady 
   if (!cntSeeded) { cntSeeded = true;
     if (!Object.values(replies[CNT_ID] || {}).some(v => v.by === me && String(v.text).startsWith('post:'))) { const n = posts.filter(p => p.by === me).length; if (n) cntAdd('post', n); }   /* 지금까지 쓴 게시판 글(남아 있는 것)부터 */
     let last = 0; try { last = +localStorage.getItem('olh_login_' + me) || 0; } catch (e) {}
-    if (Date.now() - last > 3600e3) { try { localStorage.setItem('olh_login_' + me, String(Date.now())); } catch (e) {} setTimeout(() => cntAdd('login'), 1500); } }   /* 접속: 1시간에 한 번만 셈 */
+    if (Date.now() - last > 3600e3) { try { localStorage.setItem('olh_login_' + me, String(Date.now())); } catch (e) {} setTimeout(() => cntAdd('login'), 1500); const hr = new Date().getHours(); if (hr >= 2 && hr < 5) setTimeout(() => cntAdd('h5'), 3500); } }   /* 접속: 1시간에 한 번만 셈 */
   const key = 'olh_tt_' + me, got = TITLES.filter(t => titleOn(me, t)).map(t => t.k); let seen = null; try { seen = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) {}
   if (!Array.isArray(seen)) { try { localStorage.setItem(key, JSON.stringify(got)); } catch (e) {} return; }   /* 처음엔 이미 받은 칭호를 조용히 기억만 */
   const fresh = got.filter(k => !seen.includes(k)); if (!fresh.length || document.querySelector('.tcel')) return;
@@ -702,7 +709,7 @@ function titleCelebrate(T0) { const T = T0 || TITLES[0];
     @keyframes tcShine{to{background-position:-200% 0}}
     .tcel.out{animation:tcIn .4s reverse forwards}`; document.head.appendChild(st); }
   const d = document.createElement('div'); d.className = 'tcel'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', '칭호 획득: ' + T.name);
-  d.innerHTML = '<div class="rays"></div><canvas></canvas><div class="card"><div class="ham">' + T.e + '</div><div class="lab">칭호 획득</div><div class="ttl">' + T.name + '</div><div class="sub">' + T.desc + ' ' + T.n + '번 달성!<br>이제 이름 옆에 ' + T.e + '가 붙어요</div></div>';
+  d.innerHTML = '<div class="rays"></div><canvas></canvas><div class="card"><div class="ham">' + T.e + '</div><div class="lab">칭호 획득</div><div class="ttl">' + T.name + '</div><div class="sub">' + (T.hid ? '🤫 숨겨진 칭호를 찾았어요!<br>(' + T.desc + ')' : T.desc + ' ' + T.n + '번 달성!') + '<br>이제 이름 옆에 ' + T.e + '가 붙어요</div></div>';
   document.body.appendChild(d);
   const cv = d.querySelector('canvas'), g = cv.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1), W = innerWidth, H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; g.scale(dpr, dpr);
   const COL = ['#f2c14e', '#e0a23a', '#c8506a', '#ff8fa8', '#7ec8ff', '#8fdc8f', '#ffffff'], P = [];
@@ -719,9 +726,10 @@ function titleCelebrate(T0) { const T = T0 || TITLES[0];
 }
 function renderTitles() { const el = $('#sttitle'); if (!el) return; if (!PEOPLE[me]) { el.innerHTML = ''; return; }
   el.innerHTML = '<h3 style="margin:0 0 8px;font-size:15px">🏅 칭호</h3>' + TITLES.map(t => { const n = t.cnt(me), on = n >= t.n;
+    if (t.hid && !on) return `<div style="display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;margin-top:6px;background:#efe9f3;opacity:.8"><div style="font-size:24px;width:30px;text-align:center;color:#9a8aa8;font-weight:800">?</div><div style="flex:1"><b>???</b><div style="font-size:12.5px;color:#6f6269;margin-top:2px">숨겨진 칭호</div></div></div>`;
     return `<div style="display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;margin-top:6px;background:${on ? '#fff4dc' : '#f3efeb'};${on ? '' : 'opacity:.75'}">` +
       `<div style="font-size:26px;${on ? '' : 'filter:grayscale(1)'}">${t.e}</div><div style="flex:1;min-width:0"><b>${t.name}</b>${on ? ' <span style="color:#c8506a;font-size:13px">획득!</span>' : ''}` +
-      `<div style="font-size:12.5px;color:#6f6269;margin-top:2px">${t.desc} ${t.n}번 · ${Math.min(n, t.n)}/${t.n}${n > t.n ? ` (지금까지 ${n}번)` : ''}</div>` +
+      `<div style="font-size:12.5px;color:#6f6269;margin-top:2px">${t.hid ? '🤫 숨겨진 칭호 · ' + t.desc : `${t.desc} ${t.n}번 · ${Math.min(n, t.n)}/${t.n}`}${n > t.n ? ` (지금까지 ${n}번)` : ''}</div>` +
       `<div style="height:5px;border-radius:3px;background:#e6ddd5;margin-top:5px;overflow:hidden"><div style="height:100%;width:${Math.min(100, n / t.n * 100)}%;background:#e0a23a"></div></div></div></div>`; }).join(''); }
 function stormTimes(dk) { const a = hhash(dk + '|ty0') % (12 * 60 - 4 * 60), t1 = 10 * 60 + a, room = 22 * 60 - (t1 + 4 * 60); return [t1, t1 + 4 * 60 + (room > 0 ? hhash(dk + '|ty1') % room : 0)]; }
 function stormList() { const out = [], now = new Date(); for (let back = 3; back >= 0; back--) { const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - back), dk = dayKey(d);

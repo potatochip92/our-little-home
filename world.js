@@ -2365,6 +2365,7 @@ window.makeWorld = function (o) {
     active(v) { on = v; prev = performance.now(); },
     net() { lastSent = ''; },
     setRain(v) { RAIN.want = Math.max(0, Math.min(1, +v || 0)); },
+    dragging() { const t = performance.now() / 1000; return meA.act === 'cat' && !!meA.catLong && !!meA.hugTo && t - meA.actT < 1; },   /* 방금 고양이로 변해 상대를 끌기 시작했나 */
     carrying() { const t = performance.now() / 1000; let on = false; others.forEach(a => { if (a.act === 'lifted' && a.liftBy === meA && t - a.actT < DUR.lifted + 0.6) on = true; }); return on; },   /* 지금 상대를 들고 있나 (날기로 데려가기 칭호) */
     lifted() { return (meA.act === 'lifted' && !!meA.liftBy) || !!dragLeader(meA) || (meA.act === 'hugged' && performance.now() / 1000 - meA.actT < DUR.hugged); }   /* 들렸을 때·끌려갈 때·안겼을 때는 행동 불가 */
   };
