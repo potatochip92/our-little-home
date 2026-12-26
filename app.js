@@ -653,7 +653,7 @@ async function cntAdd(key, d) { if (!PEOPLE[me] || !dbx) return; const n = Math.
 function cmtCount(who) { let n = 0; Object.keys(replies).forEach(pid => { if (pid.startsWith('zz_')) return; Object.values(replies[pid] || {}).forEach(v => { if (v && v.by === who) n++; }); }); return n; }
 const TITLES = [
   { k: 'fix', e: '🔨', name: '뚝딱 장인', n: 150, desc: '태풍에 망가진 곳 고치기', cnt: fixCount },
-  { k: 'tree', e: '🌳', name: '드루이드', n: 300, desc: '우리 나무에 물 주기', cnt: w => waters.filter(x => x.by === w).length },
+  { k: 'tree', e: '🌳', name: '투머치러버', n: 300, desc: '우리 나무에 물 주기', cnt: w => waters.filter(x => x.by === w).length },
   { k: 'puz', e: '🧩', name: '퍼즐 마스터', n: 35, desc: '네모로직·슬리더링크 풀기', cnt: solveCount },
   { k: 'heal', e: '💊', name: '힐러', n: 10, desc: '기절한 상대 치료해 주기', cnt: healCount },
   { k: 'diary', e: '📖', name: '사관', n: 200, desc: '일기·게시판 글 쓰기', cnt: w => diary.filter(d => d.by === w).length + cnt('post', w) },
@@ -662,7 +662,7 @@ const TITLES = [
   { k: 'fire', e: '🔥', name: '방화범', n: 100, desc: '모닥불 피우기', cnt: w => cnt('fire', w) },
   { k: 'cmt', e: '💬', name: '수다쟁이', n: 1000, desc: '댓글 쓰기 (게시판·일기장)', cnt: cmtCount },
   { k: 'carry', e: '💘', name: '사랑의 납치범', n: 100, desc: '상대를 안고 날아서·고양이로 끌고 데려가기', cnt: w => cnt('carry', w) },
-  { k: 'login', e: '🏡', name: '개근상', n: 500, desc: '우리집 들어오기', cnt: w => cnt('login', w) },
+  { k: 'login', e: '🏡', name: '성주신', n: 500, desc: '우리집 들어오기', cnt: w => cnt('login', w) },
   /* 숨은 칭호: 얻기 전엔 ? 로만 보임 */
   { k: 'h1', hid: 1, e: U('8J+lig=='), name: U('7JWZ7YOIIOyepeyduA=='), n: 50, desc: U('7IOB64yA66W8IDUw67KIIOuVjOumrOq4sA=='), cnt: w => cnt('h1', w) },
   { k: 'h2', hid: 1, e: U('8J+Siw=='), name: U('672A672AIOuMgOyepQ=='), n: 100, desc: U('672A672AIDEwMOuyiCDtlZjquLA='), cnt: w => cnt('h2', w) },
