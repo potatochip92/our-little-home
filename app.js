@@ -659,7 +659,7 @@ const TITLES = [
   { k: 'diary', e: '📖', name: '기록왕', n: 30, desc: '일기 쓰기', cnt: w => diary.filter(d => d.by === w).length },
   { k: 'faint', e: '🌀', name: '태풍 자석', n: 10, desc: '태풍에 휩쓸려 기절하기', cnt: faintCount },
   { k: 'dog', e: '🐶', name: '크리스피 집사', n: 300, desc: '크리스피 쓰다듬기·공 던지기', cnt: w => cnt('dog', w) + cnt('ball', w) },
-  { k: 'fire', e: '🔥', name: '불멍 장인', n: 100, desc: '모닥불 피우기', cnt: w => cnt('fire', w) },
+  { k: 'fire', e: '🔥', name: '방화범(합법)', n: 100, desc: '모닥불 피우기', cnt: w => cnt('fire', w) },
   { k: 'post', e: '📌', name: '게시판 지기', n: 200, desc: '게시판에 글 쓰기', cnt: w => cnt('post', w) },
   { k: 'cmt', e: '💬', name: '수다쟁이', n: 1000, desc: '댓글 쓰기 (게시판·일기장)', cnt: cmtCount },
   { k: 'carry', e: '🕊️', name: '하늘 택시', n: 100, desc: '상대를 안고 날아서·고양이로 끌고 데려가기', cnt: w => cnt('carry', w) },
