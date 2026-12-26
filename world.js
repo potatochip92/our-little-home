@@ -14,6 +14,10 @@ window.makeWorld = function (o) {
   const basePR = Math.min(window.devicePixelRatio || 1, matchMedia('(pointer: coarse)').matches ? 1.5 : 2);
   const qPR = () => [basePR, Math.min(basePR, 1.25), Math.min(basePR, 1), Math.min(basePR, 0.75)][qLv];
   r.setPixelRatio(qPR());
+  /* 폰에서 다른 앱을 다녀오면 그래픽 메모리가 날아가 바닥이 새까맣고 얼굴이 하얗게 비는 일이 있음 → 복구되면 새로 불러옴 */
+  cv.addEventListener('webglcontextlost', e => { e.preventDefault(); }, false);
+  document.addEventListener('visibilitychange', () => { try { if (!document.hidden && r.getContext().isContextLost()) setTimeout(() => { if (r.getContext().isContextLost()) location.reload(); }, 1500); } catch (e) {} });
+  cv.addEventListener('webglcontextrestored', () => { try { sessionStorage.setItem('olh_ctx', String(Date.now())); } catch (e) {} location.reload(); }, false);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const sc = new T.Scene();
   const bgc = document.createElement('canvas'); bgc.width = 2; bgc.height = 256;
