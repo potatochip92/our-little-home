@@ -81,6 +81,7 @@
   /* 효과음 */
   const SFX = {
     dance(t) { [0, 0.5].forEach(o => [84, 88, 91, 96].forEach((m, i) => { box(m, t + o + i * 0.075, 0.2, sfxBus, 0.18); const g = ctx.createGain(), os = ctx.createOscillator(); os.frequency.value = mtof(m) * 2.76; env(g, t + o + i * 0.075, 0.003, 0.04, 0.3); os.connect(g); g.connect(sfxBus); os.start(t + o + i * 0.075); os.stop(t + o + i * 0.075 + 0.4); })); },
+    snap(t) { hiss(t, 0.05, 2600, 0.4, sfxBus, 'highpass'); hiss(t + 0.01, 0.12, 300, 0.25, sfxBus, 'lowpass'); box(43, t, 0.09, sfxBus, 0.14); },   /* 줄 툭 끊기는 소리 */
     throw(t) { hiss(t, 0.25, 1200, 0.12, sfxBus, 'bandpass'); },
     splat(t) { hiss(t, 0.2, 400, 0.3, sfxBus, 'lowpass'); box(60, t, 0.1, sfxBus, 0.05); },
     wish(t) { [79, 84, 88, 91, 96].forEach((m, i) => box(m, t + i * 0.09, 0.4, sfxBus, 0.12)); },

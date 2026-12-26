@@ -1755,7 +1755,7 @@ window.makeWorld = function (o) {
   const DRINKS = { ion: { c: 0x3f9fd8, say: '캬~ 갈증 해소!' }, banana: { c: 0xffd36b, say: '바나나우유 달달해~' }, coffee: { c: 0x6e4a30, say: '카페인 충전 완료!' }, wine: { c: 0x7a1f2e, say: '말벡 한 잔 🍷 향 좋다~', prop: 'wine' }, latte: { c: 0xf4efe7, say: '갓 내린 커피 최고 ☕', prop: 'mug' } };
   const HOME_DRINK = { wine: 1, latte: 1 };
   /* 안기기 → 고양이 변신: 안긴 사람을 끈으로 묶어 끌고 다님 (날기와 같은 6초) */
-  const catDur = a => a.catLong ? DUR.fly : DUR.cat;   /* 끌고 다니는 시간 = 안고 날기 시간과 같게 */
+  const catDur = a => a.catLong ? DUR.fly + 1.3 : DUR.cat;   /* 끌고 다니는 시간 = 안고 날기 시간과 같게 + 끝나면 1.3초 제자리에서 숨 고르기 */
   function dragLeader(v) { const t = performance.now() / 1000; for (const x of [meA, ...others.values()]) if (x !== v && x.act === 'cat' && x.catLong && x.hugTo === v && t - x.actT < DUR.fly) return x; return null; }
   const ropeM = new T.MeshStandardMaterial({ color: 0xd2453a, roughness: 0.7 }), ropeG = new T.CylinderGeometry(0.022, 0.022, 1, 6), UPV = new T.Vector3(0, 1, 0), rp0 = new T.Vector3(), rp1 = new T.Vector3();
   function play(a, k) { if (k === 'light') { setFire(true); a.act = 'laugh'; a.actT = performance.now() / 1000; say(a, '불 붙었다! 🔥', 2.4); return; } a.act = k; a.actT = performance.now() / 1000; if (k === 'hug') a.hugT = a.actT; if (k === 'cat') a.catLong = !!(a.hugTo && a.actT - (a.hugT || -99) < DUR.hug + 3); say(a, k === 'drink' ? (DRINKS[a._arg] || DRINKS.ion).say : SAY[k], k === 'dance' || k === 'cry' ? 3 : k === 'drink' ? 2.6 : 2);
@@ -2054,6 +2054,7 @@ window.makeWorld = function (o) {
     if (k === 'fly') { const up = Math.min(1, at * 1.2) * Math.min(1, Math.max(0, (6 - at) / 0.9)); iy = up * 2.2 + (reduce ? 0 : Math.sin(at * 3) * 0.12 * up); rx = 1.0 * up; a0 = a1 = -2.9 * up; l0 = l1 = 0.25 * up; }
     if (k === 'spin') { ry = at * 9; a0 = a1 = -1.45; a0z = 0.2; a1z = -0.2; iy = 0.02; }
     if (k === 'lifted') { l0 = Math.sin(at * 10) * 0.6; l1 = -l0; a0z = -1.3; a1z = 1.3; }
+    if (LBf) { l0 = l1 = -1.45; iy = 0.08; a0z = -2.5; a0 = Math.sin(at * 7) * 0.35; a1 = 1.15 + Math.sin(at * 18) * 0.55; a1z = 0.2; rx = 0.12; }   /* 날 땐 등에 말 타듯 올라타서: 한 손은 번쩍, 한 손은 엉덩이 두드리기 */
     if (a.dragged) { a0 = a1 = -2.9; a0z = -0.5 + Math.sin(at * 9) * 0.3; a1z = 0.5 - Math.sin(at * 9) * 0.3; l0 = l1 = 0; }   /* 발 묶여 끌려갈 땐 다리는 모으고 두 팔은 머리 위로 허우적 */
     if (k === 'throw' || k === 'snow') { a1 = at < 0.25 ? 2.0 * (at / 0.25) : 2.0 - Math.min(1, (at - 0.25) / 0.12) * 4.2; rx = at < 0.25 ? -0.1 : 0.15; }
     if (k === 'feed') { iy = -0.22; rx = 0.35; a1 = -1.2; a0 = -0.4; l0 = l1 = -0.5; }
@@ -2076,7 +2077,12 @@ window.makeWorld = function (o) {
     const nowS = performance.now() / 1000, LB = a.act === 'lifted' && a.liftBy;
     const liftFly = LB && LB.act === 'fly' && LB.actT >= a.actT - 0.2 && LB.actT - a.actT < DUR.lifted + 0.6 && nowS - LB.actT < DUR.fly;   /* 빙빙 돌리다 날기 → 안은 채로 같이 날기 */
     const lifted = !!LB && (nowS - a.actT < DUR.lifted || liftFly);
+    if (!liftFly) a.rideSaid = false;
     const DL = dragLeader(a); a.dragged = !!DL; if (!DL) { a.dragP = null; if (a.rope) a.rope.visible = false; }
+    if (a.wasDL && !DL) { say(a, '툭!', 1.3); if (o.sfx && (a === meA || a.floor === meA.floor)) o.sfx('snap'); }   /* 줄이 툭 끊기며 사라짐 */
+    a.wasDL = !!DL;
+    if (a.act === 'cat' && a.catLong && nowS - a.actT >= DUR.fly && !a.restSaid) { a.restSaid = true; say(a, '헥헥… 😵', 1.3); }
+    if (a.act !== 'cat') a.restSaid = false;
     if (a === meA && (lifted || DL) && (meA.seat || meA.sit)) { meA.seat = null; meA.sit = false; lastSent = ''; }   /* 들리거나 끌려가면 앉은 자리 해제 */
     a.moving = !a.sit && !a.lie && !a.scope && !a.bath && !lifted && !DL && dist > 0.05 && !(a.act === 'dance' || a.act === 'wave' || a.act === 'pet' || a.act === 'spin' || a.act === 'feed' || a.act === 'cry' || a.act === 'hug' || a.act === 'hugged' || a.act === 'kiss' || a.act === 'kissed');
     if (a.moving) {
@@ -2102,8 +2108,10 @@ window.makeWorld = function (o) {
       const dir = rp1.clone().sub(rp0), len = dir.length(); a.rope.visible = len > 0.05; a.rope.position.copy(rp0).addScaledVector(dir, 0.5); a.rope.scale.set(1, len, 1); if (len > 0.001) a.rope.quaternion.setFromUnitVectors(UPV, dir.normalize());
       if (isMe) { a.pos.set(a.dragP.x, a.pos.y, a.dragP.z); a.tgt.copy(a.pos); } }
     else if (lifted) { const L = a.liftBy;
-      if (liftFly) { const fx = Math.sin(L.rot) * 0.42, fz = Math.cos(L.rot) * 0.42;   /* 날 땐 앞으로 안고 감 */
-        a.g.rotation.order = 'YXZ'; a.g.position.set(L.pos.x + fx, F[L.floor] + 0.75 + L.inner.position.y, L.pos.z + fz); a.g.rotation.set(-0.35, L.rot + Math.PI / 2, 0); }
+      if (liftFly) { const rx = L.inner.rotation.x, ax = Math.sin(rx), ay = Math.cos(rx), sx = Math.sin(L.rot), sz = Math.cos(L.rot);   /* 날 땐 등에 올라탐: 앞으로 기운 몸의 등 위 */
+        const along = 0.45, outw = 0.24, fw = along * ax - outw * ay, up = along * ay + outw * ax;
+        if (!a.rideSaid) { a.rideSaid = true; say(a, '이랴! 🐴', 2); }
+        a.g.rotation.order = 'YXZ'; a.g.position.set(L.pos.x + sx * fw, F[L.floor] + L.inner.position.y + up - 0.42, L.pos.z + sz * fw); a.g.rotation.set(0, L.rot, 0); }
       else { const ang = L.rot + (nowS - L.actT) * 9; a.g.position.set(L.pos.x + Math.sin(ang) * 0.62, F[L.floor] + 0.85, L.pos.z + Math.cos(ang) * 0.62); a.g.rotation.set(-0.55, ang + Math.PI, 0); }
       /* 들린 사람 본인 화면: 실제 위치도 들어 올린 사람 옆으로 옮겨서, 내려오면 그 자리에 서 있게 (상대 화면에도 같이 반영) */
       if (isMe) { const dx = a.g.position.x - L.pos.x, dz = a.g.position.z - L.pos.z, dl = Math.hypot(dx, dz) || 1;
@@ -2150,6 +2158,7 @@ window.makeWorld = function (o) {
     const t = now / 1000;
     let kx = (keys.r ? 1 : 0) - (keys.l ? 1 : 0), kz = (keys.d ? 1 : 0) - (keys.u ? 1 : 0);
     if (jv && Math.hypot(jv.x, jv.z) > 0.18) { kx = jv.x; kz = jv.z; }
+    if (meA.act === 'cat' && meA.catLong && t - meA.actT >= DUR.fly) { kx = kz = 0; meA.hasTgt = false; }   /* 끌기 끝: 고양이도 그 자리에 멈춤 */
     if (kx || kz) { if (inYaw === null) { const dx = look.x - camPos.x, dz = look.z - camPos.z; inYaw = Math.atan2(-dx, -dz); }   /* 누르기 시작할 때의 화면 방향으로 고정 (대문 지날 때 카메라가 돌아도 계속 같은 쪽으로) */
       const c = Math.cos(inYaw), sn = Math.sin(inYaw), x2 = kx * c + kz * sn; kz = -kx * sn + kz * c; kx = x2; } else inYaw = null;   /* 화면을 돌려도 방향키는 화면 기준 */
     if (kx || kz) { const l = Math.hypot(kx, kz); if (meA.seat) seat(null); meA.sit = false; meA.scope = false; if (meA.lie) lie(false); if (meA.bath) bath(false); meA.tgt.copy(meA.pos).add(new T.Vector3(kx / l, 0, kz / l).multiplyScalar(0.6)); meA.hasTgt = true; }
