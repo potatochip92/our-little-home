@@ -16,6 +16,26 @@ window.makeWorld = function (o) {
   r.setPixelRatio(qPR());
   /* 폰에서 다른 앱을 다녀오면 그래픽 메모리가 날아가 바닥이 새까맣고 얼굴이 하얗게 비는 일이 있음 → 복구되면 새로 불러옴 */
   cv.addEventListener('webglcontextlost', e => { e.preventDefault(); }, false);
+  /* 그림 상태 점검: 정해진 색을 칠한 작은 그림을 몰래 그려 보고 색이 맞는지 확인.
+     틀리면(그림이 깨진 상태) 새로고침 1번, 그래도 깨지면 무서운 화면 대신 안내만 보여 줌 */
+  const texOK = () => { let ok = true; try {
+      const c = document.createElement('canvas'); c.width = c.height = 4; const g = c.getContext('2d'); g.fillStyle = 'rgb(200,120,40)'; g.fillRect(0, 0, 4, 4);
+      const tx = new T.CanvasTexture(c), s2 = new T.Scene(), geo = new T.PlaneGeometry(2, 2), mt = new T.MeshBasicMaterial({ map: tx }); s2.add(new T.Mesh(geo, mt));
+      const oc = new T.OrthographicCamera(-1, 1, 1, -1, 0, 2); oc.position.z = 1; const rt = new T.WebGLRenderTarget(2, 2), px = new Uint8Array(4), prev = r.getRenderTarget();
+      r.setRenderTarget(rt); r.clear(); r.render(s2, oc); r.readRenderTargetPixels(rt, 0, 0, 1, 1, px); r.setRenderTarget(prev);
+      ok = Math.abs(px[0] - 200) < 45 && Math.abs(px[1] - 120) < 45 && Math.abs(px[2] - 40) < 45;
+      rt.dispose(); tx.dispose(); geo.dispose(); mt.dispose(); } catch (e) { ok = true; } return ok; };
+  let texBad = false;
+  const texGuard = () => { if (document.hidden || texBad) return; let lost = false; try { lost = r.getContext().isContextLost(); } catch (e) {} if (!lost && texOK()) return;
+    let last = 0; try { last = +sessionStorage.getItem('olh_txr') || 0; } catch (e) {}
+    if (Date.now() - last > 90000) { try { sessionStorage.setItem('olh_txr', String(Date.now())); } catch (e) {} location.reload(); return; }
+    texBad = true; cv.style.visibility = 'hidden'; labels.style.visibility = 'hidden';
+    const d = document.createElement('div'); d.style.cssText = 'position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:linear-gradient(#8fd0ff,#cdeeff);color:#3a2a22;font-size:15px;text-align:center;padding:24px;z-index:5';
+    d.innerHTML = '<div style="font-size:40px">🏡</div><div>집을 그리다가 잠깐 문제가 생겼어요.<br>새로고침하면 다시 그려 드려요.</div>';
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = '새로고침'; b.style.cssText = 'padding:10px 22px;border-radius:999px;border:0;background:#c8506a;color:#fff;font-size:15px';
+    b.onclick = () => { try { sessionStorage.removeItem('olh_txr'); } catch (e) {} location.reload(); }; d.appendChild(b); el.appendChild(d); };
+  setTimeout(texGuard, 2500); setInterval(texGuard, 30000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(texGuard, 1200); });
   document.addEventListener('visibilitychange', () => { try { if (!document.hidden && r.getContext().isContextLost()) setTimeout(() => { if (r.getContext().isContextLost()) location.reload(); }, 1500); } catch (e) {} });
   cv.addEventListener('webglcontextrestored', () => { try { sessionStorage.setItem('olh_ctx', String(Date.now())); } catch (e) {} location.reload(); }, false);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
