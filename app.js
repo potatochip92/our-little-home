@@ -662,7 +662,7 @@ const TITLES = [
   { k: 'fire', e: '🔥', name: '방화범', n: 100, desc: '모닥불 피우기', cnt: w => cnt('fire', w) },
   { k: 'post', e: '📌', name: '게시판 지기', n: 200, desc: '게시판에 글 쓰기', cnt: w => cnt('post', w) },
   { k: 'cmt', e: '💬', name: '수다쟁이', n: 1000, desc: '댓글 쓰기 (게시판·일기장)', cnt: cmtCount },
-  { k: 'carry', e: '🕊️', name: '하늘 택시', n: 100, desc: '상대를 안고 날아서·고양이로 끌고 데려가기', cnt: w => cnt('carry', w) },
+  { k: 'carry', e: '💘', name: '사랑의 납치범', n: 100, desc: '상대를 안고 날아서·고양이로 끌고 데려가기', cnt: w => cnt('carry', w) },
   { k: 'login', e: '🏡', name: '개근상', n: 500, desc: '우리집 들어오기', cnt: w => cnt('login', w) },
   /* 숨은 칭호: 얻기 전엔 ? 로만 보임 */
   { k: 'h1', hid: 1, e: U('8J+lig=='), name: U('7JWZ7YOIIOyepeyduA=='), n: 50, desc: U('7IOB64yA66W8IDUw67KIIOuVjOumrOq4sA=='), cnt: w => cnt('h1', w) },
