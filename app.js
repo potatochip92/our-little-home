@@ -654,13 +654,13 @@ function cmtCount(who) { let n = 0; Object.keys(replies).forEach(pid => { if (pi
 const TITLES = [
   { k: 'fix', e: '🔨', name: '뚝딱이', n: 150, desc: '태풍에 망가진 곳 고치기', cnt: fixCount },
   { k: 'tree', e: '🌳', name: '걸어다니는 스프링클러', n: 300, desc: '우리 나무에 물 주기', cnt: w => waters.filter(x => x.by === w).length },
-  { k: 'puz', e: '🧩', name: '퍼즐 마스터', n: 35, desc: '네모로직·슬리더링크 풀기', cnt: solveCount },
+  { k: 'puz', e: '🧩', name: '퍼즐 마스터', n: 40, desc: '네모로직·슬리더링크 풀기', cnt: solveCount },
   { k: 'heal', e: '💊', name: '힐러', n: 10, desc: '기절한 상대 치료해 주기', cnt: healCount },
   { k: 'diary', e: '📖', name: '소통의 연금술사', n: 200, desc: '일기·게시판 글 쓰기', cnt: w => diary.filter(d => d.by === w).length + cnt('post', w) },
   { k: 'faint', e: '🌀', name: '태풍을 부르는 자', n: 10, desc: '태풍에 휩쓸려 기절하기', cnt: faintCount },
   { k: 'dog', e: '🐶', name: '크리스피만의 칭구칭긔', n: 300, desc: '크리스피 쓰다듬기·공 던지기·밥 주기', cnt: w => cnt('dog', w) + cnt('ball', w) + cnt('feed', w) },
   { k: 'fire', e: '🔥', name: '방화범', n: 100, desc: '모닥불 피우기', cnt: w => cnt('fire', w) },
-  { k: 'cmt', e: '💬', name: '순한 맛 키보드워리어', n: 1000, desc: '댓글 쓰기 (게시판·일기장)', cnt: cmtCount },
+  { k: 'cmt', e: '💬', name: '따듯한 상담사', n: 1000, desc: '댓글 쓰기 (게시판·일기장)', cnt: cmtCount },
   { k: 'carry', e: '💘', name: '사랑의 납치범', n: 100, desc: '상대를 안고 날아서·고양이로 끌고 데려가기', cnt: w => cnt('carry', w) },
   { k: 'login', e: '🏡', name: '우리집 수호자', n: 500, desc: '우리집 들어오기', cnt: w => cnt('login', w) },
   /* 숨은 칭호: 얻기 전엔 ? 로만 보임 */
