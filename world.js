@@ -2324,9 +2324,9 @@ window.makeWorld = function (o) {
     if (document.hidden || now - qT > 1000) { qT = now; qN = 0; qW = now; } else { qT = now; qN++; if (now - qW > 4000) { const fps = qN * 1000 / (now - qW); qW = now; qN = 0;
       if (now - qStart > 6000) { qBad = fps < 35 ? qBad + 1 : 0;
         if (qBad >= 2 && qLv < 3) { qBad = 0; qLv++; try { localStorage.setItem(QK, qLv); } catch (e) {} r.setPixelRatio(qPR()); r.setSize(W, H2, false); } } } }
-    { const n = o.nm(o.getMe()); placeLabel(meA.tag, meA.pos.x, F[f] + 2.25, meA.pos.z, n === '나' ? '나' : n + ' (나)', !balFP); meA.st = (o.getSt && o.getSt()) || '';
+    { const n = o.nm(o.getMe()); placeLabel(meA.tag, meA.pos.x, F[f] + 2.25, meA.pos.z, (n === '나' ? '나' : n + ' (나)') + (o.badge ? o.badge(o.getMe()) : ''), !balFP); meA.st = (o.getSt && o.getSt()) || '';
       placeLabel(meA.bub, meA.pos.x, F[f] + (meA.sit ? 2.15 : 2.95), meA.pos.z, null, true, !!meA.seat); if (t > meA.bubT) meA.bub.hidden = true; }
-    others.forEach(a => { const vis = a.g.visible; placeLabel(a.tag, a.pos.x, F[a.floor] + 2.25, a.pos.z, o.nm(a.id), vis); placeLabel(a.bub, a.pos.x, F[a.floor] + (a.sit ? 2.15 : 2.95), a.pos.z, null, vis, !!meA.seat); if (t > a.bubT) a.bub.hidden = true; });
+    others.forEach(a => { const vis = a.g.visible; placeLabel(a.tag, a.pos.x, F[a.floor] + 2.25, a.pos.z, o.nm(a.id) + (o.badge ? o.badge(a.id) : ''), vis); placeLabel(a.bub, a.pos.x, F[a.floor] + (a.sit ? 2.15 : 2.95), a.pos.z, null, vis, !!meA.seat); if (t > a.bubT) a.bub.hidden = true; });
     declutter();
     placeLabel(dogBub, dog.pos.x, 1.7, dog.pos.z, null, true);
   }

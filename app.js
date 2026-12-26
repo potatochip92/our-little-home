@@ -42,7 +42,7 @@ const W3 = window.makeWorld ? window.makeWorld({
   kind: 'm', el: $('#scene'),
   near: z => { if (z && isGuest() && ['board', 'desk', 'pic'].includes(z.k)) z = null; zone = z; const b = $('#near'); b.hidden = !z; if (z) b.textContent = z.label; },
   board: id => openBoard(id),
-  getMe: () => me, nm, getSt: () => myStatus,
+  getMe: () => me, nm, getSt: () => myStatus, badge: w => titleOn(w) ? ' 🔨' : '',
   sendPos: (p, c, a, d) => { if (!presRef) return; const v = { p, c, t: serverTimestamp() }; if (myStatus) v.s = myStatus; if (isGuest()) v.n = guestNames[me] || '손님'; if (a) v.a = a; if (d) v.d = d; set(presRef, v).catch(() => {}); },
   photo: id => loadPhoto(id),
   pic: () => pickPic(),
@@ -87,7 +87,7 @@ $('#near').addEventListener('click', () => {
   else if (k === 'closet') openOutfit();
   else if (k === 'feed') { if (W3) { W3.act('feed'); toast('크리스피 밥그릇에 밥을 담았어요 🦴'); } }
   else if (k === 'catshot') takePhoto('cat');
-  else if (/^fix\d+$/.test(k)) { const sp = +k.slice(3); if (!PEOPLE[me]) { toast('손님은 고칠 수 없어요'); return; } if (W3) W3.act('fix'); setTimeout(async () => { if (await stormPush(STORM_ID, { s: sp })) { const left = brokenSpots().length; toast(left ? `🔨 고쳤어요! 망가진 곳이 ${left}군데 남았어요` : '✨ 마당이 다시 깨끗해졌어요!'); } }, 1500); }
+  else if (/^fix\d+$/.test(k)) { const sp = +k.slice(3); if (!PEOPLE[me]) { toast('손님은 고칠 수 없어요'); return; } if (W3) W3.act('fix'); const n0 = fixCount(me); setTimeout(async () => { if (await stormPush(STORM_ID, { s: sp })) { if (n0 < TITLE_N && n0 + 1 >= TITLE_N) setTimeout(() => toast('🏅 칭호를 얻었어요: 🔨 뚝딱 장인! (상태창에서 볼 수 있어요)'), 2600); const left = brokenSpots().length; toast(left ? `🔨 고쳤어요! 망가진 곳이 ${left}군데 남았어요` : '✨ 마당이 다시 깨끗해졌어요!'); } }, 1500); }
   else if (k === 'faint') { const u = faintOf(me); toast(u ? `💫 기절 중이에요. ${Math.max(1, Math.ceil((u - Date.now()) / 60000))}분 뒤에 깨어나요 · ${nm(otherP())}이 치료해 줄 수 있어요` : '💫 정신이 드는 중…'); }
   else if (k === 'heal') { if (!PEOPLE[me]) return; const who = otherP(); if (W3) W3.act('pet'); stormPush(FAINT_ID, { w: who, h: 1 }); toast(`💊 ${nm(who)}을 치료해 줬어요!`); }
   else if (k === 'scope') { if (W3) W3.scope(true); if (window.openScope) window.openScope(() => { if (W3) W3.scope(false); markSeen([], 'wish', wishes); updateMarks(); }); }
@@ -235,7 +235,7 @@ $('#chatT').addEventListener('click', () => { $('#actList').hidden = true; showC
 var myStatus = '';
 const stKey = () => 'olh_st_' + me; const loadStatus = () => { try { myStatus = (localStorage.getItem(stKey()) || '').slice(0, 20); } catch (e) { myStatus = ''; } };
 function setStatus(t) { myStatus = (t || '').replace(/\s+/g, ' ').trim().slice(0, 20); try { if (myStatus) localStorage.setItem(stKey(), myStatus); else localStorage.removeItem(stKey()); } catch (e) {} if (W3 && W3.net) W3.net(); }
-$('#stT').addEventListener('click', () => { $('#actList').hidden = true; $('#stin').value = myStatus; $('#stp').hidden = false; setTimeout(() => $('#stin').focus(), 30); });
+$('#stT').addEventListener('click', () => { $('#actList').hidden = true; $('#stin').value = myStatus; renderTitles(); $('#stp').hidden = false; setTimeout(() => $('#stin').focus(), 30); });
 $('#stclose').addEventListener('click', () => { $('#stp').hidden = true; });
 $('#stsave').addEventListener('click', () => { setStatus($('#stin').value); $('#stp').hidden = true; toast(myStatus ? `🏷️ 상태: ${myStatus}` : '상태를 지웠어요'); });
 $('#stclear').addEventListener('click', () => { setStatus(''); $('#stp').hidden = true; toast('상태를 지웠어요'); });
@@ -634,6 +634,17 @@ var hpDay = dayKey();
 /* ───── 태풍: 하루 두 번 (10시~22시 사이, 둘이 같은 시각). 지나가면 마당 5곳이 망가지고, 맞으면 1시간 기절 ─────
    기록: replies/zz_storm  {"s": 고친 자리 번호} · replies/zz_faint  {"w": 사람, "u": 깨는 시각} 또는 {"w": 사람, "h": 1} (치료) */
 var STORM_ID = 'zz_storm', FAINT_ID = 'zz_faint', STORM_DUR = 36000, NSPOT = 10;
+/* 칭호: 태풍 피해를 각자 10번 고치면 '🔨 뚝딱 장인' (이름 옆에 망치, 상태창에서 확인) */
+var TITLE_N = 10;
+function fixCount(who) { return Object.values(replies[STORM_ID] || {}).filter(v => v && v.by === who).length; }
+function titleOn(who) { return !!PEOPLE[who] && fixCount(who) >= TITLE_N; }
+function renderTitles() { const el = $('#sttitle'); if (!el) return; if (!PEOPLE[me]) { el.innerHTML = ''; return; }
+  const n = fixCount(me), on = n >= TITLE_N;
+  el.innerHTML = '<h3 style="margin:0 0 8px;font-size:15px">🏅 칭호</h3>' +
+    `<div style="display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:${on ? '#fff4dc' : '#f3efeb'};${on ? '' : 'opacity:.7'}">` +
+    `<div style="font-size:28px;${on ? '' : 'filter:grayscale(1)'}">🔨</div><div style="flex:1"><b>뚝딱 장인</b>${on ? ' <span style="color:#c8506a;font-size:13px">획득!</span>' : ''}` +
+    `<div style="font-size:13px;color:#6f6269;margin-top:2px">태풍에 망가진 곳 ${TITLE_N}번 고치기 · ${Math.min(n, TITLE_N)}/${TITLE_N}${n > TITLE_N ? ` (지금까지 ${n}번)` : ''}</div>` +
+    `<div style="height:6px;border-radius:3px;background:#e6ddd5;margin-top:6px;overflow:hidden"><div style="height:100%;width:${Math.min(100, n / TITLE_N * 100)}%;background:#e0a23a"></div></div></div></div>`; }
 function stormTimes(dk) { const a = hhash(dk + '|ty0') % (12 * 60 - 4 * 60), t1 = 10 * 60 + a, room = 22 * 60 - (t1 + 4 * 60); return [t1, t1 + 4 * 60 + (room > 0 ? hhash(dk + '|ty1') % room : 0)]; }
 function stormList() { const out = [], now = new Date(); for (let back = 3; back >= 0; back--) { const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - back), dk = dayKey(d);
     stormTimes(dk).forEach((m, i) => { const id = dk + '#' + i, spots = []; let k = 0; while (spots.length < 5 && k < 50) { const sp = hhash(id + '|s' + k) % NSPOT; if (!spots.includes(sp)) spots.push(sp); k++; }
