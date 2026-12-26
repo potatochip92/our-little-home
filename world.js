@@ -2083,6 +2083,8 @@ window.makeWorld = function (o) {
     a.wasDL = !!DL;
     if (a.act === 'cat' && a.catLong && nowS - a.actT >= DUR.fly && !a.restSaid) { a.restSaid = true; say(a, '헥헥… 😵', 1.3); }
     if (a.act !== 'cat') a.restSaid = false;
+    if (a.act === 'fly' && a.flyCarryT !== a.actT && [meA, ...others.values()].some(x => x.liftBy === a && x.act === 'lifted')) { a.flyCarryT = a.actT; a.flyRestSaid = false; }   /* 상대를 태우고 난 비행 */
+    if (a.flyCarryT && !a.flyRestSaid && nowS - a.flyCarryT >= DUR.fly) { a.flyRestSaid = true; say(a, '헥헥… 😵', 1.3); }
     if (a === meA && (lifted || DL) && (meA.seat || meA.sit)) { meA.seat = null; meA.sit = false; lastSent = ''; }   /* 들리거나 끌려가면 앉은 자리 해제 */
     a.moving = !a.sit && !a.lie && !a.scope && !a.bath && !lifted && !DL && dist > 0.05 && !(a.act === 'dance' || a.act === 'wave' || a.act === 'pet' || a.act === 'spin' || a.act === 'feed' || a.act === 'cry' || a.act === 'hug' || a.act === 'hugged' || a.act === 'kiss' || a.act === 'kissed');
     if (a.moving) {
@@ -2158,7 +2160,7 @@ window.makeWorld = function (o) {
     const t = now / 1000;
     let kx = (keys.r ? 1 : 0) - (keys.l ? 1 : 0), kz = (keys.d ? 1 : 0) - (keys.u ? 1 : 0);
     if (jv && Math.hypot(jv.x, jv.z) > 0.18) { kx = jv.x; kz = jv.z; }
-    if (meA.act === 'cat' && meA.catLong && t - meA.actT >= DUR.fly) { kx = kz = 0; meA.hasTgt = false; }   /* 끌기 끝: 고양이도 그 자리에 멈춤 */
+    if ((meA.act === 'cat' && meA.catLong && t - meA.actT >= DUR.fly) || (meA.flyCarryT && t - meA.flyCarryT >= DUR.fly - 0.2 && t - meA.flyCarryT < DUR.fly + 1.3)) { kx = kz = 0; meA.hasTgt = false; }   /* 끌기·안고 날기 끝: 그 자리에 멈춰 숨 고르기 */
     if (kx || kz) { if (inYaw === null) { const dx = look.x - camPos.x, dz = look.z - camPos.z; inYaw = Math.atan2(-dx, -dz); }   /* 누르기 시작할 때의 화면 방향으로 고정 (대문 지날 때 카메라가 돌아도 계속 같은 쪽으로) */
       const c = Math.cos(inYaw), sn = Math.sin(inYaw), x2 = kx * c + kz * sn; kz = -kx * sn + kz * c; kx = x2; } else inYaw = null;   /* 화면을 돌려도 방향키는 화면 기준 */
     if (kx || kz) { const l = Math.hypot(kx, kz); if (meA.seat) seat(null); meA.sit = false; meA.scope = false; if (meA.lie) lie(false); if (meA.bath) bath(false); meA.tgt.copy(meA.pos).add(new T.Vector3(kx / l, 0, kz / l).multiplyScalar(0.6)); meA.hasTgt = true; }
