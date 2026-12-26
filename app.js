@@ -686,7 +686,7 @@ function checkTitles() { if (!PEOPLE[me] || !repliesReady || !wReady || !dReady 
     if (Date.now() - last > 3600e3) { try { localStorage.setItem('olh_login_' + me, String(Date.now())); } catch (e) {} setTimeout(() => cntAdd('login'), 1500); const hr = new Date().getHours(); if (hr >= 2 && hr < 5) setTimeout(() => cntAdd('h5'), 3500); } }   /* 접속: 1시간에 한 번만 셈 */
   const key = 'olh_tt_' + me, got = TITLES.filter(t => titleOn(me, t)).map(t => t.k); let seen = null; try { seen = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) {}
   if (!Array.isArray(seen)) { try { localStorage.setItem(key, JSON.stringify(got)); } catch (e) {} return; }   /* 처음엔 이미 받은 칭호를 조용히 기억만 */
-  const fresh = got.filter(k => !seen.includes(k)); if (!fresh.length || document.querySelector('.tcel')) return;
+  const fresh = got.filter(k => !seen.includes(k)); if (!fresh.length || document.querySelector('.tcel') || document.hidden) return;   /* 퍼즐·게임 중이어도 맨 위에 뜸 (z 300). 화면을 안 보고 있을 땐 돌아올 때까지 기다림 */
   try { localStorage.setItem(key, JSON.stringify([...seen, fresh[0]])); } catch (e) {}
   titleCelebrate(TITLES.find(t => t.k === fresh[0])); }
 setInterval(checkTitles, 3000);
