@@ -653,7 +653,7 @@ async function cntAdd(key, d) { if (!PEOPLE[me] || !dbx) return; const n = Math.
 function cmtCount(who) { let n = 0; Object.keys(replies).forEach(pid => { if (pid.startsWith('zz_')) return; Object.values(replies[pid] || {}).forEach(v => { if (v && v.by === who) n++; }); }); return n; }
 const TITLES = [
   { k: 'fix', e: '🔨', name: '뚝딱이', n: 150, desc: '태풍에 망가진 곳 고치기', cnt: fixCount },
-  { k: 'tree', e: '🌳', name: '투머치러버', n: 300, desc: '우리 나무에 물 주기', cnt: w => waters.filter(x => x.by === w).length },
+  { k: 'tree', e: '🌳', name: '걸어다니는 스프링클러', n: 300, desc: '우리 나무에 물 주기', cnt: w => waters.filter(x => x.by === w).length },
   { k: 'puz', e: '🧩', name: '퍼즐 마스터', n: 35, desc: '네모로직·슬리더링크 풀기', cnt: solveCount },
   { k: 'heal', e: '💊', name: '힐러', n: 10, desc: '기절한 상대 치료해 주기', cnt: healCount },
   { k: 'diary', e: '📖', name: '소통의 연금술사', n: 200, desc: '일기·게시판 글 쓰기', cnt: w => diary.filter(d => d.by === w).length + cnt('post', w) },
