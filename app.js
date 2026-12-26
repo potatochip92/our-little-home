@@ -642,9 +642,9 @@ const SOLVE_ID = 'zz_solves';
 function solveCount(who) { let n = 0; Object.values(replies[SOLVE_ID] || {}).forEach(v => { if (v && v.by === who) n += Math.max(0, Math.min(100, +v.text || 0)); }); return n; }
 window.__solved = () => { if (PEOPLE[me]) stormPush(SOLVE_ID, 1).catch(() => {}); };   /* 네모로직·슬리더링크 한 판 풀 때마다 */
 const TITLES = [
-  { k: 'fix', e: '🔨', name: '뚝딱 장인', n: 100, desc: '태풍에 망가진 곳 고치기', cnt: fixCount },
+  { k: 'fix', e: '🔨', name: '뚝딱 장인', n: 150, desc: '태풍에 망가진 곳 고치기', cnt: fixCount },
   { k: 'tree', e: '🌳', name: '나무 박사', n: 300, desc: '우리 나무에 물 주기', cnt: w => waters.filter(x => x.by === w).length },
-  { k: 'puz', e: '🧩', name: '퍼즐 마스터', n: 30, desc: '네모로직·슬리더링크 풀기', cnt: solveCount },
+  { k: 'puz', e: '🧩', name: '퍼즐 마스터', n: 35, desc: '네모로직·슬리더링크 풀기', cnt: solveCount },
   { k: 'heal', e: '💊', name: '우리집 간호사', n: 10, desc: '기절한 상대 치료해 주기', cnt: healCount },
   { k: 'diary', e: '📖', name: '기록왕', n: 30, desc: '일기 쓰기', cnt: w => diary.filter(d => d.by === w).length },
   { k: 'faint', e: '🌀', name: '태풍 자석', n: 10, desc: '태풍에 휩쓸려 기절하기', cnt: faintCount }];
