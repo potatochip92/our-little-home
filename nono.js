@@ -147,7 +147,7 @@
     for (let x = 0; x < N; x++) if (lineRuns([...Array(N)].map((_, y) => state[y * N + x])).join() !== cur.cols[x].join()) return;
     done = true; clearInterval(timer); const ms = Math.round(performance.now() - t0); saveProg();
     el.querySelectorAll('.cell').forEach(c => { const k = +c.dataset.y * N + +c.dataset.x; c.classList.remove('nx'); if (state[k] === 1) { c.classList.remove('nf'); c.style.background = cur.c; } });
-    const prev = recs().mine[cur.id], pb = !prev || ms < prev; if (pb && window.__nonoSave) window.__nonoSave(cur.id, ms);
+    if (window.__solved) window.__solved(); const prev = recs().mine[cur.id], pb = !prev || ms < prev; if (pb && window.__nonoSave) window.__nonoSave(cur.id, ms);
     const w = el.querySelector('.win'); w.hidden = false; w.innerHTML = `<b>${cur.t}</b><p>${cur.m}</p><p>${fmt(ms)}${pb ? ' · 🏆 내 최고 기록!' : ` · 내 최고 ${fmt(prev)}`}</p>`;
     el.querySelector('h2').textContent = cur.t; if (window.Sound) window.Sound.sfx('wish');
   }

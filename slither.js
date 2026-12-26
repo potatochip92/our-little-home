@@ -116,7 +116,7 @@
   function check() { const sol = solArr(cur); for (let k = 0; k < sol.length; k++) if ((st[k] === 1) !== (sol[k] === 1)) return;
     done = true; clearInterval(timer); const ms = Math.round(performance.now() - t0); saveProg();
     st = st.map(v => v === 1 ? 1 : 0); paint(); el.querySelector('svg.sg').classList.add('won');
-    const prev = recs().mine[cur.id], pb = !prev || ms < prev; if (pb && window.__slSave) window.__slSave(cur.id, ms);
+    if (window.__solved) window.__solved(); const prev = recs().mine[cur.id], pb = !prev || ms < prev; if (pb && window.__slSave) window.__slSave(cur.id, ms);
     const w = el.querySelector('.win'); w.hidden = false; w.innerHTML = `<b>완성!</b><p>${MSG[(cur.no || 1) % MSG.length]}</p><p>${fmt(ms)}${pb ? ' · 🏆 내 최고 기록!' : ` · 내 최고 ${fmt(prev)}`}</p>`;
     if (window.Sound) window.Sound.sfx('wish'); }
   function open(cb) { if (!el) build(); onClose = cb || null; el.hidden = false; list(); }

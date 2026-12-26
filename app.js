@@ -42,7 +42,7 @@ const W3 = window.makeWorld ? window.makeWorld({
   kind: 'm', el: $('#scene'),
   near: z => { if (z && isGuest() && ['board', 'desk', 'pic'].includes(z.k)) z = null; zone = z; const b = $('#near'); b.hidden = !z; if (z) b.textContent = z.label; },
   board: id => openBoard(id),
-  getMe: () => me, nm, getSt: () => myStatus, badge: w => titleOn(w) ? ' 🔨' : '',
+  getMe: () => me, nm, getSt: () => myStatus, badge: w => titleBadge(w),
   sendPos: (p, c, a, d) => { if (!presRef) return; const v = { p, c, t: serverTimestamp() }; if (myStatus) v.s = myStatus; if (isGuest()) v.n = guestNames[me] || '손님'; if (a) v.a = a; if (d) v.d = d; set(presRef, v).catch(() => {}); },
   photo: id => loadPhoto(id),
   pic: () => pickPic(),
@@ -87,7 +87,7 @@ $('#near').addEventListener('click', () => {
   else if (k === 'closet') openOutfit();
   else if (k === 'feed') { if (W3) { W3.act('feed'); toast('크리스피 밥그릇에 밥을 담았어요 🦴'); } }
   else if (k === 'catshot') takePhoto('cat');
-  else if (/^fix\d+$/.test(k)) { const sp = +k.slice(3); if (!PEOPLE[me]) { toast('손님은 고칠 수 없어요'); return; } if (W3) W3.act('fix'); const n0 = fixCount(me); setTimeout(async () => { if (await stormPush(STORM_ID, { s: sp })) { if (n0 < TITLE_N && n0 + 1 >= TITLE_N) setTimeout(titleCelebrate, 2200); const left = brokenSpots().length; toast(left ? `🔨 고쳤어요! 망가진 곳이 ${left}군데 남았어요` : '✨ 마당이 다시 깨끗해졌어요!'); } }, 1500); }
+  else if (/^fix\d+$/.test(k)) { const sp = +k.slice(3); if (!PEOPLE[me]) { toast('손님은 고칠 수 없어요'); return; } if (W3) W3.act('fix'); setTimeout(async () => { if (await stormPush(STORM_ID, { s: sp })) { const left = brokenSpots().length; toast(left ? `🔨 고쳤어요! 망가진 곳이 ${left}군데 남았어요` : '✨ 마당이 다시 깨끗해졌어요!'); } }, 1500); }
   else if (k === 'faint') { const u = faintOf(me); toast(u ? `💫 기절 중이에요. ${Math.max(1, Math.ceil((u - Date.now()) / 60000))}분 뒤에 깨어나요 · ${nm(otherP())}이 치료해 줄 수 있어요` : '💫 정신이 드는 중…'); }
   else if (k === 'heal') { if (!PEOPLE[me]) return; const who = otherP(); if (W3) W3.act('pet'); stormPush(FAINT_ID, { w: who, h: 1 }); toast(`💊 ${nm(who)}을 치료해 줬어요!`); }
   else if (k === 'scope') { if (W3) W3.scope(true); if (window.openScope) window.openScope(() => { if (W3) W3.scope(false); markSeen([], 'wish', wishes); updateMarks(); }); }
@@ -189,7 +189,7 @@ function start() {
     const v = s.val() || {}; posts = Object.keys(v).map(id => ({ id, ...v[id] })).sort((a, b) => (b.at || 0) - (a.at || 0)); note(''); renderBoard();
   }, () => note('게시판을 불러오지 못했어요. 보안 규칙과 사용자 이메일을 확인해 주세요.')));
   if (!isGuest()) subs.push(onValue(ref(dbx, P.replies), s => { const v = s.val() || {}; repliesReady = true; replies = {}; Object.keys(v).forEach(k => { if (v[k] && typeof v[k] === 'object') replies[k] = Object.fromEntries(Object.entries(v[k]).filter(([, x]) => x && typeof x.text === 'string' && PEOPLE[x.by])); }); initSeen(); renderBoard(); if (!$('#diaryp').hidden) renderDiary(); updateMarks(); applyMenu(); applyFire(); applyHearts(); applyStorm(); }, () => {}));
-  if (!isGuest()) subs.push(onValue(query(ref(dbx, P.diary), limitToLast(300)), s => { const v = s.val() || {}; diary = Object.keys(v).map(id => ({ id, ...v[id] })).filter(d => typeof d.text === 'string' && PEOPLE[d.by]).sort((a, b) => (b.at || 0) - (a.at || 0)); renderDiary(); updateMarks(); }, () => {}));
+  if (!isGuest()) subs.push(onValue(query(ref(dbx, P.diary), limitToLast(300)), s => { const v = s.val() || {}; dReady = true; diary = Object.keys(v).map(id => ({ id, ...v[id] })).filter(d => typeof d.text === 'string' && PEOPLE[d.by]).sort((a, b) => (b.at || 0) - (a.at || 0)); renderDiary(); updateMarks(); }, () => {}));
   subs.push(onValue(ref(dbx, P.pic), s => { const v = s.val(); if (v && typeof v.url === 'string' && v.url.startsWith('data:image/')) { picUrl = v.url; if (W3 && W3.setPic) W3.setPic(v.url); } }, () => {}));
   if (!isGuest()) subs.push(onValue(ref(dbx, P.react), s => { reacts = s.val() || {}; renderBoard(); renderDiary(); }, () => {}));
   if (!isGuest()) subs.push(onValue(query(ref(dbx, P.wish), limitToLast(200)), s => { const v = s.val() || {}; wishes = Object.keys(v).map(id => ({ id, ...v[id] })).filter(w => typeof w.text === 'string' && PEOPLE[w.by]).sort((a, b) => (b.at || 0) - (a.at || 0)); updateMarks(); }, () => {}));
@@ -197,7 +197,7 @@ function start() {
   subs.push(onValue(ref(dbx, P.water), s => {   /* 물 준 기록은 개수 제한 없이 전부 */
     const v = s.val() || {}; const list = Object.keys(v).map(id => ({ id, ...v[id] })).filter(w => PEOPLE[w.by]).sort((a, b) => (b.at || 0) - (a.at || 0));
     if (!firstW) { const fresh = list.filter(w => w.by !== me && w.at > loadedAt && !waters.some(x => x.id === w.id)); if (fresh.length) { toast(`${nm(fresh[0].by)}님이 우리 나무에 물을 줬어요. 보고 싶대요`); if (W3) W3.water(); } }
-    firstW = false; waters = list; renderTree();
+    firstW = false; waters = list; wReady = true; renderTree();
   }, () => {}));
 }
 
@@ -634,12 +634,38 @@ var hpDay = dayKey();
 /* ───── 태풍: 하루 두 번 (10시~22시 사이, 둘이 같은 시각). 지나가면 마당 5곳이 망가지고, 맞으면 1시간 기절 ─────
    기록: replies/zz_storm  {"s": 고친 자리 번호} · replies/zz_faint  {"w": 사람, "u": 깨는 시각} 또는 {"w": 사람, "h": 1} (치료) */
 var STORM_ID = 'zz_storm', FAINT_ID = 'zz_faint', STORM_DUR = 36000, NSPOT = 10;
-/* 칭호: 태풍 피해를 각자 100번 고치면 '🔨 뚝딱 장인' (이름 옆에 망치, 상태창에서 확인) */
-var TITLE_N = 100;
+/* 칭호: 각자 조건을 채우면 획득 → 이름 옆에 아이콘 전부, 상태창에서 진행도, 얻는 순간 연출 */
 function fixCount(who) { return Object.values(replies[STORM_ID] || {}).filter(v => v && v.by === who).length; }
-function titleOn(who) { return !!PEOPLE[who] && fixCount(who) >= TITLE_N; }
+function healCount(who) { return Object.values(replies[FAINT_ID] || {}).filter(v => { if (!v || v.by !== who) return false; try { return !!JSON.parse(v.text).h; } catch (e) { return false; } }).length; }
+function faintCount(who) { return Object.values(replies[FAINT_ID] || {}).filter(v => { try { const o = JSON.parse(v.text); return o && !o.h && o.w === who; } catch (e) { return false; } }).length; }
+const SOLVE_ID = 'zz_solves';
+function solveCount(who) { let n = 0; Object.values(replies[SOLVE_ID] || {}).forEach(v => { if (v && v.by === who) n += Math.max(0, Math.min(100, +v.text || 0)); }); return n; }
+window.__solved = () => { if (PEOPLE[me]) stormPush(SOLVE_ID, 1).catch(() => {}); };   /* 네모로직·슬리더링크 한 판 풀 때마다 */
+const TITLES = [
+  { k: 'fix', e: '🔨', name: '뚝딱 장인', n: 100, desc: '태풍에 망가진 곳 고치기', cnt: fixCount },
+  { k: 'tree', e: '🌳', name: '나무 박사', n: 300, desc: '우리 나무에 물 주기', cnt: w => waters.filter(x => x.by === w).length },
+  { k: 'puz', e: '🧩', name: '퍼즐 마스터', n: 30, desc: '네모로직·슬리더링크 풀기', cnt: solveCount },
+  { k: 'heal', e: '💊', name: '우리집 간호사', n: 10, desc: '기절한 상대 치료해 주기', cnt: healCount },
+  { k: 'diary', e: '📖', name: '기록왕', n: 30, desc: '일기 쓰기', cnt: w => diary.filter(d => d.by === w).length },
+  { k: 'faint', e: '🌀', name: '태풍 자석', n: 10, desc: '태풍에 휩쓸려 기절하기', cnt: faintCount }];
+var TITLE_N = 100;
+function titleOn(who, t) { return !!PEOPLE[who] && (t || TITLES[0]).cnt(who) >= (t || TITLES[0]).n; }
+function titleBadge(who) { if (!PEOPLE[who]) return ''; const e = TITLES.filter(t => titleOn(who, t)).map(t => t.e).join(''); return e ? ' ' + e : ''; }
+let wReady = false, dReady = false, solveSeeded = false;
+function checkTitles() { if (!PEOPLE[me] || !repliesReady || !wReady || !dReady) return;
+  if (!solveSeeded) { solveSeeded = true;   /* 이전에 푼 퍼즐(서로 다른 판 수)을 처음 한 번 기록으로 옮김 */
+    let done = false; try { done = !!localStorage.getItem('olh_solveseed_' + me); } catch (e) {}
+    if (!done && !Object.values(replies[SOLVE_ID] || {}).some(v => v.by === me)) { const ids = new Set(); [NONO_ID, SL_ID].forEach(pid => Object.values(replies[pid] || {}).forEach(v => { if (v.by === me) ids.add(pid + String(v.text).split(':')[0]); }));
+      if (ids.size) stormPush(SOLVE_ID, ids.size); }
+    try { localStorage.setItem('olh_solveseed_' + me, '1'); } catch (e) {} }
+  const key = 'olh_tt_' + me, got = TITLES.filter(t => titleOn(me, t)).map(t => t.k); let seen = null; try { seen = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) {}
+  if (!Array.isArray(seen)) { try { localStorage.setItem(key, JSON.stringify(got)); } catch (e) {} return; }   /* 처음엔 이미 받은 칭호를 조용히 기억만 */
+  const fresh = got.filter(k => !seen.includes(k)); if (!fresh.length || document.querySelector('.tcel')) return;
+  try { localStorage.setItem(key, JSON.stringify([...seen, fresh[0]])); } catch (e) {}
+  titleCelebrate(TITLES.find(t => t.k === fresh[0])); }
+setInterval(checkTitles, 3000);
 /* 칭호를 얻는 순간: 화면 가득 색종이 + 빛나는 칭호 카드 + 망치 돌기 + 내 캐릭터 춤 */
-function titleCelebrate() {
+function titleCelebrate(T0) { const T = T0 || TITLES[0];
   if (W3 && W3.act) { try { W3.act('dance'); } catch (e) {} }
   if (!document.getElementById('tcelCSS')) { const st = document.createElement('style'); st.id = 'tcelCSS'; st.textContent = `
     .tcel{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,rgba(255,230,160,.55),rgba(40,20,30,.55) 70%);animation:tcIn .35s ease-out}
@@ -656,8 +682,8 @@ function titleCelebrate() {
     @keyframes tcHam{0%,100%{transform:rotate(0)}30%{transform:rotate(-35deg)}55%{transform:rotate(18deg)}}
     @keyframes tcShine{to{background-position:-200% 0}}
     .tcel.out{animation:tcIn .4s reverse forwards}`; document.head.appendChild(st); }
-  const d = document.createElement('div'); d.className = 'tcel'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', '칭호 획득: 뚝딱 장인');
-  d.innerHTML = '<div class="rays"></div><canvas></canvas><div class="card"><div class="ham">🔨</div><div class="lab">칭호 획득</div><div class="ttl">뚝딱 장인</div><div class="sub">태풍에 망가진 곳을 ' + TITLE_N + '번 고쳤어요!<br>이제 이름 옆에 🔨가 붙어요</div></div>';
+  const d = document.createElement('div'); d.className = 'tcel'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', '칭호 획득: ' + T.name);
+  d.innerHTML = '<div class="rays"></div><canvas></canvas><div class="card"><div class="ham">' + T.e + '</div><div class="lab">칭호 획득</div><div class="ttl">' + T.name + '</div><div class="sub">' + T.desc + ' ' + T.n + '번 달성!<br>이제 이름 옆에 ' + T.e + '가 붙어요</div></div>';
   document.body.appendChild(d);
   const cv = d.querySelector('canvas'), g = cv.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1), W = innerWidth, H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; g.scale(dpr, dpr);
   const COL = ['#f2c14e', '#e0a23a', '#c8506a', '#ff8fa8', '#7ec8ff', '#8fdc8f', '#ffffff'], P = [];
@@ -673,12 +699,11 @@ function titleCelebrate() {
   try { if (navigator.vibrate) navigator.vibrate([60, 40, 60, 40, 120]); } catch (e) {}
 }
 function renderTitles() { const el = $('#sttitle'); if (!el) return; if (!PEOPLE[me]) { el.innerHTML = ''; return; }
-  const n = fixCount(me), on = n >= TITLE_N;
-  el.innerHTML = '<h3 style="margin:0 0 8px;font-size:15px">🏅 칭호</h3>' +
-    `<div style="display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:${on ? '#fff4dc' : '#f3efeb'};${on ? '' : 'opacity:.7'}">` +
-    `<div style="font-size:28px;${on ? '' : 'filter:grayscale(1)'}">🔨</div><div style="flex:1"><b>뚝딱 장인</b>${on ? ' <span style="color:#c8506a;font-size:13px">획득!</span>' : ''}` +
-    `<div style="font-size:13px;color:#6f6269;margin-top:2px">태풍에 망가진 곳 ${TITLE_N}번 고치기 · ${Math.min(n, TITLE_N)}/${TITLE_N}${n > TITLE_N ? ` (지금까지 ${n}번)` : ''}</div>` +
-    `<div style="height:6px;border-radius:3px;background:#e6ddd5;margin-top:6px;overflow:hidden"><div style="height:100%;width:${Math.min(100, n / TITLE_N * 100)}%;background:#e0a23a"></div></div></div></div>`; }
+  el.innerHTML = '<h3 style="margin:0 0 8px;font-size:15px">🏅 칭호</h3>' + TITLES.map(t => { const n = t.cnt(me), on = n >= t.n;
+    return `<div style="display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;margin-top:6px;background:${on ? '#fff4dc' : '#f3efeb'};${on ? '' : 'opacity:.75'}">` +
+      `<div style="font-size:26px;${on ? '' : 'filter:grayscale(1)'}">${t.e}</div><div style="flex:1;min-width:0"><b>${t.name}</b>${on ? ' <span style="color:#c8506a;font-size:13px">획득!</span>' : ''}` +
+      `<div style="font-size:12.5px;color:#6f6269;margin-top:2px">${t.desc} ${t.n}번 · ${Math.min(n, t.n)}/${t.n}${n > t.n ? ` (지금까지 ${n}번)` : ''}</div>` +
+      `<div style="height:5px;border-radius:3px;background:#e6ddd5;margin-top:5px;overflow:hidden"><div style="height:100%;width:${Math.min(100, n / t.n * 100)}%;background:#e0a23a"></div></div></div></div>`; }).join(''); }
 function stormTimes(dk) { const a = hhash(dk + '|ty0') % (12 * 60 - 4 * 60), t1 = 10 * 60 + a, room = 22 * 60 - (t1 + 4 * 60); return [t1, t1 + 4 * 60 + (room > 0 ? hhash(dk + '|ty1') % room : 0)]; }
 function stormList() { const out = [], now = new Date(); for (let back = 3; back >= 0; back--) { const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - back), dk = dayKey(d);
     stormTimes(dk).forEach((m, i) => { const id = dk + '#' + i, spots = []; let k = 0; while (spots.length < 5 && k < 50) { const sp = hhash(id + '|s' + k) % NSPOT; if (!spots.includes(sp)) spots.push(sp); k++; }
@@ -697,7 +722,7 @@ function applyStorm() { if (!W3 || !W3.setDamage || !repliesReady) return;   /* 
 async function stormPush(id, obj) { if (!dbx || !PEOPLE[me]) return false; try { await ready; await set(push(ref(dbx, P.replies + '/' + id)), { text: JSON.stringify(obj), by: me, at: serverTimestamp() }); return true; } catch (e) { toast('기록하지 못했어요. 잠시 뒤 다시 해 주세요'); return false; } }
 if (W3 && W3.onTyHit) W3.onTyHit(async () => { if (!PEOPLE[me] || faintOf(me)) return; W3.setFaint('__me', true); toast('🌪️ 태풍에 휩쓸려 기절했어요! 💫 1시간 동안 누워 있어야 해요');
   const old = Object.entries(replies[FAINT_ID] || {}).filter(([, v]) => v.by === me && Date.now() - (+v.at || 0) > 864e5).map(([k]) => k);
-  if (await stormPush(FAINT_ID, { w: me, u: Date.now() + 3600e3 })) old.forEach(k => remove(ref(dbx, P.replies + '/' + FAINT_ID + '/' + k)).catch(() => {})); });
+  await stormPush(FAINT_ID, { w: me, u: Date.now() + 3600e3 }); void old; });   /* 기절 기록은 칭호(태풍 자석) 때문에 지우지 않고 남김 */
 setInterval(applyStorm, 5000);
 /* 비: 한국 비 오는 날 비율(기상청 전국 평균 강수일수, 해마다 대략 105~110일)에 맞춰 날마다 정함. 두 사람 화면에 똑같이 내림.
    비 오는 날엔 하루 중 1~2번, 한 번에 2~7시간씩 내림 (장마철 7·8월은 더 길게) */
