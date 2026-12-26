@@ -2310,6 +2310,25 @@ window.makeWorld = function (o) {
     declutter();
     placeLabel(dogBub, dog.pos.x, 1.7, dog.pos.z, null, true);
   }
+  /* 그림(무늬) 자가 점검: 빨간 4×4 그림을 몰래 한 번 그려 보고 제대로 안 나오면(바닥 새까맣게·얼굴 하얗게 되는 고장) 새로고침.
+     두 번 연속 실패하면 가벼운 화질로 낮춰 다시 시도, 그래도 안 되면 안내 문구 */
+  { let busy = false;
+    const texOK = () => { const c = document.createElement('canvas'); c.width = c.height = 4; const g = c.getContext('2d'); g.fillStyle = '#ff0000'; g.fillRect(0, 0, 4, 4);
+      const d2 = g.getImageData(1, 1, 1, 1).data; if (!(d2[0] > 200 && d2[1] < 60)) return 'canvas';
+      const tx = new T.CanvasTexture(c), rt = new T.WebGLRenderTarget(4, 4), s2 = new T.Scene(), ge = new T.PlaneGeometry(2, 2), mt = new T.MeshBasicMaterial({ map: tx }), oc = new T.OrthographicCamera(-1, 1, 1, -1, 0, 2);
+      s2.add(new T.Mesh(ge, mt)); oc.position.z = 1; const px = new Uint8Array(4), prev = r.getRenderTarget();
+      try { r.setRenderTarget(rt); r.render(s2, oc); r.readRenderTargetPixels(rt, 1, 1, 1, 1, px); } finally { r.setRenderTarget(prev); tx.dispose(); rt.dispose(); ge.dispose(); mt.dispose(); }
+      return px[0] > 150 && px[1] < 90 ? 'ok' : 'gl'; };
+    const note = msg => { let n = el.querySelector('.gfxnote'); if (!n) { n = document.createElement('div'); n.className = 'gfxnote'; n.style.cssText = 'position:absolute;left:12px;right:12px;top:12px;z-index:30;padding:10px 12px;border-radius:12px;background:rgba(30,24,28,.88);color:#fff;font-size:14px;line-height:1.45;text-align:center'; el.appendChild(n); n.onclick = () => n.remove(); } n.textContent = msg; };
+    const check = () => { if (busy || document.hidden) return; let res = 'ok'; try { if (r.getContext().isContextLost()) res = 'gl'; else res = texOK(); } catch (e) { res = 'gl'; }
+      if (res === 'ok') { try { sessionStorage.removeItem('olh_gfxfail'); } catch (e) {} return; }
+      if (res === 'canvas') { note('브라우저가 그림 색을 바꾸고 있어요. 삼성 인터넷이라면 메뉴 → 다크 모드를 끄고 다시 들어와 주세요. (눌러서 닫기)'); return; }
+      let n = 0; try { n = +sessionStorage.getItem('olh_gfxfail') || 0; sessionStorage.setItem('olh_gfxfail', String(n + 1)); } catch (e) {}
+      if (n >= 2) { note('그림이 제대로 안 나오고 있어요. 브라우저를 완전히 껐다가 다시 들어와 주세요. (눌러서 닫기)'); return; }
+      if (n === 1) { try { localStorage.setItem(QK, '3'); } catch (e) {} }
+      busy = true; location.reload(); };
+    setTimeout(check, 2500); setInterval(check, 20000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(check, 1200); }); }
   requestAnimationFrame(frame);
   callDog(meA);
 
