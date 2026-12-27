@@ -2337,9 +2337,10 @@ window.makeWorld = function (o) {
         if (qBad >= 2 && qLv < 3) { qBad = 0; qGood = 0; if (qUpT) qNoUp = true; qLv++; try { localStorage.setItem(QK, qLv); } catch (e) {} r.setPixelRatio(qPR()); r.setSize(W, H2, false); }
         /* 다시 빨라지면(저전력 모드를 끈 뒤 등) 12초 넘게 54fps 이상일 때 한 단계씩 화질을 되돌림. 올렸다가 다시 느려지면 이번 접속에선 더 안 올림 */
         else if (qGood >= 3 && qLv > 0 && !qNoUp && now - qUpT > 20000) { qGood = 0; qUpT = now; qLv--; try { qLv ? localStorage.setItem(QK, qLv) : localStorage.removeItem(QK); } catch (e) {} r.setPixelRatio(qPR()); r.setSize(W, H2, false); } } } }
-    { const n = o.nm(o.getMe()); placeLabel(meA.tag, meA.pos.x, F[f] + 2.25, meA.pos.z, (n === '나' ? '나' : n + ' (나)') + (o.badge ? o.badge(o.getMe()) : ''), !balFP); meA.st = (o.getSt && o.getSt()) || '';
-      placeLabel(meA.bub, meA.pos.x, F[f] + (meA.sit ? 2.15 : 2.95), meA.pos.z, null, true, !!meA.seat); if (t > meA.bubT) meA.bub.hidden = true; }
-    others.forEach(a => { const vis = a.g.visible; placeLabel(a.tag, a.pos.x, F[a.floor] + 2.25, a.pos.z, o.nm(a.id) + (o.badge ? o.badge(a.id) : ''), vis); placeLabel(a.bub, a.pos.x, F[a.floor] + (a.sit ? 2.15 : 2.95), a.pos.z, null, vis, !!meA.seat); if (t > a.bubT) a.bub.hidden = true; });
+    { const n = o.nm(o.getMe()), mc = meA.dragged || (meA.act === 'lifted' && meA.liftBy), mx = mc ? meA.g.position.x : meA.pos.x, mz = mc ? meA.g.position.z : meA.pos.z, mu = mc ? Math.max(0, meA.g.position.y - F[f] - 0.3) : 0; placeLabel(meA.tag, mx, F[f] + 2.25 + mu, mz, (n === '나' ? '나' : n + ' (나)') + (o.badge ? o.badge(o.getMe()) : ''), !balFP); meA.st = (o.getSt && o.getSt()) || '';
+      placeLabel(meA.bub, mx, F[f] + (meA.sit ? 2.15 : 2.95) + mu, mz, null, true, !!meA.seat); if (t > meA.bubT) meA.bub.hidden = true; }
+    others.forEach(a => { const vis = a.g.visible, carried = a.dragged || (a.act === 'lifted' && a.liftBy), gx = carried ? a.g.position.x : a.pos.x, gz = carried ? a.g.position.z : a.pos.z, up = carried ? Math.max(0, a.g.position.y - F[a.floor] - 0.3) : 0;   /* 들리거나 끌려갈 땐 이름표·상태·말풍선이 실제 몸을 따라감 */
+      placeLabel(a.tag, gx, F[a.floor] + 2.25 + up, gz, o.nm(a.id) + (o.badge ? o.badge(a.id) : ''), vis); placeLabel(a.bub, gx, F[a.floor] + (a.sit ? 2.15 : 2.95) + up, gz, null, vis, !!meA.seat); if (t > a.bubT) a.bub.hidden = true; });
     declutter();
     placeLabel(dogBub, dog.pos.x, 1.7, dog.pos.z, null, true);
   }
