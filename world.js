@@ -2185,7 +2185,10 @@ window.makeWorld = function (o) {
     G.gA.visible = !inside || f >= 2; G.i1.visible = inside && f === 0; G.i2.visible = inside && f >= 1; G.iA.visible = roofMe || (inside && f >= 2); G.gAf.visible = !inside; G.gAr.visible = !inside; G.ext.visible = !inside; OUTL.visible = !inside; snow.visible = SNOWING && !inside;
     XWALLS.forEach(w => { let hide = 0;   /* 0 = 보임, ±1 = 숨김(카메라가 벽의 어느 쪽에 있는지) */
       if (inside && w.f === f && !(f === 2 && roofMe)) { const pu = w.ax === 'x' ? meA.pos.z : meA.pos.x, pv = w.ax === 'x' ? meA.pos.x : meA.pos.z, cu = w.ax === 'x' ? camPos.z : camPos.x, cv = w.ax === 'x' ? camPos.x : camPos.z;
-        if ((cu - w.k) * (pu - w.k) < 0) { const tt = (w.k - pu) / (cu - pu), vi = pv + tt * (cv - pv); if (vi > w.a0 - 0.3 && vi < w.a1 + 0.3) hide = cu > w.k ? 1 : -1; } }
+        if ((cu - w.k) * (pu - w.k) < 0) { const tt = (w.k - pu) / (cu - pu), vi = pv + tt * (cv - pv); if (vi > w.a0 - 1.0 && vi < w.a1 + 1.0) hide = cu > w.k ? 1 : -1; }
+        if (!hide && Math.abs(cu - w.k) < 0.8 && cv > w.a0 - 0.8 && cv < w.a1 + 0.8) hide = w.hid || (cu > w.k ? 1 : -1);   /* 카메라가 벽에 거의 붙으면(벽 속을 지나면) 숨김: 화면 가득 벽이 깜빡이는 것 방지 */
+        if (!hide && w.hid && Math.abs(pu - w.k) < 1.1 && pv > w.a0 - 0.6 && pv < w.a1 + 0.6) hide = w.hid; }   /* 문 지나는 중(벽 바로 옆)엔 숨김 유지: 카메라가 뒤따라오며 벽이 깜빡이지 않게 */
+      if (hide !== w.hid && !hide) { if (!w.offT) w.offT = t; if (t - w.offT < 0.35) hide = w.hid; } else w.offT = 0;   /* 다시 보이게 할 땐 0.35초 기다림 */
       if (hide !== w.hid) { const was = w.hid; w.hid = hide; w.ms.forEach(m => { m.visible = !hide; }); w.stubs.forEach(m => { m.visible = !!hide; });
         if (was) w.side[was].forEach(m => { m.visible = true; }); if (hide) w.side[hide].forEach(m => { m.visible = false; }); } });
     if (tubWater && G.g1.visible && !reduce) { const pa = tubWater.geometry.attributes.position, b = tubWater.userData.base, amp = 0.012 + (meA.bath || [...others.values()].some(a => a.bath) ? 0.02 : 0);
