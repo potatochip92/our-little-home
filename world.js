@@ -842,13 +842,14 @@ window.makeWorld = function (o) {
   XWALLS.forEach(w => {   /* 벽에 붙은 창·선반·액자 등은 벽과 함께 숨김 */
     const grps = w.f === 2 ? [G.gA, G.iA] : w.f ? [G.g2, G.i2] : [G.g1, G.i1], y0 = F[w.f];
     const wp = new T.Vector3();
-    grps.forEach(g => { g.updateMatrixWorld(true); g.traverse(c => { if (c === g || !c.isMesh || !c.visible) return; c.getWorldPosition(wp); const u = w.ax === 'x' ? wp.z : wp.x, v = w.ax === 'x' ? wp.x : wp.z;   /* 묶음(Group) 안의 부품까지 */
+    grps.forEach(g => { g.updateMatrixWorld(true); g.traverse(c => { if (c === g || !c.isMesh || !c.visible || c.children.some(x => x.isLight)) return; c.getWorldPosition(wp); const u = w.ax === 'x' ? wp.z : wp.x, v = w.ax === 'x' ? wp.x : wp.z;   /* 묶음(Group) 안의 부품까지 */
       if (Math.abs(u - w.k) < (w.inner ? 0.5 : 0.95) && v > w.a0 - 0.2 && v < w.a1 + 0.2 && wp.y > y0 + 0.08 && wp.y < y0 + H + 0.2 && !w.ms.includes(c) && !w.stubs.includes(c) && !XWALLS.some(x => x !== w && x.ms.includes(c))) w.ms.push(c); }); }); });
   XWALLS.forEach(w => { if (!w.inner) { w.side = { 1: [], '-1': [] }; return; } const grp = w.f ? G.g2 : G.g1, all = [...grp.children, ...(w.f ? G.i2 : G.i1).children];
     const bx = new T.Box3(), sz = new T.Vector3();
     const flatOrCross = c => { bx.setFromObject(c); if (bx.isEmpty()) return false; bx.getSize(sz); const lo = w.ax === 'x' ? bx.min.z : bx.min.x, hi = w.ax === 'x' ? bx.max.z : bx.max.x;
       return (sz.y < 0.25 && (sz.x > 2.2 || sz.z > 2.2)) || (lo < w.k - 0.05 && hi > w.k + 0.05) || sz.x > 6 || sz.z > 6; };   /* 바닥판·천장·벽을 가로지르는 큰 것은 같이 숨기지 않음 (바닥이 사라져 마당이 보이던 문제) */
-    const pick = sg => all.filter(c => { if (flatOrCross(c)) return false; const u = w.ax === 'x' ? c.position.z : c.position.x, v = w.ax === 'x' ? c.position.x : c.position.z, du = (u - w.k) * sg;
+    const hasLight = c => { let l = false; c.traverse(x => { if (x.isLight) l = true; }); return l; };   /* 불빛 든 것은 숨기면 방 밝기가 바뀌므로 제외 */
+    const pick = sg => all.filter(c => { if (flatOrCross(c) || hasLight(c)) return false; const u = w.ax === 'x' ? c.position.z : c.position.x, v = w.ax === 'x' ? c.position.x : c.position.z, du = (u - w.k) * sg;
       return c.visible && du > 0.05 && du < 5.6 && v > w.a0 + 0.1 && v < w.a1 - 0.1 && c.material !== IWM && c.material !== WALL && !c.userData.wallPart && !XWALLS.some(x => x.ms.includes(c) || x.stubs.includes(c)); });
     w.side = { 1: pick(1), '-1': pick(-1) };
     if (w.f === 1 && w.ax === 'x' && w.a1 < 0) w.side[1].push(karG); });
