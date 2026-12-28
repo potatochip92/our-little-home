@@ -185,7 +185,7 @@ window.makeWorld = function (o) {
     for (let i = 0; i + 1 < cuts.length; i++) { if (i % 2 === 0) { seg(cuts[i], cuts[i + 1], 0, H - 0.02); OBSI[f].push(ax === 'x' ? [cuts[i], cuts[i + 1], k - 0.12, k + 0.12] : [k - 0.12, k + 0.12, cuts[i], cuts[i + 1]]); } else seg(cuts[i], cuts[i + 1], 2.5, H - 0.02); }
     (gaps || []).forEach(([c, w]) => [c - w / 2, c + w / 2].forEach(e => ms.push(ax === 'x' ? box(0.12, 2.5, 0.26, DARKW, e, y + 1.25, k, grp) : box(0.26, 2.5, 0.12, DARKW, k, y + 1.25, e, grp))));
     { const stubs = []; for (let i = 0; i + 1 < cuts.length; i += 2) { const L = cuts[i + 1] - cuts[i]; if (L < 0.01) continue; const c = (cuts[i] + cuts[i + 1]) / 2, st = ax === 'x' ? box(L, 0.35, 0.22, IWM, c, y + 0.175, k, grp) : box(0.22, 0.35, L, IWM, k, y + 0.175, c, grp); st.visible = false; stubs.push(st); }
-      XWALLS.push({ f, ax, k, a0, a1, ms, stubs, hid: 0, inner: true }); }
+      XWALLS.push({ f, ax, k, a0, a1, ms, stubs, hid: 0, inner: true, gaps }); }
   }
   /* 시점을 돌렸을 때 카메라와 나 사이를 막는 벽은 낮은 밑동만 남기고 숨김 (집 바깥벽도) */
   const regWall = (f, ax, k, a0, a1, ms, grp, y0, sh) => { const L = a1 - a0, c = (a0 + a1) / 2, h = sh || 0.35, st = ax === 'x' ? box(L, h, 0.3, ms[0].material, c, y0 + h / 2, k, grp) : box(0.3, h, L, ms[0].material, k, y0 + h / 2, c, grp); st.visible = false; XWALLS.push({ f, ax, k, a0, a1, ms, stubs: [st], hid: 0 }); };
@@ -838,6 +838,7 @@ window.makeWorld = function (o) {
     add(new T.CylinderGeometry(0.01, 0.01, 0.6, 4), DARK, 6.25, 3.2, -13.0, CL); add(new T.SphereGeometry(0.2, 14, 10), M(0xfff0d0, 0xffd89a, 1.0), 6.25, 2.85, -13.0, CL); }
 
   /* 카메라를 가리는 벽을 숨길 때 함께 숨길 것들 */
+  XWALLS.forEach(w => { const bb = new T.Box3(); w.ms.slice(0, 3).forEach(m => { m.updateWorldMatrix(true, false); bb.expandByObject(m); }); w.top = bb.isEmpty() ? F[w.f] + H : bb.max.y; });   /* 벽 높이: 카메라 시선이 벽 위로 지나가면 숨길 필요 없음 */
   XWALLS.forEach(w => {   /* 벽에 붙은 창·선반·액자 등은 벽과 함께 숨김 */
     const grps = w.f === 2 ? [G.gA, G.iA] : w.f ? [G.g2, G.i2] : [G.g1, G.i1], y0 = F[w.f];
     const wp = new T.Vector3();
@@ -2185,8 +2186,8 @@ window.makeWorld = function (o) {
     G.gA.visible = !inside || f >= 2; G.i1.visible = inside && f === 0; G.i2.visible = inside && f >= 1; G.iA.visible = roofMe || (inside && f >= 2); G.gAf.visible = !inside; G.gAr.visible = !inside; G.ext.visible = !inside; OUTL.visible = !inside; snow.visible = SNOWING && !inside;
     XWALLS.forEach(w => { let hide = 0;   /* 0 = 보임, ±1 = 숨김(카메라가 벽의 어느 쪽에 있는지) */
       if (inside && w.f === f && !(f === 2 && roofMe)) { const pu = w.ax === 'x' ? meA.pos.z : meA.pos.x, pv = w.ax === 'x' ? meA.pos.x : meA.pos.z, cu = w.ax === 'x' ? camPos.z : camPos.x, cv = w.ax === 'x' ? camPos.x : camPos.z;
-        if ((cu - w.k) * (pu - w.k) < 0) { const tt = (w.k - pu) / (cu - pu), vi = pv + tt * (cv - pv); if (vi > w.a0 - 1.0 && vi < w.a1 + 1.0) hide = cu > w.k ? 1 : -1; }
-        if (!hide && Math.abs(cu - w.k) < 0.8 && cv > w.a0 - 0.8 && cv < w.a1 + 0.8) hide = w.hid || (cu > w.k ? 1 : -1);   /* 카메라가 벽에 거의 붙으면(벽 속을 지나면) 숨김: 화면 가득 벽이 깜빡이는 것 방지 */
+        if ((cu - w.k) * (pu - w.k) < 0) { const tt = (w.k - pu) / (cu - pu), vi = pv + tt * (cv - pv); const yi = F[f] + 1.4 + tt * (camPos.y - F[f] - 1.4); if ((yi < (w.top || 99) + 0.15 || Math.abs(pu - w.k) > 2.5) && vi > w.a0 - 1.0 && vi < w.a1 + 1.0 && !(w.gaps && ((Math.abs(pu - w.k) < 1.5 && w.gaps.some(([c, gw]) => Math.abs(vi - c) < gw / 2 - 0.1)) || (Math.abs(pu - w.k) < 2.4 && Math.abs(cu - w.k) < 2.5 && w.gaps.some(([c, gw]) => Math.abs(pv - c) < gw / 2 + 0.3))))) hide = cu > w.k ? 1 : -1; }   /* 문틈으로 보이거나 방금 문을 지나는 중이면 벽을 숨기지 않음 (카메라가 따라 들어오는 동안 벽이 사라졌다 나타나는 깜빡임 방지) */
+        if (!hide && Math.abs(cu - w.k) < 0.8 && !(w.gaps && Math.abs(pu - w.k) < 2.4 && w.gaps.some(([c, gw]) => Math.abs(pv - c) < gw / 2 + 0.3)) && cv > w.a0 - 0.8 && cv < w.a1 + 0.8) hide = w.hid || (cu > w.k ? 1 : -1);   /* 카메라가 벽에 거의 붙으면(벽 속을 지나면) 숨김: 화면 가득 벽이 깜빡이는 것 방지 */
         if (!hide && w.hid && Math.abs(pu - w.k) < 1.1 && pv > w.a0 - 0.6 && pv < w.a1 + 0.6) hide = w.hid; }   /* 문 지나는 중(벽 바로 옆)엔 숨김 유지: 카메라가 뒤따라오며 벽이 깜빡이지 않게 */
       if (hide !== w.hid && !hide) { if (!w.offT) w.offT = t; if (t - w.offT < 0.35) hide = w.hid; } else w.offT = 0;   /* 다시 보이게 할 땐 0.35초 기다림 */
       if (hide !== w.hid) { const was = w.hid; w.hid = hide; w.ms.forEach(m => { m.visible = !hide; }); w.stubs.forEach(m => { m.visible = !!hide; });
