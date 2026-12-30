@@ -1772,7 +1772,7 @@ window.makeWorld = function (o) {
       if (D.prop === 'wine') { cm = new T.Group(); cm.position.set(0, -0.5, 0.1); a.arms[1].add(cm); add(new T.CylinderGeometry(0.07, 0.035, 0.12, 12, 1, true), new T.MeshStandardMaterial({ color: 0xeef6fa, transparent: true, opacity: 0.45, side: T.DoubleSide }), 0, 0.08, 0, cm); add(new T.CylinderGeometry(0.06, 0.035, 0.07, 12), M(0x7a1f2e), 0, 0.05, 0, cm); add(new T.CylinderGeometry(0.01, 0.01, 0.12, 6), M(0xeef6fa), 0, -0.04, 0, cm); add(new T.CylinderGeometry(0.05, 0.05, 0.01, 12), M(0xeef6fa), 0, -0.1, 0, cm); }
       else if (D.prop === 'mug') { cm = new T.Group(); cm.position.set(0, -0.5, 0.1); a.arms[1].add(cm); add(new T.CylinderGeometry(0.07, 0.065, 0.14, 14), M(0xf4efe7), 0, 0, 0, cm); add(new T.CylinderGeometry(0.06, 0.06, 0.01, 14), M(0x6e4a30), 0, 0.068, 0, cm); add(new T.TorusGeometry(0.035, 0.012, 6, 12), M(0xf4efe7), 0.08, 0, 0, cm); }
       else cm = add(new T.CylinderGeometry(0.07, 0.07, 0.22, 12), M(D.c), 0, -0.5, 0.1, a.arms[1]);
-      a.canM = cm; if (o.sfx && a === meA) o.sfx('eat'); } if (k !== 'hurt' && k !== 'snowhit') { a.sit = false; a.lie = false; }
+      a.canM = cm; if (o.sfx && a === meA) o.sfx('sip'); } if (k !== 'hurt' && k !== 'snowhit') { a.sit = false; a.lie = false; }
     if (o.sfx && (a === meA || a.floor === meA.floor)) { if (k === 'dance') o.sfx('dance'); else if (k === 'fly' || k === 'spin') o.sfx('whee'); else if (k === 'snowhit' && a === meA) o.sfx('splat'); else if (k === 'cat') o.sfx('meow'); }
     if (k === 'hug' || k === 'hugged' || k === 'kiss' || k === 'kissed') hearts3(a);
     if (k === 'cat' && a.floor === 0 && !insideHouse(a.pos.x, a.pos.z)) { dogBark(); dogBub.textContent = '멍멍! 고양이다!'; } }

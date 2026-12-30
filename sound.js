@@ -85,6 +85,10 @@
     throw(t) { hiss(t, 0.25, 1200, 0.12, sfxBus, 'bandpass'); },
     splat(t) { hiss(t, 0.2, 400, 0.3, sfxBus, 'lowpass'); box(60, t, 0.1, sfxBus, 0.05); },
     wish(t) { [79, 84, 88, 91, 96].forEach((m, i) => box(m, t + i * 0.09, 0.4, sfxBus, 0.12)); },
+    sip(t) { [0, 0.42, 0.84].forEach((o, i) => { const os = ctx.createOscillator(), g = ctx.createGain(), t0 = t + 0.35 + o;   /* 꿀꺽꿀꺽: 낮게 떨어지는 물방울 소리 */
+      os.type = 'sine'; os.frequency.setValueAtTime(330 - i * 20, t0); os.frequency.exponentialRampToValueAtTime(140, t0 + 0.12);
+      g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.22, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.16);
+      os.connect(g); g.connect(sfxBus); os.start(t0); os.stop(t0 + 0.2); }); },
     eat(t) { [0, 0.25, 0.5].forEach(o => hiss(t + o, 0.07, 2500, 0.1, sfxBus, 'bandpass')); },
     meow(t) { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(620, t); o.frequency.linearRampToValueAtTime(900, t + 0.15); o.frequency.linearRampToValueAtTime(520, t + 0.5); env(g, t, 0.03, 0.12, 0.5); o.connect(g); g.connect(sfxBus); o.start(t); o.stop(t + 0.6); },
     whee(t) { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(500, t); o.frequency.exponentialRampToValueAtTime(1400, t + 0.6); env(g, t, 0.02, 0.08, 0.7); o.connect(g); g.connect(sfxBus); o.start(t); o.stop(t + 0.8); }
