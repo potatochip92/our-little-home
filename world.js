@@ -221,7 +221,7 @@ window.makeWorld = function (o) {
     box(w, 0.3, d, M(0xd9d2c8), x, F[1] - 0.15, z, G.g2); flat(add(new T.PlaneGeometry(w, d), M(0xb98a5c), x, F[1] + 0.01, z, G.g2)); });
   [[-6.25, -8.5, 7.2, 4.6, 0xa0704a], [-6.25, -13.5, 7.2, 4.6, 0x9b7353]].forEach(([x, z, w, d, c]) => flat(add(new T.PlaneGeometry(w, d), M(c), x, F[1] + 0.02, z, G.g2)));
   for (let x = 4.9; x <= 9.7; x += 0.4) box(0.06, 0.9, 0.06, DARKW, x, F[1] + 0.45, -9.6, G.g2);
-  box(4.8, 0.08, 0.1, WOOD, 6.6, F[1] + 0.92, -9.6, G.g2);
+  box(4.86, 0.08, 0.1, WOOD, 7.3, F[1] + 0.92, -9.6, G.g2);   /* 계단 구멍 앞 난간 손잡이: 기둥(4.9~9.7)에 맞춤 */
   for (let z = -10.95; z <= -9.6; z += 0.45) box(0.06, 0.9, 0.06, DARKW, 4.9, F[1] + 0.45, z, G.g2);
   box(0.1, 0.08, 1.4, WOOD, 4.9, F[1] + 0.92, -10.3, G.g2);
   { const ar = new T.Shape(); ar.moveTo(-0.3, 0.35); ar.lineTo(0.3, 0.35); ar.lineTo(0.3, -0.05); ar.lineTo(0.55, -0.05); ar.lineTo(0, -0.55); ar.lineTo(-0.55, -0.05); ar.lineTo(-0.3, -0.05);
