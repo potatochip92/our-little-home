@@ -843,7 +843,10 @@ window.makeWorld = function (o) {
     const grps = w.f === 2 ? [G.gA, G.iA] : w.f ? [G.g2, G.i2] : [G.g1, G.i1], y0 = F[w.f];
     const wp = new T.Vector3();
     grps.forEach(g => { g.updateMatrixWorld(true); g.traverse(c => { if (c === g || !c.isMesh || !c.visible || c.children.some(x => x.isLight)) return; c.getWorldPosition(wp); const u = w.ax === 'x' ? wp.z : wp.x, v = w.ax === 'x' ? wp.x : wp.z;   /* 묶음(Group) 안의 부품까지 */
-      if (Math.abs(u - w.k) < (w.inner ? 0.5 : 0.95) && v > w.a0 - 0.2 && v < w.a1 + 0.2 && wp.y > y0 + 0.08 && wp.y < y0 + H + 0.2 && !w.ms.includes(c) && !w.stubs.includes(c) && !XWALLS.some(x => x !== w && x.ms.includes(c))) w.ms.push(c); }); }); });
+      if (Math.abs(u - w.k) < (w.inner ? 0.5 : 0.95) && v > w.a0 - 0.2 && v < w.a1 + 0.2 && wp.y > y0 + 0.08 && wp.y < y0 + H + 0.2) {
+        let an = c; while (an.parent && an.parent !== g) an = an.parent;   /* 화분처럼 여러 조각으로 된 물건은 통째로 (화분만 숨고 잎만 떠 있던 문제) */
+        if (an !== c) { const bb2 = new T.Box3().setFromObject(an), s2 = new T.Vector3(); bb2.getSize(s2); if (Math.max(s2.x, s2.z) > 2.5 || an.children.some(x => x.isLight)) an = c; }
+        if (!w.ms.includes(an) && !w.stubs.includes(an) && !XWALLS.some(x => x !== w && x.ms.includes(an))) w.ms.push(an); } }); }); });
   XWALLS.forEach(w => { if (!w.inner) { w.side = { 1: [], '-1': [] }; return; } const grp = w.f ? G.g2 : G.g1, all = [...grp.children, ...(w.f ? G.i2 : G.i1).children];
     const bx = new T.Box3(), sz = new T.Vector3();
     const flatOrCross = c => { bx.setFromObject(c); if (bx.isEmpty()) return false; bx.getSize(sz); const lo = w.ax === 'x' ? bx.min.z : bx.min.x, hi = w.ax === 'x' ? bx.max.z : bx.max.x;
