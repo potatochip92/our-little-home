@@ -2266,7 +2266,7 @@ window.makeWorld = function (o) {
     if (G.i1.visible && t - tvLast > 1 / 15) { tvLast = t; drawTV(t); tvTex.needsUpdate = true; }
     tickSky(t); stars.position.copy(cam.position);
     if (window.Sound && Sound.amb && (t - (window.__ambT || 0) > 0.2)) { window.__ambT = t; const bx = onBeachX(meA.pos.z);
-      Sound.amb('sea', bx ? Math.max(0.35, Math.min(1, 1.15 - ((3 - meA.pos.z) + 40) / 40)) : (meA.floor === 0 && !insideHouse(meA.pos.x, meA.pos.z)) || onRoof(meA.pos.x, meA.pos.z, meA.floor) ? Math.max(0.08, Math.min(0.35, (meA.pos.z + 8) / 60)) : 0.04);   /* 집 앞이 바다라 마당에서도 파도 소리가 은은하게 */
+      Sound.amb('sea', bx ? Math.max(0.35, Math.min(1, 1.15 - ((3 - meA.pos.z) + 40) / 40)) : (meA.floor === 0 && !insideHouse(meA.pos.x, meA.pos.z)) || onRoof(meA.pos.x, meA.pos.z, meA.floor) || onBalc(meA.pos.x, meA.pos.z, meA.floor) ? Math.max(0.08, Math.min(0.35, (meA.pos.z + 8) / 60)) : 0);   /* 집 안에서는 바다 소리 없음 */   /* 집 앞이 바다라 마당에서도 파도 소리가 은은하게 */
       const fd = Math.hypot(meA.pos.x - FIRE.x, meA.pos.z - FIRE.z); Sound.amb('fire', FIRE.lit && !bx && meA.floor === 0 && !insideHouse(meA.pos.x, meA.pos.z) ? (meA.seat === 'fire' ? 1 : Math.max(0, 1 - fd / 8)) : 0); }
     BL.tgt = SKY.k && SKY.k.night > 0.5 ? 1 : 0; if (Math.abs(BL.tgt - BL.cur) > 0.001) { BL.cur += Math.sign(BL.tgt - BL.cur) * Math.min(Math.abs(BL.tgt - BL.cur), dt * 0.6); const v = Math.max(0.01, BL.cur); BLINDS.forEach(m => { m.scale.y = v; m.userData.bar.position.y = -0.02 - m.userData.h * v; }); }
     for (let i = flyH.length - 1; i >= 0; i--) { const f = flyH[i], u = Math.max(0, Math.min(1, (t - f.userData.t0) / 0.9)), to = v3.set(meA.pos.x, F[meA.floor] + 1.4, meA.pos.z);
