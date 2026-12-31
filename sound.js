@@ -87,6 +87,13 @@
   /* 효과음 */
   const SFX = {
     dance(t) { [0, 0.5].forEach(o => [84, 88, 91, 96].forEach((m, i) => { box(m, t + o + i * 0.075, 0.2, sfxBus, 0.18); const g = ctx.createGain(), os = ctx.createOscillator(); os.frequency.value = mtof(m) * 2.76; env(g, t + o + i * 0.075, 0.003, 0.04, 0.3); os.connect(g); g.connect(sfxBus); os.start(t + o + i * 0.075); os.stop(t + o + i * 0.075 + 0.4); })); },
+    thud(t) { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(55, t + 0.16); env(g, t, 0.003, 0.5, 0.22); o.connect(g); g.connect(sfxBus); o.start(t); o.stop(t + 0.3);   /* 널빤지 쿵 */
+      hiss(t, 0.08, 900, 0.22, sfxBus, 'bandpass'); hiss(t + 0.005, 0.05, 3200, 0.06, sfxBus, 'bandpass'); },
+    boing(t) { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(260, t); o.frequency.exponentialRampToValueAtTime(820, t + 0.32); env(g, t, 0.01, 0.13, 0.38); o.connect(g); g.connect(sfxBus); o.start(t); o.stop(t + 0.45); },   /* 위로 휙 */
+    ding(t) { [84, 91].forEach((m, i) => box(m, t + i * 0.06, 0.3, sfxBus, 0.16)); },   /* 박자 맞춤 */
+    oops(t) { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'square'; o.frequency.setValueAtTime(330, t); o.frequency.exponentialRampToValueAtTime(150, t + 0.25); env(g, t, 0.01, 0.05, 0.25); o.connect(g); g.connect(sfxBus); o.start(t); o.stop(t + 0.32); },
+    top(t) { [72, 76, 79, 84, 88].forEach((m, i) => box(m, t + i * 0.07, 0.5, sfxBus, 0.14)); },   /* 최고 높이 반짝 */
+    splash(t) { hiss(t, 0.5, 700, 0.45, sfxBus, 'lowpass'); hiss(t + 0.03, 0.7, 2500, 0.2, sfxBus, 'bandpass'); hiss(t + 0.25, 0.6, 1500, 0.1, sfxBus, 'bandpass'); },   /* 풍덩 */
     snap(t) { hiss(t, 0.05, 2600, 0.4, sfxBus, 'highpass'); hiss(t + 0.01, 0.12, 300, 0.25, sfxBus, 'lowpass'); box(43, t, 0.09, sfxBus, 0.14); },   /* 줄 툭 끊기는 소리 */
     throw(t) { hiss(t, 0.25, 1200, 0.12, sfxBus, 'bandpass'); },
     splat(t) { hiss(t, 0.2, 400, 0.3, sfxBus, 'lowpass'); box(60, t, 0.1, sfxBus, 0.05); },
