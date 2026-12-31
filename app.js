@@ -70,6 +70,8 @@ $('#near').addEventListener('click', () => {
   else if (k === 'getup') { if (W3) W3.lie(false); }
   else if (k === 'sofa' || k === 'arm' || k === 'bench' || k === 'attic' || k === 'roofbench') { if (W3 && !W3.seat(k)) toast('자리가 꽉 찼어요'); }
   else if (k === 'standup') { if (W3) W3.seat(null); }
+  else if (k === 'neol') { if (W3 && !W3.neolOn()) toast('널 양쪽에 벌써 다 올라가 있어요'); }
+  else if (k === 'neoljump') { if (W3) W3.neolTap(); }
   else if (k === 'sb1' || k === 'sb2' || k === 'nu' || k === 'fire') { if (W3 && !W3.seat(k)) toast('자리가 꽉 찼어요'); }
   else if (k === 'beach') { if (W3) { W3.travel('beach'); toast('바닷가 산책로에 왔어요 🌊'); } }
   else if (k === 'home') { if (W3) { W3.travel('home'); toast('집에 돌아왔어요 🏠'); } }
