@@ -1,30 +1,35 @@
-/* 행복한 우리집 — 소리: 크리스마스 배경음악(오르골), 노래방 디스코, 효과음.
-   모두 브라우저에서 바로 합성해요. 캐럴은 저작권이 끝난 옛 노래들이고, 디스코는 이 집만의 반주예요. */
+/* 행복한 우리집 — 소리: 새해 배경음악(오르골+장구), 노래방 디스코, 효과음.
+   모두 브라우저에서 바로 합성해요. 아리랑은 전래 민요, 나머지 곡과 디스코는 이 집만의 반주예요. */
 (function () {
   let ctx = null, master = null, bgmBus = null, sfxBus = null, timer = 0;
   let enabled = true, wantMode = 'xmas', curMode = null, started = false;
   try { enabled = localStorage.getItem('ourhome.bgm') !== 'off'; } catch (e) { }
   const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
 
-  /* 캐럴 (C장조로 옮김, [음, 박]) — 징글벨(1857), 위 위시 유 어 메리 크리스마스(영국 민요), 덱 더 홀스(웨일스 민요), 고요한 밤(1818) */
-  const C4 = 60, D4 = 62, E4 = 64, F4 = 65, G4 = 67, A4 = 69, B4 = 71, C5 = 72, D5 = 74, E5 = 76, F5 = 77, G5 = 79, A3 = 57, B3 = 59;
+  /* 새해 곡 (C 오음계, [음, 박]) — 아리랑(전래 민요, 세마치 장단) + 이 집만의 새해 장단 두 곡. 장구(덩·덕) 반주. */
+  const C4 = 60, D4 = 62, E4 = 64, F4 = 65, G4 = 67, A4 = 69, B4 = 71, C5 = 72, D5 = 74, E5 = 76, F5 = 77, G5 = 79, A5 = 81, C6 = 84, A3 = 57, B3 = 59;
+  const ARI1 = [[G4, 1.5], [A4, 0.5], [G4, 1], [C5, 1.5], [D5, 0.5], [C5, 1], [D5, 0.5], [E5, 0.5], [G5, 0.5], [E5, 0.5], [D5, 0.5], [C5, 0.5], [D5, 1.5], [C5, 0.5], [A4, 1],
+    [G4, 1.5], [A4, 0.5], [G4, 1], [C5, 1.5], [D5, 0.5], [C5, 1], [D5, 0.5], [E5, 0.5], [D5, 0.5], [C5, 0.5], [A4, 0.5], [C5, 0.5], [C5, 3]];
   const SONGS = [
-    { bpm: 132, bells: true, notes: [
-      [E5, 1], [E5, 1], [E5, 2], [E5, 1], [E5, 1], [E5, 2], [E5, 1], [G5, 1], [C5, 1.5], [D5, 0.5], [E5, 4],
-      [F5, 1], [F5, 1], [F5, 1.5], [F5, 0.5], [F5, 1], [E5, 1], [E5, 1], [E5, 0.5], [E5, 0.5], [E5, 1], [D5, 1], [D5, 1], [E5, 1], [D5, 2], [G5, 2],
-      [E5, 1], [E5, 1], [E5, 2], [E5, 1], [E5, 1], [E5, 2], [E5, 1], [G5, 1], [C5, 1.5], [D5, 0.5], [E5, 4],
-      [F5, 1], [F5, 1], [F5, 1.5], [F5, 0.5], [F5, 1], [E5, 1], [E5, 1], [E5, 0.5], [E5, 0.5], [G5, 1], [G5, 1], [F5, 1], [D5, 1], [C5, 4], [0, 2]] },
-    { bpm: 120, notes: [
-      [G4, 1], [C5, 1], [C5, 0.5], [D5, 0.5], [C5, 0.5], [B4, 0.5], [A4, 1], [A4, 1], [A4, 1], [D5, 1], [D5, 0.5], [E5, 0.5], [D5, 0.5], [C5, 0.5], [B4, 1], [G4, 1],
-      [G4, 1], [E5, 1], [E5, 0.5], [F5, 0.5], [E5, 0.5], [D5, 0.5], [C5, 1], [A4, 1], [G4, 0.5], [G4, 0.5], [A4, 1], [D5, 1], [B4, 1], [C5, 3], [0, 2]] },
-    { bpm: 116, notes: [
-      [G5, 1.5], [F5, 0.5], [E5, 1], [D5, 1], [C5, 1], [D5, 1], [E5, 1], [C5, 1], [D5, 0.5], [E5, 0.5], [F5, 0.5], [D5, 0.5], [E5, 1.5], [D5, 0.5], [C5, 1], [B4, 1], [C5, 2],
-      [G5, 1.5], [F5, 0.5], [E5, 1], [D5, 1], [C5, 1], [D5, 1], [E5, 1], [C5, 1], [A4 + 12, 0.5], [A4 + 12, 0.5], [A4 + 12, 0.5], [A4 + 12, 0.5], [G5, 1.5], [F5, 0.5], [E5, 1], [D5, 1], [C5, 2], [0, 2]] },
-    { bpm: 84, notes: [
-      [G4, 1.5], [A4, 0.5], [G4, 1], [E4, 3], [G4, 1.5], [A4, 0.5], [G4, 1], [E4, 3], [D5, 2], [D5, 1], [B4, 3], [C5, 2], [C5, 1], [G4, 3],
-      [A4, 2], [A4, 1], [C5, 1.5], [B4, 0.5], [A4, 1], [G4, 1.5], [A4, 0.5], [G4, 1], [E4, 3], [A4, 2], [A4, 1], [C5, 1.5], [B4, 0.5], [A4, 1], [G4, 1.5], [A4, 0.5], [G4, 1], [E4, 3],
-      [D5, 2], [D5, 1], [F5, 1.5], [D5, 0.5], [B4, 1], [C5, 3], [E5, 3], [C5, 1], [G4, 1], [E4, 1], [G4, 1.5], [F4, 0.5], [D4, 1], [C4, 6], [0, 3]].map(([n, b]) => [n ? n + 12 : 0, b]) }
+    { bpm: 100, m: 3, notes: [...ARI1,
+      [G5, 1.5], [G5, 0.5], [E5, 0.5], [G5, 0.5], [A5, 1], [G5, 0.5], [E5, 0.5], [D5, 0.5], [C5, 0.5], [E5, 1], [G5, 1], [E5, 0.5], [D5, 0.5], [D5, 1.5], [C5, 0.5], [A4, 1], ...ARI1.slice(15), [0, 3]] },
+    { bpm: 116, m: 4, notes: [   /* 새해 맞이 (오리지널) */
+      [C5, 1], [D5, 1], [E5, 1], [G5, 1], [A5, 1], [G5, 0.5], [E5, 0.5], [G5, 2], [E5, 1], [G5, 1], [A5, 0.5], [G5, 0.5], [E5, 1], [D5, 1], [E5, 0.5], [D5, 0.5], [C5, 2],
+      [A4, 1], [C5, 1], [D5, 1], [E5, 1], [G5, 1], [E5, 0.5], [D5, 0.5], [E5, 2], [D5, 1], [E5, 0.5], [D5, 0.5], [C5, 1], [A4, 1], [C5, 4],
+      [G5, 1], [A5, 1], [C6, 2], [A5, 1], [G5, 1], [E5, 2], [G5, 1], [E5, 0.5], [D5, 0.5], [C5, 1], [D5, 1], [E5, 4],
+      [C6, 1], [A5, 1], [G5, 1], [E5, 1], [G5, 1], [E5, 0.5], [D5, 0.5], [C5, 2], [D5, 1], [E5, 1], [D5, 0.5], [C5, 0.5], [A4, 1], [C5, 4], [0, 2]] },
+    { bpm: 92, m: 3, notes: [   /* 복 들어오는 마당 (오리지널, 세마치) */
+      [E5, 1], [G5, 1], [A5, 1], [G5, 2], [E5, 1], [D5, 1], [E5, 0.5], [D5, 0.5], [C5, 1], [A4, 3],
+      [C5, 1], [D5, 1], [E5, 1], [G5, 1.5], [A5, 0.5], [G5, 1], [E5, 1], [D5, 1], [C5, 1], [D5, 3],
+      [E5, 1], [G5, 1], [A5, 1], [C6, 2], [A5, 1], [G5, 1], [A5, 0.5], [G5, 0.5], [E5, 1], [D5, 3],
+      [C5, 1], [D5, 1], [E5, 1], [G5, 1], [E5, 0.5], [D5, 0.5], [C5, 1], [A4, 1], [D5, 2], [C5, 3], [0, 3]] }
   ];
+  /* 장구: 덩(궁편+채편), 덕(채편) */
+  function janggu(t, kind, bus) { if (kind === 'deong') { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(70, t + 0.18); env(g, t, 0.004, 0.22, 0.28); o.connect(g); g.connect(bus); o.start(t); o.stop(t + 0.35); hiss(t, 0.07, 2600, 0.08, bus, 'bandpass'); }
+    else if (kind === 'kung') { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(95, t); o.frequency.exponentialRampToValueAtTime(65, t + 0.2); env(g, t, 0.004, 0.16, 0.3); o.connect(g); g.connect(bus); o.start(t); o.stop(t + 0.35); }
+    else hiss(t, 0.05, kind === 'gi' ? 3200 : 2600, kind === 'gi' ? 0.04 : 0.07, bus, 'bandpass'); }
+  /* 반 박 단위 장단: 세마치(3박) / 굿거리풍 4박 */
+  const JANG = { 3: ['deong', 0, 0, 'deok', 'gi', 'deok'], 4: ['deong', 0, 'gi', 'deok', 'kung', 0, 'deok', 'gi'] };
   const BASS = { 0: C4 - 24, 2: D4 - 24, 4: E4 - 24, 5: F4 - 24, 7: G4 - 24, 9: A3 - 12, 11: B3 - 12 };
 
   function ensure() {
@@ -51,11 +56,11 @@
     ms.forEach(m => { const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = mtof(m); o.connect(lp); o.start(t); o.stop(t + 0.25); }); }
 
   /* 재생 예약 */
-  let song = 0, idx = 0, nextT = 0, beat = 0, discoStep = 0, modeBus = null;
+  let dT = 0, dStep = 0, song = 0, idx = 0, nextT = 0, beat = 0, discoStep = 0, modeBus = null;
   function newBus() { if (modeBus) { const old = modeBus; old.gain.setTargetAtTime(0, ctx.currentTime, 0.25); setTimeout(() => old.disconnect(), 1500); } modeBus = ctx.createGain(); modeBus.gain.value = 1; modeBus.connect(bgmBus); }
   function tick() {
     if (!ctx || !enabled) return;
-    if (curMode !== wantMode) { curMode = wantMode; newBus(); nextT = ctx.currentTime + 0.15; idx = 0; discoStep = 0; if (curMode === 'xmas') song = (song + 1) % SONGS.length; }
+    if (curMode !== wantMode) { curMode = wantMode; newBus(); nextT = ctx.currentTime + 0.15; idx = 0; discoStep = 0; if (curMode === 'xmas') song = (song + 1) % SONGS.length; dT = nextT; dStep = 0; }
     const ahead = ctx.currentTime + 0.4;
     while (nextT < ahead) {
       if (curMode === 'disco') {
@@ -70,11 +75,12 @@
       } else {
         const S = SONGS[song], spb = 60 / S.bpm, [n, b] = S.notes[idx];
         if (n) { box(n, nextT, b * spb, modeBus); const bb = BASS[(n - C4 + 120) % 12]; if (b >= 1 && bb != null && idx % 2 === 0) pluckBass(bb, nextT, b * spb, modeBus, 0.09); }
-        if (S.bells && n) hiss(nextT, 0.09, 6000, 0.05, modeBus);
         nextT += b * spb; idx++;
-        if (idx >= S.notes.length) { idx = 0; song = (song + 1) % SONGS.length; nextT += 1.2; }
+        if (idx >= S.notes.length) { idx = 0; song = (song + 1) % SONGS.length; nextT += 1.2; dT = nextT; dStep = 0; }
       }
     }
+    if (curMode !== 'disco') { const S = SONGS[song], P = JANG[S.m || 3], hb = 30 / S.bpm;
+      while (dT < Math.min(ahead, nextT - 0.05)) { const k = P[dStep % P.length]; if (k) janggu(dT, k, modeBus); dT += hb; dStep++; } }
   }
   function startLoop() { if (timer) return; timer = setInterval(tick, 100); tick(); }
 
