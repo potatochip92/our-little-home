@@ -2049,10 +2049,10 @@ window.makeWorld = function (o) {
     const fit = () => { W0 = innerWidth; H0 = innerHeight; cv2.width = W0 * DPR; cv2.height = H0 * DPR; g.setTransform(DPR, 0, 0, DPR, 0, 0); }; fit(); addEventListener('resize', fit);
     const stars = Array.from({ length: 140 }, () => [Math.random(), Math.random() * 0.75, Math.random() * 1.6 + 0.4, Math.random() * 6]);
     const craters = Array.from({ length: 9 }, (_, i) => [(i + 0.5) / 9 + (Math.random() - 0.5) * 0.06, 0.08 + Math.random() * 0.12, 14 + Math.random() * 26]);
-    const hearts = []; let t0 = performance.now(), done = false, raf = 0;
+    const hearts = []; let t0 = performance.now(), done = false, raf = 0, moonBeat = -1;
     requestAnimationFrame(() => { ov.style.opacity = '1'; });
     const close = () => { if (done) return; done = true; ov.style.opacity = '0'; setTimeout(() => { cancelAnimationFrame(raf); removeEventListener('resize', fit); ov.remove(); }, 400); };
-    ov.addEventListener('click', close); setTimeout(close, 7500);
+    ov.addEventListener('click', close); setTimeout(close, 9000);
     const heart = (x, y, r, c) => { g.fillStyle = c; g.beginPath(); g.moveTo(x, y + r * 0.35); g.bezierCurveTo(x - r * 1.1, y - r * 0.4, x - r * 0.5, y - r * 1.1, x, y - r * 0.45); g.bezierCurveTo(x + r * 0.5, y - r * 1.1, x + r * 1.1, y - r * 0.4, x, y + r * 0.35); g.fill(); };
     const draw = now => { const t = (now - t0) / 1000, W = W0, H = H0, fl = Math.max(0, 1 - t / 0.6);
       const sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#0b1030'); sky.addColorStop(0.6, '#1d2a66'); sky.addColorStop(1, '#3a3f8a'); g.fillStyle = sky; g.fillRect(0, 0, W, H);
@@ -2062,15 +2062,32 @@ window.makeWorld = function (o) {
       /* 달 표면 (큰 원의 윗부분) */ const mr = Math.max(W, H) * 1.1, my = H * 0.66 + mr; const mg = g.createRadialGradient(W * 0.4, H * 0.62, 10, W * 0.5, my, mr); mg.addColorStop(0, '#fffbe6'); mg.addColorStop(1, '#e8d9a6'); g.fillStyle = mg; g.beginPath(); g.arc(W * 0.5, my, mr, 0, 7); g.fill();
       g.shadowColor = 'rgba(255,240,180,.8)'; g.shadowBlur = 40; g.strokeStyle = 'rgba(255,248,210,.9)'; g.lineWidth = 3; g.beginPath(); g.arc(W * 0.5, my, mr, Math.PI * 1.15, Math.PI * 1.85); g.stroke(); g.shadowBlur = 0;
       craters.forEach(([x, y, r]) => { g.fillStyle = 'rgba(190,170,110,.35)'; g.beginPath(); g.ellipse(x * W, H * (0.68 + y), r, r * 0.38, 0, 0, 7); g.fill(); });
-      /* 둘: 통통 뛰며 웃기, 서로 기울이기 */ const sz = Math.min(W * 0.36, H * 0.3), base = H * 0.68;
-      ims.forEach((im, i) => { const sd = i ? 1 : -1, hop = Math.abs(Math.sin(t * 4.2 + i * 0.9)) * sz * 0.12, x = W * 0.5 + sd * sz * 0.48, y = base - sz * 0.92 - hop, rot = Math.sin(t * 4.2 + i) * 0.08 - sd * 0.1;
-        g.fillStyle = 'rgba(80,60,20,.25)'; g.beginPath(); g.ellipse(x, base - 4, sz * 0.32 * (1 - hop / sz), sz * 0.06, 0, 0, 7); g.fill();
-        g.save(); g.translate(x, y + sz * 0.5); g.rotate(rot); if (im.complete && im.naturalWidth) g.drawImage(im, -sz / 2, -sz / 2, sz, sz); else { g.fillStyle = i ? '#ff8fb0' : '#7fb0ff'; g.beginPath(); g.arc(0, 0, sz * 0.4, 0, 7); g.fill(); } g.restore();
-        const lt = (t * 1.2 + i * 0.6) % 2; if (lt < 1.2) { g.globalAlpha = Math.min(1, (1.2 - lt) * 2); g.fillStyle = '#fff'; g.font = `bold ${Math.round(sz * 0.14)}px sans-serif`; g.textAlign = 'center'; g.fillText(i ? '헤헤 💕' : '하하 😆', x + sd * sz * 0.22, y - sz * 0.02 - lt * 14); g.globalAlpha = 1; } });
-      if (Math.random() < 0.25) hearts.push({ x: W * (0.3 + Math.random() * 0.4), y: base - sz * 1.05, vy: 40 + Math.random() * 50, r: 8 + Math.random() * 10, t: 0, c: ['#ff5f86', '#ff8fb0', '#ffd36b'][Math.floor(Math.random() * 3)] });
+      /* 둘이 번갈아 떡메로 절구 속 떡을 쿵덕쿵 찧기 */ const sz = Math.min(W * 0.34, H * 0.28), base = H * 0.7, mx = W * 0.5, BEAT = 0.75;
+      const swing = ph => { const f = ((ph % 1) + 1) % 1; return f < 0.12 ? 0.18 - f / 0.12 * 0.05 : f < 0.65 ? 0.13 - (f - 0.12) / 0.53 * 1.5 : -1.37 + (f - 0.65) / 0.35 * 1.55; };   /* 0.18 = 내려친 각도, -1.6 = 번쩍 든 각도 */
+      const hitAge = i => { const f = ((t / BEAT - i * 0.5) % 1 + 1) % 1; return f; };
+      const beatN = Math.floor(t / BEAT * 2); if (beatN !== moonBeat) { moonBeat = beatN; if (t > 0.3 && o.sfx) o.sfx('thud'); }
+      /* 절구 */ const mw = sz * 0.62, mh = sz * 0.5, my2 = base - mh; g.fillStyle = 'rgba(80,60,20,.28)'; g.beginPath(); g.ellipse(mx, base, mw * 0.62, sz * 0.07, 0, 0, 7); g.fill();
+      const wg = g.createLinearGradient(mx - mw / 2, 0, mx + mw / 2, 0); wg.addColorStop(0, '#7a4a26'); wg.addColorStop(0.5, '#a8703e'); wg.addColorStop(1, '#6a3e1e'); g.fillStyle = wg;
+      g.beginPath(); g.moveTo(mx - mw / 2, my2); g.lineTo(mx + mw / 2, my2); g.lineTo(mx + mw * 0.36, base - mh * 0.35); g.lineTo(mx + mw * 0.42, base); g.lineTo(mx - mw * 0.42, base); g.lineTo(mx - mw * 0.36, base - mh * 0.35); g.closePath(); g.fill();
+      g.strokeStyle = '#5a3418'; g.lineWidth = 3; [0.25, 0.75].forEach(k => { g.beginPath(); g.moveTo(mx - mw * (0.5 - k * 0.14), my2 + mh * k * 0.65); g.lineTo(mx + mw * (0.5 - k * 0.14), my2 + mh * k * 0.65); g.stroke(); });
+      g.fillStyle = '#5a3418'; g.beginPath(); g.ellipse(mx, my2, mw / 2, mh * 0.13, 0, 0, 7); g.fill();
+      /* 떡: 맞을 때마다 납작해졌다 부풀기 */ const sq = Math.min(hitAge(0), hitAge(0.5 * 2) /* 둘 중 최근 */, ((t / BEAT + 0.5) % 1)), k2 = Math.exp(-Math.min(((t / BEAT) % 0.5) * 2, 1) * 4) ;
+      g.fillStyle = '#fffaf0'; g.beginPath(); g.ellipse(mx, my2 - mh * 0.04, mw * (0.4 + 0.07 * k2), mh * (0.22 - 0.09 * k2), 0, Math.PI, 0); g.fill(); g.strokeStyle = 'rgba(200,190,170,.7)'; g.lineWidth = 2; g.stroke();
+      ims.forEach((im, i) => { const sd = i ? 1 : -1, ph = t / BEAT - i * 0.5 + 0.12, ang = swing(ph), f = ((ph % 1) + 1) % 1, bob = f < 0.15 ? (0.15 - f) * sz * 0.25 : 0;
+        const cx = mx + sd * sz * 0.92, cy = base - sz * 0.62 + bob;
+        g.fillStyle = 'rgba(80,60,20,.25)'; g.beginPath(); g.ellipse(cx, base - 2, sz * 0.3, sz * 0.055, 0, 0, 7); g.fill();
+        g.save(); g.translate(cx, cy); g.rotate(sd * -0.06 + (f < 0.15 ? sd * 0.05 : 0)); if (im.complete && im.naturalWidth) g.drawImage(im, -sz / 2, -sz / 2, sz, sz); else { g.fillStyle = i ? '#ff8fb0' : '#7fb0ff'; g.beginPath(); g.arc(0, 0, sz * 0.4, 0, 7); g.fill(); } g.restore();
+        /* 떡메: 어깨에서 절구 쪽으로 휘두름 */ const px = cx - sd * sz * 0.36, py = cy + sz * 0.2, L = sz * 0.72, a = Math.PI / 2 + sd * (Math.PI / 2 - 0.25) * (ang < 0 ? 1 : 1) - sd * ang;
+        const hx = px - sd * Math.cos(ang) * L, hy = py + Math.sin(ang) * L * 0.95 - sz * 0.05;
+        g.strokeStyle = '#c89658'; g.lineWidth = Math.max(4, sz * 0.045); g.lineCap = 'round'; g.beginPath(); g.moveTo(px, py); g.lineTo(hx, hy); g.stroke();
+        g.save(); g.translate(hx, hy); g.rotate(Math.atan2(hy - py, hx - px) + Math.PI / 2); const hw = sz * 0.34, hh = sz * 0.17; const hg2 = g.createLinearGradient(-hw / 2, 0, hw / 2, 0); hg2.addColorStop(0, '#8a5630'); hg2.addColorStop(1, '#b87c44'); g.fillStyle = hg2;
+        g.beginPath(); g.roundRect ? g.roundRect(-hw / 2, -hh / 2, hw, hh, hh * 0.35) : g.rect(-hw / 2, -hh / 2, hw, hh); g.fill(); g.restore();
+        if (f < 0.35) { g.globalAlpha = 1 - f / 0.35; g.fillStyle = '#fff3c4'; g.font = `bold ${Math.round(sz * 0.2)}px sans-serif`; g.textAlign = 'center'; g.fillText(i ? '덕!' : '쿵!', mx + sd * sz * 0.25, my2 - sz * 0.25 - f * 40); g.globalAlpha = 1; }
+        const lt = (t * 0.9 + i * 0.7) % 2.4; if (lt < 1.3) { g.globalAlpha = Math.min(1, (1.3 - lt) * 2); g.fillStyle = '#fff'; g.font = `bold ${Math.round(sz * 0.12)}px sans-serif`; g.textAlign = 'center'; g.fillText(i ? '헤헤 💕' : '하하 😆', cx, cy - sz * 0.58 - lt * 12); g.globalAlpha = 1; } });
+      if (Math.random() < 0.12) hearts.push({ x: W * (0.3 + Math.random() * 0.4), y: base - sz * 1.2, vy: 40 + Math.random() * 50, r: 8 + Math.random() * 10, t: 0, c: ['#ff5f86', '#ff8fb0', '#ffd36b'][Math.floor(Math.random() * 3)] });
       for (let k = hearts.length - 1; k >= 0; k--) { const h = hearts[k]; h.t += 1 / 60; h.y -= h.vy / 60; g.globalAlpha = Math.max(0, 1 - h.t / 2.2); heart(h.x + Math.sin(h.t * 3 + k) * 10, h.y, h.r, h.c); if (h.t > 2.2) hearts.splice(k, 1); } g.globalAlpha = 1;
-      g.fillStyle = '#fff6d8'; g.textAlign = 'center'; g.font = `bold ${Math.round(Math.min(W, H) * 0.065)}px sans-serif`; g.fillText('🌕 달까지 날아왔어요!', W / 2, H * 0.3 + Math.sin(t * 2) * 4);
-      g.font = `${Math.round(Math.min(W, H) * 0.04)}px sans-serif`; g.fillStyle = 'rgba(255,246,216,.85)'; g.fillText('민성 ♥ 도경', W / 2, H * 0.3 + Math.min(W, H) * 0.07);
+      g.fillStyle = '#fff6d8'; g.textAlign = 'center'; g.font = `bold ${Math.round(Math.min(W, H) * 0.065)}px sans-serif`; g.fillText('🌕 달에서 떡방아 쿵덕쿵!', W / 2, H * 0.27 + Math.sin(t * 2) * 4);
+      g.font = `${Math.round(Math.min(W, H) * 0.04)}px sans-serif`; g.fillStyle = 'rgba(255,246,216,.85)'; g.fillText('민성 ♥ 도경 · 새해 떡 많이 드세요', W / 2, H * 0.27 + Math.min(W, H) * 0.07);
       if (t > 2) { g.font = `${Math.round(Math.min(W, H) * 0.032)}px sans-serif`; g.fillStyle = 'rgba(110,90,50,.75)'; g.fillText('화면을 누르면 돌아가요', W / 2, H * 0.94); }
       if (fl > 0) { g.fillStyle = `rgba(255,255,255,${fl})`; g.fillRect(0, 0, W, H); }
       if (!done) raf = requestAnimationFrame(draw); };
