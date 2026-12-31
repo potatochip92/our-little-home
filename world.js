@@ -1238,7 +1238,7 @@ window.makeWorld = function (o) {
     const piv = new T.Group(); piv.position.set(0, 0.6, 0); ng.add(piv);
     box(3.4, 0.07, 0.42, M(0x8a5e36), 0, 0, 0, piv); [-1.5, 1.5].forEach(x => box(0.36, 0.03, 0.44, M(0x6e4628), x, 0.045, 0, piv));
     piv.rotation.z = 0.13; ng.updateMatrixWorld(true);
-    NEWY.neol = { g: ng, piv, half: 0.85 }; }
+    NEWY.neol = { g: ng, piv, half: 1.0 }; }
   NEWY.kites = [];
   function newyTick(t) { NEWY.kites.forEach((k, i) => { k.g.position.set(k.x + Math.sin(t * 0.5 + i) * 0.6, k.y + Math.sin(t * 0.8 + i * 2) * 0.35, k.z); k.g.rotation.z = Math.sin(t * 0.9 + i) * 0.18; });
     (NEWY.lanterns || []).forEach((l, i) => { l.rotation.z = Math.sin(t * 1.3 + i) * 0.06; }); if (NEWY.head) NEWY.head.rotation.y = Math.sin(t * 0.6) * 0.25; }
@@ -1960,6 +1960,8 @@ window.makeWorld = function (o) {
   function neolEnd(side) { return NEWY.neol.g.localToWorld(NV.set(side * 1.5, 0, 0)).clone(); }
   function neolEndY(side) { const th = NEWY.neol.piv.rotation.z, k = NEWY.neol.g.scale.y; return (0.6 + side * 1.5 * Math.sin(th) + 0.065) * k; }
   function neolSideOf(x, z) { const l = NEWY.neol.g.worldToLocal(NV.set(x, 0, z)); return l.x >= 0 ? 1 : -1; }
+  /* 구르는 힘(0~5)별 높이 — 5단계면 다 자란 하트나무(7.5배, 약 16.5m) 꼭대기까지 */
+  const NEOLH = [0.4, 1.2, 2.6, 5, 9, 16.5], NEOLTOP = 16.5;
   const NS = { landHi: -1, okHi: -9, cheerHi: -1, lastDown: 0 };
   function neolRiders() { return [meA, ...others.values()].filter(a => a.neol && a.floor === 0); }
   function neolOn() { if (!NEWY.neol) return false; const taken = [...others.values()].filter(a => a.neol).map(a => a.neol);
@@ -1973,12 +1975,12 @@ window.makeWorld = function (o) {
     if (!two) { const ds = R.length ? R[0].neol : -1; N.piv.rotation.z += (-0.13 * ds - N.piv.rotation.z) * 0.15; N.active = false; return; }
     const T0 = Date.now() / 1000 / N.half, hi = Math.floor(T0), u = T0 - hi, down = hi % 2 ? 1 : -1, sm = Math.min(1, u / 0.12), e2 = sm * sm * (3 - 2 * sm);
     N.piv.rotation.z = 0.13 * down * (1 - 2 * e2); N.active = true; N.hi = hi; N.u = u; N.down = down;
-    const pusher = R.find(a => a.neol === down), flyer = R.find(a => a.neol === -down), H = 0.3 + (pusher.neolPow || 0) * 0.3;
+    const pusher = R.find(a => a.neol === down), flyer = R.find(a => a.neol === -down), H = NEOLH[pusher.neolPow | 0] || 0.4;
     flyer.neolAir = H * Math.sin(Math.PI * u); pusher.neolCrouch = u < 0.25 ? Math.sin(u / 0.25 * Math.PI) : 0;
     if (NS.lastDown !== hi) { NS.lastDown = hi; if (o.sfx && meA.floor === 0 && meA.pos.distanceTo(N.g.position) < 14) o.sfx('splat');
       /* 내가 착지한 박자에 안 굴렀으면 힘이 조금 빠짐 */
       if (meA.neol && down === -meA.neol && NS.okHi !== hi - 1 && meA.neolPow > 0) { meA.neolPow--; lastSent = ''; } }
-    if (meA.neol === -down && H > 1.5 && u > 0.4 && NS.cheerHi !== hi) { NS.cheerHi = hi; say(meA, ['꺄아~! 🎐', '하늘이 보여!', '우와 높다!'][hi % 3], 1.2); } }
+    if (meA.neol === -down && H > 1.5 && u > 0.4 && NS.cheerHi !== hi) { NS.cheerHi = hi; say(meA, H >= NEOLTOP ? '하트나무 꼭대기다! 🌳💗' : ['꺄아~! 🎐', '하늘이 보여!', '우와 높다!'][hi % 3], 1.4); } }
   function neolTap() { const N = NEWY.neol; if (!meA.neol || !N) return;
     if (!N.active) { say(meA, '반대편에 누가 올라와야 뛸 수 있어요 🙂', 2); return; }
     const me = meA.neol, land = N.down === me && N.u < 0.26 ? N.hi : N.down === -me && N.u > 0.84 ? N.hi + 1 : null;
@@ -2455,6 +2457,9 @@ window.makeWorld = function (o) {
       if (tm < 1) { const hl = Math.hypot(v.x, v.z) || 1, room = tm * hl;
         if (room > 4.5) want.set(pv.x + v.x * tm, Math.max(pv.y + v.y * tm, F[f] + 2.2), pv.z + v.z * tm);
         else { balFP = room < 3; want.set(pv.x + v.x * tm, F[f] + 2.35, pv.z + v.z * tm); lookT = new T.Vector3(want.x - v.x / hl * 12, F[f] + 0.4, want.z - v.z / hl * 12); } } }
+    if (meA.neol && NEWY.neol && NEWY.neol.active && !SS) {   /* 널뛰기: 높이 뛸수록 카메라가 물러나며 위까지 보여줌 */
+      const Hm = Math.max(...neolRiders().map(a => NEOLH[a.neolPow | 0] || 0)); NS.camH = (NS.camH || 0) + (Hm - (NS.camH || 0)) * Math.min(1, dt * 1.5);
+      if (NS.camH > 1.3) { const pv = new T.Vector3(meA.pos.x, 1.2, meA.pos.z), k = 1 + NS.camH / 14; want.sub(pv).multiplyScalar(k).add(pv); want.y += NS.camH * 0.35; lookT.y += NS.camH * 0.5; } }
     meA.g.visible = !balFP;
     if (snapCam) { camPos.copy(want); snapCam = false; } else camPos.lerp(want, Math.min(1, dt * (inside || roofMe ? 5 : 3)));
     look.lerp(lookT, Math.min(1, dt * 5));
@@ -2473,9 +2478,9 @@ window.makeWorld = function (o) {
         if (qBad >= 2 && qLv < 3) { qBad = 0; qGood = 0; if (qUpT) qNoUp = true; qLv++; try { localStorage.setItem(QK, qLv); } catch (e) {} r.setPixelRatio(qPR()); r.setSize(W, H2, false); }
         /* 다시 빨라지면(저전력 모드를 끈 뒤 등) 12초 넘게 54fps 이상일 때 한 단계씩 화질을 되돌림. 올렸다가 다시 느려지면 이번 접속에선 더 안 올림 */
         else if (qGood >= 3 && qLv > 0 && !qNoUp && now - qUpT > 20000) { qGood = 0; qUpT = now; qLv--; try { qLv ? localStorage.setItem(QK, qLv) : localStorage.removeItem(QK); } catch (e) {} r.setPixelRatio(qPR()); r.setSize(W, H2, false); } } } }
-    { const n = o.nm(o.getMe()), mc = meA.dragged || (meA.act === 'lifted' && meA.liftBy), mx = mc ? meA.g.position.x : meA.pos.x, mz = mc ? meA.g.position.z : meA.pos.z, mu = mc ? Math.max(0, meA.g.position.y - F[f] - 0.3) : 0; placeLabel(meA.tag, mx, F[f] + 2.25 + mu, mz, (n === '나' ? '나' : n + ' (나)') + (o.badge ? o.badge(o.getMe()) : ''), !balFP); meA.st = (o.getSt && o.getSt()) || '';
+    { const n = o.nm(o.getMe()), mc = meA.dragged || (meA.act === 'lifted' && meA.liftBy), mx = mc ? meA.g.position.x : meA.pos.x, mz = mc ? meA.g.position.z : meA.pos.z, mu = mc ? Math.max(0, meA.g.position.y - F[f] - 0.3) : meA.neol ? Math.max(0, meA.g.position.y - F[f]) : 0; placeLabel(meA.tag, mx, F[f] + 2.25 + mu, mz, (n === '나' ? '나' : n + ' (나)') + (o.badge ? o.badge(o.getMe()) : ''), !balFP); meA.st = (o.getSt && o.getSt()) || '';
       placeLabel(meA.bub, mx, F[f] + (meA.sit ? 2.15 : 2.95) + mu, mz, null, true, !!meA.seat); if (t > meA.bubT) meA.bub.hidden = true; }
-    others.forEach(a => { const vis = a.g.visible, carried = a.dragged || (a.act === 'lifted' && a.liftBy), gx = carried ? a.g.position.x : a.pos.x, gz = carried ? a.g.position.z : a.pos.z, up = carried ? Math.max(0, a.g.position.y - F[a.floor] - 0.3) : 0;   /* 들리거나 끌려갈 땐 이름표·상태·말풍선이 실제 몸을 따라감 */
+    others.forEach(a => { const vis = a.g.visible, carried = a.dragged || (a.act === 'lifted' && a.liftBy), gx = carried ? a.g.position.x : a.pos.x, gz = carried ? a.g.position.z : a.pos.z, up = carried ? Math.max(0, a.g.position.y - F[a.floor] - 0.3) : a.neol ? Math.max(0, a.g.position.y - F[a.floor]) : 0;   /* 들리거나 끌려갈 땐 이름표·상태·말풍선이 실제 몸을 따라감 */
       placeLabel(a.tag, gx, F[a.floor] + 2.25 + up, gz, o.nm(a.id) + (o.badge ? o.badge(a.id) : ''), vis); placeLabel(a.bub, gx, F[a.floor] + (a.sit ? 2.15 : 2.95) + up, gz, null, vis, !!meA.seat); if (t > a.bubT) a.bub.hidden = true; });
     declutter();
     placeLabel(dogBub, dog.pos.x, 1.7, dog.pos.z, null, true);
