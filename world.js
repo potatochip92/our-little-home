@@ -1147,44 +1147,52 @@ window.makeWorld = function (o) {
   const catBulbs = [];
   /* ───── 2027 정미년(붉은 양의 해) 새해 꾸미기 ───── */
   const txtTex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); draw(g, w, h); const tx = new T.CanvasTexture(c); tx.anisotropy = 4; return tx; };
-  /* 붉은 양 조형물 (거대 고양이 자리, 레드 카펫 위) — 동글동글 구름 털, 큰 머리 치비 스타일 */
-  { const sg = new T.Group(); sg.scale.setScalar(1.5); sg.position.set(0, 0, 0.2); NEWY.sheepParent.add(sg); NEWY.sheep = sg;
-    const WOOL = new T.MeshStandardMaterial({ color: 0xe84a55, roughness: 1 }), WOOL2 = new T.MeshStandardMaterial({ color: 0xec535d, roughness: 1 });
-    const FACE = new T.MeshStandardMaterial({ color: 0xfff1e6, roughness: 0.7 }), DK = new T.MeshStandardMaterial({ color: 0x4a2c28, roughness: 0.6 }), EYE = new T.MeshStandardMaterial({ color: 0x241612, roughness: 0.25 });
-    const HORN = new T.MeshStandardMaterial({ color: 0xf3dcae, roughness: 0.5 }), GOLD = new T.MeshStandardMaterial({ color: 0xf6c453, metalness: 0.55, roughness: 0.3, emissive: 0x4a3006 }), PINK = new T.MeshBasicMaterial({ color: 0xff8c98, transparent: true, opacity: 0.75 });
-    const S = (r, m, x, y, z, p, sx, sy, sz) => { const k = add(new T.SphereGeometry(r, 24, 18), m, x, y, z, p || sg); if (sx) k.scale.set(sx, sy, sz); return k; };
-    /* 몸통: 매끈한 타원 + 바깥을 고르게 두른 큰 털뭉치 */
-    S(0.8, WOOL, 0, 1.05, 0, sg, 1.02, 0.86, 1.14);
-    for (let ring = 0; ring < 3; ring++) { const yy = 0.78 + ring * 0.3, rr = [0.72, 0.78, 0.6][ring], n = [10, 11, 8][ring];
-      for (let k = 0; k < n; k++) { const a = (k + ring * 0.5) / n * Math.PI * 2; S(0.32 - ring * 0.02, (k + ring) % 3 ? WOOL : WOOL2, Math.cos(a) * rr * 0.86, yy, Math.sin(a) * rr * 1.05); } }
-    S(0.34, WOOL2, 0, 1.6, 0.05); S(0.3, WOOL, 0.25, 1.55, -0.35); S(0.3, WOOL, -0.25, 1.55, -0.35);
-    S(0.17, WOOL2, 0, 1.15, -0.98);   /* 꼬리 */
-    /* 짧고 통통한 다리 */
-    [[-0.36, -0.5], [0.36, -0.5], [-0.36, 0.5], [0.36, 0.5]].forEach(([x, z]) => { const lg = add(new T.CylinderGeometry(0.12, 0.13, 0.45, 16), DK, x, 0.3, z, sg); S(0.135, DK, x, 0.08, z + 0.02, sg, 1, 0.6, 1.15); });
-    /* 머리 (크게) */
-    const hd = new T.Group(); hd.position.set(0, 1.62, 0.92); sg.add(hd); NEWY.head = hd;
-    S(0.5, FACE, 0, 0, 0, hd, 1.05, 0.95, 0.9);
-    S(0.27, FACE, 0, -0.17, 0.27, hd, 1.1, 0.8, 0.8);   /* 주둥이 */
-    for (let k = 0; k < 7; k++) { const a = (k / 6 - 0.5) * 2.3; S(0.17 - Math.abs(k - 3) * 0.012, k % 2 ? WOOL2 : WOOL, Math.sin(a) * 0.34, 0.36 + Math.cos(a) * 0.08, 0.05 + Math.cos(a) * 0.1, hd); }   /* 앞머리 털 */
-    S(0.16, WOOL, 0, 0.5, -0.05, hd);
-    [-1, 1].forEach(sd => {
-      const ey = S(0.085, EYE, sd * 0.19, 0.04, 0.4, hd, 1, 1.18, 0.6);   /* 큰 눈 + 반짝임 두 개 */
-      S(0.03, B(0xffffff), sd * 0.19 + 0.025, 0.085, 0.45, hd); S(0.013, B(0xffffff), sd * 0.19 - 0.025, 0.01, 0.452, hd);
-      const bl = add(new T.CircleGeometry(0.075, 20), PINK, sd * 0.31, -0.12, 0.4, hd); bl.rotation.y = sd * 0.55; bl.scale.y = 0.6;   /* 볼터치 */
-      const ear = S(0.14, FACE, sd * 0.52, 0.05, -0.02, hd, 1.5, 0.55, 0.8); ear.rotation.z = sd * -0.5;   /* 축 처진 귀 */
-      const ei = S(0.1, new T.MeshStandardMaterial({ color: 0xffb3ba, roughness: 0.8 }), sd * 0.56, 0.035, 0.04, hd, 1.4, 0.4, 0.5); ei.rotation.z = sd * -0.5;
-      /* 둥글게 말린 뿔: 나선 튜브, 끝으로 갈수록 가늘게 */
-      const pts = []; for (let k = 0; k <= 24; k++) { const u = k / 24, a = u * Math.PI * 1.7, r = 0.2 * (1 - u * 0.55); pts.push(new T.Vector3(sd * (0.3 + u * 0.12), 0.3 + Math.sin(a) * r, -0.05 - Math.cos(a) * r + 0.2)); }
-      const tube = new T.TubeGeometry(new T.CatmullRomCurve3(pts), 40, 0.06, 10, false), pos = tube.attributes.position, cv = new T.CatmullRomCurve3(pts);
-      for (let k = 0; k < pos.count; k++) { const seg = Math.floor(k / 11) / 40, c = cv.getPoint(seg), sc2 = 1 - seg * 0.55; pos.setXYZ(k, c.x + (pos.getX(k) - c.x) * sc2, c.y + (pos.getY(k) - c.y) * sc2, c.z + (pos.getZ(k) - c.z) * sc2); }
-      tube.computeVertexNormals(); hd.add(new T.Mesh(tube, HORN)); });
-    /* 웃는 입 + 코 */
-    const sm = add(new T.TorusGeometry(0.06, 0.012, 6, 16, Math.PI), DK, 0, -0.2, 0.48, hd); sm.rotation.z = Math.PI;
-    S(0.035, new T.MeshStandardMaterial({ color: 0xd9707a, roughness: 0.5 }), 0, -0.1, 0.5, hd, 1.3, 0.8, 0.8);
-    /* 금색 목도리 + 큰 방울 */
-    const sc3 = add(new T.TorusGeometry(0.42, 0.07, 12, 32), GOLD, 0, 1.32, 0.72, sg); sc3.rotation.x = Math.PI / 2.2;
-    S(0.13, GOLD, 0, 1.12, 1.1); add(new T.TorusGeometry(0.13, 0.015, 6, 20), GOLD, 0, 1.12, 1.1, sg).rotation.y = Math.PI / 2;
-    sg.traverse(o => { if (o.isMesh) { o.castShadow = true; } });
+  /* 붉은 양 조형물 (거대 고양이 자리) — 캐릭터 인형 스타일:
+     털은 공을 붙이지 않고 '하나의 매끈한 구름 덩어리'(구면을 부드럽게 부풀림), 툰 셰이딩 + 외곽선,
+     얼굴은 털 후드 안에 쏙 들어간 크림색 얼굴에 2D 그림(점눈·볼터치·ω입). */
+  { const sg = new T.Group(); sg.scale.setScalar(1.4); sg.position.set(0, 0, 0.2); NEWY.sheepParent.add(sg); NEWY.sheep = sg;
+    const grad = new T.DataTexture(new Uint8Array([150, 205, 255]), 3, 1, T.LuminanceFormat); grad.minFilter = grad.magFilter = T.NearestFilter; grad.generateMipmaps = false; grad.needsUpdate = true;
+    const TOON = (c, e) => new T.MeshToonMaterial({ color: c, gradientMap: grad, emissive: e || 0x000000 });
+    const WOOL = TOON(0xe5505a, 0x2a0608), FACE = TOON(0xfff3e6, 0x1a1410), HOOF = TOON(0x4e302b), HORN = TOON(0xf6d27e, 0x2a1e04), PINKI = TOON(0xffb8c0), GOLD = TOON(0xf4c040, 0x3a2600);
+    const LINE = new T.MeshBasicMaterial({ color: 0x5a1a20, side: T.BackSide });
+    const outline = (m, k) => { const o = new T.Mesh(m.geometry, LINE); o.scale.setScalar(k || 1.03); m.add(o); return m; };
+    /* 구름 털 지오메트리: 구면 위 고르게 흩은 방향마다 둥근 봉긋함 → 한 덩어리, 틈 그늘 없음 */
+    const woolGeo = (N, amp) => { const g = new T.SphereGeometry(1, 72, 54), P = g.attributes.position, dirs = [], v = new T.Vector3();
+      for (let k = 0; k < N; k++) { const y = 1 - (k + 0.5) / N * 2, r = Math.sqrt(1 - y * y), a = k * 2.39996; dirs.push(new T.Vector3(Math.cos(a) * r, y, Math.sin(a) * r)); }
+      const pw = Math.log(0.5) / Math.log(Math.cos(Math.acos(1 - 2 / N) * 0.9));
+      for (let k = 0; k < P.count; k++) { v.fromBufferAttribute(P, k).normalize(); let m = 0; for (const d of dirs) m = Math.max(m, Math.pow(Math.max(0, v.dot(d)), pw)); v.multiplyScalar(1 + amp * (m * m * (3 - 2 * m))); P.setXYZ(k, v.x, v.y, v.z); }
+      g.computeVertexNormals(); const N2 = g.attributes.normal, map = new Map();   /* 이음매 노멀 합치기 */
+      for (let k = 0; k < P.count; k++) { const key = P.getX(k).toFixed(3) + ',' + P.getY(k).toFixed(3) + ',' + P.getZ(k).toFixed(3); const a = map.get(key) || [0, 0, 0]; a[0] += N2.getX(k); a[1] += N2.getY(k); a[2] += N2.getZ(k); map.set(key, a); }
+      for (let k = 0; k < P.count; k++) { const a = map.get(P.getX(k).toFixed(3) + ',' + P.getY(k).toFixed(3) + ',' + P.getZ(k).toFixed(3)), l = Math.hypot(a[0], a[1], a[2]) || 1; N2.setXYZ(k, a[0] / l, a[1] / l, a[2] / l); }
+      return g; };
+    const BODYG = woolGeo(30, 0.13), HOODG = woolGeo(16, 0.15);
+    /* 몸통 */
+    const body = outline(new T.Mesh(BODYG, WOOL)); body.position.set(0, 0.92, 0); body.scale.set(0.8, 0.6, 0.94); sg.add(body);
+    const tail = outline(new T.Mesh(HOODG, WOOL)); tail.position.set(0, 1.12, -0.95); tail.scale.setScalar(0.17); sg.add(tail);
+    /* 짧고 통통한 다리 (몸 밑으로 조금만) */
+    [[-0.38, -0.45], [0.38, -0.45], [-0.38, 0.45], [0.38, 0.45]].forEach(([x, z]) => { add(new T.CylinderGeometry(0.12, 0.12, 0.34, 20), HOOF, x, 0.22, z, sg); const ft = add(new T.SphereGeometry(0.12, 20, 14), HOOF, x, 0.08, z, sg); ft.scale.set(1, 0.7, 1); });
+    /* 머리: 털 후드 + 그 앞에 쏙 들어간 얼굴 */
+    const hd = new T.Group(); hd.position.set(0, 1.42, 0.66); sg.add(hd); NEWY.head = hd;
+    const hood = outline(new T.Mesh(HOODG, WOOL)); hood.scale.set(0.46, 0.44, 0.4); hood.position.set(0, 0.1, -0.12); hd.add(hood);
+    const face = outline(add(new T.SphereGeometry(1, 40, 30), FACE, 0, -0.06, 0.2, hd), 1.035); face.scale.set(0.4, 0.37, 0.3);
+    /* 얼굴 그림 (투명 데칼, 얼굴 앞면에 착) */
+    const ftx = txtTex(512, 512, (g, w, h) => { g.clearRect(0, 0, w, h); const ex = 150, ey = 250;
+      [-1, 1].forEach(sd => { const x = w / 2 + sd * ex; g.fillStyle = '#2a1a16'; g.beginPath(); g.ellipse(x, ey, 26, 34, 0, 0, 7); g.fill();
+        g.fillStyle = '#fff'; g.beginPath(); g.arc(x + 9, ey - 12, 10, 0, 7); g.fill(); g.beginPath(); g.arc(x - 8, ey + 10, 4.5, 0, 7); g.fill();
+        g.fillStyle = 'rgba(255,130,150,0.55)'; g.beginPath(); g.ellipse(x + sd * 32, ey + 62, 40, 22, 0, 0, 7); g.fill(); });
+      g.fillStyle = '#f08a98'; g.beginPath(); g.ellipse(w / 2, 318, 20, 13, 0, 0, 7); g.fill();
+      g.strokeStyle = '#5a3028'; g.lineWidth = 8; g.lineCap = 'round'; g.beginPath(); g.arc(w / 2 - 17, 336, 17, 0.15 * Math.PI, 0.95 * Math.PI); g.stroke(); g.beginPath(); g.arc(w / 2 + 17, 336, 17, 0.05 * Math.PI, 0.85 * Math.PI); g.stroke(); });
+    const dec = new T.Mesh(new T.SphereGeometry(1.012, 40, 30, Math.PI / 2 - 0.95, 1.9, Math.PI / 2 - 0.95, 1.9), new T.MeshBasicMaterial({ map: ftx, transparent: true, depthWrite: false }));
+    dec.position.copy(face.position); dec.scale.copy(face.scale); dec.renderOrder = 2; hd.add(dec);
+    /* 옆으로 살짝 처진 귀 */
+    [-1, 1].forEach(sd => { const eg = new T.Group(); eg.position.set(sd * 0.38, -0.02, 0.14); eg.rotation.z = sd * -0.35; hd.add(eg);
+      const e1 = outline(add(new T.SphereGeometry(1, 24, 16), FACE, sd * 0.1, 0, 0, eg), 1.06); e1.scale.set(0.15, 0.065, 0.09);
+      const e2 = add(new T.SphereGeometry(1, 20, 14), PINKI, sd * 0.11, 0, 0.03, eg); e2.scale.set(0.1, 0.04, 0.06);
+      /* 작게 동그랗게 말린 뿔 (후드 옆 위쪽, 눈과 멀리) */
+      const hn = outline(add(new T.TorusGeometry(0.085, 0.04, 12, 28, Math.PI * 1.6), HORN, sd * 0.43, 0.27, 0.02, hd), 1.06); hn.rotation.set(0, sd * Math.PI / 2, sd > 0 ? -0.6 : Math.PI + 0.6); });
+    /* 가슴 앞 작은 금방울 + 빨간 끈 */
+    const bell = outline(add(new T.SphereGeometry(0.085, 24, 18), GOLD, 0, 1.0, 1.06, sg), 1.08); add(new T.CylinderGeometry(0.012, 0.012, 0.06, 8), HOOF, 0, 1.09, 1.05, sg);
+    sg.traverse(o => { if (o.isMesh && o.material !== LINE && o !== dec) o.castShadow = true; });
     const pq = add(new T.PlaneGeometry(1.6, 0.5), new T.MeshBasicMaterial({ map: txtTex(512, 160, (g, w, h) => { g.fillStyle = '#7a1a22'; g.fillRect(0, 0, w, h); g.strokeStyle = '#f2c14e'; g.lineWidth = 8; g.strokeRect(6, 6, w - 12, h - 12);
       g.fillStyle = '#f7d77a'; g.textAlign = 'center'; g.font = 'bold 56px sans-serif'; g.fillText('2027 정미년', w / 2, 72); g.font = 'bold 40px sans-serif'; g.fillText('붉은 양의 해 🐑', w / 2, 128); }) }), 0, 0.42, 2.25, NEWY.sheepParent);
     box(1.7, 0.08, 0.06, M(0x5a3c28), 0, 0.15, 2.22, NEWY.sheepParent); }
