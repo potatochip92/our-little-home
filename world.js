@@ -1976,7 +1976,7 @@ window.makeWorld = function (o) {
   const swMe = () => swPhi(swElapsed(SWS.code), SWS.amp);
   const swElapsed = code => (((swCodeNow() - code) % 100000) + 100000) % 100000 / 100;
   function swSeatPos(phi) { const W = NEWY.sw; return new T.Vector3(W.piv.x, W.piv.y - W.Lr * Math.cos(phi), W.piv.z + W.Lr * Math.sin(phi)); }
-  function swingOn() { const W = NEWY.sw; if (!W || !W.ok) return 'small'; if ([...others.values()].some(a => a.swCode != null || a.swFlyY != null)) return 'busy';
+  function swingOn() { const W = NEWY.sw; if (!W || !W.ok) return 'small'; if ([...others.values()].some(a => a.swCode != null || a.swFly)) return 'busy';
     if (meA.seat) seat(null); if (meA.neol) neolOff(); meA.sit = meA.lie = meA.bath = meA.scope = false; meA.hasTgt = false;
     SWS = { ph: 'swing', code: swCodeNow(), hint: false, amp: 0.08, ampT: 0.08 }; lastSent = ''; say(meA, '맨 아래 지날 때마다 발을 굴러요 🦵', 2.2); return 'ok'; }
   function swingPump() { if (!SWS || SWS.ph !== 'swing') return; const st = swMe();
@@ -1985,8 +1985,9 @@ window.makeWorld = function (o) {
   function swingOff() { if (!SWS || SWS.ph !== 'swing') return; const W = NEWY.sw; SWS = null; meA.pos.set(W.piv.x, 0, W.piv.z - 0.9); meA.tgt.copy(meA.pos); meA.rot = 0; lastSent = ''; snapCam = true; }
   function swingRelease() { if (!SWS || SWS.ph !== 'swing') return; const st = swMe(), S = swSeatPos(st.phi);
     const good = st.amp >= SWMAX * 0.92 && st.fw && st.phi > 0.25;
-    const E = good ? new T.Vector3(Math.max(-30, Math.min(30, S.x * 0.6)), -0.15, 54) : new T.Vector3(S.x, 0, Math.min(16, S.z + 2.6 + st.amp * 1.5));
-    SWS = { ph: 'fly', good, t: 0, D: good ? 3.4 : 0.9, S: new T.Vector3(S.x, S.y - 0.45, S.z), E, Hm: good ? 24 : 1.2 };
+    const E = good ? new T.Vector3(7.5, -0.15, 84) : new T.Vector3(S.x, 0, Math.min(16, S.z + 2.6 + st.amp * 1.5));   /* 영일대(누각, z≈58~68) 너머 먼 바다까지 */
+    meA.pos.set(S.x, 0, S.z); meA.tgt.copy(meA.pos);
+    SWS = { ph: 'fly', good, t: 0, code: swCodeNow(), D: good ? 4.6 : 0.9, S: new T.Vector3(S.x, S.y - 0.45, S.z), E, Hm: good ? 34 : 1.2 };
     say(meA, good ? '바다로~~! 🌊' : '앗…! 조금 더 높이 올라가서 놔야 해', good ? 1.8 : 2.2); if (o.sfx) o.sfx(good ? 'whee' : 'throw'); lastSent = ''; }
   function splash(at) { for (let k = 0; k < 22; k++) { const m = add(new T.SphereGeometry(0.12 + Math.random() * 0.12, 8, 6), new T.MeshBasicMaterial({ color: k % 3 ? 0xffffff : 0xbfe8ff, transparent: true, opacity: 0.95 }), at.x, 0.1, at.z);
       const a = Math.random() * Math.PI * 2, sp = 1.5 + Math.random() * 3; SPL.push({ m, v: new T.Vector3(Math.cos(a) * sp, 4 + Math.random() * 5, Math.sin(a) * sp), t: 0 }); }
@@ -2001,15 +2002,17 @@ window.makeWorld = function (o) {
     W.g.rotation.x = -phi;
     if (SWS && SWS.ph === 'fly') { SWS.t += dt; if (SWS.t >= SWS.D) { const E = SWS.E, good = SWS.good; SWS = null; meA.pos.set(E.x, 0, E.z); meA.tgt.copy(meA.pos); meA.hasTgt = false; meA.rot = 0; lastSent = '';
         if (good) { splash(E); if (o.sfx) o.sfx('splash'); say(meA, '풍덩! 🌊💦', 2.2); if (o.swingDive) o.swingDive(); } else { play(meA, 'hurt'); if (o.sfx) o.sfx('thud'); say(meA, '쿵! 😵', 1.2); } } } }
+  function flyAt(F, u) { const Q = F.S.clone().lerp(F.E, u); Q.y += 4 * F.Hm * u * (1 - u); return { Q, rx: F.good ? (u < 0.7 ? -u / 0.7 * Math.PI * 4 : 2.0 * Math.min(1, (u - 0.7) / 0.2)) : 0.4 }; }
   function swingPlace(a, isMe, dt) { const W = NEWY.sw; a.swOn = false; a.swDive = false; if (!W) return false;
     if (isMe && SWS && SWS.ph === 'swing') { const phi = swMe().phi, P = swSeatPos(phi); a.swOn = true;
       a.g.rotation.order = 'YXZ'; a.g.position.set(P.x, P.y - 0.42, P.z); a.rot = 0; a.g.rotation.set(-phi, 0, 0); a.pos.set(P.x, 0, P.z); a.tgt.copy(a.pos); a.moving = false; return true; }
-    if (isMe && SWS && SWS.ph === 'fly') { const u = Math.min(1, SWS.t / SWS.D), Q = SWS.S.clone().lerp(SWS.E, u); Q.y += 4 * SWS.Hm * u * (1 - u);
-      a.g.rotation.order = 'YXZ'; a.g.position.copy(Q); a.rot = 0; a.swDive = SWS.good;
-      a.g.rotation.set(SWS.good ? (u < 0.7 ? -u / 0.7 * Math.PI * 4 : 2.0 * Math.min(1, (u - 0.7) / 0.2)) : 0.4, 0, 0); a.pos.set(Q.x, 0, Q.z); a.tgt.copy(a.pos); a.moving = false; return true; }
+    if (isMe && SWS && SWS.ph === 'fly') { const u = Math.min(1, SWS.t / SWS.D), F = flyAt(SWS, u);
+      a.g.rotation.order = 'YXZ'; a.g.position.copy(F.Q); a.rot = 0; a.swDive = SWS.good; a.g.rotation.set(F.rx, 0, 0); a.tgt.copy(a.pos); a.moving = false; return true; }   /* 날아가는 동안 내 위치(보내는 값)는 출발점 그대로: 상대도 같은 궤적을 그려 줌 */
     if (!isMe && a.swCode != null) { a.swAmpS = (a.swAmpS || 0) + ((a.swAmp || 0) - (a.swAmpS || 0)) * Math.min(1, dt * 3); const phi = swPhi(swElapsed(a.swCode), a.swAmpS).phi, P = swSeatPos(phi); a.swOn = true;
       a.g.rotation.order = 'YXZ'; a.g.position.set(P.x, P.y - 0.42, P.z); a.rot = 0; a.g.rotation.set(-phi, 0, 0); a.moving = false; return true; }
-    if (!isMe && a.swFlyY != null) { a.swDive = true; a.g.rotation.order = 'YXZ'; a.g.position.set(a.pos.x, a.swFlyY, a.pos.z); a.g.rotation.set(1.2, 0, 0); a.moving = false; return true; }
+    if (!isMe && a.swFly) { const F = a.swFly, u = swElapsed(F.code) / F.D;
+      if (u >= 1 || u < 0) { if (F.good && a.swSplash !== F.code) { a.swSplash = F.code; splash(F.E); if (o.sfx && meA.pos.distanceTo(F.E) < 60) o.sfx('splash'); } a.pos.set(F.E.x, 0, F.E.z); return false; }
+      const P = flyAt(F, u); a.swDive = F.good; a.g.rotation.order = 'YXZ'; a.g.position.copy(P.Q); a.rot = 0; a.g.rotation.set(P.rx, 0, 0); a.pos.set(P.Q.x, 0, P.Q.z); a.moving = false; return true; }
     return false; }
   function neolEnd(side) { return NEWY.neol.g.localToWorld(NV.set(side * 1.5, 0, 0)).clone(); }
   function neolEndY(side) { const th = NEWY.neol.piv.rotation.z, k = NEWY.neol.g.scale.y; return (0.6 + side * 1.5 * Math.sin(th) + 0.065) * k; }
@@ -2128,7 +2131,7 @@ window.makeWorld = function (o) {
   function dogHost() { const me = o.getMe ? o.getMe() : ''; for (const k of others.keys()) if (k < me) return !dogNet || performance.now() / 1000 - dogNet.at > 3; return true; }
   function send(now) {
     if (!o.sendPos || now - lastT < 150) return;
-    const s = [+meA.pos.x.toFixed(2), +meA.pos.z.toFixed(2), +meA.rot.toFixed(2), meA.floor, SWS ? (SWS.ph === 'swing' ? 7 : 8) : meA.neol ? 6 : meA.bath ? 4 : meA.scope ? 3 : meA.lie ? (meA.cuddle ? 5 : 2) : meA.sit ? 1 : 0, OUTS.indexOf(meA.outfit), SWS ? (SWS.ph === 'swing' ? SWS.code : Math.round(meA.g.position.y * 10)) : meA.neol ? (meA.neolPow | 0) : 0, SWS && SWS.ph === 'swing' ? Math.round(SWS.amp * 100) : 0], k0 = s.join() + (myAct ? myAct.t : '');
+    const s = [+meA.pos.x.toFixed(2), +meA.pos.z.toFixed(2), +meA.rot.toFixed(2), meA.floor, SWS ? (SWS.ph === 'swing' ? 7 : 8) : meA.neol ? 6 : meA.bath ? 4 : meA.scope ? 3 : meA.lie ? (meA.cuddle ? 5 : 2) : meA.sit ? 1 : 0, OUTS.indexOf(meA.outfit), SWS ? (SWS.ph === 'swing' ? SWS.code : SWS.code) : meA.neol ? (meA.neolPow | 0) : 0, SWS && SWS.ph === 'swing' ? Math.round(SWS.amp * 100) : 0, ...(SWS && SWS.ph === 'fly' ? [SWS.S.x, SWS.S.y, SWS.S.z, SWS.E.x, SWS.E.z, SWS.good ? 1 : 0].map(v => Math.round(v * 10)) : [])], k0 = s.join() + (myAct ? myAct.t : '');
     // 강아지는 한 사람 화면(호스트)이 움직이고, 그 상태를 같이 보냄
     const d = others.size && dogHost() ? [+dog.pos.x.toFixed(2), +dog.pos.z.toFixed(2), +dog.rot.toFixed(2), Math.max(0, DMODES.indexOf(dog.mode)), ball.phase === 'carried' ? 1 : 0] : null;
     const k = k0 + (d ? '|' + d.join() : '');
@@ -2151,7 +2154,7 @@ window.makeWorld = function (o) {
       if (p[4] === 2 || p[4] === 5) { const b = bedSlot(kd); p = [b.x, b.z, 0, 0, p[4], p[5]]; }
       if (p[4] === 4) { const b = p[1] > -14.3 ? BATH_FRONT : BATH_BACK; p = [b[0], b[1], b[2], 0, 4, p[5]]; }
       if (a.floor !== fl || onRoof(a.pos.x, a.pos.z, fl) !== onRoof(p[0], p[1], fl)) { a.floor = fl; a.pos.set(p[0], 0, p[1]); }
-      a.tgt.set(p[0], 0, p[1]); a.rotT = p[2]; a.sit = p[4] === 1 || p[4] === true; const wasC = a.cuddle; a.lie = p[4] === 2 || p[4] === 5; a.cuddle = p[4] === 5; a.scope = p[4] === 3; a.bath = p[4] === 4; a.neol = p[4] === 6 && NEWY.neol ? neolSideOf(p[0], p[1]) : 0; a.neolPow = a.neol ? Math.max(0, Math.min(5, p[6] | 0)) : 0; a.swCode = p[4] === 7 ? (p[6] | 0) : null; a.swAmp = p[4] === 7 ? (p[7] | 0) / 100 : 0; a.swFlyY = p[4] === 8 ? (p[6] | 0) / 10 : null;
+      a.tgt.set(p[0], 0, p[1]); a.rotT = p[2]; a.sit = p[4] === 1 || p[4] === true; const wasC = a.cuddle; a.lie = p[4] === 2 || p[4] === 5; a.cuddle = p[4] === 5; a.scope = p[4] === 3; a.bath = p[4] === 4; a.neol = p[4] === 6 && NEWY.neol ? neolSideOf(p[0], p[1]) : 0; a.neolPow = a.neol ? Math.max(0, Math.min(5, p[6] | 0)) : 0; a.swCode = p[4] === 7 ? (p[6] | 0) : null; a.swAmp = p[4] === 7 ? (p[7] | 0) / 100 : 0; { const fl = p[4] === 8 && p.length >= 14 ? { code: p[6] | 0, S: new T.Vector3(p[8] / 10, p[9] / 10, p[10] / 10), E: new T.Vector3(p[11] / 10, -0.15, p[12] / 10), good: p[13] === 10 } : null; if (fl) { fl.D = fl.good ? 4.6 : 0.9; fl.Hm = fl.good ? 34 : 1.2; if (!fl.good) fl.E.y = 0; } a.swFly = fl && (!a.swFly || a.swFly.code !== fl.code) ? fl : fl ? a.swFly : null; }
       if (a.cuddle && !wasC) { hearts3(a); if (meA.lie && !meA.cuddle) { meA.cuddle = true; hearts3(meA); lastSent = ''; } }
       if (!a.lie && meA.cuddle) { meA.cuddle = false; lastSent = ''; } a.id = pe.by || pe.presence.id; a.st = typeof pe.presence.s === 'string' ? pe.presence.s : '';
       if (fresh && fl === 0 && !insideHouse(p[0], p[1])) callDog(a);
@@ -2273,7 +2276,7 @@ window.makeWorld = function (o) {
     if (a.act === 'fly' && a.flyCarryT !== a.actT && [meA, ...others.values()].some(x => x.liftBy === a && x.act === 'lifted')) { a.flyCarryT = a.actT; a.flyRestSaid = false; }   /* 상대를 태우고 난 비행 */
     if (a.flyCarryT && !a.flyRestSaid && nowS - a.flyCarryT >= DUR.fly) { a.flyRestSaid = true; say(a, '헥헥… 😵', 1.3); }
     if (a === meA && (lifted || DL) && (meA.seat || meA.sit)) { meA.seat = null; meA.sit = false; lastSent = ''; }   /* 들리거나 끌려가면 앉은 자리 해제 */
-    a.moving = !a.neol && !(a === meA ? SWS : a.swCode != null || a.swFlyY != null) && !a.sit && !a.lie && !a.scope && !a.bath && !lifted && !DL && dist > 0.05 && !(a.act === 'dance' || a.act === 'wave' || a.act === 'pet' || a.act === 'spin' || a.act === 'feed' || a.act === 'cry' || a.act === 'hug' || a.act === 'hugged' || a.act === 'kiss' || a.act === 'kissed');
+    a.moving = !a.neol && !(a === meA ? SWS : a.swCode != null || a.swFly) && !a.sit && !a.lie && !a.scope && !a.bath && !lifted && !DL && dist > 0.05 && !(a.act === 'dance' || a.act === 'wave' || a.act === 'pet' || a.act === 'spin' || a.act === 'feed' || a.act === 'cry' || a.act === 'hug' || a.act === 'hugged' || a.act === 'kiss' || a.act === 'kissed');
     if (a.moving) {
       const catOn = a.act === 'cat' && performance.now() / 1000 - a.actT < catDur(a);
       const sp = Math.min(dist, (isMe ? (catOn ? 8.4 : (a.swim || 0) > 0.3 ? 2.6 + (runOn ? 1.4 : 0) : runOn && onBeachX(a.pos.z) ? 7.8 : 4.2) : 6) * dt * (isMe ? 1 : Math.max(1, dist)));
