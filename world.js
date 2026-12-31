@@ -1244,7 +1244,7 @@ window.makeWorld = function (o) {
     jar(-0.6, -0.25, 0.42, 0.95); jar(0.25, -0.3, 0.36, 0.8); jar(0.75, 0.25, 0.28, 0.6); jar(-0.15, 0.35, 0.25, 0.5);
    }
   /* 널뛰기 (윷놀이판 자리) — 짚단 위 긴 널판. 양 끝에 둘이 서면 실제로 뛸 수 있음 */
-  { const ng = new T.Group(); ng.position.set(-2.8, 0, 11.4); ng.rotation.y = 0.35; ng.scale.setScalar(1.3); sc.add(ng);
+  { const ng = new T.Group(); ng.position.set(-5.0, 0, 11.8); ng.rotation.y = 0.35; ng.scale.setScalar(1.3);   /* 가로등(-1.6, 11)에서 비켜 놓음 */ sc.add(ng);
     const STR = new T.MeshStandardMaterial({ color: 0xd8b86a, roughness: 1 }); const sb = add(new T.CylinderGeometry(0.28, 0.28, 0.9, 16), STR, 0, 0.28, 0, ng); sb.rotation.x = Math.PI / 2;
     [-0.3, 0, 0.3].forEach(z => add(new T.TorusGeometry(0.285, 0.02, 6, 20), M(0xa07a3a), 0, 0.28, z, ng));
     const piv = new T.Group(); piv.position.set(0, 0.6, 0); ng.add(piv);
@@ -1452,7 +1452,7 @@ window.makeWorld = function (o) {
     { k: 'closet', f: 1, x: 6.25, z: -14.2, r: 0.9, label: '옷 갈아입기' },
     { k: 'feed', f: 0, x: BOWL.x + 0.5, z: BOWL.z + 0.9, r: 1.3, label: '크리스피 밥 주기 🦴' },
     { k: 'swing', f: 0, x: 7, z: 12.1, r: 1.3, label: '🌳 하트나무 그네 타기' },
-    { k: 'neol', f: 0, x: -2.8, z: 11.4, r: 2.1, label: '🪵 널뛰기 하러 올라가기' },
+    { k: 'neol', f: 0, x: -5.0, z: 11.8, r: 2.1, label: '🪵 널뛰기 하러 올라가기' },
     { k: 'catshot', f: 0, x: CATSPOT.x, z: CATSPOT.z, r: 2.2, label: '붉은 양과 새해 기념샷 찍기 📸' },
     { k: 'giftbox', f: 0, x: 0, z: 6.6, r: 2.0, label: '🎁 특별 선물 열어보기', hidden: true }
   ];
