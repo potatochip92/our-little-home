@@ -72,6 +72,7 @@ $('#near').addEventListener('click', () => {
   else if (k === 'standup') { if (W3) W3.seat(null); }
   else if (k === 'swing') { const r = W3 ? W3.swingOn() : ''; if (r === 'busy') toast('지금 그네에 누가 타고 있어요'); else if (r === 'small') toast('하트나무가 조금 더 자라야 그네를 달 수 있어요 🌱'); }
   else if (k === 'swingrel') { if (W3) W3.swingRelease(); }
+  else if (k === 'swingpump') { if (W3) W3.swingPump(); }
   else if (k === 'neol') { if (W3 && !W3.neolOn()) toast('널 양쪽에 벌써 다 올라가 있어요'); }
   else if (k === 'neoljump') { if (W3) W3.neolTap(); }
   else if (k === 'sb1' || k === 'sb2' || k === 'nu' || k === 'fire') { if (W3 && !W3.seat(k)) toast('자리가 꽉 찼어요'); }
