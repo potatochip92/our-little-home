@@ -1221,8 +1221,8 @@ window.makeWorld = function (o) {
       add(new T.CylinderGeometry(0.012, 0.016, 0.36, 6), RIM, 0, 0.1, 0.03, one); });   /* 손잡이 */
     add(new T.TorusGeometry(0.04, 0.013, 6, 14), RED, 0, 0.12, 0.07, jg); add(new T.CylinderGeometry(0.006, 0.006, 0.2, 4), RED, 0, 0.32, 0.05, jg);
     [-1, 1].forEach(sd => { const tl = add(new T.CylinderGeometry(0.009, 0.004, 0.2, 4), RED, sd * 0.04, 0.02, 0.08, jg); tl.rotation.z = sd * 0.35; }); }
-  /* 장독대 (복주머니 자리) — 돌단 위 옹기 항아리들 */
-  { const jg = new T.Group(); jg.position.set(6.4, 0, 10.4); jg.rotation.y = -0.5; sc.add(jg);
+  /* 장독대 (마당 오른쪽 앞 구석) — 돌단 위 옹기 항아리들 */
+  { const jg = new T.Group(); jg.position.set(13.6, 0, 13.4); jg.rotation.y = 0.75; sc.add(jg);
     const ON = new T.MeshStandardMaterial({ color: 0x5a3626, roughness: 0.35, metalness: 0.05 }), ONL = new T.MeshStandardMaterial({ color: 0x6e4430, roughness: 0.4 }), ST = M(0xb9b2a4);
     box(2.3, 0.22, 1.5, ST, 0, 0.11, 0, jg); box(2.1, 0.06, 1.3, M(0xcfc8b8), 0, 0.25, 0, jg);
     const jar = (x, z, r, h) => { const pts = []; for (let k = 0; k <= 16; k++) { const u = k / 16; pts.push(new T.Vector2(r * (0.55 + 0.45 * Math.sin(Math.PI * (0.15 + u * 0.75))) * (u > 0.92 ? 0.85 : 1), u * h)); }
@@ -1370,7 +1370,7 @@ window.makeWorld = function (o) {
       [-9.35, -8.65, -10.05, -9.35], [-3.7, -3.1, -7.5, -6.9], [-3.6, -3.1, -13.25, -12.75], [9.0, 9.6, -6.9, -6.3]],
     [[0.2, 2.2, -15.6, -14.75], [1.85, 2.4, -12.6, -12.0], [-2.25, -0.95, -15.6, -14.55], [-0.55, 0.15, -15.15, -14.65], [-2.35, -1.45, -12.85, -11.95], [-2.8, -2.3, -14.85, -13.55]]
   ];
-  const CIRC = [[[CAT.x, CAT.z, 1.45], [LT.x, LT.z, 0.9], [6.2, 10.4, 1.0], [-15, 13, 0.6], [-14, -12, 0.6]], [], []];
+  const CIRC = [[[CAT.x, CAT.z, 1.45], [LT.x, LT.z, 0.9], [13.6, 13.4, 1.2], [-15, 13, 0.6], [-14, -12, 0.6]], [], []];
   CIRC[0].push([-15.6, 7.5, 0.25], [15.6, 7.5, 0.25], [-10, 13.6, 1.0]);
   OBS[0].push([SHOP.x - 1.45, SHOP.x + 1.45, SHOP.z - 0.35, SHOP.z + 0.75]);   /* 하트 교환소 */   /* 줄전구 기둥, 화로 */
   /* 옥상: 난간 안쪽 + 다락방·열린 문·오른쪽 상자·화분, 왼쪽 앞의 비스듬한 큰 상자(22° 돌아가 있음) */
