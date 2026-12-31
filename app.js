@@ -794,12 +794,12 @@ async function saveHp(o) { const old = Object.entries(replies[HP_ID] || {}).filt
   await ready; await set(push(ref(dbx, P.replies + '/' + HP_ID)), { text: JSON.stringify(o), by: me, at: serverTimestamp() }); old.forEach(rid => remove(ref(dbx, P.replies + '/' + HP_ID + '/' + rid)).catch(() => {})); }
 var harvesting = false;
 /* 특별 선물: 민성이 도경에게 주는 감사 황금하트 100개 (마당 가운데 선물 상자, 도경만 열 수 있음) */
-var GIFTBOX = { id: 'gb20261231', to: 'dokyung', n: 100 };
+var GIFTBOX = { id: 'gb20261231', to: 'dokyung', n: 100, closed: true };   /* 이미 받음: 다시 나오지 않게 닫아 둠 */
 var giftOpened = null;
-function applyGiftBox() { if (!W3 || !W3.setGiftBox || !repliesReady) return; const done = hpOf(GIFTBOX.to).gb === GIFTBOX.id;
+function applyGiftBox() { if (!W3 || !W3.setGiftBox || !repliesReady) return; if (GIFTBOX.closed) { W3.setGiftBox(false); return; } const done = hpOf(GIFTBOX.to).gb === GIFTBOX.id;
   if (giftOpened === false && done && me !== GIFTBOX.to && PEOPLE[me]) toast(`🎁 ${nm(GIFTBOX.to)}이 선물을 열었어요! 황금하트 ${GIFTBOX.n}개 💛`);
   giftOpened = done; W3.setGiftBox(!done && !isGuest(), me === GIFTBOX.to ? '🎁 민성이가 준 특별 선물 열어보기' : '🎁 도경을 위한 특별 선물'); }
-async function openGiftBox() { if (me !== GIFTBOX.to) { toast(`💛 ${nm(GIFTBOX.to)}을 위한 선물이에요. ${nm(GIFTBOX.to)}만 열 수 있어요`); return; }
+async function openGiftBox() { if (GIFTBOX.closed) return; if (me !== GIFTBOX.to) { toast(`💛 ${nm(GIFTBOX.to)}을 위한 선물이에요. ${nm(GIFTBOX.to)}만 열 수 있어요`); return; }
   const s = hpOf(me); if (s.gb === GIFTBOX.id || harvesting || !dbx) return; harvesting = true;
   try { await saveHp({ ...s, n: (s.n || 0) + GIFTBOX.n, gb: GIFTBOX.id }); if (W3) W3.setGiftBox(false);
     titleCelebrate({ e: '💛', name: '특별 감사 황금하트', lab: '민성이가 준 선물', sub: `고마운 마음을 담아 황금하트 ${GIFTBOX.n}개를 선물해요 🎁<br>주머니 ${(s.n || 0) + GIFTBOX.n} / ${GOAL}` }); }
