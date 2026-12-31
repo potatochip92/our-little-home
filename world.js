@@ -1,4 +1,4 @@
-/* 행복한 우리집 — 3D 크리스마스 마당과 2층 집 (three.js r128) */
+/* 행복한 우리집 — 3D 마당(2027 새해: 붉은 양의 해)과 2층 집 (three.js r128) */
 window.makeWorld = function (o) {
   const T = window.THREE;
   if (!T) return null;
@@ -40,6 +40,7 @@ window.makeWorld = function (o) {
   cv.addEventListener('webglcontextrestored', () => { try { sessionStorage.setItem('olh_ctx', String(Date.now())); } catch (e) {} location.reload(); }, false);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const sc = new T.Scene();
+  const NEWY = {};   /* 2027 정미년(붉은 양의 해) 새해 꾸미기 */
   const bgc = document.createElement('canvas'); bgc.width = 2; bgc.height = 256;
   { const g = bgc.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 256);
     gr.addColorStop(0, '#3f8fe0'); gr.addColorStop(0.55, '#7dbcf0'); gr.addColorStop(0.85, '#bfe2fa'); gr.addColorStop(1, '#e8f5ff'); g.fillStyle = gr; g.fillRect(0, 0, 2, 256); }
@@ -261,8 +262,7 @@ window.makeWorld = function (o) {
   box(2.24, 0.16, 0.34, DARKW, 0, 2.62, HZ1 - 0.15, G.g1);
   { const leaf = box(1.75, 2.45, 0.08, DARKW, 0, 1.23, 0, G.g1); leaf.geometry.translate(0.87, 0, 0); leaf.position.set(-0.95, 1.23, HZ1 - 0.35); leaf.rotation.y = 1.25; }
   flat(add(new T.PlaneGeometry(1.8, 0.9), M(0x8a5a3c), 0, 0.05, HZ1 - 0.75, G.g1));
-  const wreath = add(new T.TorusGeometry(0.3, 0.1, 8, 20), M(0x2f6b3a), -0.36, 1.95, HZ1 + 0.16, G.g1f);
-  add(new T.TorusGeometry(0.08, 0.04, 6, 10), M(0xc0283a), -0.36, 1.68, HZ1 + 0.2, G.g1f);
+  NEWY.door = [-0.36, 1.95, HZ1 + 0.16];   /* 현관문 장식: 새해 '福' (아래 새해 꾸미기에서) */
   /* ───── 정면 (사진 참고) ─────
      1층: 왼쪽 스타코 벽(2칸 창·벽등·우편함) / 가운데 나무로 감싼 현관 홈 / 오른쪽 회색 벽돌 벽(3칸 큰 커튼 창·벽등) / 맨 오른쪽 스타코 기둥
      2층: 왼쪽 = 앞으로 튀어나오며 비스듬히 꺾인 키 큰 상자(안쪽은 나무 천장·벽돌 벽·통창·유리 난간 로지아)
@@ -891,7 +891,7 @@ window.makeWorld = function (o) {
     box(2.8, 0.08, 0.6, M(0xb3b0aa), 0, 0.04, -1.7);
     [-2.0, 2.0].forEach(x => { box(0.6, 0.5, 0.6, M(0x3a3c40), x, DY + 0.25, -2.6);
       add(new T.ConeGeometry(0.45, 0.9, 8), FM(0x2f6b3a), x, DY + 0.85, -2.6); add(new T.ConeGeometry(0.32, 0.65, 8), FM(0x2f6b3a), x, DY + 1.3, -2.6);
-      add(new T.SphereGeometry(0.07, 6, 4), B(0xffd36b), x, DY + 1.68, -2.6); }); }
+      for (let k = 0; k < 16; k++) { const a = k * 2.3, yy = DY + 0.62 + (k % 6) * 0.17, rr = 0.44 - (yy - DY - 0.55) * 0.3; add(new T.SphereGeometry(0.085, 7, 5), M(k % 3 ? 0xf06a8a : 0xffffff), x + Math.cos(a) * rr, yy, -2.6 + Math.sin(a) * rr); } }); }   /* 매화 꽃송이 */
 
   /* 울타리 */
   const pk = (() => { const sh = new T.Shape(); sh.moveTo(-0.06, -0.55); sh.lineTo(0.06, -0.55); sh.lineTo(0.06, 0.42); sh.lineTo(0, 0.55); sh.lineTo(-0.06, 0.42); sh.lineTo(-0.06, -0.55); const g = new T.ExtrudeGeometry(sh, { depth: 0.04, bevelEnabled: true, bevelThickness: 0.01, bevelSize: 0.01, bevelSegments: 1 }); g.translate(0, 0, -0.02); return g; })(), pkM = M(0xf7f3ea), pts = [];
@@ -937,7 +937,8 @@ window.makeWorld = function (o) {
       add(new T.CylinderGeometry(0.045, 0.055, 2.4, 10), LANT, 0, 1.3, 0, lp); add(new T.CylinderGeometry(0.08, 0.06, 0.06, 10), LANT, 0, 2.5, 0, lp);
       [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => box(0.02, 0.32, 0.02, LANT, a * 0.11, 2.7, b * 0.11, lp)); box(0.2, 0.28, 0.2, GLOW, 0, 2.7, 0, lp);
       const rf = add(new T.ConeGeometry(0.21, 0.18, 4), LANT, 0, 2.95, 0, lp); rf.rotation.y = Math.PI / 4; add(new T.SphereGeometry(0.035, 8, 6), LANT, 0, 3.06, 0, lp);
-      const wr = add(new T.TorusGeometry(0.12, 0.035, 6, 14), FM(0x2f6b3a), 0, 2.2, 0.06, lp); add(new T.SphereGeometry(0.03, 6, 4), M(0xd8344a), 0, 2.08, 0.1, lp); });
+      { const KN = M(0xc0283a), GD = M(0xe8b84a); const kn = box(0.11, 0.11, 0.03, KN, 0, 2.22, 0.07, lp); kn.rotation.z = Math.PI / 4; add(new T.SphereGeometry(0.025, 6, 4), GD, 0, 2.22, 0.09, lp);   /* 붉은 매듭 술 장식 */
+        add(new T.CylinderGeometry(0.035, 0.05, 0.2, 8), KN, 0, 2.03, 0.07, lp); } });
     { const bn = new T.Group(); bn.position.set(-5.2, 0, 13.8); bn.rotation.y = Math.PI; sc.add(bn); const BW2 = M(0xa8734a), BI = M(0x2a2a2e);
       for (let k = 0; k < 4; k++) box(1.8, 0.05, 0.11, BW2, 0, 0.48, -0.2 + k * 0.13, bn); for (let k = 0; k < 3; k++) box(1.8, 0.1, 0.04, BW2, 0, 0.72 + k * 0.15, -0.3, bn).rotation.x = -0.15;
       [-0.8, 0.8].forEach(x => { box(0.06, 0.46, 0.06, BI, x, 0.23, 0.2, bn); box(0.06, 0.95, 0.06, BI, x, 0.48, -0.3, bn).rotation.x = -0.1; box(0.06, 0.05, 0.5, BI, x, 0.68, 0, bn); add(new T.SphereGeometry(0.04, 8, 6), BI, x, 0.7, 0.24, bn); });
@@ -1137,37 +1138,73 @@ window.makeWorld = function (o) {
   const CATCAM = CAT.clone().addScaledVector(CATDIR, 12.0).addScaledVector(CATSIDE, 1.7).setY(2.3), CATLOOK = CAT.clone().addScaledVector(CATDIR, 3.2).addScaledVector(CATSIDE, 1.6).setY(2.0);
   { const cg = new T.Group(); cg.position.copy(CAT); cg.rotation.y = -0.35; OUTL.add(cg);
     /* 고양이 만들기는 조금 무거워서 화면이 뜬 뒤에 만듦 */
-    setTimeout(() => { try { catM = window.buildGiantCat ? window.buildGiantCat(T) : null; if (catM) cg.add(catM.group); } catch (e) { console.warn('cat', e); } }, 1200);
+    /* 거대 고양이는 치움 (2027 새해: 그 자리에 붉은 양) */
+    NEWY.sheepParent = cg;
     /* 바닥 레드 카펫 */
     flat(add(new T.CircleGeometry(4.4, 40), M(0xb8303a), 0, 0.03, 0.4, cg)).scale.set(0.95, 1.4, 1);
     flat(add(new T.RingGeometry(4.25, 4.4, 40), M(0xf2d38a), 0, 0.035, 0.4, cg)).scale.set(0.95, 1.4, 1);
   }
-  /* 고양이를 둘러싼 작은 트리들 (알록달록 전구) */
   const catBulbs = [];
-  { const TG = [FM(0x1f5a35), FM(0x2a6a40), FM(0x2f7a4a)], BCs = [0xff5a6a, 0xffd36b, 0x6bb8ff, 0xc98aff, 0x8fe0a0, 0xfff1c8];
-    const tree = (x, z, s) => { const tg = new T.Group(); tg.position.set(x, 0, z); tg.scale.setScalar(s); OUTL.add(tg);
-      add(new T.CylinderGeometry(0.1, 0.13, 0.35, 6), M(0x6b4a33), 0, 0.17, 0, tg);
-      [[0.62, 0.75, 0.7], [0.48, 0.65, 1.15], [0.32, 0.55, 1.55]].forEach(([r, h, y], i) => add(new T.ConeGeometry(r, h, 8), TG[i % 3], 0, y, 0, tg));
-      for (let k = 0; k < 9; k++) { const y = 0.5 + Math.random() * 1.2, rr = 0.6 * (1 - (y - 0.4) / 1.5) + 0.04, a = Math.random() * 7, c = BCs[(k + Math.floor(x * 3)) % BCs.length];
-        const bm = new T.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.8 }); catBulbs.push(bm); add(new T.SphereGeometry(0.05, 6, 4), bm, Math.cos(a) * rr, y, Math.sin(a) * rr, tg); }
-      star(0, 1.92, 0, 0.16, tg); };
-    const ring = [[-4.3, -3.6], [-4.8, -0.8], [-4.9, 2.0], [-4.2, 4.9], [4.4, -3.4], [4.9, -0.4], [4.8, 2.6], [4.0, 5.4], [-1.8, -5.6], [1.2, -5.8], [-5.4, 6.8], [5.6, 7.4]];
-    const cr = -0.35, cs = Math.cos(cr), sn = Math.sin(cr);
-    ring.forEach(([x, z], i) => tree(CAT.x + x * cs + z * sn, CAT.z - x * sn + z * cs, 0.9 + (i % 3) * 0.25));
-    /* 선물 상자 몇 개 */
-    [[-4.4, 6.4, 0xc0283a, 0xffd36b], [4.7, 6.6, 0x2f6fb5, 0xffffff], [3.9, -4.6, 0x3a8a4a, 0xc0283a], [-3.6, -4.9, 0xc0283a, 0xffffff]].forEach(([x, z, c, rb]) => { const s = 0.5 + Math.random() * 0.25, wx = CAT.x + x * cs + z * sn, wz = CAT.z - x * sn + z * cs;
-      rbox(s, s, s, 0.03, M(c), wx, s / 2, wz, OUTL).rotation.y = x; const rbm = M(rb); box(s + 0.02, s + 0.02, 0.08, rbm, wx, s / 2, wz, OUTL).rotation.y = x; box(0.08, s + 0.02, s + 0.02, rbm, wx, s / 2, wz, OUTL).rotation.y = x; }); }
-
-  /* 눈사람 */
-  { const sm = new T.Group(); sm.position.set(6.2, 0, 10.4); sm.rotation.y = -0.3; sc.add(sm); const SN2 = M(0xfbfdff), BK = M(0x221a16);
-    add(new T.SphereGeometry(0.72, 20, 14), SN2, 0, 0.66, 0, sm); add(new T.SphereGeometry(0.52, 20, 14), SN2, 0, 1.62, 0, sm); add(new T.SphereGeometry(0.38, 20, 14), SN2, 0, 2.34, 0, sm);
-    [-0.13, 0.13].forEach(x => add(new T.SphereGeometry(0.045, 8, 6), BK, x, 2.42, 0.34, sm));
-    const nose = add(new T.ConeGeometry(0.07, 0.36, 10), M(0xff8a2a), 0, 2.32, 0.5, sm); nose.rotation.x = Math.PI / 2;
-    [-0.12, -0.04, 0.04, 0.12].forEach((x, i) => add(new T.SphereGeometry(0.03, 6, 4), BK, x, 2.2 - Math.abs(x) * 0.25 - (i === 1 || i === 2 ? 0.03 : 0), 0.33, sm));
-    [1.8, 1.55, 1.3].forEach(y => add(new T.SphereGeometry(0.055, 8, 6), BK, 0, y, 0.5, sm));
-    add(new T.TorusGeometry(0.36, 0.09, 8, 20), M(0xd8344a), 0, 2.05, 0, sm).rotation.x = Math.PI / 2; box(0.18, 0.5, 0.06, M(0xd8344a), 0.22, 1.85, 0.3, sm).rotation.z = 0.2;
-    add(new T.CylinderGeometry(0.4, 0.4, 0.05, 16), BK, 0, 2.66, 0, sm); add(new T.CylinderGeometry(0.26, 0.26, 0.42, 16), BK, 0, 2.88, 0, sm); add(new T.CylinderGeometry(0.265, 0.265, 0.08, 16), M(0x3f7f4a), 0, 2.72, 0, sm);
-    [-1, 1].forEach(sd => { const ar = add(new T.CylinderGeometry(0.025, 0.035, 0.9, 6), M(0x6b4a33), sd * 0.82, 1.85, 0, sm); ar.rotation.z = sd * -1.0; }); }
+  /* ───── 2027 정미년(붉은 양의 해) 새해 꾸미기 ───── */
+  const txtTex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); draw(g, w, h); const tx = new T.CanvasTexture(c); tx.anisotropy = 4; return tx; };
+  /* 붉은 양 조형물 (거대 고양이 자리, 레드 카펫 위) */
+  { const sg = new T.Group(); sg.scale.setScalar(1.45); sg.position.set(0, 0, 0.2); NEWY.sheepParent.add(sg); NEWY.sheep = sg;
+    const WOOL = [new T.MeshStandardMaterial({ color: 0xd0303c, roughness: 0.9 }), new T.MeshStandardMaterial({ color: 0xe04a52, roughness: 0.9 }), new T.MeshStandardMaterial({ color: 0xb82634, roughness: 0.9 })];
+    const FACE = M(0xf6e6d4), DK = M(0x3a2620), HORN = M(0xe8cfa0), GOLD = new T.MeshStandardMaterial({ color: 0xf2c14e, metalness: 0.6, roughness: 0.3, emissive: 0x5a3c06 });
+    let rnd = 7; const R = () => ((rnd = (rnd * 9301 + 49297) % 233280) / 233280);
+    for (let i = 0; i < 46; i++) { const u = R() * Math.PI * 2, v = R() * Math.PI, x = Math.cos(u) * Math.sin(v) * 0.85, y = Math.cos(v) * 0.62, z = Math.sin(u) * Math.sin(v) * 1.15;   /* 몽글몽글 털 */
+      add(new T.IcosahedronGeometry(0.42 + R() * 0.16, 1), WOOL[i % 3], x, 1.3 + y, z, sg); }
+    [[-0.45, -0.6], [0.45, -0.6], [-0.45, 0.6], [0.45, 0.6]].forEach(([x, z]) => { add(new T.CylinderGeometry(0.13, 0.11, 0.75, 8), DK, x, 0.38, z, sg); add(new T.CylinderGeometry(0.15, 0.15, 0.1, 8), M(0x221612), x, 0.05, z, sg); });
+    const hd = new T.Group(); hd.position.set(0, 1.75, 1.25); sg.add(hd); NEWY.head = hd;
+    add(new T.SphereGeometry(0.46, 18, 14), FACE, 0, 0, 0.12, hd).scale.set(0.9, 1.0, 1.05);
+    for (let i = 0; i < 7; i++) add(new T.IcosahedronGeometry(0.2, 1), WOOL[i % 3], Math.cos(i * 0.9) * 0.28, 0.42 + Math.sin(i * 1.7) * 0.05, -0.05 + Math.sin(i * 0.9) * 0.18, hd);   /* 앞머리 털 */
+    [-1, 1].forEach(sd => { add(new T.SphereGeometry(0.075, 10, 8), DK, sd * 0.17, 0.06, 0.5, hd); add(new T.SphereGeometry(0.025, 6, 4), M(0xffffff), sd * 0.17 + 0.02, 0.09, 0.565, hd);   /* 눈 */
+      add(new T.SphereGeometry(0.07, 8, 6), M(0xffa0a8), sd * 0.27, -0.1, 0.45, hd).scale.set(1, 0.6, 0.4);   /* 볼터치 */
+      const ear = add(new T.SphereGeometry(0.16, 10, 8), FACE, sd * 0.5, 0.12, 0.0, hd); ear.scale.set(1.3, 0.5, 0.7); ear.rotation.z = sd * -0.4;
+      const hn = add(new T.TorusGeometry(0.2, 0.075, 8, 20, Math.PI * 1.5), HORN, sd * 0.36, 0.3, -0.05, hd); hn.rotation.set(0, sd * Math.PI / 2, sd > 0 ? 0 : Math.PI); });   /* 둥글게 말린 뿔 */
+    add(new T.SphereGeometry(0.05, 8, 6), M(0x8a5a50), 0, -0.12, 0.56, hd);
+    add(new T.TorusGeometry(0.5, 0.06, 8, 24), GOLD, 0, 1.35, 1.0, sg).rotation.x = Math.PI / 2.4;   /* 금 목걸이 + 방울 */
+    add(new T.SphereGeometry(0.14, 14, 10), GOLD, 0, 1.1, 1.45, sg);
+    const pq = add(new T.PlaneGeometry(1.6, 0.5), new T.MeshBasicMaterial({ map: txtTex(512, 160, (g, w, h) => { g.fillStyle = '#7a1a22'; g.fillRect(0, 0, w, h); g.strokeStyle = '#f2c14e'; g.lineWidth = 8; g.strokeRect(6, 6, w - 12, h - 12);
+      g.fillStyle = '#f7d77a'; g.textAlign = 'center'; g.font = 'bold 56px sans-serif'; g.fillText('2027 정미년', w / 2, 72); g.font = 'bold 40px sans-serif'; g.fillText('붉은 양의 해 🐑', w / 2, 128); }) }), 0, 0.42, 2.25, NEWY.sheepParent);
+    box(1.7, 0.08, 0.06, M(0x5a3c28), 0, 0.15, 2.22, NEWY.sheepParent); }
+  /* 현관문 '福' (마름모) */
+  { const [dx, dy, dz] = NEWY.door; const f = add(new T.PlaneGeometry(0.52, 0.52), new T.MeshBasicMaterial({ map: txtTex(256, 256, (g, w, h) => { g.fillStyle = '#c0283a'; g.fillRect(0, 0, w, h); g.strokeStyle = '#f2c14e'; g.lineWidth = 12; g.strokeRect(10, 10, w - 20, h - 20);
+      g.save(); g.translate(w / 2, h / 2); g.rotate(-Math.PI / 4); g.fillStyle = '#f7d77a'; g.font = 'bold 150px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('福', 0, 8); g.restore(); }) }), dx, dy, dz + 0.02, G.g1f);
+    f.rotation.z = Math.PI / 4; }
+  /* 큰 복주머니 (눈사람 자리) */
+  { const bg = new T.Group(); bg.position.set(6.2, 0, 10.4); bg.rotation.y = -0.3; sc.add(bg);
+    const SILK = new T.MeshStandardMaterial({ color: 0xd8344a, roughness: 0.45 }), GD = new T.MeshStandardMaterial({ color: 0xf2c14e, metalness: 0.5, roughness: 0.35 });
+    add(new T.SphereGeometry(0.85, 22, 16), SILK, 0, 0.85, 0, bg).scale.set(1, 0.95, 0.85);
+    add(new T.CylinderGeometry(0.3, 0.5, 0.45, 18), SILK, 0, 1.72, 0, bg); add(new T.CylinderGeometry(0.5, 0.35, 0.25, 18), SILK, 0, 2.02, 0, bg);
+    add(new T.TorusGeometry(0.33, 0.05, 8, 24), GD, 0, 1.62, 0, bg).rotation.x = Math.PI / 2;
+    [-1, 1].forEach(sd => { add(new T.SphereGeometry(0.08, 10, 8), GD, sd * 0.32, 1.5, 0.12, bg); add(new T.CylinderGeometry(0.03, 0.06, 0.45, 8), GD, sd * 0.34, 1.22, 0.14, bg); });
+    const bk = add(new T.PlaneGeometry(0.8, 0.8), new T.MeshBasicMaterial({ transparent: true, map: txtTex(256, 256, (g, w, h) => { g.fillStyle = '#f2c14e'; g.beginPath(); g.arc(w / 2, h / 2, 110, 0, 7); g.fill(); g.fillStyle = '#b0202e'; g.font = 'bold 150px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('福', w / 2, h / 2 + 8); }) }), 0, 0.9, 0.74, bg); }
+  /* 새해 현수막 + 청사초롱 (현관 앞 길 위) */
+  { const ZB = 1.3, PW = M(0x6b4a33); [-3.6, 3.6].forEach(x => { box(0.16, 3.4, 0.16, PW, x, 1.7, ZB); add(new T.SphereGeometry(0.12, 10, 8), M(0xf2c14e), x, 3.48, ZB); });
+    add(new T.PlaneGeometry(5.6, 0.7), new T.MeshBasicMaterial({ side: T.DoubleSide, map: txtTex(1024, 128, (g, w, h) => { g.fillStyle = '#b8202e'; g.fillRect(0, 0, w, h); g.fillStyle = '#f2c14e'; g.fillRect(0, 0, w, 10); g.fillRect(0, h - 10, w, 10);
+      g.fillStyle = '#fff3c4'; g.font = 'bold 64px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('🐑 2027 새해 복 많이 받으세요 🐑', w / 2, h / 2 + 4); }) }), 0, 3.0, ZB);
+    const LR = new T.MeshStandardMaterial({ color: 0xd8344a, emissive: 0x6a0e18, emissiveIntensity: 0.6, roughness: 0.5 }), LB = new T.MeshStandardMaterial({ color: 0x2f5fb0, emissive: 0x0c1e44, emissiveIntensity: 0.6, roughness: 0.5 });
+    NEWY.lanterns = [];
+    [-2.8, -1.7, -0.6, 0.6, 1.7, 2.8].forEach((x, i) => { const lg = new T.Group(); lg.position.set(x, 2.58, ZB + 0.05); sc.add(lg); NEWY.lanterns.push(lg);   /* 청사초롱: 위는 붉게, 아래는 푸르게 */
+      add(new T.CylinderGeometry(0.16, 0.16, 0.22, 10), LR, 0, 0.0, 0, lg); add(new T.CylinderGeometry(0.16, 0.13, 0.14, 10), LB, 0, -0.18, 0, lg); add(new T.CylinderGeometry(0.14, 0.16, 0.08, 10), LB, 0, 0.15, 0, lg);
+      add(new T.CylinderGeometry(0.01, 0.01, 0.2, 4), M(0x222222), 0, 0.29, 0, lg); add(new T.CylinderGeometry(0.03, 0.05, 0.14, 6), M(0xf2c14e), 0, -0.32, 0, lg); }); }
+  /* 윷놀이 판 + 윷가락 (벤치 근처) */
+  { const yg = new T.Group(); yg.position.set(-2.6, 0, 11.6); yg.rotation.y = 0.3; sc.add(yg);
+    flat(add(new T.PlaneGeometry(1.8, 1.8), new T.MeshStandardMaterial({ map: txtTex(256, 256, (g, w, h) => { g.fillStyle = '#e9d6a8'; g.fillRect(0, 0, w, h); g.strokeStyle = '#7a1a22'; g.lineWidth = 6; g.strokeRect(24, 24, w - 48, h - 48);
+      g.beginPath(); g.moveTo(24, 24); g.lineTo(w - 24, h - 24); g.moveTo(w - 24, 24); g.lineTo(24, h - 24); g.stroke(); g.fillStyle = '#7a1a22';
+      for (let i = 0; i <= 5; i++) [[24 + i * (w - 48) / 5, 24], [24 + i * (w - 48) / 5, h - 24], [24, 24 + i * (h - 48) / 5], [w - 24, 24 + i * (h - 48) / 5]].forEach(([x, y]) => { g.beginPath(); g.arc(x, y, i % 5 === 0 ? 12 : 8, 0, 7); g.fill(); });
+      [[0.25, 0.25], [0.375, 0.375], [0.5, 0.5], [0.625, 0.625], [0.75, 0.75], [0.25, 0.75], [0.375, 0.625], [0.625, 0.375], [0.75, 0.25]].forEach(([a, b]) => { g.beginPath(); g.arc(24 + a * (w - 48) / 1, 24 + b * (h - 48) / 1, 0, 0, 7); g.fill(); }); }), roughness: 0.9 }), 0, 0.03, 0, yg));
+    [[-0.2, 0.1, 0.2, true], [0.0, -0.05, -0.5, false], [0.22, 0.12, 1.1, true], [0.1, 0.3, 0.6, false]].forEach(([x, z, r, up]) => { const st = box(0.09, 0.05, 0.55, up ? M(0xf0e0b8) : M(0xb88a50), x, 0.06, z, yg); st.rotation.y = r; }); }
+  /* 하늘의 방패연 2개 */
+  NEWY.kites = [];
+  [[-7, 15, 3, 0xd8344a, 0x2f5fb0], [6, 17.5, -1, 0xf2c14e, 0xd8344a]].forEach(([x, y, z, c1, c2]) => { const kg = new T.Group(); kg.position.set(x, y, z); sc.add(kg); NEWY.kites.push({ g: kg, x, y, z });
+    add(new T.PlaneGeometry(1.2, 1.5), new T.MeshBasicMaterial({ side: T.DoubleSide, map: txtTex(128, 160, (g, w, h) => { g.fillStyle = '#fbf6ea'; g.fillRect(0, 0, w, h); g.fillStyle = '#' + c1.toString(16).padStart(6, '0'); g.fillRect(0, 0, w, 34); g.beginPath(); g.arc(w / 2, h / 2, 22, 0, 7); g.fillStyle = '#ffffff'; g.fill();
+      g.strokeStyle = '#' + c2.toString(16).padStart(6, '0'); g.lineWidth = 5; g.strokeRect(3, 3, w - 6, h - 6); g.beginPath(); g.moveTo(0, 0); g.lineTo(w, h); g.moveTo(w, 0); g.lineTo(0, h); g.stroke(); }) }), 0, 0, 0, kg);
+    [-1, 1].forEach(sd => { const tl = add(new T.PlaneGeometry(0.12, 1.8), new T.MeshBasicMaterial({ color: sd < 0 ? c1 : c2, side: T.DoubleSide }), sd * 0.4, -1.6, 0, kg); tl.rotation.z = sd * 0.1; });
+    const ln = new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(0, -0.75, 0), new T.Vector3(-x * 0.6, -y + 1, 6 - z)]), new T.LineBasicMaterial({ color: 0xeeeeee, transparent: true, opacity: 0.5 })); kg.add(ln); });
+  function newyTick(t) { NEWY.kites.forEach((k, i) => { k.g.position.set(k.x + Math.sin(t * 0.5 + i) * 0.6, k.y + Math.sin(t * 0.8 + i * 2) * 0.35, k.z); k.g.rotation.z = Math.sin(t * 0.9 + i) * 0.18; });
+    (NEWY.lanterns || []).forEach((l, i) => { l.rotation.z = Math.sin(t * 1.3 + i) * 0.06; }); if (NEWY.head) NEWY.head.rotation.y = Math.sin(t * 0.6) * 0.25; }
 
   /* 게시판 */
   const BOARD = new T.Vector3(-9.5, 0, 4.5);
@@ -1365,7 +1402,7 @@ window.makeWorld = function (o) {
     { k: 'bath', f: 0, x: -7.85, z: -13.7, r: 0.75, label: '욕조에 들어가기' },
     { k: 'closet', f: 1, x: 6.25, z: -14.2, r: 0.9, label: '옷 갈아입기' },
     { k: 'feed', f: 0, x: BOWL.x + 0.5, z: BOWL.z + 0.9, r: 1.3, label: '크리스피 밥 주기 🦴' },
-    { k: 'catshot', f: 0, x: CATSPOT.x, z: CATSPOT.z, r: 2.2, label: '거대 고양이와 기념샷 찍기 📸' },
+    { k: 'catshot', f: 0, x: CATSPOT.x, z: CATSPOT.z, r: 2.2, label: '붉은 양과 새해 기념샷 찍기 📸' },
     { k: 'giftbox', f: 0, x: 0, z: 6.6, r: 2.0, label: '🎁 특별 선물 열어보기', hidden: true }
   ];
   const EXTRA = { firelight: { k: 'firelight', label: '🔥 파이어스틱으로 불 붙이기' }, standup: { k: 'standup', label: '일어나기' }, dog: { k: 'dog', label: '크리스피 쓰다듬기 🐶' }, getup: { k: 'getup', label: '침대에서 일어나기' }, getout: { k: 'getout', label: '욕조에서 나오기' }, cuddle: { k: 'cuddle', label: '껴안기 ♥' } };
@@ -1585,7 +1622,7 @@ window.makeWorld = function (o) {
     check: () => canTex(64, 64, (g, w, h) => { g.fillStyle = '#c8303a'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(30,30,40,.35)'; g.fillRect(0, 24, w, 16); g.fillRect(24, 0, 16, h); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(0, 30, w, 3); g.fillRect(30, 0, 3, h); }, 3, 3),
   })[k]());
   function avatar(kind, outfit) {
-    const look = kind === 'g' ? 'g' : kind === 'f' ? 'f' : 'm'; kind = kind === 'f' ? 'f' : 'm'; const L = LOOK[look]; outfit = OUTS.includes(outfit) ? outfit : 'pj';
+    const look = kind === 'g' ? 'g' : kind === 'f' ? 'f' : 'm'; kind = kind === 'f' ? 'f' : 'm'; const L = LOOK[look]; outfit = OUTS.includes(outfit) ? outfit : 'pj'; if (outfit === 'santa') outfit = 'hanbok';   /* 산타옷은 은퇴 → 새해 한복 */
     const g = new T.Group(); g.rotation.order = 'YXZ'; sc.add(g);
     const inner = new T.Group(); g.add(inner);
     const skin = TM(SKIN), white = TM(0xfffaf2);
@@ -2290,7 +2327,7 @@ window.makeWorld = function (o) {
     if (!inside && hearts.length && Math.abs(meA.pos.x) < 200) hearts.forEach(h => { const s0 = h.userData.s0 || (h.userData.s0 = h.scale.x); h.scale.setScalar(s0 * (1 + 0.06 * Math.sin(t * 2.4 + h.userData.ph))); h.lookAt(cam.position); h.rotateZ(Math.sin(h.userData.ph * 10.1) * 0.3 + Math.sin(t * 1.3 + h.userData.ph) * 0.08); });   /* 하트가 늘 카메라 쪽을 보며 살랑 */ if (t - ddT > 30) { ddT = t; drawDday(); }
     if (BREW.t >= 0) { const bt = performance.now() / 1000 - BREW.t; BREW.steam.forEach(p => { const q = (bt * 0.6 + p.userData.ph) % 1; p.position.set(Math.sin(q * 9 + p.userData.ph * 20) * 0.05, q * 0.5, 0.05); p.scale.setScalar(0.6 + q); p.material.opacity = 0.8 * (1 - q); });
       if (bt > 2.6) { BREW.t = -1; BREW.g.visible = false; act('drink', 'latte'); } }
-    giftTick(t);
+    giftTick(t); newyTick(t);
     if (FIRE.lit && performance.now() - FIRE.litAt > 60 * 60 * 1000) setFire(false);
     if (FIRE.lit && Math.abs(meA.pos.x - FIRE.x) < 40) { FIRE.flames.forEach(f => { const u = f.userData, k = 0.8 + 0.25 * Math.sin(t * 9 + u.ph) + 0.12 * Math.sin(t * 23 + u.ph * 2); f.scale.set(1 + 0.08 * Math.sin(t * 13 + u.ph), k, 1 + 0.08 * Math.cos(t * 11 + u.ph)); f.position.y = 0.25 + u.h * k / 2; f.position.x = u.x + 0.03 * Math.sin(t * 7 + u.ph); });
       FIRE.sparks.forEach(sp => { const p = (t * 0.45 + sp.userData.ph) % 1; sp.position.set(Math.sin(sp.userData.ph * 40 + t) * 0.25 * p, 0.4 + p * 2.2, Math.cos(sp.userData.ph * 30 + t) * 0.25 * p); sp.material.opacity = 1 - p; });
@@ -2401,7 +2438,7 @@ window.makeWorld = function (o) {
     water() { waterT = performance.now() / 1000; },
     setPic,
     setKind(k) { k = k === 'f' ? 'f' : k === 'g' ? 'g' : 'm'; if (meA.kind === k) return; meA = swapKind(meA, k); meA.tag.classList.add('me'); lastSent = ''; },
-    setOutfit(ot) { if (!OUTS.includes(ot) || meA.outfit === ot) return; meA = swapKind(meA, meA.kind, ot); meA.tag.classList.add('me'); lastSent = ''; },
+    setOutfit(ot) { if (ot === 'santa') ot = 'hanbok'; if (!OUTS.includes(ot) || meA.outfit === ot) return; meA = swapKind(meA, meA.kind, ot); meA.tag.classList.add('me'); lastSent = ''; },
     outfit() { return meA.outfit; },
     welcome() { meA.floor = 0; meA.pos.set((Math.random() - 0.5) * 3, 0, 11); meA.tgt.copy(meA.pos); snapCam = true; callDog(meA); },
     kind() { return meA.kind; },

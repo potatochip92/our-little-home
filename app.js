@@ -165,7 +165,7 @@ if (auth) onAuthStateChanged(auth, user => {
   window.__isGuest = isGuest(); $('#pwbtn').hidden = isGuest();
   $('#whoami').textContent = isGuest() ? guestNames[me] + ' (손님)으로 입장' : nm(me) + '으로 입장';
   loadChatLog();
-  if (W3) { W3.setKind(kindOf(me)); let ot = 'pj'; try { ot = localStorage.getItem('ourhome.outfit.' + me) || 'pj'; } catch (e) { } W3.setOutfit(ot); W3.welcome(); W3.net(); }
+  if (W3) { W3.setKind(kindOf(me)); let ot = 'pj'; try { ot = localStorage.getItem('ourhome.outfit.' + me) || 'pj'; if (ot === 'santa') { ot = 'hanbok'; localStorage.setItem('ourhome.outfit.' + me, ot); } } catch (e) { } W3.setOutfit(ot); W3.welcome(); W3.net(); }
   document.querySelectorAll('[data-only]').forEach(b => { b.hidden = !(b.dataset.only === me || (b.dataset.only === 'couple' && !!PEOPLE[me])); });
   { const S = SND(); if (S) { S.start(); $('#mus').setAttribute('aria-pressed', S.on() ? 'true' : 'false'); } }
   loadedAt = Date.now(); start();
@@ -392,7 +392,7 @@ $('#dlist').addEventListener('click', onReact);
 function openOutfit() { const cur = W3 ? W3.outfit() : 'pj'; document.querySelectorAll('#outs [data-out]').forEach(b => { b.classList.toggle('on', b.dataset.out === cur); b.setAttribute('aria-pressed', b.dataset.out === cur); }); openSheet('#outp'); }
 $('#outclose').addEventListener('click', () => closeSheet('#outp'));
 $('#outs').addEventListener('click', e => { const b = e.target.closest('[data-out]'); if (!b || !W3) return; W3.setOutfit(b.dataset.out); try { localStorage.setItem('ourhome.outfit.' + me, b.dataset.out); } catch (err) { }
-  closeSheet('#outp'); toast(({ casual: '캐주얼로', reddress: '붉은 드레스로', pj: '잠옷으로', tux: '신랑 턱시도로', wedding: '신부 웨딩드레스로' })[b.dataset.out] + ' 갈아입었어요'); });
+  closeSheet('#outp'); toast((({ casual: '캐주얼로', reddress: '붉은 드레스로', pj: '잠옷으로', tux: '신랑 턱시도로', wedding: '신부 웨딩드레스로', hanbok: '한복으로', running: '러닝복으로', hiking: '등산복으로', beach: '바캉스 룩으로' })[b.dataset.out] || (b.textContent.replace(/[^가-힣a-zA-Z ]/g, '').trim() + '(으)로')) + ' 갈아입었어요'); });
 
 /* 배경음악 */
 $('#mus').addEventListener('click', () => { const S = SND(); if (!S) return; const on = S.toggle(); $('#mus').setAttribute('aria-pressed', on ? 'true' : 'false'); toast(on ? '음악을 켰어요' : '음악을 껐어요'); });
@@ -475,9 +475,9 @@ $('#runbtn').addEventListener('click', () => { const b = $('#runbtn'), on = b.ge
 $('#vendclose').addEventListener('click', () => closeSheet('#vendp'));
 $('#vends').addEventListener('click', e => { const b = e.target.closest('[data-dr]'); if (!b) return; closeSheet('#vendp'); if (W3) W3.act('drink', b.dataset.dr); });
 /* 포토존 */
-function takePhoto(where) { if (!W3 || !W3.photo) return; shotWhere = where || 'beach'; W3.photoPose(where); toast(where === 'cat' ? '고양이도 같이~ 하나, 둘, 셋! 📸' : '하나, 둘, 셋~ 📸');
+function takePhoto(where) { if (!W3 || !W3.photo) return; shotWhere = where || 'beach'; W3.photoPose(where); toast(where === 'cat' ? '붉은 양도 같이~ 하나, 둘, 셋! 📸' : '하나, 둘, 셋~ 📸');
   setTimeout(() => { const f = $('#flash'); const S = SND(); if (S) S.sfx('throw'); let url = ''; try { url = W3.photo(where); } catch (e) {} f.classList.add('on'); setTimeout(() => f.classList.remove('on'), 80); if (!url) { toast('사진을 찍지 못했어요'); return; }
-    const d = new Date(); const cap = `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()} ${where === 'cat' ? '거대 고양이랑 🐱' : '바닷가에서'} ♥`; $('#shotcap').textContent = cap; $('#shothint').hidden = true;
+    const d = new Date(); const cap = `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()} ${where === 'cat' ? '붉은 양이랑 새해 🐑' : '바닷가에서'} ♥`; $('#shotcap').textContent = cap; $('#shothint').hidden = true;
     polaroid(url, cap).then(p => { shotUrl = p; $('#shotimg').src = p; }).catch(() => { shotUrl = url; $('#shotimg').src = url; }); $('#shot').hidden = false; }, 900); }
 let shotUrl = '', shotWhere = 'beach';
 /* 저장용: 폴라로이드 테두리 + 날짜를 넣은 한 장짜리 사진 */
