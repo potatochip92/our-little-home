@@ -1186,8 +1186,9 @@ window.makeWorld = function (o) {
     [[-0.38, -0.45], [0.38, -0.45], [-0.38, 0.45], [0.38, 0.45]].forEach(([x, z]) => { add(new T.CylinderGeometry(0.12, 0.12, 0.34, 20), HOOF, x, 0.22, z, sg); const ft = add(new T.SphereGeometry(0.12, 20, 14), HOOF, x, 0.08, z, sg); ft.scale.set(1, 0.7, 1); });
     /* 머리: 털 후드 + 그 앞에 쏙 들어간 얼굴 */
     const hd = new T.Group(); hd.position.set(0, 1.42, 0.66); sg.add(hd); NEWY.head = hd;
-    const hood = outline(new T.Mesh(HOODG, WOOL)); hood.scale.set(0.46, 0.44, 0.4); hood.position.set(0, 0.1, -0.12); hd.add(hood);
-    const face = outline(add(new T.SphereGeometry(1, 40, 30), FACE, 0, -0.06, 0.2, hd), 1.035); face.scale.set(0.4, 0.37, 0.3);
+    const hood = outline(new T.Mesh(HOODG, WOOL)); hood.scale.set(0.5, 0.48, 0.44); hood.position.set(0, 0.1, -0.07); hd.add(hood);
+    const bang = outline(new T.Mesh(HOODG, WOOL)); bang.scale.set(0.37, 0.17, 0.25); bang.position.set(0, 0.2, 0.2); bang.rotation.x = -0.35; hd.add(bang);   /* 이마를 덮는 앞머리 털 (민머리처럼 안 보이게) */
+    const face = outline(add(new T.SphereGeometry(1, 40, 30), FACE, 0, -0.1, 0.22, hd), 1.035); face.scale.set(0.39, 0.33, 0.29);
     /* 얼굴 그림 (투명 데칼, 얼굴 앞면에 착) */
     const ftx = txtTex(512, 512, (g, w, h) => { g.clearRect(0, 0, w, h); const ex = 150, ey = 250;
       [-1, 1].forEach(sd => { const x = w / 2 + sd * ex; g.fillStyle = '#2a1a16'; g.beginPath(); g.ellipse(x, ey, 26, 34, 0, 0, 7); g.fill();
@@ -2017,8 +2018,8 @@ window.makeWorld = function (o) {
   function neolEnd(side) { return NEWY.neol.g.localToWorld(NV.set(side * 1.5, 0, 0)).clone(); }
   function neolEndY(side) { const th = NEWY.neol.piv.rotation.z, k = NEWY.neol.g.scale.y; return (0.6 + side * 1.5 * Math.sin(th) + 0.065) * k; }
   function neolSideOf(x, z) { const l = NEWY.neol.g.worldToLocal(NV.set(x, 0, z)); return l.x >= 0 ? 1 : -1; }
-  /* 구르는 힘(0~5)별 높이 — 5단계면 다 자란 하트나무(7.5배, 약 16.5m) 꼭대기까지 */
-  const NEOLH = [0.4, 1.2, 2.6, 5, 9, 16.5], NEOLTOP = 16.5;
+  /* 구르는 힘(0~5)별 높이 — 5단계면 하늘의 달 높이(약 48m)까지 → 달에 닿으면 둘이 달 위에서 웃는 장면 */
+  const NEOLH = [0.4, 1.5, 4, 9, 20, 48], NEOLTOP = 48;
   const NS = { landHi: -1, okHi: -9, cheerHi: -1, lastDown: 0 };
   function neolRiders() { return [meA, ...others.values()].filter(a => a.neol && a.floor === 0); }
   function neolOn() { if (!NEWY.neol) return false; const taken = [...others.values()].filter(a => a.neol).map(a => a.neol);
@@ -2037,11 +2038,47 @@ window.makeWorld = function (o) {
     if (NS.lastDown !== hi) { NS.lastDown = hi; if (o.sfx && meA.floor === 0 && meA.pos.distanceTo(N.g.position) < 16) { o.sfx('thud'); setTimeout(() => o.sfx('boing'), 40); }
       /* 내가 착지한 박자에 안 굴렀으면 힘이 조금 빠짐 */
       if (meA.neol && down === -meA.neol && NS.okHi !== hi - 1 && meA.neolPow > 0) { meA.neolPow--; lastSent = ''; } }
-    if (meA.neol === -down && H > 1.5 && u > 0.4 && NS.cheerHi !== hi) { NS.cheerHi = hi; say(meA, H >= NEOLTOP ? '하트나무 꼭대기다! 🌳💗' : ['꺄아~! 🎐', '하늘이 보여!', '우와 높다!'][hi % 3], 1.4); } }
+    if (meA.neol === -down && H > 1.5 && u > 0.4 && NS.cheerHi !== hi) { NS.cheerHi = hi; say(meA, H >= NEOLTOP ? '최고 높이! 🌤' : ['꺄아~! 🎐', '하늘이 보여!', '우와 높다!'][hi % 3], 1.4); }
+    if (meA.neol && H >= NEOLTOP && u > 0.42 && u < 0.6 && NS.moonHi !== hi && performance.now() - (NS.moonAt || -1e9) > 20000) { NS.moonHi = hi; NS.moonAt = performance.now(); moonScene(); } }
+  /* 달에 닿으면: 하얗게 번쩍 → 밤하늘, 달 위에서 민성·도경이 행복하게 웃는 짧은 장면 (누르면 닫힘) */
+  function moonScene() { if (document.getElementById('moonScene')) return; if (o.sfx) o.sfx('top');
+    const ov = document.createElement('div'); ov.id = 'moonScene'; ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#fff;opacity:0;transition:opacity .35s;cursor:pointer;touch-action:none';
+    const cv2 = document.createElement('canvas'); cv2.style.cssText = 'position:absolute;inset:0;width:100%;height:100%'; ov.appendChild(cv2); document.body.appendChild(ov);
+    const ims = ['char-minseong.png', 'char-dokyung.png'].map(src => { const im = new Image(); im.src = src; return im; });
+    const g = cv2.getContext('2d'), DPR = Math.min(2, devicePixelRatio || 1); let W0 = 0, H0 = 0;
+    const fit = () => { W0 = innerWidth; H0 = innerHeight; cv2.width = W0 * DPR; cv2.height = H0 * DPR; g.setTransform(DPR, 0, 0, DPR, 0, 0); }; fit(); addEventListener('resize', fit);
+    const stars = Array.from({ length: 140 }, () => [Math.random(), Math.random() * 0.75, Math.random() * 1.6 + 0.4, Math.random() * 6]);
+    const craters = Array.from({ length: 9 }, (_, i) => [(i + 0.5) / 9 + (Math.random() - 0.5) * 0.06, 0.08 + Math.random() * 0.12, 14 + Math.random() * 26]);
+    const hearts = []; let t0 = performance.now(), done = false, raf = 0;
+    requestAnimationFrame(() => { ov.style.opacity = '1'; });
+    const close = () => { if (done) return; done = true; ov.style.opacity = '0'; setTimeout(() => { cancelAnimationFrame(raf); removeEventListener('resize', fit); ov.remove(); }, 400); };
+    ov.addEventListener('click', close); setTimeout(close, 7500);
+    const heart = (x, y, r, c) => { g.fillStyle = c; g.beginPath(); g.moveTo(x, y + r * 0.35); g.bezierCurveTo(x - r * 1.1, y - r * 0.4, x - r * 0.5, y - r * 1.1, x, y - r * 0.45); g.bezierCurveTo(x + r * 0.5, y - r * 1.1, x + r * 1.1, y - r * 0.4, x, y + r * 0.35); g.fill(); };
+    const draw = now => { const t = (now - t0) / 1000, W = W0, H = H0, fl = Math.max(0, 1 - t / 0.6);
+      const sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#0b1030'); sky.addColorStop(0.6, '#1d2a66'); sky.addColorStop(1, '#3a3f8a'); g.fillStyle = sky; g.fillRect(0, 0, W, H);
+      stars.forEach(([x, y, r, ph]) => { g.globalAlpha = 0.45 + 0.55 * Math.abs(Math.sin(t * 1.6 + ph)); g.fillStyle = '#fff'; g.beginPath(); g.arc(x * W, y * H, r, 0, 7); g.fill(); }); g.globalAlpha = 1;
+      /* 멀리 보이는 지구(우리 집) */ const ex = W * 0.82, ey = H * 0.16, er = Math.min(W, H) * 0.07; const eg = g.createRadialGradient(ex - er * 0.3, ey - er * 0.3, er * 0.2, ex, ey, er); eg.addColorStop(0, '#7fd0ff'); eg.addColorStop(1, '#2a6fc0'); g.fillStyle = eg; g.beginPath(); g.arc(ex, ey, er, 0, 7); g.fill();
+      g.fillStyle = '#5fbf6a'; g.beginPath(); g.ellipse(ex - er * 0.2, ey - er * 0.1, er * 0.38, er * 0.25, 0.4, 0, 7); g.fill(); g.beginPath(); g.ellipse(ex + er * 0.35, ey + er * 0.35, er * 0.25, er * 0.16, -0.3, 0, 7); g.fill();
+      /* 달 표면 (큰 원의 윗부분) */ const mr = Math.max(W, H) * 1.1, my = H * 0.66 + mr; const mg = g.createRadialGradient(W * 0.4, H * 0.62, 10, W * 0.5, my, mr); mg.addColorStop(0, '#fffbe6'); mg.addColorStop(1, '#e8d9a6'); g.fillStyle = mg; g.beginPath(); g.arc(W * 0.5, my, mr, 0, 7); g.fill();
+      g.shadowColor = 'rgba(255,240,180,.8)'; g.shadowBlur = 40; g.strokeStyle = 'rgba(255,248,210,.9)'; g.lineWidth = 3; g.beginPath(); g.arc(W * 0.5, my, mr, Math.PI * 1.15, Math.PI * 1.85); g.stroke(); g.shadowBlur = 0;
+      craters.forEach(([x, y, r]) => { g.fillStyle = 'rgba(190,170,110,.35)'; g.beginPath(); g.ellipse(x * W, H * (0.68 + y), r, r * 0.38, 0, 0, 7); g.fill(); });
+      /* 둘: 통통 뛰며 웃기, 서로 기울이기 */ const sz = Math.min(W * 0.36, H * 0.3), base = H * 0.68;
+      ims.forEach((im, i) => { const sd = i ? 1 : -1, hop = Math.abs(Math.sin(t * 4.2 + i * 0.9)) * sz * 0.12, x = W * 0.5 + sd * sz * 0.48, y = base - sz * 0.92 - hop, rot = Math.sin(t * 4.2 + i) * 0.08 - sd * 0.1;
+        g.fillStyle = 'rgba(80,60,20,.25)'; g.beginPath(); g.ellipse(x, base - 4, sz * 0.32 * (1 - hop / sz), sz * 0.06, 0, 0, 7); g.fill();
+        g.save(); g.translate(x, y + sz * 0.5); g.rotate(rot); if (im.complete && im.naturalWidth) g.drawImage(im, -sz / 2, -sz / 2, sz, sz); else { g.fillStyle = i ? '#ff8fb0' : '#7fb0ff'; g.beginPath(); g.arc(0, 0, sz * 0.4, 0, 7); g.fill(); } g.restore();
+        const lt = (t * 1.2 + i * 0.6) % 2; if (lt < 1.2) { g.globalAlpha = Math.min(1, (1.2 - lt) * 2); g.fillStyle = '#fff'; g.font = `bold ${Math.round(sz * 0.14)}px sans-serif`; g.textAlign = 'center'; g.fillText(i ? '헤헤 💕' : '하하 😆', x + sd * sz * 0.22, y - sz * 0.02 - lt * 14); g.globalAlpha = 1; } });
+      if (Math.random() < 0.25) hearts.push({ x: W * (0.3 + Math.random() * 0.4), y: base - sz * 1.05, vy: 40 + Math.random() * 50, r: 8 + Math.random() * 10, t: 0, c: ['#ff5f86', '#ff8fb0', '#ffd36b'][Math.floor(Math.random() * 3)] });
+      for (let k = hearts.length - 1; k >= 0; k--) { const h = hearts[k]; h.t += 1 / 60; h.y -= h.vy / 60; g.globalAlpha = Math.max(0, 1 - h.t / 2.2); heart(h.x + Math.sin(h.t * 3 + k) * 10, h.y, h.r, h.c); if (h.t > 2.2) hearts.splice(k, 1); } g.globalAlpha = 1;
+      g.fillStyle = '#fff6d8'; g.textAlign = 'center'; g.font = `bold ${Math.round(Math.min(W, H) * 0.065)}px sans-serif`; g.fillText('🌕 달까지 날아왔어요!', W / 2, H * 0.3 + Math.sin(t * 2) * 4);
+      g.font = `${Math.round(Math.min(W, H) * 0.04)}px sans-serif`; g.fillStyle = 'rgba(255,246,216,.85)'; g.fillText('민성 ♥ 도경', W / 2, H * 0.3 + Math.min(W, H) * 0.07);
+      if (t > 2) { g.font = `${Math.round(Math.min(W, H) * 0.032)}px sans-serif`; g.fillStyle = 'rgba(110,90,50,.75)'; g.fillText('화면을 누르면 돌아가요', W / 2, H * 0.94); }
+      if (fl > 0) { g.fillStyle = `rgba(255,255,255,${fl})`; g.fillRect(0, 0, W, H); }
+      if (!done) raf = requestAnimationFrame(draw); };
+    raf = requestAnimationFrame(draw); }
   function neolTap() { const N = NEWY.neol; if (!meA.neol || !N) return;
     if (!N.active) { say(meA, '반대편에 누가 올라와야 뛸 수 있어요 🙂', 2); return; }
     const me = meA.neol, land = N.down === me && N.u < 0.26 ? N.hi : N.down === -me && N.u > 0.84 ? N.hi + 1 : null;
-    if (land !== null && NS.okHi !== land) { NS.okHi = land; meA.neolPow = Math.min(5, (meA.neolPow | 0) + 1); lastSent = ''; if (o.sfx) o.sfx(meA.neolPow >= 4 ? 'top' : 'ding'); say(meA, meA.neolPow >= 5 ? '최고 높이! 🌤' : ['영차!', '좋아!', '더 높이~!', '쿵!'][meA.neolPow % 4], 0.9); if (o.neolHit) o.neolHit(meA.neolPow); }
+    if (land !== null && NS.okHi !== land) { NS.okHi = land; meA.neolPow = Math.min(5, (meA.neolPow | 0) + 1); lastSent = ''; if (o.sfx) o.sfx(meA.neolPow >= 4 ? 'top' : 'ding'); say(meA, ['영차!', '좋아!', '더 높이~!', '쿵!'][meA.neolPow % 4], 0.9); if (o.neolHit) o.neolHit(meA.neolPow); }
     else if (land === null) { meA.neolPow = Math.max(0, (meA.neolPow | 0) - 1); lastSent = ''; if (o.sfx) o.sfx('oops'); say(meA, '삐끗! 😵', 0.9); } }
   function seat(key) {
     if (!key) { if (meA.seat) { const S = SEATS[meA.seat]; meA.pos.set(S.stand[0], 0, S.stand[1]); meA.tgt.copy(meA.pos); meA.hasTgt = false; } meA.sit = false; meA.seat = null; lastSent = ''; return true; }
@@ -2521,7 +2558,7 @@ window.makeWorld = function (o) {
         if (room > 4.5) want.set(pv.x + v.x * tm, Math.max(pv.y + v.y * tm, F[f] + 2.2), pv.z + v.z * tm);
         else { balFP = room < 3; want.set(pv.x + v.x * tm, F[f] + 2.35, pv.z + v.z * tm); lookT = new T.Vector3(want.x - v.x / hl * 12, F[f] + 0.4, want.z - v.z / hl * 12); } } }
     if (meA.neol && NEWY.neol && NEWY.neol.active && !SS) {   /* 널뛰기: 높이 뛸수록 카메라가 물러나며 위까지 보여줌 */
-      const Hm = Math.max(...neolRiders().map(a => NEOLH[a.neolPow | 0] || 0)); NS.camH = (NS.camH || 0) + (Hm - (NS.camH || 0)) * Math.min(1, dt * 1.5);
+      const Hm = Math.max(...neolRiders().map(a => NEOLH[a.neolPow | 0] || 0)); NS.camH = (NS.camH || 0) + (Math.min(18, Hm) - (NS.camH || 0)) * Math.min(1, dt * 1.5);
       if (NS.camH > 1.3) { const pv = new T.Vector3(meA.pos.x, 1.2, meA.pos.z), k = 1 + NS.camH / 14; want.sub(pv).multiplyScalar(k).add(pv); want.y += NS.camH * 0.35; lookT.y += NS.camH * 0.5; } }
     let swCam = null;
     if (SWS && NEWY.sw) { if (SWS.ph === 'swing') { const phi = swMe().phi, P = swSeatPos(phi), eye = new T.Vector3(P.x, P.y + 0.95, P.z - 0.12);   /* 그네 탄 눈높이: 바다 쪽 */
@@ -2582,7 +2619,7 @@ window.makeWorld = function (o) {
     water() { waterT = performance.now() / 1000; },
     setPic,
     setKind(k) { k = k === 'f' ? 'f' : k === 'g' ? 'g' : 'm'; if (meA.kind === k) return; meA = swapKind(meA, k); meA.tag.classList.add('me'); lastSent = ''; },
-    neolOn, neolTap, neolOff, swingOn, swingRelease, swingState() { return SWS && SWS.ph === 'swing' ? swMe() : null; }, swingPump,
+    neolOn, neolTap, neolOff, moonScene, swingOn, swingRelease, swingState() { return SWS && SWS.ph === 'swing' ? swMe() : null; }, swingPump,
     setOutfit(ot) { if (ot === 'santa') ot = 'hanbok'; if (!OUTS.includes(ot) || meA.outfit === ot) return; meA = swapKind(meA, meA.kind, ot); meA.tag.classList.add('me'); lastSent = ''; },
     outfit() { return meA.outfit; },
     welcome() { meA.floor = 0; meA.pos.set((Math.random() - 0.5) * 3, 0, 11); meA.tgt.copy(meA.pos); snapCam = true; callDog(meA); },
