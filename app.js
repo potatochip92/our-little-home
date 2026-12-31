@@ -62,6 +62,7 @@ $('#near').addEventListener('click', () => {
   const k = zone.k;
   if (k === 'board') openBoard(null);
   else if (k === 'tree') water();
+  else if (k === 'giftbox') openGiftBox();
   else if (k === 'shop') { if (isGuest()) { toast('하트 교환소는 민성·도경만 쓸 수 있어요'); return; } openShop(); }
   else if (k === 'rhythm') { if (window.openRhythm) window.openRhythm(); }
   else if (k === 'desk') { if (isGuest()) { if (window.openNono) window.openNono(); } else openSheet('#deskp'); }
@@ -708,7 +709,8 @@ function titleCelebrate(T0) { const T = T0 || TITLES[0];
     @keyframes tcShine{to{background-position:-200% 0}}
     .tcel.out{animation:tcIn .4s reverse forwards}`; document.head.appendChild(st); }
   const d = document.createElement('div'); d.className = 'tcel'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', '칭호 획득: ' + T.name);
-  d.innerHTML = '<div class="rays"></div><canvas></canvas><div class="card"><div class="ham">' + T.e + '</div><div class="lab">칭호 획득</div><div class="ttl">' + T.name + '</div><div class="sub">' + (T.hid ? '🤫 숨겨진 칭호를 찾았어요!<br>(' + T.desc + ')' : T.desc + ' ' + T.n + '번 달성!') + '<br>이제 이름 옆에 ' + T.e + '가 붙어요</div></div>';
+  const sub = T.sub || ((T.hid ? '🤫 숨겨진 칭호를 찾았어요!<br>(' + T.desc + ')' : T.desc + ' ' + T.n + '번 달성!') + '<br>이제 이름 옆에 ' + T.e + '가 붙어요');
+  d.innerHTML = '<div class="rays"></div><canvas></canvas><div class="card"><div class="ham">' + T.e + '</div><div class="lab">' + (T.lab || '칭호 획득') + '</div><div class="ttl">' + T.name + '</div><div class="sub">' + sub + '</div></div>';
   document.body.appendChild(d);
   const cv = d.querySelector('canvas'), g = cv.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1), W = innerWidth, H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; g.scale(dpr, dpr);
   const COL = ['#f2c14e', '#e0a23a', '#c8506a', '#ff8fa8', '#7ec8ff', '#8fdc8f', '#ffffff'], P = [];
@@ -764,7 +766,7 @@ function rainNow() { const now = new Date(), t = now.getTime(); let lv = 0;
   return window.__rain != null ? window.__rain : lv; }
 setInterval(() => { if (W3 && W3.setRain) W3.setRain(rainNow()); }, 5000); setTimeout(() => { if (W3 && W3.setRain) W3.setRain(rainNow()); }, 1500);
 var goldOtherK = null, spOther = null;
-function applyHearts() { if (!W3 || !W3.setRipe || typeof HP_ID === 'undefined') return;
+function applyHearts() { if (!W3 || !W3.setRipe || typeof HP_ID === 'undefined') return; applyGiftBox();
   if (PEOPLE[me]) { const ok = slotOf(otherP()); const lastAt = Math.max(0, ...Object.values(replies[HP_ID] || {}).filter(v => v.by === otherP()).map(v => +v.at || 0)); if (goldOtherK !== null && ok > goldOtherK && Date.now() - lastAt < 120000) { const c = hpOf(otherP()).c; toast(`💛 ${nm(otherP())}이 황금하트${c ? ' ' + c + '개' : ''}를 먼저 땄어요!`); } goldOtherK = ok; } const left = ripeLeft(); W3.setRipe(PEOPLE[me] ? ripeIdx(left) : []); if (W3.setPouch) W3.setPouch(PEOPLE[me] ? hpOf(me).n : 0);
   if (PEOPLE[me]) { const so = hpOf(otherP()).sp === SPECIAL.id; if (spOther === false && so && Object.values(replies[HP_ID] || {}).some(v => v.by === otherP() && Date.now() - (+v.at || 0) < 120000)) toast(`🌟 ${nm(otherP())}이 특별 황금하트 ${SPECIAL.n}개를 먼저 땄어요!`); spOther = so; }
   const b = $('#tharvest'); if (b) { b.hidden = !PEOPLE[me]; b.disabled = !left; const H0 = W3 && W3.heartCount ? W3.heartCount() : 0, js = goldSlot();
@@ -791,6 +793,17 @@ setInterval(() => { if (dayKey() !== hpDay) { hpDay = dayKey(); goldSeen = -1; }
 async function saveHp(o) { const old = Object.entries(replies[HP_ID] || {}).filter(([, v]) => v.by === me).map(([rid]) => rid);
   await ready; await set(push(ref(dbx, P.replies + '/' + HP_ID)), { text: JSON.stringify(o), by: me, at: serverTimestamp() }); old.forEach(rid => remove(ref(dbx, P.replies + '/' + HP_ID + '/' + rid)).catch(() => {})); }
 var harvesting = false;
+/* 특별 선물: 민성이 도경에게 주는 감사 황금하트 100개 (마당 가운데 선물 상자, 도경만 열 수 있음) */
+var GIFTBOX = { id: 'gb20261231', to: 'dokyung', n: 100 };
+var giftOpened = null;
+function applyGiftBox() { if (!W3 || !W3.setGiftBox || !repliesReady) return; const done = hpOf(GIFTBOX.to).gb === GIFTBOX.id;
+  if (giftOpened === false && done && me !== GIFTBOX.to && PEOPLE[me]) toast(`🎁 ${nm(GIFTBOX.to)}이 선물을 열었어요! 황금하트 ${GIFTBOX.n}개 💛`);
+  giftOpened = done; W3.setGiftBox(!done && !isGuest(), me === GIFTBOX.to ? '🎁 민성이가 준 특별 선물 열어보기' : '🎁 도경을 위한 특별 선물'); }
+async function openGiftBox() { if (me !== GIFTBOX.to) { toast(`💛 ${nm(GIFTBOX.to)}을 위한 선물이에요. ${nm(GIFTBOX.to)}만 열 수 있어요`); return; }
+  const s = hpOf(me); if (s.gb === GIFTBOX.id || harvesting || !dbx) return; harvesting = true;
+  try { await saveHp({ ...s, n: (s.n || 0) + GIFTBOX.n, gb: GIFTBOX.id }); if (W3) W3.setGiftBox(false);
+    titleCelebrate({ e: '💛', name: '특별 감사 황금하트', lab: '민성이가 준 선물', sub: `고마운 마음을 담아 황금하트 ${GIFTBOX.n}개를 선물해요 🎁<br>주머니 ${(s.n || 0) + GIFTBOX.n} / ${GOAL}` }); }
+  catch (e) { toast('선물을 열지 못했어요. 잠시 뒤 다시 해 주세요'); } finally { harvesting = false; } }
 $('#tharvest').addEventListener('click', async () => { let left = ripeLeft(); if (!left || harvesting || !dbx) return; harvesting = true;
   const s = hpOf(me), today = dayKey(), sp = specialOpen(); if (sp) left = SPECIAL.n;
   const o = sp ? { n: s.n + left, d: s.d, k: s.k, v: s.v, c: left, sp: SPECIAL.id } : { n: s.n + left, d: today, k: goldSlot(), v: 3, c: left, g: [...pickLog(me), [goldSlot(), left, Date.now()]].slice(-PICKS) }; if (!sp && s.sp) o.sp = s.sp; if (sp && Array.isArray(s.g)) o.g = s.g;

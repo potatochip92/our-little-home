@@ -1059,6 +1059,21 @@ window.makeWorld = function (o) {
   const heartShape = new T.Shape(); heartShape.moveTo(0, -0.5); heartShape.bezierCurveTo(-0.9, 0.1, -0.5, 0.8, 0, 0.35); heartShape.bezierCurveTo(0.5, 0.8, 0.9, 0.1, 0, -0.5);
   /* 통통한 3D 하트 (두께 + 둥근 모서리), 가운데 정렬 */
   const heartGeo = new T.ExtrudeGeometry(heartShape, { depth: 0.22, bevelEnabled: true, bevelThickness: 0.2, bevelSize: 0.16, bevelSegments: 8, curveSegments: 20 }); heartGeo.center();
+  /* 특별 선물 상자 (마당 가운데): 도경을 위한 황금하트 100개 — 열면 사라짐 */
+  const GIFTB = { g: new T.Group(), on: false, hearts: [] };
+  { const g = GIFTB.g; g.position.set(0, 0, 5.2); g.visible = false; sc.add(g);
+    const RED = new T.MeshStandardMaterial({ color: 0xc9455f, roughness: 0.55 }), GOLD = new T.MeshStandardMaterial({ color: 0xf2c14e, emissive: 0x6a4a08, metalness: 0.5, roughness: 0.3 });
+    box(1.1, 0.85, 1.1, RED, 0, 0.425, 0, g); box(1.2, 0.2, 1.2, RED, 0, 0.95, 0, g);
+    box(0.18, 0.87, 1.12, GOLD, 0, 0.435, 0, g); box(1.12, 0.87, 0.18, GOLD, 0, 0.435, 0, g); box(0.2, 0.22, 1.22, GOLD, 0, 0.95, 0, g); box(1.22, 0.22, 0.2, GOLD, 0, 0.95, 0, g);
+    [-1, 1].forEach(sd => { const lp = add(new T.TorusGeometry(0.2, 0.06, 10, 24), GOLD, sd * 0.2, 1.2, 0, g); lp.rotation.set(0, 0, sd * 0.5); lp.scale.set(1, 0.7, 1); });
+    add(new T.SphereGeometry(0.09, 14, 10), GOLD, 0, 1.12, 0, g);
+    const HG = new T.MeshStandardMaterial({ color: 0xffcf3a, emissive: 0xb07a10, emissiveIntensity: 0.9, metalness: 0.4, roughness: 0.25 });
+    const big = add(heartGeo, HG, 0, 2.0, 0, g); big.scale.setScalar(0.55); GIFTB.big = big;
+    for (let i = 0; i < 8; i++) { const h = add(heartGeo, HG, 0, 1.6, 0, g); h.scale.setScalar(0.16); GIFTB.hearts.push(h); }
+    plate('도경에게 💛 100', 0, 0.45, 0.62, 0, g);
+    const gl = new T.PointLight(0xffd36b, 0.9, 5); gl.position.set(0, 1.8, 0); g.add(gl); }
+  function giftTick(t) { if (!GIFTB.on) return; GIFTB.big.rotation.y = t * 1.6; GIFTB.big.position.y = 2.0 + Math.sin(t * 2.2) * 0.12;
+    GIFTB.hearts.forEach((h, i) => { const a = t * 0.9 + i * Math.PI / 4; h.position.set(Math.cos(a) * 0.95, 1.35 + Math.sin(t * 2 + i) * 0.25, Math.sin(a) * 0.95); h.rotation.y = -a; }); }
   const heartShine = new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55 });
   const signG = new T.Group(); lt.add(signG);
   box(0.06, 0.9, 0.06, WOOD, 1.1, 0.45, 0.6, signG);
@@ -1350,7 +1365,8 @@ window.makeWorld = function (o) {
     { k: 'bath', f: 0, x: -7.85, z: -13.7, r: 0.75, label: '욕조에 들어가기' },
     { k: 'closet', f: 1, x: 6.25, z: -14.2, r: 0.9, label: '옷 갈아입기' },
     { k: 'feed', f: 0, x: BOWL.x + 0.5, z: BOWL.z + 0.9, r: 1.3, label: '크리스피 밥 주기 🦴' },
-    { k: 'catshot', f: 0, x: CATSPOT.x, z: CATSPOT.z, r: 2.2, label: '거대 고양이와 기념샷 찍기 📸' }
+    { k: 'catshot', f: 0, x: CATSPOT.x, z: CATSPOT.z, r: 2.2, label: '거대 고양이와 기념샷 찍기 📸' },
+    { k: 'giftbox', f: 0, x: 0, z: 6.6, r: 2.0, label: '🎁 특별 선물 열어보기', hidden: true }
   ];
   const EXTRA = { firelight: { k: 'firelight', label: '🔥 파이어스틱으로 불 붙이기' }, standup: { k: 'standup', label: '일어나기' }, dog: { k: 'dog', label: '크리스피 쓰다듬기 🐶' }, getup: { k: 'getup', label: '침대에서 일어나기' }, getout: { k: 'getout', label: '욕조에서 나오기' }, cuddle: { k: 'cuddle', label: '껴안기 ♥' } };
 
@@ -2274,6 +2290,7 @@ window.makeWorld = function (o) {
     if (!inside && hearts.length && Math.abs(meA.pos.x) < 200) hearts.forEach(h => { const s0 = h.userData.s0 || (h.userData.s0 = h.scale.x); h.scale.setScalar(s0 * (1 + 0.06 * Math.sin(t * 2.4 + h.userData.ph))); h.lookAt(cam.position); h.rotateZ(Math.sin(h.userData.ph * 10.1) * 0.3 + Math.sin(t * 1.3 + h.userData.ph) * 0.08); });   /* 하트가 늘 카메라 쪽을 보며 살랑 */ if (t - ddT > 30) { ddT = t; drawDday(); }
     if (BREW.t >= 0) { const bt = performance.now() / 1000 - BREW.t; BREW.steam.forEach(p => { const q = (bt * 0.6 + p.userData.ph) % 1; p.position.set(Math.sin(q * 9 + p.userData.ph * 20) * 0.05, q * 0.5, 0.05); p.scale.setScalar(0.6 + q); p.material.opacity = 0.8 * (1 - q); });
       if (bt > 2.6) { BREW.t = -1; BREW.g.visible = false; act('drink', 'latte'); } }
+    giftTick(t);
     if (FIRE.lit && performance.now() - FIRE.litAt > 60 * 60 * 1000) setFire(false);
     if (FIRE.lit && Math.abs(meA.pos.x - FIRE.x) < 40) { FIRE.flames.forEach(f => { const u = f.userData, k = 0.8 + 0.25 * Math.sin(t * 9 + u.ph) + 0.12 * Math.sin(t * 23 + u.ph * 2); f.scale.set(1 + 0.08 * Math.sin(t * 13 + u.ph), k, 1 + 0.08 * Math.cos(t * 11 + u.ph)); f.position.y = 0.25 + u.h * k / 2; f.position.x = u.x + 0.03 * Math.sin(t * 7 + u.ph); });
       FIRE.sparks.forEach(sp => { const p = (t * 0.45 + sp.userData.ph) % 1; sp.position.set(Math.sin(sp.userData.ph * 40 + t) * 0.25 * p, 0.4 + p * 2.2, Math.cos(sp.userData.ph * 30 + t) * 0.25 * p); sp.material.opacity = 1 - p; });
@@ -2379,6 +2396,7 @@ window.makeWorld = function (o) {
 
   return {
     typhoon(start, dur) { TY.start = start || 0; if (dur) TY.dur = dur; }, onTyHit(fn) { TY.hitCb = fn; }, setDamage, setFaint, tyPos: () => TY.start ? tyPos(Math.max(0, Math.min(1, (Date.now() - TY.start) / (TY.dur * 1000)))) : null,
+    setGiftBox(on, label) { GIFTB.on = !!on; GIFTB.g.visible = !!on; const z = ZONES.find(x => x.k === 'giftbox'); if (z) { z.hidden = !on; if (label) z.label = label; } nearK = '__'; },
     peers, board, marks, setRipe, harvestFx, setPouch, heartCount: () => hearts.length, menu(t) { drawMenu(t); }, brew, fireLit: () => FIRE.lit, lightFire() { act('light'); }, fireSince(at) { const ago = Date.now() - at; if (ago >= 0 && ago < 60 * 60 * 1000) { if (!FIRE.lit) setFire(true); FIRE.litAt = performance.now() - ago; } }, act, sit, seat, travel, setRun(v) { runOn = !!v; }, photoPose(where) { if (where === 'cat') { const c = catCam(); meA.hasTgt = false; meA.tgt.copy(meA.pos); meA.rot = Math.atan2(c.cam.x - meA.pos.x, c.cam.z - meA.pos.z); return; } if (onBeachX(meA.pos.z) && Math.hypot(meA.pos.x - (BEACH.BX - 28), meA.pos.z + 36) < 4) { meA.hasTgt = false; meA.tgt.copy(meA.pos); meA.rot = 0; } }, photo(where) { const sp = cam.position.clone(), sq = cam.quaternion.clone(), sf = cam.fov; if (where === 'cat') { const c = catCam(); cam.position.copy(c.cam); cam.fov = 55; cam.updateProjectionMatrix(); cam.lookAt(c.look); } else if (onBeachX(meA.pos.z) && BEACH && Math.hypot(meA.pos.x - (BEACH.BX - 28), meA.pos.z + 36) < 4) { cam.position.set(BEACH.BX - 28, 1.75, -32.0); cam.fov = 62; cam.updateProjectionMatrix(); cam.lookAt(BEACH.BX - 28, 1.55, -37); } r.render(sc, cam); const u = r.domElement.toDataURL('image/jpeg', 0.92); cam.position.copy(sp); cam.quaternion.copy(sq); cam.fov = sf; cam.updateProjectionMatrix(); return u; }, onBeach() { return onBeachX(meA.pos.z); }, go, setTree, lie, pet, scope, bath, cuddle, chat,
     water() { waterT = performance.now() / 1000; },
     setPic,
