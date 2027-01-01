@@ -937,7 +937,6 @@ window.makeWorld = function (o) {
     const arch = add(new T.TorusGeometry(1.75, 0.09, 8, 28, Math.PI), AW, 0, 2.7, 16.5); arch.scale.y = 0.45;
     { const c = canTex(320, 80, (g, w, h) => { g.fillStyle = '#fff6e4'; g.fillRect(0, 0, w, h); g.strokeStyle = '#a8734a'; g.lineWidth = 6; g.strokeRect(3, 3, w - 6, h - 6); g.fillStyle = '#b04a5a'; g.font = 'bold 36px "Gowun Dodum", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('행복한 우리집 ♥', w / 2, h / 2 + 2); });
       add(new T.PlaneGeometry(2.2, 0.55), new T.MeshBasicMaterial({ map: c }), 0, 3.15, 16.44); add(new T.PlaneGeometry(2.2, 0.55), new T.MeshBasicMaterial({ map: c }), 0, 3.15, 16.4).rotation.y = Math.PI; box(2.24, 0.59, 0.03, M(0xa8734a), 0, 3.15, 16.42); [-0.8, 0.8].forEach(x => box(0.03, 0.4, 0.03, AW, x, 3.0, 16.45)); }
-    for (let k = 0; k < 9; k++) { const a = Math.PI * (k + 0.5) / 9; add(new T.SphereGeometry(0.08, 8, 6), FM([0x4f8f55, 0x3f7f4a][k % 2]), Math.cos(a) * 1.75, 2.7 + Math.sin(a) * 0.79, 16.5); if (k % 2) add(new T.SphereGeometry(0.05, 8, 6), M([0xff8fa6, 0xffd36b, 0xffffff][k % 3]), Math.cos(a) * 1.75, 2.75 + Math.sin(a) * 0.79, 16.58); }
     { const mb = new T.Group(); mb.position.set(2.6, 0, 15.6); mb.rotation.y = Math.PI; sc.add(mb); box(0.08, 1.0, 0.08, M(0x6b4a33), 0, 0.5, 0, mb);
       const bx2 = rbox(0.34, 0.3, 0.5, 0.1, M(0xd8344a), 0, 1.12, 0, mb); add(new T.CylinderGeometry(0.17, 0.17, 0.5, 16, 1, false, 0, Math.PI), M(0xd8344a), 0, 1.25, 0, mb).rotation.x = Math.PI / 2;
       box(0.03, 0.22, 0.04, M(0xffd36b), 0.19, 1.3, 0.1, mb); box(0.1, 0.03, 0.04, M(0xffd36b), 0.24, 1.4, 0.1, mb); box(0.26, 0.2, 0.01, M(0xb02a3a), 0, 1.15, 0.255, mb); }
@@ -982,15 +981,32 @@ window.makeWorld = function (o) {
       for (let k = 0; k < 40; k++) { const a = k * 2.4, r = 0.06 + (k % 3) * 0.05, h = add(jgeo, jm, Math.cos(a) * r, 0.05 + Math.floor(k / 5) * 0.07, Math.sin(a) * r, jg); h.scale.setScalar(0.07); h.rotation.set(k, k * 2, 0); h.visible = false; SHOP.jar.push(h); } }
     for (let k = 0; k < 10; k++) add(new T.SphereGeometry(0.05, 6, 4), M([0xfff1c8, 0xff9fb8][k % 2], [0xffd48a, 0xff7090][k % 2], 0.9), -1.25 + k * 0.28, 2.32 - Math.sin(k / 9 * Math.PI) * 0.12, 1.05, SG); }
   function setPouch(n) { const k = Math.min(SHOP.jar.length, Math.ceil(SHOP.jar.length * Math.min(1, n / 500))); SHOP.jar.forEach((h, i) => { h.visible = i < k; }); }
-  /* 대문 장미 아치: 흰 아치와 문기둥을 덩굴이 감고, 빨강·분홍 장미가 핌 */
-  { const LV = FMc(0x2f5f38), LV2 = FMc(0x3f7f48), vine = add(new T.TorusGeometry(1.75, 0.07, 6, 36, Math.PI), LV, 0, 2.7, 16.5); vine.scale.y = 0.45;
-    const RS = [], LF = [], put = (x, y, z) => { RS.push([x, y, z]); for (let k = 0; k < 3; k++) LF.push([x + (Math.random() - 0.5) * 0.3, y + (Math.random() - 0.5) * 0.3, z + (Math.random() - 0.5) * 0.3]); };
-    for (let k = 0; k <= 44; k++) { const a = Math.PI * k / 44; put(Math.cos(a) * 1.75 + (Math.random() - 0.5) * 0.12, 2.7 + Math.sin(a) * 1.75 * 0.45 + (Math.random() - 0.5) * 0.12, 16.5 + (k % 2 ? 0.16 : -0.16)); }
-    [-1.75, 1.75].forEach(x => { for (let y = 0.35; y < 2.65; y += 0.26) put(x + (Math.random() - 0.5) * 0.3, y, 16.5 + (Math.random() < 0.5 ? 0.2 : -0.2)); add(new T.CylinderGeometry(0.2, 0.2, 2.5, 8, 1, true), LV2, x, 1.35, 16.5).scale.set(1, 1, 1); });
-    const rg = new T.DodecahedronGeometry(0.07, 1), lg = new T.SphereGeometry(0.08, 6, 4), m4 = new T.Matrix4();
-    [[0xd8344a, 0], [0xff8fa6, 1], [0xb81d3a, 2]].forEach(([c, j]) => { const pts = RS.filter((_, i) => i % 3 === j), im = new T.InstancedMesh(rg, new T.MeshStandardMaterial({ color: c, roughness: 0.6 }), pts.length); pts.forEach((p, i) => { m4.makeScale(1, 0.85, 1).setPosition(p[0], p[1], p[2]); im.setMatrixAt(i, m4); }); sc.add(im); });
-    const il = new T.InstancedMesh(lg, LV2, LF.length); LF.forEach((p, i) => { m4.makeScale(1.3, 0.45, 0.8).setPosition(p[0], p[1], p[2]); il.setMatrixAt(i, m4); }); sc.add(il);
-    for (let k = 0; k < 10; k++) add(new T.SphereGeometry(0.03, 6, 4), M(0xffffff), Math.cos(k) * 1.6, 2.7 + Math.abs(Math.sin(k)) * 0.7, 16.5 + (k % 2 ? 0.2 : -0.2)); }
+  /* 대문 장미 아치: 가는 덩굴이 아치와 문기둥을 나선으로 감고, 잎은 얇은 잎 모양, 장미는 몇 송이만 모아서 */
+  { const VN = M(0x3d6b3f), LEAF = new T.MeshStandardMaterial({ color: 0x4f8a52, roughness: 0.7, side: T.DoubleSide }), LEAF2 = new T.MeshStandardMaterial({ color: 0x3f7a46, roughness: 0.7, side: T.DoubleSide });
+    let rs = 11; const R = () => ((rs = (rs * 9301 + 49297) % 233280) / 233280);
+    const curves = [];
+    /* 아치 위 나선 */ { const pts = []; for (let k = 0; k <= 160; k++) { const u = k / 160, a = Math.PI * u, w = u * Math.PI * 12, n = new T.Vector3(Math.cos(a), Math.sin(a) * 0.45, 0).normalize();
+        pts.push(new T.Vector3(Math.cos(a) * 1.75, 2.7 + Math.sin(a) * 0.79, 16.5).addScaledVector(n, Math.cos(w) * 0.12).add(new T.Vector3(0, 0, Math.sin(w) * 0.12))); } curves.push(new T.CatmullRomCurve3(pts)); }
+    /* 문기둥 나선 */ [-1.75, 1.75].forEach((x, si) => { const pts = []; for (let k = 0; k <= 60; k++) { const y = 0.05 + k / 60 * 2.62, w = y * 4.2 + si * 1.5; pts.push(new T.Vector3(x + Math.cos(w) * 0.21, y, 16.5 + Math.sin(w) * 0.21)); } curves.push(new T.CatmullRomCurve3(pts)); });
+    curves.forEach(c => add(new T.TubeGeometry(c, 160, 0.018, 5, false), VN, 0, 0, 0));
+    /* 잎: 끝이 뾰족한 얇은 잎, 덩굴을 따라 드문드문 */
+    const ls = new T.Shape(); ls.moveTo(0, 0); ls.quadraticCurveTo(0.055, 0.06, 0, 0.15); ls.quadraticCurveTo(-0.055, 0.06, 0, 0); const lg = new T.ShapeGeometry(ls, 6);
+    const LFs = [], m4 = new T.Matrix4(), q = new T.Quaternion(), e3 = new T.Euler(), sv = new T.Vector3();
+    curves.forEach((c, ci) => { const n = ci ? 34 : 70; for (let k = 0; k < n; k++) { const u = (k + R() * 0.6) / n, p = c.getPointAt(Math.min(1, u)); e3.set(R() * 6.28, R() * 6.28, R() * 6.28); q.setFromEuler(e3); const sc2 = 0.8 + R() * 0.5; m4.compose(p, q, sv.set(sc2, sc2, sc2)); LFs.push(m4.clone()); } });
+    [LEAF, LEAF2].forEach((mt, j) => { const mine = LFs.filter((_, i) => i % 2 === j), im = new T.InstancedMesh(lg, mt, mine.length); mine.forEach((m, i) => im.setMatrixAt(i, m)); sc.add(im); });
+    /* 장미: 물결 꽃잎 컵 + 안쪽 봉오리, 포인트 자리에만 몇 송이 */
+    const cup = (() => { const pts = []; for (let k = 0; k <= 8; k++) { const u = k / 8; pts.push(new T.Vector2(0.02 + 0.07 * Math.sin(u * Math.PI * 0.55), u * 0.07)); } const g = new T.LatheGeometry(pts, 20), P = g.attributes.position;
+      for (let k = 0; k < P.count; k++) { const x = P.getX(k), z = P.getZ(k), y = P.getY(k), th = Math.atan2(z, x), f = 1 + 0.18 * Math.sin(th * 5) * (y / 0.07); P.setXYZ(k, x * f, y + 0.012 * Math.cos(th * 5) * (y / 0.07), z * f); } g.computeVertexNormals(); return g; })();
+    const bud = new T.SphereGeometry(0.04, 10, 8);
+    const spots = [[0, 1], [0.08, 1], [-0.08, 1], [0.3, 1], [-0.3, 1], [0.62, 1], [-0.62, 1]].map(([v]) => { const a = Math.PI * (0.5 + v * 0.5), side = v * 7 % 2 > 0.5 ? 1 : -1; return [Math.cos(a) * 1.75, 2.7 + Math.sin(a) * 0.79 + 0.05, 16.5 + 0.15 * (Math.abs(v) < 0.05 ? 1 : (v > 0 ? 1 : -1)) ]; });
+    [-1.75, 1.75].forEach(x => { spots.push([x + 0.2, 2.35, 16.66], [x - 0.15, 1.6, 16.68], [x + 0.1, 0.9, 16.3]); });
+    spots.push([0.12, 3.52, 16.35], [-0.1, 3.5, 16.62]);
+    const RC = [[0xf49ab0, 0xe07090], [0xfff0e2, 0xf0c8b0], [0xe86a7a, 0xc04658]];
+    RC.forEach(([c1, c2], j) => { const mine = spots.filter((_, i) => i % 3 === j), cm = new T.InstancedMesh(cup, new T.MeshStandardMaterial({ color: c1, roughness: 0.55, side: T.DoubleSide }), mine.length), bm = new T.InstancedMesh(bud, new T.MeshStandardMaterial({ color: c2, roughness: 0.6 }), mine.length);
+      const ic = new T.InstancedMesh(cup, new T.MeshStandardMaterial({ color: new T.Color(c1).lerp(new T.Color(c2), 0.45), roughness: 0.55, side: T.DoubleSide }), mine.length);   /* 안쪽 꽃잎 한 겹 더 (겹장미) */
+      mine.forEach((p, i) => { const face = p[2] >= 16.5 ? 1 : -1; e3.set(face * Math.PI / 2 + (R() - 0.5) * 0.5, R() * 6.28, (R() - 0.5) * 0.5); q.setFromEuler(e3); const s2 = 1.1 + R() * 0.4; m4.compose(new T.Vector3(...p), q, sv.set(s2, s2, s2)); cm.setMatrixAt(i, m4);
+        const q2 = q.clone().multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), Math.PI / 5)), off1 = new T.Vector3(0, 0.018, 0).applyQuaternion(q).multiplyScalar(s2); m4.compose(new T.Vector3(...p).add(off1), q2, sv.set(s2 * 0.62, s2 * 0.75, s2 * 0.62)); ic.setMatrixAt(i, m4);
+        const off = new T.Vector3(0, 0.04, 0).applyQuaternion(q).multiplyScalar(s2); m4.compose(new T.Vector3(...p).add(off), q, sv.set(s2 * 0.55, s2 * 0.5, s2 * 0.55)); bm.setMatrixAt(i, m4); }); sc.add(cm); sc.add(ic); sc.add(bm); }); }
   /* 불멍존 (마당 왼쪽 앞): 돌 화로 + 장작 + 일렁이는 불꽃·불씨 + 캠핑의자 2개 */
   const FIRE = { flames: [], sparks: [], light: null, x: -10, z: 13.6, lit: false, litAt: 0, coal: null };
   { const FG = new T.Group(); FG.position.set(FIRE.x, 0, FIRE.z); OUTL.add(FG);
