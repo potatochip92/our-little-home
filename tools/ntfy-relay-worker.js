@@ -13,7 +13,8 @@ export default {
     const out = { topic: m.topic, title: String(m.title || '').slice(0, 80), message: String(m.message || '').slice(0, 300),
       tags: Array.isArray(m.tags) ? m.tags.slice(0, 4).map(String) : [], priority: Math.min(5, Math.max(1, +m.priority || 3)),
       click: typeof m.click === 'string' && m.click.startsWith(ALLOW_ORIGIN) ? m.click : undefined };
-    const r = await fetch('https://ntfy.sh/', { method: 'POST', body: JSON.stringify(out) });
-    return new Response(r.ok ? 'ok' : 'ntfy ' + r.status, { status: r.ok ? 200 : 502, headers: cors });
+    let r, txt = '';
+    for (let i = 0; i < 2; i++) { r = await fetch('https://ntfy.sh/', { method: 'POST', headers: { 'Content-Type': 'application/json', 'User-Agent': 'olh-relay/1.1' }, body: JSON.stringify(out) }); if (r.ok) break; txt = (await r.text().catch(() => '')).slice(0, 60); if (r.status < 500) break; await new Promise(res => setTimeout(res, 800)); }
+    return new Response(r.ok ? 'ok' : 'ntfy ' + r.status + (txt ? ' ' + txt : ''), { status: r.ok ? 200 : 502, headers: cors });   /* 실패하면 ntfy가 준 이유를 그대로 돌려줌 */
   }
 };

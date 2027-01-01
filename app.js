@@ -529,7 +529,7 @@ $('#callmsgs').addEventListener('click', async e => { const b = e.target.closest
   for (let i = 0; i < 3; i++) {   /* 한 번 실패해도 잠깐 쉬고 두 번 더 시도 */
     try { const r = await fetch(NTFY_URL, { method: 'POST', body, cache: 'no-store' });
       if (r.ok) { callLastT = Date.now(); cntAdd('h4'); closeSheet('#callp'); toast(`${nm(other)}이에게 보냈어요 📣`); b.disabled = false; return; }
-      why = r.status === 429 ? '알림 서버가 잠깐 막았어요 (너무 자주 보냄 · 429)' : `알림 서버 오류 (${r.status})`; if (r.status === 429) break;
+      const det = await r.text().catch(() => ''); why = r.status === 429 ? '알림 서버가 잠깐 막았어요 (너무 자주 보냄 · 429)' : `알림 서버 오류 (${r.status}${det ? ' · ' + det.slice(0, 40) : ''})`; if (r.status === 429) break;
     } catch (err) { why = navigator.onLine === false ? '인터넷이 끊겨 있어요' : '알림 중계 서버에 연결이 안 돼요'; break;
 }
     await new Promise(res => setTimeout(res, 1200 * (i + 1)));
