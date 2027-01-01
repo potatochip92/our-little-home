@@ -2056,58 +2056,110 @@ window.makeWorld = function (o) {
       if (meA.neol && down === -meA.neol && NS.okHi !== hi - 1 && meA.neolPow > 0) { meA.neolPow--; lastSent = ''; } }
     if (meA.neol === -down && H > 1.5 && u > 0.4 && NS.cheerHi !== hi) { NS.cheerHi = hi; say(meA, H >= NEOLTOP ? '최고 높이! 🌤' : ['꺄아~! 🎐', '하늘이 보여!', '우와 높다!'][hi % 3], 1.4); }
     if (meA.neol && H >= NEOLTOP && u > 0.42 && u < 0.6 && NS.moonHi !== hi && performance.now() - (NS.moonAt || -1e9) > 20000) { NS.moonHi = hi; NS.moonAt = performance.now(); moonScene(); } }
-  /* 달에 닿으면: 하얗게 번쩍 → 밤하늘, 달 위에서 민성·도경이 행복하게 웃는 짧은 장면 (누르면 닫힘) */
-  function moonScene() { if (document.getElementById('moonScene')) return; if (o.sfx) o.sfx('top');
-    const ov = document.createElement('div'); ov.id = 'moonScene'; ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#fff;opacity:0;transition:opacity .35s;cursor:pointer;touch-action:none';
-    const cv2 = document.createElement('canvas'); cv2.style.cssText = 'position:absolute;inset:0;width:100%;height:100%'; ov.appendChild(cv2); document.body.appendChild(ov);
-    const ims = ['char-minseong.png', 'char-dokyung.png'].map(src => { const im = new Image(); im.src = src; return im; });
-    const g = cv2.getContext('2d'), DPR = Math.min(2, devicePixelRatio || 1); let W0 = 0, H0 = 0;
-    const fit = () => { W0 = innerWidth; H0 = innerHeight; cv2.width = W0 * DPR; cv2.height = H0 * DPR; g.setTransform(DPR, 0, 0, DPR, 0, 0); }; fit(); addEventListener('resize', fit);
-    const stars = Array.from({ length: 140 }, () => [Math.random(), Math.random() * 0.75, Math.random() * 1.6 + 0.4, Math.random() * 6]);
-    const craters = Array.from({ length: 9 }, (_, i) => [(i + 0.5) / 9 + (Math.random() - 0.5) * 0.06, 0.08 + Math.random() * 0.12, 14 + Math.random() * 26]);
-    const hearts = []; let t0 = performance.now(), done = false, raf = 0, moonBeat = -1;
-    requestAnimationFrame(() => { ov.style.opacity = '1'; });
-    const close = () => { if (done) return; done = true; ov.style.opacity = '0'; setTimeout(() => { cancelAnimationFrame(raf); removeEventListener('resize', fit); ov.remove(); }, 400); };
-    ov.addEventListener('click', close); setTimeout(close, 9000);
-    const heart = (x, y, r, c) => { g.fillStyle = c; g.beginPath(); g.moveTo(x, y + r * 0.35); g.bezierCurveTo(x - r * 1.1, y - r * 0.4, x - r * 0.5, y - r * 1.1, x, y - r * 0.45); g.bezierCurveTo(x + r * 0.5, y - r * 1.1, x + r * 1.1, y - r * 0.4, x, y + r * 0.35); g.fill(); };
-    const draw = now => { const t = (now - t0) / 1000, W = W0, H = H0, fl = Math.max(0, 1 - t / 0.6);
-      const sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#0b1030'); sky.addColorStop(0.6, '#1d2a66'); sky.addColorStop(1, '#3a3f8a'); g.fillStyle = sky; g.fillRect(0, 0, W, H);
-      stars.forEach(([x, y, r, ph]) => { g.globalAlpha = 0.45 + 0.55 * Math.abs(Math.sin(t * 1.6 + ph)); g.fillStyle = '#fff'; g.beginPath(); g.arc(x * W, y * H, r, 0, 7); g.fill(); }); g.globalAlpha = 1;
-      /* 멀리 보이는 지구(우리 집) */ const ex = W * 0.82, ey = H * 0.16, er = Math.min(W, H) * 0.07; const eg = g.createRadialGradient(ex - er * 0.3, ey - er * 0.3, er * 0.2, ex, ey, er); eg.addColorStop(0, '#7fd0ff'); eg.addColorStop(1, '#2a6fc0'); g.fillStyle = eg; g.beginPath(); g.arc(ex, ey, er, 0, 7); g.fill();
-      g.fillStyle = '#5fbf6a'; g.beginPath(); g.ellipse(ex - er * 0.2, ey - er * 0.1, er * 0.38, er * 0.25, 0.4, 0, 7); g.fill(); g.beginPath(); g.ellipse(ex + er * 0.35, ey + er * 0.35, er * 0.25, er * 0.16, -0.3, 0, 7); g.fill();
-      /* 달 표면 (큰 원의 윗부분) */ const mr = Math.max(W, H) * 1.1, my = H * 0.66 + mr; const mg = g.createRadialGradient(W * 0.4, H * 0.62, 10, W * 0.5, my, mr); mg.addColorStop(0, '#fffbe6'); mg.addColorStop(1, '#e8d9a6'); g.fillStyle = mg; g.beginPath(); g.arc(W * 0.5, my, mr, 0, 7); g.fill();
-      g.shadowColor = 'rgba(255,240,180,.8)'; g.shadowBlur = 40; g.strokeStyle = 'rgba(255,248,210,.9)'; g.lineWidth = 3; g.beginPath(); g.arc(W * 0.5, my, mr, Math.PI * 1.15, Math.PI * 1.85); g.stroke(); g.shadowBlur = 0;
-      craters.forEach(([x, y, r]) => { g.fillStyle = 'rgba(190,170,110,.35)'; g.beginPath(); g.ellipse(x * W, H * (0.68 + y), r, r * 0.38, 0, 0, 7); g.fill(); });
-      /* 둘이 번갈아 떡메로 절구 속 떡을 쿵덕쿵 찧기 */ const sz = Math.min(W * 0.34, H * 0.28), base = H * 0.7, mx = W * 0.5, BEAT = 0.75;
-      const swing = ph => { const f = ((ph % 1) + 1) % 1; return f < 0.12 ? 0.18 - f / 0.12 * 0.05 : f < 0.65 ? 0.13 - (f - 0.12) / 0.53 * 1.5 : -1.37 + (f - 0.65) / 0.35 * 1.55; };   /* 0.18 = 내려친 각도, -1.6 = 번쩍 든 각도 */
-      const hitAge = i => { const f = ((t / BEAT - i * 0.5) % 1 + 1) % 1; return f; };
-      const beatN = Math.floor(t / BEAT * 2); if (beatN !== moonBeat) { moonBeat = beatN; if (t > 0.3 && o.sfx) o.sfx('thud'); }
-      /* 절구 */ const mw = sz * 0.62, mh = sz * 0.5, my2 = base - mh; g.fillStyle = 'rgba(80,60,20,.28)'; g.beginPath(); g.ellipse(mx, base, mw * 0.62, sz * 0.07, 0, 0, 7); g.fill();
-      const wg = g.createLinearGradient(mx - mw / 2, 0, mx + mw / 2, 0); wg.addColorStop(0, '#7a4a26'); wg.addColorStop(0.5, '#a8703e'); wg.addColorStop(1, '#6a3e1e'); g.fillStyle = wg;
-      g.beginPath(); g.moveTo(mx - mw / 2, my2); g.lineTo(mx + mw / 2, my2); g.lineTo(mx + mw * 0.36, base - mh * 0.35); g.lineTo(mx + mw * 0.42, base); g.lineTo(mx - mw * 0.42, base); g.lineTo(mx - mw * 0.36, base - mh * 0.35); g.closePath(); g.fill();
-      g.strokeStyle = '#5a3418'; g.lineWidth = 3; [0.25, 0.75].forEach(k => { g.beginPath(); g.moveTo(mx - mw * (0.5 - k * 0.14), my2 + mh * k * 0.65); g.lineTo(mx + mw * (0.5 - k * 0.14), my2 + mh * k * 0.65); g.stroke(); });
-      g.fillStyle = '#5a3418'; g.beginPath(); g.ellipse(mx, my2, mw / 2, mh * 0.13, 0, 0, 7); g.fill();
-      /* 떡: 맞을 때마다 납작해졌다 부풀기 */ const sq = Math.min(hitAge(0), hitAge(0.5 * 2) /* 둘 중 최근 */, ((t / BEAT + 0.5) % 1)), k2 = Math.exp(-Math.min(((t / BEAT) % 0.5) * 2, 1) * 4) ;
-      g.fillStyle = '#fffaf0'; g.beginPath(); g.ellipse(mx, my2 - mh * 0.04, mw * (0.4 + 0.07 * k2), mh * (0.22 - 0.09 * k2), 0, Math.PI, 0); g.fill(); g.strokeStyle = 'rgba(200,190,170,.7)'; g.lineWidth = 2; g.stroke();
-      ims.forEach((im, i) => { const sd = i ? 1 : -1, ph = t / BEAT - i * 0.5 + 0.12, ang = swing(ph), f = ((ph % 1) + 1) % 1, bob = f < 0.15 ? (0.15 - f) * sz * 0.25 : 0;
-        const cx = mx + sd * sz * 0.92, cy = base - sz * 0.62 + bob;
-        g.fillStyle = 'rgba(80,60,20,.25)'; g.beginPath(); g.ellipse(cx, base - 2, sz * 0.3, sz * 0.055, 0, 0, 7); g.fill();
-        g.save(); g.translate(cx, cy); g.rotate(sd * -0.06 + (f < 0.15 ? sd * 0.05 : 0)); if (im.complete && im.naturalWidth) g.drawImage(im, -sz / 2, -sz / 2, sz, sz); else { g.fillStyle = i ? '#ff8fb0' : '#7fb0ff'; g.beginPath(); g.arc(0, 0, sz * 0.4, 0, 7); g.fill(); } g.restore();
-        /* 떡메: 어깨에서 절구 쪽으로 휘두름 */ const px = cx - sd * sz * 0.36, py = cy + sz * 0.2, L = sz * 0.72, a = Math.PI / 2 + sd * (Math.PI / 2 - 0.25) * (ang < 0 ? 1 : 1) - sd * ang;
-        const hx = px - sd * Math.cos(ang) * L, hy = py + Math.sin(ang) * L * 0.95 - sz * 0.05;
-        g.strokeStyle = '#c89658'; g.lineWidth = Math.max(4, sz * 0.045); g.lineCap = 'round'; g.beginPath(); g.moveTo(px, py); g.lineTo(hx, hy); g.stroke();
-        g.save(); g.translate(hx, hy); g.rotate(Math.atan2(hy - py, hx - px) + Math.PI / 2); const hw = sz * 0.34, hh = sz * 0.17; const hg2 = g.createLinearGradient(-hw / 2, 0, hw / 2, 0); hg2.addColorStop(0, '#8a5630'); hg2.addColorStop(1, '#b87c44'); g.fillStyle = hg2;
-        g.beginPath(); g.roundRect ? g.roundRect(-hw / 2, -hh / 2, hw, hh, hh * 0.35) : g.rect(-hw / 2, -hh / 2, hw, hh); g.fill(); g.restore();
-        if (f < 0.35) { g.globalAlpha = 1 - f / 0.35; g.fillStyle = '#fff3c4'; g.font = `bold ${Math.round(sz * 0.2)}px sans-serif`; g.textAlign = 'center'; g.fillText(i ? '덕!' : '쿵!', mx + sd * sz * 0.25, my2 - sz * 0.25 - f * 40); g.globalAlpha = 1; }
-        const lt = (t * 0.9 + i * 0.7) % 2.4; if (lt < 1.3) { g.globalAlpha = Math.min(1, (1.3 - lt) * 2); g.fillStyle = '#fff'; g.font = `bold ${Math.round(sz * 0.12)}px sans-serif`; g.textAlign = 'center'; g.fillText(i ? '헤헤 💕' : '하하 😆', cx, cy - sz * 0.58 - lt * 12); g.globalAlpha = 1; } });
-      if (Math.random() < 0.12) hearts.push({ x: W * (0.3 + Math.random() * 0.4), y: base - sz * 1.2, vy: 40 + Math.random() * 50, r: 8 + Math.random() * 10, t: 0, c: ['#ff5f86', '#ff8fb0', '#ffd36b'][Math.floor(Math.random() * 3)] });
-      for (let k = hearts.length - 1; k >= 0; k--) { const h = hearts[k]; h.t += 1 / 60; h.y -= h.vy / 60; g.globalAlpha = Math.max(0, 1 - h.t / 2.2); heart(h.x + Math.sin(h.t * 3 + k) * 10, h.y, h.r, h.c); if (h.t > 2.2) hearts.splice(k, 1); } g.globalAlpha = 1;
-      g.fillStyle = '#fff6d8'; g.textAlign = 'center'; g.font = `bold ${Math.round(Math.min(W, H) * 0.065)}px sans-serif`; g.fillText('🌕 달에서 떡방아 쿵덕쿵!', W / 2, H * 0.27 + Math.sin(t * 2) * 4);
-      g.font = `${Math.round(Math.min(W, H) * 0.04)}px sans-serif`; g.fillStyle = 'rgba(255,246,216,.85)'; g.fillText('민성 ♥ 도경 · 새해 떡 많이 드세요', W / 2, H * 0.27 + Math.min(W, H) * 0.07);
-      if (t > 2) { g.font = `${Math.round(Math.min(W, H) * 0.032)}px sans-serif`; g.fillStyle = 'rgba(110,90,50,.75)'; g.fillText('화면을 누르면 돌아가요', W / 2, H * 0.94); }
-      if (fl > 0) { g.fillStyle = `rgba(255,255,255,${fl})`; g.fillRect(0, 0, W, H); }
-      if (!done) raf = requestAnimationFrame(draw); };
-    raf = requestAnimationFrame(draw); }
+  /* ───── 달 장면 (3D) ─────
+     달에 닿으면 하얗게 번쩍 → 달 표면 위에서 민성·도경(게임 속 온몸 캐릭터)이 떡메를 들고 번갈아 떡방아를 찧는 짧은 애니메이션.
+     떡메 동작: 내려친 자세 → 천천히 머리 위로 들어 올림 → 잠깐 멈춤(힘 모으기) → 가속하며 내리침, 몸 숙이기·무릎 굽히기·떡 찌그러짐·쌀가루 튐 */
+  let MOON = null;
+  function moonScene() { if (MOON) return; if (o.sfx) o.sfx('top');
+    const MS = new T.Scene(), MC = new T.PerspectiveCamera(42, W / Math.max(1, H2), 0.1, 600), own = [];
+    const keep = m => { own.push(m); return m; };
+    const cvTex = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const tx = new T.CanvasTexture(c); own.push(tx); return tx; };
+    /* 하늘: 남색 그라데이션 돔 + 별 */
+    MS.add(keep(new T.Mesh(new T.SphereGeometry(300, 32, 16), new T.MeshBasicMaterial({ side: T.BackSide, fog: false, map: cvTex(8, 256, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#04061a'); gr.addColorStop(0.45, '#0c1440'); gr.addColorStop(0.52, '#1f2a6e'); gr.addColorStop(1, '#05071c'); g.fillStyle = gr; g.fillRect(0, 0, w, h); }) }))));
+    { const n = 1400, pa = new Float32Array(n * 3); for (let k = 0; k < n; k++) { const u = Math.random() * 2 - 1, a = Math.random() * 6.283, r0 = Math.sqrt(1 - u * u); pa.set([Math.cos(a) * r0 * 250, Math.abs(u) * 250 - 20, Math.sin(a) * r0 * 250], k * 3); }
+      const gg = new T.BufferGeometry(); gg.setAttribute('position', new T.BufferAttribute(pa, 3)); var STARM = new T.PointsMaterial({ color: 0xffffff, size: 1.6, sizeAttenuation: false, transparent: true, opacity: 0.9, fog: false }); MS.add(keep(new T.Points(gg, STARM))); }
+    /* 지구 (우리 집이 저기에) */
+    const earth = new T.Group(); earth.position.set(-9, 9.5, -24); MS.add(earth);
+    earth.add(keep(new T.Mesh(new T.SphereGeometry(2.6, 40, 28), new T.MeshStandardMaterial({ roughness: 0.6, map: cvTex(512, 256, (g, w, h) => { g.fillStyle = '#2a78d0'; g.fillRect(0, 0, w, h); g.fillStyle = '#4fb865';
+      [[80, 90, 70, 45], [200, 150, 55, 70], [330, 80, 90, 40], [430, 170, 50, 30], [150, 60, 30, 20]].forEach(([x, y, a, b]) => { g.beginPath(); g.ellipse(x, y, a, b, x * 0.01, 0, 7); g.fill(); });
+      g.fillStyle = 'rgba(255,255,255,.75)'; for (let k = 0; k < 26; k++) { g.beginPath(); g.ellipse(Math.random() * w, Math.random() * h, 20 + Math.random() * 40, 5 + Math.random() * 8, 0, 0, 7); g.fill(); } }) }))));
+    earth.add(keep(new T.Mesh(new T.SphereGeometry(2.9, 32, 20), new T.MeshBasicMaterial({ color: 0x7fc4ff, transparent: true, opacity: 0.18, side: T.BackSide }))));
+    /* 빛: 은은한 하늘빛 + 따뜻한 주광 + 뒤에서 파란 테두리빛 */
+    MS.add(new T.HemisphereLight(0xaabcff, 0x3a3050, 0.6)); const key = new T.DirectionalLight(0xfff0d8, 0.95); key.position.set(-6, 5, 6); MS.add(key);
+    const rim = new T.DirectionalLight(0x9ab8ff, 0.7); rim.position.set(2, 4, -8); MS.add(rim);
+    /* 달 표면: 큰 구 + 분화구(오목한 그릇 + 살짝 솟은 테두리) */
+    { const R0 = 45, gg = new T.SphereGeometry(R0, 160, 80, 0, Math.PI * 2, 0, 0.75), P = gg.attributes.position, v = new T.Vector3(), cr = [];
+      for (let k = 0; k < 28; k++) { const a = Math.random() * 6.283, d = k < 4 ? 3 + Math.random() * 4 : 3 + Math.random() * 26; cr.push([Math.cos(a) * d, Math.sin(a) * d, 0.5 + Math.random() * (k < 6 ? 1.6 : 1.0)]); }
+      cr.push([3.2, -2.4, 0.7], [-3.6, 1.8, 0.9]);
+      for (let k = 0; k < P.count; k++) { v.fromBufferAttribute(P, k); let dh = 0; for (const [cx, cz, rr] of cr) { const d = Math.hypot(v.x - cx, v.z - cz) / rr; if (d < 1.35) dh += d < 1 ? -0.22 * rr * (1 - d * d) : 0.08 * rr * Math.sin((d - 1) / 0.35 * Math.PI); }
+        dh += (Math.sin(v.x * 1.7) * Math.cos(v.z * 1.3)) * 0.02; const y = v.y + dh; P.setXYZ(k, v.x, y, v.z); }
+      gg.computeVertexNormals(); const gm = keep(new T.Mesh(gg, new T.MeshStandardMaterial({ color: 0xcfc6a8, roughness: 1, map: cvTex(256, 256, (g, w, h) => { g.fillStyle = '#efe6c8'; g.fillRect(0, 0, w, h); for (let k = 0; k < 2200; k++) { g.fillStyle = `rgba(${150 + Math.random() * 60},${140 + Math.random() * 50},${110 + Math.random() * 40},${Math.random() * 0.18})`; g.fillRect(Math.random() * w, Math.random() * h, 2, 2); } }) })));
+      gm.material.map.wrapS = gm.material.map.wrapT = T.RepeatWrapping; gm.material.map.repeat.set(10, 10); gm.position.y = -R0; MS.add(gm); }
+    const blob = (x, z, r) => { const m = keep(new T.Mesh(new T.CircleGeometry(r, 24), new T.MeshBasicMaterial({ color: 0x3a3020, transparent: true, opacity: 0.28, depthWrite: false }))); m.rotation.x = -Math.PI / 2; m.position.set(x, 0.012, z); MS.add(m); return m; };
+    /* 절구 */
+    const WOODT = cvTex(256, 256, (g, w, h) => { g.fillStyle = '#9a6536'; g.fillRect(0, 0, w, h); for (let k = 0; k < 60; k++) { g.strokeStyle = `rgba(${90 + Math.random() * 40},${50 + Math.random() * 20},20,.35)`; g.lineWidth = 1 + Math.random() * 2; g.beginPath(); const x = Math.random() * w; g.moveTo(x, 0); g.bezierCurveTo(x + 10, h * 0.3, x - 10, h * 0.7, x + 5, h); g.stroke(); } });
+    const WOOD = new T.MeshStandardMaterial({ map: WOODT, roughness: 0.7 }), WOODD = new T.MeshStandardMaterial({ color: 0x5a3418, roughness: 0.8 }), RICE = new T.MeshStandardMaterial({ color: 0xfffbf2, roughness: 0.35 }); own.push(WOOD, WOODD, RICE);
+    const mortar = new T.Group(); MS.add(mortar); blob(0, 0, 0.75);
+    { const pts = [[0.5, 0], [0.52, 0.06], [0.44, 0.12], [0.36, 0.28], [0.38, 0.42], [0.5, 0.56], [0.55, 0.64], [0.5, 0.66], [0.42, 0.62]].map(([x, y]) => new T.Vector2(x, y));
+      mortar.add(keep(new T.Mesh(new T.LatheGeometry(pts, 40), WOOD))); const top = keep(new T.Mesh(new T.CircleGeometry(0.43, 32), WOODD)); top.rotation.x = -Math.PI / 2; top.position.y = 0.6; mortar.add(top);
+      [0.1, 0.5].forEach(y => { const bd = keep(new T.Mesh(new T.TorusGeometry(y < 0.3 ? 0.46 : 0.47, 0.018, 8, 40), WOODD)); bd.rotation.x = Math.PI / 2; bd.position.y = y; mortar.add(bd); }); }
+    const cake = keep(new T.Mesh(new T.SphereGeometry(0.36, 32, 20), RICE)); cake.position.y = 0.66; mortar.add(cake);
+    /* 떡메 */
+    const mallet = () => { const m = new T.Group(); const hd = keep(new T.Mesh(new T.CylinderGeometry(0.035, 0.04, 0.95, 10), new T.MeshStandardMaterial({ color: 0xd6a868, roughness: 0.6 }))); hd.position.y = -0.85; m.add(hd);
+      const head = keep(new T.Mesh(new T.CylinderGeometry(0.14, 0.14, 0.44, 20), WOOD)); head.rotation.z = Math.PI / 2; head.position.y = -1.36; m.add(head);
+      [-0.19, 0.19].forEach(x => { const rg = keep(new T.Mesh(new T.TorusGeometry(0.142, 0.012, 6, 24), WOODD)); rg.rotation.y = Math.PI / 2; rg.position.set(x, -1.36, 0); m.add(rg); }); return m; };
+    /* 두 사람: 게임 속 캐릭터 그대로 (옷도 지금 입은 옷) */
+    const outOf = k => { const a = [meA, ...others.values()].find(x => x.kind === k); return a ? a.outfit : 'hanbok'; };
+    const P2 = ['m', 'f'].map((k, i) => { const a = avatar(k, outOf(k)); sc.remove(a.g); a.tag.remove(); a.bub.remove(); a.stat.remove(); MS.add(a.g);
+      const sd = i ? 1 : -1; a.g.position.set(sd * 1.02, 0, -0.98); a.g.rotation.y = Math.atan2(-sd * 1.02, 0.98); a.setFace('happy');   /* 절구 뒤쪽 양옆에서 비스듬히: 카메라에 얼굴이 보이게 */
+      const piv = new T.Group(); piv.position.set(0, 0.88, 0.02); a.inner.add(piv); piv.add(mallet()); a.piv = piv; a.sh = blob(sd * 1.02, -0.98, 0.38); a.off = i * 0.5; a.blk = 1 + i; return a; });
+    /* 쌀가루·반짝이·하트 */
+    const FX = [], HG = keep(new T.ExtrudeGeometry(heartShape, { depth: 0.1, bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.06, bevelSegments: 3, curveSegments: 10 })); HG.center();
+    const burst = () => { for (let k = 0; k < 14; k++) { const m = keep(new T.Mesh(new T.SphereGeometry(0.025 + Math.random() * 0.025, 6, 4), new T.MeshBasicMaterial({ color: k % 4 ? 0xffffff : 0xffe7a0, transparent: true }))); m.position.set((Math.random() - 0.5) * 0.3, 1.0, (Math.random() - 0.5) * 0.3); MS.add(m);
+        const a = Math.random() * 6.283, sp = 0.8 + Math.random() * 1.6; FX.push({ m, v: new T.Vector3(Math.cos(a) * sp, 1.8 + Math.random() * 2.2, Math.sin(a) * sp), t: 0, life: 0.9, g: 6 }); } };
+    const heartUp = () => { const m = keep(new T.Mesh(HG, new T.MeshStandardMaterial({ color: [0xff5f86, 0xff8fb0, 0xffb3c8][Math.floor(Math.random() * 3)], roughness: 0.4, emissive: 0x401020, transparent: true })));
+      m.scale.setScalar(0.18 + Math.random() * 0.1); m.position.set((Math.random() - 0.5) * 2.4, 2.2 + Math.random() * 0.4, (Math.random() - 0.5) * 0.8); MS.add(m); FX.push({ m, v: new T.Vector3(0, 0.55, 0), t: 0, life: 3, g: 0, spin: (Math.random() - 0.5) * 2 }); };
+    /* 글자 층: 제목 + 쿵/덕 + 웃음 말풍선 */
+    const save = { el: el.style.cssText, hidden: [] };
+    [...el.children].forEach(c => { if (c !== cv) { save.hidden.push([c, c.style.visibility]); c.style.visibility = 'hidden'; } });
+    el.style.cssText += ';position:fixed;inset:0;z-index:9998;';
+    const ov = document.createElement('div'); ov.style.cssText = 'position:absolute;inset:0;z-index:5;pointer-events:auto;cursor:pointer;touch-action:none;font-family:inherit;overflow:hidden';
+    ov.innerHTML = `<div style="position:absolute;inset:0;background:#fff;transition:opacity .6s" data-fl></div>
+      <div data-tt style="position:absolute;left:0;right:0;top:12%;text-align:center;color:#fff3c8;opacity:0;transition:opacity .8s, transform .8s;transform:translateY(-10px);text-shadow:0 0 18px rgba(255,220,140,.75),0 2px 6px rgba(0,0,0,.5)">
+        <div style="font-weight:800;font-size:min(7vw,40px)">🌕 달에서 떡방아 쿵덕쿵!</div><div style="margin-top:6px;font-size:min(4.2vw,20px);opacity:.85">민성 ♥ 도경 · 새해 떡 많이 드세요</div></div>
+      <div data-hint style="position:absolute;left:0;right:0;bottom:5%;text-align:center;color:rgba(255,255,255,.6);font-size:13px;opacity:0;transition:opacity .6s">화면을 누르면 돌아가요</div>`;
+    el.appendChild(ov); const FL = ov.querySelector('[data-fl]'), TT = ov.querySelector('[data-tt]'), HI = ov.querySelector('[data-hint]');
+    requestAnimationFrame(() => { FL.style.opacity = '0'; }); setTimeout(() => { TT.style.opacity = '1'; TT.style.transform = 'none'; }, 700); setTimeout(() => { HI.style.opacity = '1'; }, 2500);
+    const pops = [];
+    const pop = (txt, p3, big) => { const d = document.createElement('div'); d.textContent = txt; d.style.cssText = `position:absolute;transform:translate(-50%,-50%);font-weight:800;color:${big ? '#fff3c4' : '#fff'};font-size:${big ? 'min(8vw,38px)' : 'min(4.5vw,20px)'};text-shadow:0 2px 8px rgba(0,0,0,.45);pointer-events:none;white-space:nowrap`; ov.appendChild(d); pops.push({ d, p: p3.clone(), t: 0, life: big ? 0.55 : 1.4, rise: big ? 0.5 : 0.35 }); };
+    let T0 = 0, done = false, lastHit = [-1, -1], shake = 0;
+    const ease = x => x * x * (3 - 2 * x);
+    /* 한 사람의 떡메 각도·몸 동작: f = 0(내려친 순간) … 1 */
+    const motion = f => { let th, lean, sq;
+      if (f < 0.1) { const u = f / 0.1; th = 1.47 - 0.12 * Math.sin(u * Math.PI); lean = 0.32 - u * 0.05; sq = 0.07 * (1 - u); }   /* 쿵! 반동 */
+      else if (f < 0.55) { const u = ease((f - 0.1) / 0.45); th = 1.4 + u * 1.55; lean = 0.27 - u * 0.42; sq = 0; }   /* 들어 올리기 */
+      else if (f < 0.74) { const u = (f - 0.55) / 0.19; th = 2.95 + Math.sin(u * Math.PI * 0.5) * 0.18; lean = -0.15 - u * 0.05; sq = -0.02 * u; }   /* 머리 위에서 힘 모으기 */
+      else { const u = (f - 0.74) / 0.26, a2 = u * u * u; th = 3.13 - a2 * 1.66; lean = -0.2 + a2 * 0.52; sq = 0.04 * a2; }   /* 가속하며 내리침 */
+      return { th, lean, sq }; };
+    const V = new T.Vector3();
+    MOON = { sc: MS, cam: MC, tick(dt) { if (!T0) T0 = performance.now(); const t = (performance.now() - T0) / 1000, BEAT = 1.15;
+      MC.aspect = W / Math.max(1, H2); MC.updateProjectionMatrix();
+      /* 카메라: 넓게 시작 → 천천히 돌며 다가감. 세로 화면이면 두 사람이 다 들어오게 더 멀리 */ const k = Math.min(1, t / 9), ang = -0.35 + ease(k) * 0.6, fit = 2.0 / (Math.tan(MC.fov * Math.PI / 360) * MC.aspect), rad = Math.max(5.2, fit) * (1.12 - ease(k) * 0.14), hy = 0.9 + rad * 0.17;
+      MC.position.set(Math.sin(ang) * rad, hy, Math.cos(ang) * rad + 0.3); MC.lookAt(0, 1.0 + rad * 0.15, -0.3);
+      if (shake > 0) { MC.position.y += (Math.random() - 0.5) * shake * 0.06; MC.position.x += (Math.random() - 0.5) * shake * 0.06; shake = Math.max(0, shake - dt * 5); }
+      STARM.opacity = 0.75 + 0.25 * Math.sin(t * 2.3); earth.rotation.y += dt * 0.15;
+      let cakeHit = 9;
+      P2.forEach((a, i) => { const ph = t / BEAT + 0.62 - a.off, n = Math.floor(ph), f = ph - n, M2 = motion(f);
+        a.piv.rotation.x = -M2.th; a.arms[0].rotation.x = a.arms[1].rotation.x = -M2.th + 0.05; a.arms[0].rotation.z = 0.32; a.arms[1].rotation.z = -0.32;
+        a.inner.rotation.x = M2.lean; a.inner.position.y = -M2.sq; a.legs[0].rotation.x = M2.sq * 2.2; a.legs[1].rotation.x = -M2.sq * 1.2;
+        a.head.rotation.x = -M2.lean * 0.6 + 0.08; a.head.rotation.z = Math.sin(t * 3 + i) * 0.05;
+        const look2 = f > 0.2 && f < 0.5 && n % 3 === 1; a.head.rotation.y += ((look2 ? (i ? -0.9 : 0.9) : 0) - a.head.rotation.y) * Math.min(1, dt * 6);   /* 가끔 서로 보며 씨익 */
+        a.setFace(t > a.blk && t < a.blk + 0.13 ? 'blink' : 'happy'); if (t > a.blk + 0.13) a.blk = t + 2.2 + Math.random() * 2.5;
+        a.sh.scale.setScalar(1 - M2.lean * 0.2);
+        cakeHit = Math.min(cakeHit, f);
+        if (n !== lastHit[i] && t > 0.25) { lastHit[i] = n; if (n >= 0) { burst(); shake = 1; if (o.sfx) o.sfx('thud'); pop(i ? '덕!' : '쿵!', V.set(i ? 0.45 : -0.45, 1.5, 0), true); if (n % 2 === i) pop(['하하 😆', '헤헤 💕', '영차!', '쿵덕쿵~'][(n + i) % 4], V.set(a.g.position.x * 1.05, 2.15, 0), false); } } });
+      /* 떡: 맞는 순간 납작 → 출렁이며 돌아옴 */ const sqk = Math.exp(-cakeHit * BEAT * 7) * Math.cos(cakeHit * BEAT * 28); cake.scale.set(1 + 0.16 * sqk, 0.42 - 0.18 * sqk, 1 + 0.16 * sqk);
+      if (Math.random() < dt * 1.6) heartUp();
+      for (let q = FX.length - 1; q >= 0; q--) { const F = FX[q]; F.t += dt; F.v.y -= F.g * dt; F.m.position.addScaledVector(F.v, dt); if (F.spin) F.m.rotation.y += F.spin * dt; F.m.material.opacity = Math.max(0, 1 - F.t / F.life);
+        if (F.m.position.y < 0.02 && F.g) { F.m.position.y = 0.02; F.v.set(0, 0, 0); } if (F.t > F.life) { MS.remove(F.m); F.m.material.dispose(); FX.splice(q, 1); } }
+      const rect = el.getBoundingClientRect();
+      for (let q = pops.length - 1; q >= 0; q--) { const P = pops[q]; P.t += dt; V.copy(P.p); V.y += P.rise * P.t; V.project(MC); P.d.style.left = ((V.x + 1) / 2 * rect.width) + 'px'; P.d.style.top = ((1 - V.y) / 2 * rect.height) + 'px';
+        P.d.style.opacity = String(Math.max(0, 1 - P.t / P.life)); P.d.style.scale = String(P.life < 1 ? 1 + Math.max(0, 0.25 - P.t) * 1.6 : 1); if (P.t > P.life) { P.d.remove(); pops.splice(q, 1); } }
+      if (t > 10.5) close(); } };
+    const close = () => { if (done) return; done = true; FL.style.transition = 'opacity .35s'; FL.style.opacity = '1';
+      setTimeout(() => { MOON = null; ov.remove(); el.style.cssText = save.el; save.hidden.forEach(([c, v]) => c.style.visibility = v);
+        P2.forEach(a => a.g.traverse(m => { if (m.geometry) m.geometry.dispose(); })); own.forEach(x => x.dispose ? x.dispose() : (x.geometry && x.geometry.dispose())); FX.forEach(F => F.m.material.dispose()); }, 380); };
+    ov.addEventListener('click', close); }
   function neolTap() { const N = NEWY.neol; if (!meA.neol || !N) return;
     if (!N.active) { say(meA, '반대편에 누가 올라와야 뛸 수 있어요 🙂', 2); return; }
     const me = meA.neol, land = N.down === me && N.u < 0.26 ? N.hi : N.down === -me && N.u > 0.84 ? N.hi + 1 : null;
@@ -2609,7 +2661,7 @@ window.makeWorld = function (o) {
     cam.position.copy(camPos); cam.lookAt(look);
     pileTick();
     { const sh = tyTick(t, dt); dizzyTick(t); if (sh > 0) { const k = sh * 0.12; cam.position.x += (Math.random() - 0.5) * k; cam.position.y += (Math.random() - 0.5) * k; } }
-    r.render(sc, cam);
+    if (MOON) { MOON.tick(dt); r.render(MOON.sc, MOON.cam); } else r.render(sc, cam);
     /* 느린지 재기: 들어오고 6초 뒤부터, 4초마다 평균 fps 확인. 두 번 연속 35fps 아래면 한 단계 낮춤 */
     if (document.hidden || now - qT > 1000) { qT = now; qN = 0; qW = now; } else { qT = now; qN++; if (now - qW > 4000) { const fps = qN * 1000 / (now - qW); qW = now; qN = 0;
       if (now - qStart > 6000) { qBad = fps < 35 ? qBad + 1 : 0; qGood = fps >= 54 ? qGood + 1 : 0;
