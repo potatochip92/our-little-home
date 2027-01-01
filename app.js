@@ -699,7 +699,7 @@ setInterval(checkTitles, 3000);
 function titleCelebrate(T0) { const T = T0 || TITLES[0];
   if (W3 && W3.act) { try { W3.act('dance'); } catch (e) {} }
   if (!document.getElementById('tcelCSS')) { const st = document.createElement('style'); st.id = 'tcelCSS'; st.textContent = `
-    .tcel{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,rgba(255,230,160,.55),rgba(40,20,30,.55) 70%);animation:tcIn .35s ease-out}
+    .tcel{position:fixed;inset:0;z-index:10001;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,rgba(255,230,160,.55),rgba(40,20,30,.55) 70%);animation:tcIn .35s ease-out}
     .tcel canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
     .tcel .rays{position:absolute;width:150vmax;height:150vmax;left:50%;top:45%;margin:-75vmax 0 0 -75vmax;background:repeating-conic-gradient(rgba(255,215,120,.35) 0 8deg,transparent 8deg 20deg);animation:tcSpin 9s linear infinite;border-radius:50%;-webkit-mask:radial-gradient(circle,#000 10%,transparent 62%);mask:radial-gradient(circle,#000 10%,transparent 62%)}
     .tcel .card{position:relative;text-align:center;padding:26px 34px 22px;border-radius:26px;background:linear-gradient(160deg,#fff9e8,#ffe7b0);box-shadow:0 0 0 4px #f2c14e,0 0 40px 10px rgba(255,200,80,.8),0 18px 40px rgba(0,0,0,.35);animation:tcPop .9s cubic-bezier(.2,1.6,.4,1) both;color:#4a2c18}
@@ -727,7 +727,8 @@ function titleCelebrate(T0) { const T = T0 || TITLES[0];
     raf = requestAnimationFrame(tick); };
   tick();
   const close = () => { if (!alive) return; alive = false; cancelAnimationFrame(raf); d.classList.add('out'); setTimeout(() => d.remove(), 400); };
-  d.addEventListener('click', close); setTimeout(close, 5200);
+  /* 고치기처럼 버튼을 연달아 누르던 중에 뜨면, 그 손가락에 바로 닫혀 버려서 처음 2.2초는 눌러도 안 닫힘 */
+  d.addEventListener('pointerdown', e => e.stopPropagation()); d.addEventListener('click', e => { e.stopPropagation(); if (performance.now() - t0 > 2200) close(); }); setTimeout(close, 5600);
   try { if (navigator.vibrate) navigator.vibrate([60, 40, 60, 40, 120]); } catch (e) {}
 }
 function renderTitles() { const el = $('#sttitle'); if (!el) return; if (!PEOPLE[me]) { el.innerHTML = ''; return; }
